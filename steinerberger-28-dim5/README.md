@@ -1,0 +1,22 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+# Steinerberger §28 in dimension five: a minimizing shell has a hole
+
+[Steinerberger §28](https://faculty.washington.edu/steinerb/openproblems.pdf#page=30) asks what minimizes distance variance at prescribed volume and whether a minimizer is convex. This project shows why the shape changes in **dimension five**. Compare the [general spherical-shell structure and fixed-volume existence theorem](../steinerberger-28-shell/), the [planar disk](../steinerberger-28-planar/), and the [three-dimensional ball](../steinerberger-28-dim3/).
+
+`VarianceDFive.centered_minimizer_shell_dim_five_positive_hole` proves that in any five-dimensional real inner-product space, every attained centered probability-law minimizer under a finite nonzero density cap is uniform at that cap on a concentric shell with squared radii **0 < a < b**. The competitor class consists of centered probability laws with finite second moment respecting the same density cap. The theorem proves strictly positive inner radius and strictly positive shell thickness. It does not itself assert attainment; fixed-volume attainment is treated in the separately formalized shell project.
+
+The proof computes the normalized unit-ball mean distance, 800/693, from its one-dimensional quartic section density. An exact finite outward dilation and the negative-type comparison yield a necessary boundary-cost inequality that the ball violates. The previously established shell structure then rules out zero inner radius. A measure-preserving linear isometry transports the comparison and the shell to an arbitrary five-dimensional real inner-product space.
+
+The five-dimensional result does not locate or prove uniqueness of the minimizing radii, give the exact optimum value, or establish positive inner radius in higher dimensions. In the measurable-set interpretation the appropriate conclusion is about volume up to null sets, not an exact description of every representative.
+
+## Reproduce
+
+Lean 4.33.1, Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`.
+
+```sh
+lake update
+lake exe cache get
+lake env lean -j1 -DElab.async=false -DwarningAsError=true Steinerberger28Dim5.lean
+```
+
+Source SHA-256 `6cf642a30e53a019a290430f8256d6e0771812e9d530cb5d8e39a660b6df750f`. The exact source was independently replayed; printed axioms are `propext`, `Classical.choice`, and `Quot.sound` only. This work used AI assistance and makes no priority claim. Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean code: [MIT](LICENSE).

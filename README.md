@@ -14,6 +14,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: optimal fixed-volume shells](steinerberger-28-shell/) | In dimension at least four all minimizing regions are translated shells up to null sets; in dimension one the exact minimum is attained only by intervals up to null sets. Both results are Lean-verified. |
 | [Steinerberger §28: the planar disk](steinerberger-28-planar/) | Sharp explicit coefficient for the extended distance variance, with equality exactly for translated disks up to null sets. |
 | [Steinerberger §28: the three-dimensional ball](steinerberger-28-dim3/) | Sharp explicit coefficient for three-dimensional extended distance variance, with equality exactly for translated balls up to null sets. |
+| [Steinerberger §28: a hole in dimension five](steinerberger-28-dim5/) | Every attained centered capped minimizer in dimension five has a strictly positive inner radius. |
 
 Ongoing research: [#384b formalized 43-vertex reduction](wowii-384b-lemmas/). If there is a counterexample, some canonical counterexample has at most 43 vertices. The remaining cases have not been exhausted.
 
