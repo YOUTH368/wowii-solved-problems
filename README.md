@@ -16,6 +16,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: the three-dimensional ball](steinerberger-28-dim3/) | Sharp explicit coefficient for three-dimensional extended distance variance, with equality exactly for translated balls up to null sets. |
 | [Steinerberger §28: the four-dimensional ball](steinerberger-28-dim4/) | Sharp explicit fourth-dimensional extended-variance coefficient, with equality exactly for translated balls up to null sets. |
 | [Steinerberger §28: a hole in dimension five](steinerberger-28-dim5/) | A positive-hole shell attains the minimum extended variance in dimension five, and no optimizing region has a convex representative up to null sets. |
+| [Steinerberger §28: exact five-dimensional shell](steinerberger-28-dim5-exact/) | Sharp constant and a unique optimal radius ratio, with equality up to translation and null sets. |
 | [Steinerberger §28: positive inner radius in all dimensions at least five](steinerberger-28-positive-hole/) | Every fixed-volume optimizer is a translated positive-hole spherical shell up to null sets, with no convex representative; covers extended variance. |
 
 Ongoing research: [#384b formalized 36-vertex reduction](wowii-384b-order36/). If there is a counterexample, there is a connected one with at most 36 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).

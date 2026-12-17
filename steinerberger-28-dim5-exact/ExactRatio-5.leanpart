@@ -1,0 +1,256 @@
+ve hmax : Continuous (fun s : ℝ => max r s) := continuous_const.max continuous_id
+  have hmin : Continuous (fun s : ℝ => min r s) := continuous_const.min continuous_id
+  have hmax0 (s : ℝ) : 0 < max r s := hr0.trans_le (le_max_left _ _)
+  have hden0 (s : ℝ) : (35:ℝ)*max r s^3 ≠ 0 := by exact mul_ne_zero (by norm_num) (pow_ne_zero _ (hmax0 s).ne')
+  have hf₁ : Continuous (fun s : ℝ => s^4*symmetricAngularKernelFive r s) := by
+    unfold symmetricAngularKernelFive angularKernelFive
+    have ha₁ : Continuous (fun s : ℝ => (2/5)*min r s^2/max r s) :=
+      ((hmin.pow 2).const_mul (2/5)).div hmax (fun s => (hmax0 s).ne')
+    have ha₂ : Continuous (fun s : ℝ => min r s^4/(35*max r s^3)) :=
+      (hmin.pow 4).div ((hmax.pow 3).const_mul 35) hden0
+    exact (continuous_id.pow 4).mul ((hmax.add ha₁).sub ha₂)
+  have hi₁ := hf₁.intervalIntegrable (μ:=volume) a r
+  have hi₂ := hf₁.intervalIntegrable (μ:=volume) r b
+  rw [← intervalIntegral.integral_add_adjacent_intervals hi₁ hi₂]
+  let F (s : ℝ) := r*s^5/5+(2/35)*s^7/r-s^9/(315*r^3)
+  let G (s : ℝ) := s^6/6+r^2*s^4/10-r^4*s^2/70
+  have hF' (s : ℝ) : HasDerivAt F (s^4*angularKernelFive r s) s := by
+    have h := hasDerivAt_id s
+    convert (((((h.pow 5).const_mul r).div_const 5).add
+      (((h.pow 7).const_mul (2/35)).div_const r)).sub ((h.pow 9).div_const (315*r^3))) using 1 <;> try rfl
+    unfold angularKernelFive
+    norm_num
+    field_simp [hr0.ne']
+    ring
+  have hG' (s : ℝ) : HasDerivAt G (s^5+(2/5)*r^2*s^3-r^4*s/35) s := by
+    have h := hasDerivAt_id s
+    convert ((((h.pow 6).div_const 6).add
+      (((h.pow 4).const_mul (r^2)).div_const 10)).sub (((h.pow 2).const_mul (r^4)).div_const 70)) using 1 <;> try rfl
+    norm_num
+    ring
+  have hF (s : ℝ) (hs : s ∈ uIcc a r) :
+      HasDerivAt F (s^4*symmetricAngularKernelFive r s) s := by
+    rw [uIcc_of_le hr.1] at hs
+    unfold symmetricAngularKernelFive
+    rw [max_eq_left hs.2,min_eq_right hs.2]
+    exact hF' s
+  have hG (s : ℝ) (hs : s ∈ uIcc r b) :
+      HasDerivAt G (s^4*symmetricAngularKernelFive r s) s := by
+    rw [uIcc_of_le hr.2] at hs
+    have hs0 := hr0.trans_le hs.1
+    unfold symmetricAngularKernelFive
+    rw [max_eq_right hs.1,min_eq_left hs.1]
+    convert hG' s using 1
+    try rfl
+    unfold angularKernelFive
+    field_simp [hs0.ne']
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF hi₁,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt hG hi₂]
+  unfold F G
+  field_simp [hr0.ne']
+  ring
+
+theorem radial_angular_five_exact {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    (∫ r in a..b, r^4*(∫ s in a..b, s^4*symmetricAngularKernelFive r s)) =
+      (800*b^11-1155*a^5*b^6-495*a^7*b^4+55*a^9*b^2+795*a^11)/(25*693) := by
+  let P (r : ℝ) := a^9*r/315-2*a^7*r^3/35-a^5*r^5/5+b^6*r^4/6+b^4*r^6/10-b^2*r^8/70+r^10/630
+  let Q (r : ℝ) := a^9*r^2/630-a^7*r^4/70-a^5*r^6/30+b^6*r^5/30+b^4*r^7/70-b^2*r^9/630+r^11/6930
+  have he : (∫ r in a..b, r^4*(∫ s in a..b, s^4*symmetricAngularKernelFive r s)) =
+      ∫ r in a..b, P r := by
+    apply intervalIntegral.integral_congr
+    intro r hr
+    rw [uIcc_of_le hab] at hr
+    exact radial_angular_five_polynomial_pointwise ha hr
+  have hD (r : ℝ) : HasDerivAt Q (P r) r := by
+    have h := hasDerivAt_id r
+    have h₁ := ((h.pow 2).const_mul (a^9)).div_const 630
+    have h₂ := ((h.pow 4).const_mul (a^7)).div_const 70
+    have h₃ := ((h.pow 6).const_mul (a^5)).div_const 30
+    have h₄ := ((h.pow 5).const_mul (b^6)).div_const 30
+    have h₅ := ((h.pow 7).const_mul (b^4)).div_const 70
+    have h₆ := ((h.pow 9).const_mul (b^2)).div_const 630
+    have h₇ := (h.pow 11).div_const 6930
+    convert ((((((h₁.sub h₂).sub h₃).add h₄).add h₅).sub h₆).add h₇) using 1 <;> try rfl
+    unfold P
+    norm_num
+    ring
+  rw [he,intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => hD r)
+    ((show Continuous P by unfold P; fun_prop).intervalIntegrable _ _)]
+  unfold Q
+  ring
+
+end VarianceDFive
+#print axioms VarianceDFive.radial_angular_five_exact
+
+open MeasureTheory Set Metric Filter intervalIntegral
+open scoped ENNReal
+namespace VarianceDFive
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+
+theorem integrable_polar_volume_iff (f : E → ℝ) :
+    Integrable f (volume : Measure E) ↔
+      Integrable (fun q : sphere (0:E) 1 × Ioi (0:ℝ) => f (q.2.1 • q.1.1))
+        ((volume : Measure E).toSphere.prod (Measure.volumeIoiPow (Module.finrank ℝ E-1))) := by
+  let F : sphere (0:E) 1 × Ioi (0:ℝ) → ℝ := fun q => f (q.2.1 • q.1.1)
+  have he (x : ({(0:E)}ᶜ : Set E)) : F (homeomorphUnitSphereProd E x) = f x.1 := by
+    unfold F
+    rw [← homeomorphUnitSphereProd_symm_apply_coe, Homeomorph.symm_apply_apply]
+  have h := (volume : Measure E).measurePreserving_homeomorphUnitSphereProd.integrable_comp_emb
+    (g := F) (Homeomorph.measurableEmbedding _)
+  nth_rw 1 [← restrict_compl_singleton (μ := (volume : Measure E)) 0]
+  rw [← IntegrableOn, integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl]
+  simpa only [Function.comp_def, he] using h
+
+theorem integral_radial_five (f : ℝ → ℝ) :
+    (∫ q : Ioi (0:ℝ), f q.1 ∂Measure.volumeIoiPow 4) =
+      ∫ r : ℝ in Ioi 0, r^4*f r := by
+  simp only [Measure.volumeIoiPow, ENNReal.ofReal]
+  rw [integral_withDensity_eq_integral_smul]
+  · rw [integral_subtype_comap measurableSet_Ioi (fun r => Real.toNNReal (r^4) • f r)]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro r hr
+    change Real.toNNReal (r^4) • f r = r^4*f r
+    rw [NNReal.smul_def,Real.coe_toNNReal _ (pow_nonneg hr.out.le _),smul_eq_mul]
+  · exact (measurable_subtype_coe.pow_const _).real_toNNReal
+
+end VarianceDFive
+#print axioms VarianceDFive.integrable_polar_volume_iff
+
+open MeasureTheory Set Metric Filter intervalIntegral
+open scoped ENNReal
+namespace VarianceDFive
+open DistanceVarianceSet VarianceCut
+
+theorem sphere_five_area_to_expectation (f : Space → ℝ) (hf : Continuous f) :
+    (∫ θ : sphere (0:Space) 1, f θ.1 ∂(volume : Measure Space).toSphere) =
+      (8*Real.pi^2/3)*∫ x : Space, f x ∂normalizedSphereFive := by
+  rw [normalizedSphereFive,integral_map measurable_subtype_coe.aemeasurable hf.aestronglyMeasurable,
+    MeasureTheory.integral_smul_measure, sphere_volume_five]
+  simp only [ENNReal.toReal_inv,ENNReal.toReal_ofReal (show 0 ≤ 8*Real.pi^2/3 by positivity),smul_eq_mul]
+  field_simp [Real.pi_ne_zero]
+
+theorem integrate_five_shell_polar (f : Space → ℝ) (hf : Continuous f)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    (∫ x : Space in shell (a^2) (b^2), f x) =
+      (8*Real.pi^2/3)*∫ r in a..b, r^4*(∫ y : Space, f (r • y) ∂normalizedSphereFive) := by
+  let S := shell (E:=Space) (a^2) (b^2)
+  let F := S.indicator f
+  let σ := (volume : Measure Space).toSphere
+  let ρ := Measure.volumeIoiPow (Module.finrank ℝ Space-1)
+  have hS : MeasurableSet S := shell_measurable _ _
+  have hsub : S ⊆ closedBall 0 b := by
+    rw [show S = _ from shell_sq_eq_radial_sdiff ha.le (ha.trans_le hab).le]
+    exact sdiff_subset
+  have hI : Integrable F (volume : Measure Space) :=
+    (integrable_indicator_iff hS).2
+      ((hf.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).mono_set hsub)
+  have hP := (integrable_polar_volume_iff F).mp hI
+  rw [← MeasureTheory.integral_indicator hS,integral_polar_volume F,
+    MeasureTheory.integral_prod_symm _ hP]
+  have hpoint (r : Ioi (0:ℝ)) :
+      (∫ θ : sphere (0:Space) 1, F (r.1 • θ.1) ∂σ) =
+      (Icc a b).indicator (fun u : ℝ => (8*Real.pi^2/3)*
+        (∫ y : Space, f (u • y) ∂normalizedSphereFive)) r.1 := by
+    have hθ (θ : sphere (0:Space) 1) : ‖r.1 • θ.1‖ = r.1 := by
+      rw [norm_smul,Real.norm_eq_abs,abs_of_pos r.2.out,mem_sphere_zero_iff_norm.mp θ.2,mul_one]
+    have he (θ : sphere (0:Space) 1) : r.1 • θ.1 ∈ S ↔ r.1 ∈ Icc a b := by
+      rw [show S = _ from shell_sq_eq_radial_sdiff ha.le (ha.trans_le hab).le,
+        Set.mem_sdiff,mem_closedBall,mem_ball,dist_zero_right,not_lt,hθ]
+      exact and_comm
+    by_cases h : r.1 ∈ Icc a b
+    · have heq : (∫ θ : sphere (0:Space) 1, F (r.1 • θ.1) ∂σ) =
+          ∫ θ : sphere (0:Space) 1, f (r.1 • θ.1) ∂σ := by
+        apply MeasureTheory.integral_congr_ae
+        refine Filter.Eventually.of_forall fun θ => ?_
+        unfold F
+        exact indicator_of_mem ((he θ).mpr h) _
+      rw [heq,indicator_of_mem h]
+      exact sphere_five_area_to_expectation (fun y : Space => f (r.1 • y)) (hf.comp (by fun_prop))
+    · have heq : (∫ θ : sphere (0:Space) 1, F (r.1 • θ.1) ∂σ) =
+          ∫ _ : sphere (0:Space) 1, (0:ℝ) ∂σ := by
+        apply MeasureTheory.integral_congr_ae
+        refine Filter.Eventually.of_forall fun θ => ?_
+        unfold F
+        exact indicator_of_notMem (mt (he θ).mp h) _
+      rw [heq,indicator_of_notMem h,MeasureTheory.integral_zero]
+  have hOuter :
+      (∫ r : Ioi (0:ℝ), (∫ θ : sphere (0:Space) 1, F (r.1 • θ.1) ∂σ) ∂ρ) =
+      ∫ r : Ioi (0:ℝ), (Icc a b).indicator (fun u : ℝ => (8*Real.pi^2/3)*
+        (∫ y : Space, f (u • y) ∂normalizedSphereFive)) r.1 ∂ρ := by simp_rw [hpoint]
+  rw [show (∫ r : Ioi (0:ℝ), (∫ θ : sphere (0:Space) 1, F (r.1 • θ.1) ∂σ) ∂ρ) = _ from hOuter]
+  unfold ρ
+  rw [finrank_space]
+  norm_num only [Nat.reduceSub]
+  rw [integral_radial_five (fun u => (Icc a b).indicator (fun u : ℝ => (8*Real.pi^2/3)*
+        (∫ y : Space, f (u • y) ∂normalizedSphereFive)) u)]
+  have hn : ∫ r : ℝ in Ioi (0:ℝ), r^4*(Icc a b).indicator
+        (fun u : ℝ => (8*Real.pi^2/3)*(∫ y : Space, f (u • y) ∂normalizedSphereFive)) r =
+      ∫ r : ℝ in Ioi (0:ℝ), (Icc a b).indicator
+        (fun u : ℝ => (8*Real.pi^2/3)*(u^4*(∫ y : Space, f (u • y) ∂normalizedSphereFive))) r := by
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro r _
+    change r^4*(Icc a b).indicator _ r = (Icc a b).indicator _ r
+    by_cases h : r ∈ Icc a b
+    · rw [indicator_of_mem h,indicator_of_mem h]
+      ring
+    · rw [indicator_of_notMem h,indicator_of_notMem h,mul_zero]
+  have hpos : Icc a b ⊆ Ioi (0:ℝ) := fun _ h => ha.trans_le h.1
+  rw [hn,MeasureTheory.integral_indicator measurableSet_Icc,Measure.restrict_restrict measurableSet_Icc,
+    inter_eq_left.mpr hpos,← restrict_Ioc_eq_restrict_Icc,← intervalIntegral.integral_of_le hab,
+    intervalIntegral.integral_const_mul]
+
+theorem ratioShell_integral_polar (f : Space → ℝ) (hf : Continuous f)
+    {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞) {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    (∫ x : Space, f x ∂DistanceVarianceSet.uniformOn v (ratioShell v t)) =
+      (5/((ratioOuter v t)^5-(t*ratioOuter v t)^5)) *
+        ∫ r in t*ratioOuter v t..ratioOuter v t, r^4*(∫ y : Space, f (r • y) ∂normalizedSphereFive) := by
+  let R := ratioOuter v t
+  have hR : 0 < R := ratioOuter_pos hv hvt ht
+  have ha : 0 < t*R := mul_pos ht.1 hR
+  have hab : t*R < R := by nlinarith [mul_pos (sub_pos.mpr ht.2) hR]
+  have hP : 0 < R^5-(t*R)^5 := sub_pos.mpr (pow_lt_pow_left₀ hab ha.le (by decide : (5:ℕ) ≠ 0))
+  have hV := ratioShell_volume hv hvt ht
+  change (volume : Measure Space) (shell ((t*R)^2) (R^2)) = v at hV
+  rw [volume_shell_sq ha hab] at hV
+  have hVr : v.toReal = unitVolumeReal*(R^5-(t*R)^5) := by
+    rw [← hV, ENNReal.toReal_ofReal (mul_nonneg unitVolumeReal_pos.le hP.le)]
+  rw [DistanceVarianceSet.uniformOn,Measure.restrict_smul, MeasureTheory.integral_smul_measure,
+    ENNReal.toReal_inv]
+  change v.toReal⁻¹ * (∫ x : Space in shell ((t*R)^2) (R^2), f x) = _
+  rw [integrate_five_shell_polar f hf ha hab.le, hVr]
+  unfold unitVolumeReal
+  have hfac : ((8*Real.pi^2/15)*(R^5-(t*R)^5))⁻¹*(8*Real.pi^2/3) = 5/(R^5-(t*R)^5) := by
+    field_simp [Real.pi_ne_zero,hP.ne']
+    ring
+  change ((8*Real.pi^2/15)*(R^5-(t*R)^5))⁻¹*((8*Real.pi^2/3)*
+    (∫ r in t*R..R, r^4*(∫ y : Space, f (r • y) ∂normalizedSphereFive))) =
+    (5/(R^5-(t*R)^5))*(∫ r in t*R..R, r^4*(∫ y : Space, f (r • y) ∂normalizedSphereFive))
+  rw [← mul_assoc,hfac]
+
+theorem ratioDistanceMean_explicit_scalar {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    ratioDistanceMean v t =
+      ratioOuter v t * meanNumeratorFive t/(693*(1-t^5)^2) := by
+  let R := ratioOuter v t
+  let a := t*R
+  let α := DistanceVarianceSet.uniformOn v (ratioShell v t)
+  let hα := ratioShell_centered_capped hv hvt ht
+  let _ := hα.probability
+  let σ := normalizedSphereFive
+  let _ := normalized_sphere_five_probability
+  let C := 5/(R^5-a^5)
+  have hR : 0 < R := ratioOuter_pos hv hvt ht
+  have ha : 0 < a := mul_pos ht.1 hR
+  have hab : a < R := by unfold a; nlinarith [mul_pos (sub_pos.mpr ht.2) hR]
+  have hP : 0 < R^5-a^5 := sub_pos.mpr (pow_lt_pow_left₀ hab ha.le (by decide : (5:ℕ) ≠ 0))
+  have hsp (r : ℝ) (hr : r ∈ Icc a R) :
+      (∫ y : Space, distancePotential α (r • y) ∂σ) =
+        C * ∫ s in a..R, s^4*symmetricAngularKernelFive r s := by
+    have hr0 : 0 < r := ha.trans_le hr.1
+    have he : (fun y : Space => distancePotential α (r • y)) =ᵐ[σ]
+        (fun _ => C * ∫ s in a..R, s^4*symmetricAngularKernelFive r s) := by
+      filter_upwards [normalized_sphere_five_ae_unit] with y hy
+      unfold distancePotential
+      rw [ratioShell_integral_polar _ (by fun_prop) hv hvt ht]

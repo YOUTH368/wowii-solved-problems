@@ -1,0 +1,287 @@
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceDFive
+open DistanceVarianceSet VarianceCut
+
+noncomputable def unitVolumeReal : ℝ := 8*Real.pi^2/15
+
+theorem unitVolumeReal_pos : 0 < unitVolumeReal := by unfold unitVolumeReal; positivity
+
+noncomputable def ratioOuter (v : ℝ≥0∞) (t : ℝ) : ℝ :=
+  (v.toReal/(unitVolumeReal*(1-t^5))) ^ (1/5:ℝ)
+
+noncomputable def ratioShell (v : ℝ≥0∞) (t : ℝ) : Set Space :=
+  shell ((t * ratioOuter v t)^2) ((ratioOuter v t)^2)
+
+noncomputable def ratioEvariance (v : ℝ≥0∞) (t : ℝ) : ℝ≥0∞ :=
+  pairEvariance (DistanceVarianceSet.uniformOn v (ratioShell v t))
+
+theorem ratio_den_pos {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    0 < unitVolumeReal * (1-t^5) := by
+  apply mul_pos unitVolumeReal_pos
+  have hh := pow_lt_pow_left₀ ht.2 ht.1.le (by decide : (5:ℕ) ≠ 0)
+  rw [one_pow] at hh
+  linarith
+
+theorem ratioOuter_pos {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) : 0 < ratioOuter v t :=
+  Real.rpow_pos_of_pos (div_pos (ENNReal.toReal_pos hv hvt) (ratio_den_pos ht)) _
+
+theorem ratioOuter_pow {v : ℝ≥0∞} {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    (ratioOuter v t)^5 = v.toReal/(unitVolumeReal*(1-t^5)) := by
+  unfold ratioOuter
+  rw [← Real.rpow_mul_natCast (div_nonneg ENNReal.toReal_nonneg (ratio_den_pos ht).le)]
+  norm_num
+
+theorem shell_sq_eq_radial_sdiff {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    (shell (E:=Space) (a^2) (b^2)) = closedBall 0 b \ ball 0 a := by
+  ext x
+  change (a^2 ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b^2) ↔ (x ∈ closedBall 0 b ∧ x ∉ ball 0 a)
+  rw [mem_closedBall,mem_ball,dist_zero_right,not_lt]
+  constructor
+  · intro h
+    exact ⟨by nlinarith [norm_nonneg x],by nlinarith [norm_nonneg x]⟩
+  · intro h
+    exact ⟨pow_le_pow_left₀ ha h.2 2,pow_le_pow_left₀ (norm_nonneg x) h.1 2⟩
+
+theorem volume_shell_sq {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    (volume : Measure Space) (shell (a^2) (b^2)) =
+      ENNReal.ofReal (unitVolumeReal*(b^5-a^5)) := by
+  have hb := ha.trans hab
+  rw [shell_sq_eq_radial_sdiff ha.le hb.le,
+    measure_sdiff (ball_subset_closedBall.trans (closedBall_subset_closedBall hab.le))
+      isOpen_ball.measurableSet.nullMeasurableSet measure_ball_lt_top.ne,
+    Measure.addHaar_closedBall_eq_addHaar_ball volume,volume_five_ball_pos hb,volume_five_ball_pos ha]
+  have hm : a^5 ≤ b^5 := pow_le_pow_left₀ ha.le hab.le 5
+  change ENNReal.ofReal (b^5)*ENNReal.ofReal unitVolumeReal -
+      ENNReal.ofReal (a^5)*ENNReal.ofReal unitVolumeReal = _
+  rw [← ENNReal.ofReal_mul (pow_nonneg hb.le _),← ENNReal.ofReal_mul (pow_nonneg ha.le _),
+    ← ENNReal.ofReal_sub _ (mul_nonneg (pow_nonneg ha.le _) unitVolumeReal_pos.le)]
+  congr 1
+  ring
+
+theorem ratioShell_volume {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    (volume : Measure Space) (ratioShell v t) = v := by
+  let R := ratioOuter v t
+  have hR : 0 < R := ratioOuter_pos hv hvt ht
+  have ha : 0 < t*R := mul_pos ht.1 hR
+  have hab : t*R < R := by nlinarith [mul_pos (sub_pos.mpr ht.2) hR]
+  unfold ratioShell
+  rw [volume_shell_sq ha hab]
+  change ENNReal.ofReal (unitVolumeReal*(R^5-(t*R)^5)) = v
+  have hEq : unitVolumeReal*(R^5-(t*R)^5) = v.toReal := by
+    rw [mul_pow]
+    change unitVolumeReal*((ratioOuter v t)^5-t^5*(ratioOuter v t)^5) = _
+    rw [show (ratioOuter v t)^5-t^5*(ratioOuter v t)^5 =
+      (1-t^5)*(ratioOuter v t)^5 by ring, ← mul_assoc, ratioOuter_pow ht,
+      mul_div_cancel₀ _ (ratio_den_pos ht).ne']
+  rw [hEq,ENNReal.ofReal_toReal hvt]
+
+theorem ratioShell_setCompetitor {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) : SetCompetitor v (ratioShell v t) := by
+  let R := ratioOuter v t
+  have hR : 0 < R := ratioOuter_pos hv hvt ht
+  have hV := ratioShell_volume hv hvt ht
+  let α := DistanceVarianceSet.uniformOn v (ratioShell v t)
+  let _ : IsProbabilityMeasure α := uniformOn_probability _ _ hv hvt hV
+  have hB : MeasurableSet (ratioShell v t) := shell_measurable _ _
+  refine ⟨hB,hV,?_⟩
+  apply (second_iff_pair_second α).mp
+  apply (integrable_const (R^2)).mono' (by fun_prop)
+  have ha : ∀ᵐ x ∂α, x ∈ ratioShell v t := ae_restrict_mem hB
+  filter_upwards [ha] with x hx
+  have h := hx.2
+  change ‖x‖^2 ≤ R^2 at h
+  rw [Real.norm_of_nonneg (sq_nonneg _)]
+  exact h
+
+theorem shell_pos_eq_ratioShell {v : ℝ≥0∞} {a b : ℝ} (ha : 0 < a) (hab : a < b)
+    (hV : (volume : Measure Space) (shell a b) = v) :
+    ∃ t : ℝ, t ∈ Ioo (0:ℝ) 1 ∧ shell (E:=Space) a b = ratioShell v t := by
+  let A := Real.sqrt a
+  let R := Real.sqrt b
+  have hA : 0 < A := Real.sqrt_pos.mpr ha
+  have hR : 0 < R := Real.sqrt_pos.mpr (ha.trans hab)
+  have hAR : A < R := Real.sqrt_lt_sqrt ha.le hab
+  have hAsq : A^2=a := Real.sq_sqrt ha.le
+  have hRsq : R^2=b := Real.sq_sqrt (ha.trans hab).le
+  let t := A/R
+  have ht : t ∈ Ioo (0:ℝ) 1 :=
+    ⟨div_pos hA hR,(div_lt_one₀ hR).mpr hAR⟩
+  have hV' : ENNReal.ofReal (unitVolumeReal*(R^5-A^5)) = v := by
+    rw [← volume_shell_sq hA hAR,hAsq,hRsq,hV]
+  have hm : 0 ≤ unitVolumeReal*(R^5-A^5) :=
+    mul_nonneg unitVolumeReal_pos.le (sub_nonneg.mpr (pow_le_pow_left₀ hA.le hAR.le 5))
+  have hvr : v.toReal = unitVolumeReal*(R^5-A^5) := by rw [← hV',ENNReal.toReal_ofReal hm]
+  have htR : t*R=A := by unfold t; exact div_mul_cancel₀ _ hR.ne'
+  have hRpow : (ratioOuter v t)^5 = R^5 := by
+    rw [ratioOuter_pow ht,hvr,← htR,mul_pow]
+    apply (div_eq_iff (ratio_den_pos ht).ne').2
+    ring
+  have hRe : ratioOuter v t = R := by
+    have hR0 : 0 ≤ ratioOuter v t := Real.rpow_nonneg (div_nonneg ENNReal.toReal_nonneg (ratio_den_pos ht).le) _
+    by_contra hn
+    rcases lt_or_gt_of_ne hn with hh | hh
+    · exact (pow_lt_pow_left₀ hh hR0 (by decide : (5:ℕ) ≠ 0)).ne hRpow
+    · exact (pow_lt_pow_left₀ hh hR.le (by decide : (5:ℕ) ≠ 0)).ne hRpow.symm
+  refine ⟨t,ht,?_⟩
+  rw [ratioShell,hRe,htR,hAsq,hRsq]
+
+theorem ratio_minimization_and_all_optima
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞) :
+    (∃ t : ℝ, t ∈ Ioo (0:ℝ) 1 ∧
+      ∀ S : Set Space, MeasurableSet S → (volume : Measure Space) S = v →
+        ratioEvariance v t ≤ pairEvariance (DistanceVarianceSet.uniformOn v S)) ∧
+    (∀ t : ℝ, t ∈ Ioo (0:ℝ) 1 →
+      (∀ u : ℝ, u ∈ Ioo (0:ℝ) 1 → ratioEvariance v t ≤ ratioEvariance v u) →
+      ∀ S : Set Space, MeasurableSet S → (volume : Measure Space) S = v →
+        ratioEvariance v t ≤ pairEvariance (DistanceVarianceSet.uniformOn v S)) ∧
+    (∀ S : Set Space, MeasurableSet S → (volume : Measure Space) S = v →
+      (∀ T : Set Space, MeasurableSet T → (volume : Measure Space) T = v →
+        pairEvariance (DistanceVarianceSet.uniformOn v S) ≤ pairEvariance (DistanceVarianceSet.uniformOn v T)) →
+      ∃ z : Space, ∃ t : ℝ, t ∈ Ioo (0:ℝ) 1 ∧
+        S =ᵐ[(volume : Measure Space)] (fun x : Space => x-z) ⁻¹' ratioShell v t ∧
+        ∀ u : ℝ, u ∈ Ioo (0:ℝ) 1 → ratioEvariance v t ≤ ratioEvariance v u) := by
+  obtain ⟨⟨a,b,ha,hab,hB,hmin⟩,hclass⟩ :=
+    prescribed_volume_five_positive_hole_evariance_minimizer_and_all_optima v hv hvt finrank_space
+  obtain ⟨t,ht,hEq⟩ := shell_pos_eq_ratioShell ha hab hB.2.1
+  have hbest : ∀ S : Set Space, MeasurableSet S → (volume : Measure Space) S = v →
+      ratioEvariance v t ≤ pairEvariance (DistanceVarianceSet.uniformOn v S) := by
+    intro S hS hV
+    unfold ratioEvariance
+    rw [← hEq]
+    exact hmin S hS hV
+  refine ⟨⟨t,ht,hbest⟩, ?_, ?_⟩
+  · intro u hu hminu S hS hSV
+    exact (hminu t ht).trans (hbest S hS hSV)
+  · intro S hS hSV hs
+    obtain ⟨⟨z,c,d,hc,hcd,hcdEq⟩,_⟩ := hclass S hS hSV hs
+    let B := shell (E:=Space) c d
+    have hBm : MeasurableSet B := shell_measurable _ _
+    have hmp : MeasurePreserving (fun x : Space => x-z) volume volume := by
+      simpa [sub_eq_add_neg] using measurePreserving_add_right (volume : Measure Space) (-z)
+    have hBV : (volume : Measure Space) B = v := by
+      calc
+        _ = (volume : Measure Space) ((fun x : Space => x-z) ⁻¹' B) :=
+          (hmp.measure_preimage hBm.nullMeasurableSet).symm
+        _ = (volume : Measure Space) S := (measure_congr hcdEq).symm
+        _ = v := hSV
+    obtain ⟨u,hu,huEq⟩ := shell_pos_eq_ratioShell hc hcd hBV
+    have htr : S =ᵐ[(volume : Measure Space)] (fun x : Space => x-z) ⁻¹' ratioShell v u := by
+      exact huEq ▸ hcdEq
+    have hUc := ratioShell_setCompetitor hv hvt hu
+    let U := ratioShell v u
+    have hUmap : (DistanceVarianceSet.uniformOn v U).map (fun x : Space => x+z) = DistanceVarianceSet.uniformOn v S := by
+      rw [uniformOn_translate]
+      unfold DistanceVarianceSet.uniformOn
+      rw [Measure.restrict_smul,Measure.restrict_smul,Measure.restrict_congr_set htr.symm]
+    let _ := uniformOn_probability v U hv hvt hUc.2.1
+    let _ := uniformOn_probability v S hv hvt hSV
+    have hUS : pairEvariance (DistanceVarianceSet.uniformOn v U) = pairEvariance (DistanceVarianceSet.uniformOn v S) := by
+      have hSU : SetCompetitor v S := by
+        have e := htr
+        have hfin : Integrable (fun p : Space × Space => ‖p.1-p.2‖^2)
+            ((DistanceVarianceSet.uniformOn v S).prod (DistanceVarianceSet.uniformOn v S)) := by
+          by_contra hn
+          have hh := hs U hUc.1 hUc.2.1
+          rw [pairEvariance_eq, if_neg hn, pairEvariance_eq, if_pos hUc.2.2] at hh
+          exact ENNReal.ofReal_ne_top (top_unique hh)
+        exact ⟨hS,hSV,hfin⟩
+      rw [pairEvariance_eq,if_pos hUc.2.2,pairEvariance_eq,if_pos hSU.2.2,← hUmap,variance_map_add]
+    refine ⟨z,u,hu,htr,?_⟩
+    intro w hw
+    have hW := ratioShell_setCompetitor hv hvt hw
+    exact hUS.le.trans (hs _ hW.1 hW.2.1)
+
+end VarianceDFive
+#print axioms VarianceDFive.ratio_minimization_and_all_optima
+
+open MeasureTheory Metric Set intervalIntegral
+open scoped ENNReal
+namespace VarianceDFive
+open DistanceVarianceSet VarianceCut
+
+theorem shell_weighted_radial_integral (f : ℝ → ℝ) (hf : Continuous f)
+    {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+    (∫ x : Space in shell (a^2) (b^2), f ‖x‖) =
+      (8*Real.pi^2/3) * ∫ t in a..b, t^4*f t := by
+  have hb := ha.trans hab
+  have hc : Continuous (fun x : Space => f ‖x‖) := hf.comp continuous_norm
+  rw [shell_sq_eq_radial_sdiff ha hb, setIntegral_sdiff isOpen_ball.measurableSet
+    (hc.continuousOn.integrableOn_compact (isCompact_closedBall 0 b))
+    (ball_subset_closedBall.trans (closedBall_subset_closedBall hab)),
+    sphere_closedBall_restrict_eq_ball, weighted_radial_five_ball_integral f hb,
+    weighted_radial_five_ball_integral f ha]
+  have ht : Continuous (fun t : ℝ => t^4*f t) := by fun_prop
+  rw [← intervalIntegral.integral_add_adjacent_intervals
+    (ht.intervalIntegrable 0 a) (ht.intervalIntegrable a b)]
+  ring
+
+theorem ratioShell_centered_capped {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    CenteredCappedLaw v⁻¹ (DistanceVarianceSet.uniformOn v (ratioShell v t)) := by
+  let R := ratioOuter v t
+  have hR : 0 < R := ratioOuter_pos hv hvt ht
+  have hV : (v⁻¹ • (volume : Measure Space)) (ratioShell v t) = 1 := by
+    rw [Measure.smul_apply,smul_eq_mul,ratioShell_volume hv hvt ht,ENNReal.inv_mul_cancel hv hvt]
+  exact symmetric_cap_restrict_feasible v⁻¹ (ratioShell v t) (shell_measurable _ _) R
+    (fun x hx => by
+      have hh : ‖x‖^2 ≤ R^2 := hx.2
+      nlinarith [norm_nonneg x])
+    (fun x => by
+      change ((t*R)^2 ≤ ‖-x‖^2 ∧ ‖-x‖^2 ≤ R^2) ↔ _
+      simp [ratioShell,R,shell])
+    hV
+
+theorem ratioShell_second_radius_moment {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    (∫ x : Space, ‖x‖^2 ∂DistanceVarianceSet.uniformOn v (ratioShell v t)) =
+      (5/7)*(ratioOuter v t)^2*(1-t^7)/(1-t^5) := by
+  let R := ratioOuter v t
+  have hR : 0 < R := ratioOuter_pos hv hvt ht
+  have hA : 0 ≤ t*R := mul_nonneg ht.1.le hR.le
+  have hAR : t*R ≤ R := by nlinarith [mul_nonneg (sub_nonneg.mpr ht.2.le) hR.le]
+  have hf : Continuous (fun t : ℝ => t^2) := by fun_prop
+  rw [DistanceVarianceSet.uniformOn, Measure.restrict_smul, MeasureTheory.integral_smul_measure]
+  change v⁻¹.toReal * (∫ x : Space in shell ((t*R)^2) (R^2), ‖x‖^2) = _
+  rw [shell_weighted_radial_integral (fun s => s^2) hf hA hAR,
+    ENNReal.toReal_inv]
+  have he : (∫ s in t*R..R, s^4*(fun s : ℝ => s^2) s) =
+      (R^7-(t*R)^7)/7 := by
+    have eu : (fun s : ℝ => s^4*s^2) = fun s => s^6 := by funext s; ring
+    change (∫ s in t*R..R, s^4*s^2) = _
+    rw [eu,integral_pow]
+    norm_num
+  rw [he,mul_pow]
+  have hd : 0 < 1-t^5 := by
+    have hh := pow_lt_pow_left₀ ht.2 ht.1.le (by decide : (5:ℕ) ≠ 0)
+    rw [one_pow] at hh
+    linarith
+  have hV : v.toReal = unitVolumeReal * (1-t^5) * R^5 := by
+    rw [show R^5 = v.toReal/(unitVolumeReal*(1-t^5)) from ratioOuter_pow ht,
+      mul_div_cancel₀ _ (ratio_den_pos ht).ne']
+  rw [hV]
+  change _ = (5/7)*R^2*(1-t^7)/(1-t^5)
+  unfold unitVolumeReal
+  field_simp [Real.pi_ne_zero, hR.ne', hd.ne']
+  ring
+
+noncomputable def ratioDistanceMean (v : ℝ≥0∞) (t : ℝ) : ℝ :=
+  innerSpaceMean (DistanceVarianceSet.uniformOn v (ratioShell v t)) (DistanceVarianceSet.uniformOn v (ratioShell v t))
+
+theorem ratioEvariance_eq_second_sub_mean_sq {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    ratioEvariance v t = ENNReal.ofReal
+      ((10/7)*(ratioOuter v t)^2*(1-t^7)/(1-t^5) - (ratioDistanceMean v t)^2) := by
+  let α := DistanceVarianceSet.uniformOn v (ratioShell v t)
+  let hα := ratioShell_centered_capped hv hvt ht
+  let _ := hα.probability
+  have hC := ratioShell_setCompetitor hv hvt ht
+  unfold ratioEvariance ratioDistanceMean
+  rw [pairEvariance_eq,if_pos hC.2.2]
+  change ENNReal.ofReal (pairDistanceVariance α) = _
+  unfold pairDistanceVariance
+  rw [centered_pair_square α hα.firstMoment hα.h₂ hα.centered,
+    show (∫ x :

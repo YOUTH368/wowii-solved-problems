@@ -1,0 +1,273 @@
+:= ((hasDerivAt_id t).pow (k+1)).mul
+      (((hasDerivAt_const t (1:ℝ)).sub ((hasDerivAt_id t).pow 2)).pow 2)
+    convert h using 1 <;> try rfl
+    simp only [Pi.pow_apply,Pi.sub_apply,id_eq,Nat.add_sub_cancel,Nat.cast_add,Nat.cast_one,Nat.cast_ofNat]
+    norm_num only [Nat.reduceSub,pow_one,mul_one,sub_zero]
+    rw [show t^(k+1)=t^k*t by rw [pow_succ]]
+    ring
+  have hcon₁ : Continuous (fun t : ℝ => (1-t^2)^2*t^k) := by fun_prop
+  have hcon₂ : Continuous (fun t : ℝ => (1-t^2)*t^k) := by fun_prop
+  have hm' := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hD t)
+    (((hcon₁.const_mul ((k:ℝ)+5)).sub (hcon₂.const_mul 4)).intervalIntegrable (-1) 1)
+  rw [intervalIntegral.integral_sub ((hcon₁.const_mul ((k:ℝ)+5)).intervalIntegrable (-1) 1)
+    ((hcon₂.const_mul 4).intervalIntegrable (-1) 1),
+    intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul] at hm'
+  norm_num [F] at hm'
+  rw [hm]
+  linarith
+
+theorem normalized_sphere_five_continuous_integrable {f : Space → ℝ} (hf : Continuous f) :
+    Integrable f normalizedSphereFive := by
+  let _ : IsProbabilityMeasure normalizedSphereFive := normalized_sphere_five_probability
+  have hs : ∀ᵐ x ∂normalizedSphereFive, x ∈ sphere (0:Space) 1 :=
+    normalized_sphere_five_ae_unit.mono (fun _ h => mem_sphere_zero_iff_norm.mpr h)
+  rw [← Measure.restrict_eq_self_of_ae_mem hs, ← IntegrableOn]
+  exact hf.continuousOn.integrableOn_compact (isCompact_sphere _ _)
+
+theorem sphere_height_polynomial (p : Polynomial ℝ) :
+    (∫ x : Space, p.eval x.snd ∂normalizedSphereFive) =
+      (3/4:ℝ) * ∫ t in (-1:ℝ)..1, (1-t^2)*p.eval t := by
+  refine p.induction_on' ?_ ?_
+  · intro p q hp hq
+    have hiP := normalized_sphere_five_continuous_integrable (f:=fun x : Space => p.eval x.snd)
+      (p.continuous.comp (by fun_prop))
+    have hiQ := normalized_sphere_five_continuous_integrable (f:=fun x : Space => q.eval x.snd)
+      (q.continuous.comp (by fun_prop))
+    have hP : Continuous (fun t : ℝ => (1-t^2)*p.eval t) :=
+      (by fun_prop : Continuous (fun t : ℝ => 1-t^2)).mul p.continuous
+    have hQ : Continuous (fun t : ℝ => (1-t^2)*q.eval t) :=
+      (by fun_prop : Continuous (fun t : ℝ => 1-t^2)).mul q.continuous
+    simp_rw [Polynomial.eval_add,mul_add]
+    rw [MeasureTheory.integral_add hiP hiQ,
+      intervalIntegral.integral_add (hP.intervalIntegrable (-1) 1) (hQ.intervalIntegrable (-1) 1),
+      hp,hq]
+    ring
+  · intro k a
+    simp_rw [Polynomial.eval_monomial, show ∀ x : ℝ, (1-x^2)*(a*x^k) = a*((1-x^2)*x^k) by intro; ring]
+    rw [MeasureTheory.integral_const_mul, intervalIntegral.integral_const_mul, sphere_height_monomial]
+    ring
+
+theorem sphere_five_height_integral (f : ℝ → ℝ) (hf : Continuous f) :
+    (∫ x : Space, f x.snd ∂normalizedSphereFive) =
+      (3/4:ℝ) * ∫ t in (-1:ℝ)..1, (1-t^2)*f t := by
+  let σ := normalizedSphereFive
+  let _ : IsProbabilityMeasure σ := normalized_sphere_five_probability
+  let lhs := ∫ x : Space, f x.snd ∂σ
+  let rhs := (3/4:ℝ) * ∫ t in (-1:ℝ)..1, (1-t^2)*f t
+  change lhs = rhs
+  by_contra hne
+  let ε := |lhs-rhs|/3
+  have hε : 0 < ε := div_pos (abs_pos.mpr (sub_ne_zero.mpr hne)) (by norm_num)
+  obtain ⟨p,hp⟩ := exists_polynomial_near_of_continuousOn (-1) 1 f hf.continuousOn ε hε
+  have hsp : ∀ᵐ x ∂σ, x.snd ∈ Icc (-1:ℝ) 1 := by
+    filter_upwards [normalized_sphere_five_ae_unit] with x hx
+    apply abs_le.mp
+    have h := WithLp.prod_norm_sq_eq_of_L2 x
+    rw [hx,Real.norm_eq_abs] at h
+    nlinarith [sq_nonneg ‖x.fst‖,abs_nonneg x.snd]
+  have hiF := normalized_sphere_five_continuous_integrable (f:=fun x : Space => f x.snd)
+    (hf.comp (by fun_prop))
+  have hiP := normalized_sphere_five_continuous_integrable (f:=fun x : Space => p.eval x.snd)
+    (p.continuous.comp (by fun_prop))
+  have hleft : |(∫ x : Space, p.eval x.snd ∂σ)-lhs| ≤ ε := by
+    unfold lhs
+    rw [← MeasureTheory.integral_sub hiP hiF, ← Real.norm_eq_abs]
+    have hbnd : ∀ᵐ x ∂σ, ‖p.eval x.snd-f x.snd‖ ≤ ε :=
+      hsp.mono (fun x hx => by rw [Real.norm_eq_abs]; exact (hp _ hx).le)
+    simpa only [probReal_univ,mul_one] using norm_integral_le_of_norm_le_const hbnd
+  let g (t : ℝ) := (1-t^2)*(p.eval t-f t)
+  have hg : Continuous g := (by fun_prop : Continuous (fun t : ℝ => 1-t^2)).mul (p.continuous.sub hf)
+  have hI := (intervalIntegral.norm_integral_le_integral_norm (f:=g) (μ:=volume) (by norm_num : (-1:ℝ) ≤ 1))
+  have hW : (∫ t in (-1:ℝ)..1, (1-t^2)) = 4/3 := by
+    rw [intervalIntegral.integral_sub (f:=fun _ : ℝ => (1:ℝ)) (g:=fun t : ℝ => t^2)
+      (continuous_const.intervalIntegrable (-1) 1) ((continuous_id.pow 2).intervalIntegrable (-1) 1),
+      intervalIntegral.integral_const,integral_pow]
+    norm_num
+  have hi := intervalIntegral.integral_mono_on (a:=(-1:ℝ)) (b:=1) (μ:=volume)
+    (by norm_num) (hg.norm.intervalIntegrable (-1) 1)
+    (((show Continuous (fun t : ℝ => 1-t^2) by fun_prop).const_mul ε).intervalIntegrable (-1) 1)
+    (fun t ht => by
+      have ht' : |t| ≤ 1 := abs_le.mpr ht
+      have hw : 0 ≤ 1-t^2 := by nlinarith [abs_nonneg t,sq_abs t]
+      change ‖(1-t^2)*(p.eval t-f t)‖ ≤ ε*(1-t^2)
+      rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg hw,mul_comm ε]
+      exact mul_le_mul_of_nonneg_left (hp _ ht).le hw)
+  rw [intervalIntegral.integral_const_mul,hW] at hi
+  have hright : |(3/4:ℝ)*(∫ t in (-1:ℝ)..1, (1-t^2)*p.eval t)-rhs| ≤ ε := by
+    have hk : (∫ t in (-1:ℝ)..1, g t) =
+        (∫ t in (-1:ℝ)..1, (1-t^2)*p.eval t) - ∫ t in (-1:ℝ)..1, (1-t^2)*f t := by
+      unfold g
+      simp_rw [mul_sub]
+      apply intervalIntegral.integral_sub
+      · exact ((by fun_prop : Continuous (fun t : ℝ => 1-t^2)).mul p.continuous).intervalIntegrable _ _
+      · exact ((by fun_prop : Continuous (fun t : ℝ => 1-t^2)).mul hf).intervalIntegrable _ _
+    unfold rhs
+    rw [← mul_sub,← hk,abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 3/4),← Real.norm_eq_abs]
+    linarith [hI.trans hi]
+  have hpoly := sphere_height_polynomial p
+  change (∫ x : Space, p.eval x.snd ∂σ) = _ at hpoly
+  rw [← hpoly] at hright
+  have hb := abs_sub_le lhs (∫ x : Space, p.eval x.snd ∂σ) rhs
+  rw [abs_sub_comm lhs (∫ x : Space, p.eval x.snd ∂σ)] at hb
+  dsimp [ε] at hleft hright
+  linarith [abs_pos.mpr (sub_ne_zero.mpr hne)]
+
+end VarianceDFive
+#print axioms VarianceDFive.sphere_five_height_integral
+
+open MeasureTheory Set Metric intervalIntegral
+namespace VarianceDFive
+
+noncomputable def chordSqFive (r s t : ℝ) : ℝ := r^2+s^2-2*r*s*t
+
+noncomputable def angularKernelFive (r s : ℝ) : ℝ :=
+    r+(2/5)*s^2/r-s^4/(35*r^3)
+
+noncomputable def chordPrimitiveFive (r s t : ℝ) : ℝ :=
+  let A := r^2+s^2
+  let B := 2*r*s
+  let U := chordSqFive r s t
+  (-((1-A^2/B^2)*(2/3)*U^(3/2:ℝ)
+      + (2*A/B^2)*(2/5)*U^(5/2:ℝ)
+      - (1/B^2)*(2/7)*U^(7/2:ℝ)))/B
+
+theorem chordSqFive_nonneg {r s t : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) (ht : t ≤ 1) :
+    0 ≤ chordSqFive r s t := by
+  unfold chordSqFive
+  nlinarith [sq_nonneg (r-s),mul_nonneg (mul_nonneg hr hs) (sub_nonneg.mpr ht)]
+
+theorem chordPrimitiveFive_deriv {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
+    {t : ℝ} (ht : t ≤ 1) :
+    HasDerivAt (chordPrimitiveFive r s)
+      ((1-t^2)*Real.sqrt (chordSqFive r s t)) t := by
+  let A := r^2+s^2
+  let B := 2*r*s
+  let U := chordSqFive r s t
+  have hB : B ≠ 0 := by unfold B; positivity
+  have hU : 0 ≤ U := chordSqFive_nonneg hr.le hs.le ht
+  have hD : HasDerivAt (chordSqFive r s) (-B) t := by
+    unfold chordSqFive B
+    convert (hasDerivAt_const t (r^2+s^2)).sub ((hasDerivAt_id t).const_mul (2*r*s)) using 1 <;> try rfl
+    norm_num
+  have hd (p : ℝ) (hp : 1 ≤ p) :
+      HasDerivAt (fun x => (chordSqFive r s x)^p) (p * U^(p-1) * (-B)) t :=
+    by simpa only [Function.comp_def] using
+      (Real.hasDerivAt_rpow_const (x:=U) (p:=p) (Or.inr hp)).comp t hD
+  have h₃ := (hd (3/2) (by norm_num)).const_mul ((1-A^2/B^2)*(2/3))
+  have h₅ := (hd (5/2) (by norm_num)).const_mul ((2*A/B^2)*(2/5))
+  have h₇ := (hd (7/2) (by norm_num)).const_mul ((1/B^2)*(2/7))
+  have H := (((h₃.add h₅).sub h₇).neg).div_const B
+  have h₁ : U^(3/2:ℝ) = U*Real.sqrt U := by
+    rw [show (3/2:ℝ)=1+1/2 by norm_num, Real.rpow_add_of_nonneg hU (by norm_num) (by norm_num),
+      Real.rpow_one, ← Real.sqrt_eq_rpow]
+  have h₂ : U^(5/2:ℝ) = U^2*Real.sqrt U := by
+    rw [show (5/2:ℝ)=2+1/2 by norm_num, Real.rpow_add_of_nonneg hU (by norm_num) (by norm_num),
+      Real.rpow_two, ← Real.sqrt_eq_rpow]
+  have heq : (1-t^2)*Real.sqrt U =
+      -(((1-A^2/B^2)*(2/3))*((3/2)*U^((3/2:ℝ)-1)*(-B)) +
+        ((2*A/B^2)*(2/5))*((5/2)*U^((5/2:ℝ)-1)*(-B)) -
+        ((1/B^2)*(2/7))*((7/2)*U^((7/2:ℝ)-1)*(-B)))/B := by
+    rw [show (3/2:ℝ)-1=1/2 by norm_num,show (5/2:ℝ)-1=3/2 by norm_num,
+      show (7/2:ℝ)-1=5/2 by norm_num,h₁,h₂,← Real.sqrt_eq_rpow]
+    have hUb : U = A-B*t := rfl
+    -- Keep the square root as a separate scalar while expanding the quadratic.
+    generalize Real.sqrt U = w
+    rw [hUb]
+    field_simp [hB]
+    ring
+  change HasDerivAt (chordPrimitiveFive r s) ((1-t^2)*Real.sqrt U) t
+  rw [heq]
+  convert H using 1 <;> try rfl
+
+theorem angular_scalar_five {r s : ℝ} (hs : 0 < s) (hrs : s ≤ r) :
+    (3/4:ℝ)*(∫ t in (-1:ℝ)..1, (1-t^2)*Real.sqrt (chordSqFive r s t)) =
+      angularKernelFive r s := by
+  have hr := hs.trans_le hrs
+  have hh : Continuous (fun t : ℝ => (1-t^2)*Real.sqrt (chordSqFive r s t)) := by
+    unfold chordSqFive
+    fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t ht =>
+      chordPrimitiveFive_deriv hr hs ((uIcc_of_le (by norm_num : (-1:ℝ) ≤ 1) ▸ ht).2))
+    (hh.intervalIntegrable (-1) 1)]
+  have e₁ : chordSqFive r s 1 = (r-s)^2 := by unfold chordSqFive; ring
+  have eNeg : chordSqFive r s (-1) = (r+s)^2 := by unfold chordSqFive; ring
+  have hp {x : ℝ} (hx : 0 ≤ x) (k : ℕ) :
+      (x^2)^((k:ℝ)/2) = x^k := by
+    rw [← Real.rpow_natCast_mul hx]
+    have h : (2:ℕ)*((k:ℝ)/2) = (k:ℝ) := by push_cast; ring
+    rw [h,Real.rpow_natCast]
+  unfold chordPrimitiveFive angularKernelFive
+  dsimp only
+  rw [e₁,eNeg]
+  have h₃ (x : ℝ) (hx : 0 ≤ x) : (x^2)^(3/2:ℝ) = x^3 := by
+    convert hp hx 3 using 1
+    norm_num
+  have h₅ (x : ℝ) (hx : 0 ≤ x) : (x^2)^(5/2:ℝ) = x^5 := by
+    convert hp hx 5 using 1
+    norm_num
+  have h₇ (x : ℝ) (hx : 0 ≤ x) : (x^2)^(7/2:ℝ) = x^7 := by
+    convert hp hx 7 using 1
+    norm_num
+  rw [h₃ _ (sub_nonneg.mpr hrs),h₅ _ (sub_nonneg.mpr hrs),h₇ _ (sub_nonneg.mpr hrs),
+    h₃ _ (add_nonneg hr.le hs.le),h₅ _ (add_nonneg hr.le hs.le),h₇ _ (add_nonneg hr.le hs.le)]
+  field_simp [hr.ne',hs.ne']
+  ring
+
+end VarianceDFive
+#print axioms VarianceDFive.angular_scalar_five
+
+open MeasureTheory Set Metric intervalIntegral
+open scoped RealInnerProductSpace
+namespace VarianceDFive
+
+noncomputable def symmetricAngularKernelFive (r s : ℝ) : ℝ :=
+  angularKernelFive (max r s) (min r s)
+
+theorem sphere_average_chord_five (x : Space) (hx : 0 < ‖x‖) {s : ℝ} (hs : 0 < s) :
+    (∫ y : Space, ‖x-s • y‖ ∂normalizedSphereFive) =
+      symmetricAngularKernelFive ‖x‖ s := by
+  let r := ‖x‖
+  let σ := normalizedSphereFive
+  let e := axis r
+  have he : ‖x‖ = ‖e‖ := by rw [show e=axis r from rfl,norm_axis,abs_of_pos hx]
+  let L : Space ≃ₗᵢ[ℝ] Space := (Submodule.span ℝ ({x-e} : Set Space)).orthogonal.reflection
+  have hL : L x = e := Submodule.reflection_sub he
+  have hEq : (∫ y : Space, ‖x-s • y‖ ∂σ) = ∫ y : Space, ‖e-s • y‖ ∂σ := by
+    have h (y : Space) : ‖x-s • y‖ = ‖e-s • L y‖ := by
+      rw [← hL, ← L.map_smul, ← L.map_sub, L.norm_map]
+    simp_rw [h]
+    have hc : Continuous (fun y : Space => ‖e-s • y‖) := by fun_prop
+    rw [← integral_map L.continuous.measurable.aemeasurable hc.aestronglyMeasurable,
+      show σ.map L = σ from normalized_sphere_five_invariant L]
+  have hRep : (∫ y : Space, ‖e-s • y‖ ∂σ) =
+      ∫ y : Space, Real.sqrt (chordSqFive r s y.snd) ∂σ := by
+    apply MeasureTheory.integral_congr_ae
+    filter_upwards [normalized_sphere_five_ae_unit] with y hy
+    have hsQ : ‖e-s • y‖^2 = chordSqFive r s y.snd := by
+      rw [norm_sub_sq_real, norm_smul, hy, Real.norm_eq_abs, abs_of_pos hs,
+        real_inner_smul_right]
+      change ‖axis r‖^2 - 2*(s*⟪axis r,y⟫) + (s*1)^2 = _
+      rw [norm_axis, abs_of_pos hx,axis_inner]
+      unfold chordSqFive
+      ring
+    rw [← hsQ,Real.sqrt_sq (norm_nonneg _)]
+  rw [show normalizedSphereFive=σ from rfl, hEq,hRep]
+  change (∫ y : Space, Real.sqrt (chordSqFive r s y.snd) ∂normalizedSphereFive) = _
+  rw [sphere_five_height_integral (fun t => Real.sqrt (chordSqFive r s t))
+    (by unfold chordSqFive; fun_prop)]
+  unfold symmetricAngularKernelFive
+  by_cases h : s ≤ r
+  · rw [max_eq_left h,min_eq_right h]
+    exact angular_scalar_five hs h
+  · have hh : r ≤ s := (lt_of_not_ge h).le
+    rw [max_eq_right hh,min_eq_left hh]
+    have hc (t : ℝ) : chordSqFive r s t = chordSqFive s r t := by unfold chordSqFive; ring
+    simp_rw [hc]
+    exact angular_scalar_five hx hh
+
+theorem radial_angular_five_polynomial_pointwise {a b r : ℝ}
+    (ha : 0 < a) (hr : r ∈ Icc a b) :
+    r^4*(∫ s in a..b, s^4*symmetricAngularKernelFive r s) =
+      a^9*r/315-2*a^7*r^3/35-a^5*r^5/5+b^6*r^4/6+b^4*r^6/10-b^2*r^8/70+r^10/630 := by
+  have hr0 : 0 < r := ha.trans_le hr.1
+  ha

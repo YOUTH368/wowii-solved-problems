@@ -1,0 +1,167 @@
+ Space, ‖x‖^2 ∂α) = _ from ratioShell_second_radius_moment hv hvt ht]
+  congr 1
+  ring
+
+end VarianceDFive
+#print axioms VarianceDFive.ratioEvariance_eq_second_sub_mean_sq
+
+open Set
+namespace VarianceDFive
+
+noncomputable def meanNumeratorFive (t : ℝ) : ℝ :=
+  800-1155*t^5-495*t^7+55*t^9+795*t^11
+
+noncomputable def shellVarianceNumeratorFive (t : ℝ) : ℝ :=
+  10*693^2*(1-t^7)*(1-t^5)^3 - (7:ℝ)*(meanNumeratorFive t)^2
+
+noncomputable def shellVarianceScalarFive (t : ℝ) : ℝ :=
+  shellVarianceNumeratorFive t * (1-t^5)^(-22/5:ℝ)/(7*693^2)
+
+noncomputable def shellDerivativePolynomialFive (t : ℝ) : ℝ :=
+  -262570
+    -1050280*t^1
+    + 2564870*t^2
+    + 15510880*t^3
+    + 37171750*t^4
+    + 92609440*t^5
+    + 108941910*t^6
+    + 101249610*t^7
+    + 84612990*t^8
+    + 54542950*t^9
+    -4655420*t^10
+    + 5159770*t^11
+    + 1236620*t^12
+    -389620*t^13
+    + 9709700*t^14
+    -4897200*t^15
+    -1224300*t^16
+
+noncomputable def shellMobiusPolynomialFive (z : ℝ) : ℝ :=
+  -262570
+    -5251400*z^1
+    -44697730*z^2
+    -205899540*z^3
+    -483538440*z^4
+    + 101593800*z^5
+    + 5327876400*z^6
+    + 22426669650*z^7
+    + 57105798750*z^8
+    + 103107554550*z^9
+    + 138220998300*z^10
+    + 139093831800*z^11
+    + 104131704600*z^12
+    + 56391523650*z^13
+    + 20907983250*z^14
+    + 4757895450*z^15
+    + 500831100*z^16
+
+theorem shell_mobius_polynomial_identity {z : ℝ} (hz : 0 < z) :
+    (1+z)^16*shellDerivativePolynomialFive (z/(1+z)) = shellMobiusPolynomialFive z := by
+  have hne : 1+z ≠ 0 := by positivity
+  unfold shellDerivativePolynomialFive shellMobiusPolynomialFive
+  field_simp [hne]
+  ring
+
+noncomputable def shellMobiusMonotoneFive (z : ℝ) : ℝ :=
+  -262570/z^4 + -5251400/z^3 + -44697730/z^2 + -205899540/z^1 - 483538440
+        + 101593800*z^1
+        + 5327876400*z^2
+        + 22426669650*z^3
+        + 57105798750*z^4
+        + 103107554550*z^5
+        + 138220998300*z^6
+        + 139093831800*z^7
+        + 104131704600*z^8
+        + 56391523650*z^9
+        + 20907983250*z^10
+        + 4757895450*z^11
+        + 500831100*z^12
+
+theorem shell_mobius_monotone_eq {z : ℝ} (hz : 0 < z) :
+    shellMobiusMonotoneFive z = shellMobiusPolynomialFive z/z^4 := by
+  unfold shellMobiusMonotoneFive shellMobiusPolynomialFive
+  field_simp [hz.ne']
+  ring
+
+theorem shell_mobius_strictMono : StrictMonoOn shellMobiusMonotoneFive (Ioi 0) := by
+  intro x hx y hy hxy
+  change (0:ℝ) < x at hx
+  change (0:ℝ) < y at hy
+  have hPow (k : ℕ) : x^k ≤ y^k := pow_le_pow_left₀ hx.le hxy.le k
+  have hInv (k : ℕ) : (1:ℝ)/y^k ≤ 1/x^k :=
+    one_div_le_one_div_of_le (pow_pos hx _) (hPow _)
+  unfold shellMobiusMonotoneFive
+  have hA : (-262570:ℝ)/x^4 ≤ (-262570)/y^4 := by
+    simpa only [mul_one_div] using mul_le_mul_of_nonpos_left (hInv 4) (by norm_num : (-262570:ℝ) ≤ 0)
+  have hB : (-5251400:ℝ)/x^3 ≤ (-5251400)/y^3 := by
+    simpa only [mul_one_div] using mul_le_mul_of_nonpos_left (hInv 3) (by norm_num : (-5251400:ℝ) ≤ 0)
+  have hC : (-44697730:ℝ)/x^2 ≤ (-44697730)/y^2 := by
+    simpa only [mul_one_div] using mul_le_mul_of_nonpos_left (hInv 2) (by norm_num : (-44697730:ℝ) ≤ 0)
+  have hD : (-205899540:ℝ)/x^1 ≤ (-205899540)/y^1 := by
+    simpa only [mul_one_div] using mul_le_mul_of_nonpos_left (hInv 1) (by norm_num : (-205899540:ℝ) ≤ 0)
+  linarith [hPow 2,hPow 3,hPow 4,hPow 5,hPow 6,hPow 7,hPow 8,hPow 9,
+    hPow 10,hPow 11,hPow 12]
+
+theorem shell_derivative_polynomial_at_most_one_root
+    {t u : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) (hu : u ∈ Ioo (0:ℝ) 1)
+    (hT : shellDerivativePolynomialFive t = 0) (hU : shellDerivativePolynomialFive u = 0) :
+    t=u := by
+  let z (t : ℝ) := t/(1-t)
+  have hz (s : ℝ) (hs : s ∈ Ioo (0:ℝ) 1) : 0 < z s := div_pos hs.1 (sub_pos.mpr hs.2)
+  have hback (s : ℝ) (hs : s ∈ Ioo (0:ℝ) 1) : z s/(1+z s) = s := by
+    have hd : 1-s ≠ 0 := (sub_pos.mpr hs.2).ne'
+    have hp : 1+z s ≠ 0 := by linarith [hz s hs]
+    unfold z at hp ⊢
+    field_simp [hd,hp]
+    ring
+  have hzero (s : ℝ) (hs : s ∈ Ioo (0:ℝ) 1) (hh : shellDerivativePolynomialFive s=0) :
+      shellMobiusMonotoneFive (z s) = 0 := by
+    have hi := shell_mobius_polynomial_identity (hz s hs)
+    rw [hback s hs,hh,mul_zero] at hi
+    rw [shell_mobius_monotone_eq (hz s hs),← hi,zero_div]
+  have hzt : z t ∈ Ioi (0:ℝ) := hz t ht
+  have hzu : z u ∈ Ioi (0:ℝ) := hz u hu
+  have he := shell_mobius_strictMono.injOn hzt hzu ((hzero t ht hT).trans (hzero u hu hU).symm)
+  rw [← hback t ht,← hback u hu,he]
+
+theorem shell_derivative_polynomial_sign_certificate :
+    shellDerivativePolynomialFive (229319777/1000000000) < 0 ∧
+      0 < shellDerivativePolynomialFive (229319778/1000000000) := by
+  norm_num [shellDerivativePolynomialFive]
+
+end VarianceDFive
+#print axioms VarianceDFive.shell_derivative_polynomial_at_most_one_root
+#print axioms VarianceDFive.shell_derivative_polynomial_sign_certificate
+
+open Set
+namespace VarianceDFive
+
+theorem shell_derivative_polynomial_unique_root_bracket :
+    ∃ t : ℝ, t ∈ Ioo (229319777/1000000000:ℝ) (229319778/1000000000) ∧
+      shellDerivativePolynomialFive t = 0 ∧
+      ∀ u : ℝ, u ∈ Ioo (0:ℝ) 1 → shellDerivativePolynomialFive u = 0 → u = t := by
+  let L : ℝ := 229319777/1000000000
+  let U : ℝ := 229319778/1000000000
+  have hLU : L ≤ U := by norm_num [L,U]
+  have hsgn₁ : shellDerivativePolynomialFive L < 0 := shell_derivative_polynomial_sign_certificate.1
+  have hsgn₂ : 0 < shellDerivativePolynomialFive U := shell_derivative_polynomial_sign_certificate.2
+  have hc : Continuous shellDerivativePolynomialFive := by unfold shellDerivativePolynomialFive; fun_prop
+  obtain ⟨t,ht,hzero⟩ := intermediate_value_Icc hLU hc.continuousOn
+    (show (0:ℝ) ∈ Icc (shellDerivativePolynomialFive L) (shellDerivativePolynomialFive U)
+      from ⟨hsgn₁.le,hsgn₂.le⟩)
+  have hL : L < t := by
+    apply lt_of_le_of_ne ht.1
+    intro e
+    rw [e,hzero] at hsgn₁
+    exact (lt_irrefl _ hsgn₁)
+  have hU : t < U := by
+    apply lt_of_le_of_ne ht.2
+    intro e
+    rw [← e,hzero] at hsgn₂
+    exact (lt_irrefl _ hsgn₂)
+  have ht01 : t ∈ Ioo (0:ℝ) 1 :=
+    ⟨(show 0<L by norm_num [L]).trans hL,hU.trans (by norm_num [U])⟩
+  exact ⟨t,⟨hL,hU⟩,hzero,fun u hu h => shell_derivative_polynomial_at_most_one_root hu ht01 h hzero⟩
+
+end VarianceDFive
+#print axioms VarianceDFive.shell_derivative_polynomial_unique_root_bracket
