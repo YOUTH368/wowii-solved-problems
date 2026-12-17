@@ -1,0 +1,131 @@
+
+namespace REGS.ExtensionRatio
+
+def cover {V : Type} (P : ArcRel V) (x y : V) : Prop :=
+  P x y ∧ ∀ z, P x z → ¬ P z y
+
+def Comparable {V : Type} (P : ArcRel V) (x y : V) : Prop := P x y ∨ P y x
+
+def CompatibleCovers {V : Type} (P Q : ArcRel V) : Prop :=
+  (∀ ⦃x y⦄, cover P x y → Comparable Q x y) ∧
+  (∀ ⦃x y⦄, cover Q x y → Comparable P x y) ∧
+  (∀ ⦃x y⦄, cover P x y → ¬ cover Q y x)
+
+def extendOne {V : Type} (A : ArcRel V) (x y : V) (a b : V) : Prop :=
+  A a b ∨ (a = x ∧ b = y)
+
+theorem added_path_decomp {V : Type} {A : ArcRel V} {x y a b : V}
+    (h : Relation.TransGen (extendOne A x y) a b) :
+    Relation.TransGen A a b ∨ (Relation.ReflTransGen A a x ∧ Relation.ReflTransGen A y b) := by
+  induction h with
+  | single h =>
+    rcases h with hh|⟨rfl,rfl⟩
+    · exact .inl (.single hh)
+    · exact .inr ⟨.refl,.refl⟩
+  | tail _ h ih =>
+    rcases h with ht|⟨rfl,rfl⟩ <;> rcases ih with ih|⟨ha,hb⟩
+    · exact .inl (.tail ih ht)
+    · exact .inr ⟨ha,.tail hb ht⟩
+    · exact .inr ⟨ih.to_reflTransGen,.refl⟩
+    · exact .inr ⟨ha,.refl⟩
+
+theorem maximal_backward {V : Type} {D A : ArcRel V} (hD : Oriented D)
+    (hA : MaxAcyclic D A) {x y : V} (hxy : D x y) (hn : ¬ A x y) :
+    Relation.TransGen A y x := by
+  by_contra h
+  have hne : x ≠ y := by
+    intro e
+    exact hD hxy (by simpa only [e] using hxy)
+  let C := extendOne A x y
+  have hC : Acyclic C := by
+    intro a ha
+    rcases added_path_decomp ha with hA'|⟨hp,hq⟩
+    · exact hA.1 a hA'
+    · have hA' := hq.trans hp
+      rcases Relation.reflTransGen_iff_eq_or_transGen.mp hA' with he|ht
+      · exact hne he
+      · exact h ht
+  have hAD : ∀ ⦃a b⦄, A a b → C a b := fun {_ _} h => .inl h
+  have hCD : ∀ ⦃a b⦄, C a b → D a b := by
+    intro a b hab
+    rcases hab with ha|⟨rfl,rfl⟩
+    · exact hA.2.1 ha
+    · exact hxy
+  exact hn (hA.2.2 C hC hAD hCD (.inr ⟨rfl,rfl⟩))
+
+theorem maximal_comparable {V : Type} {D A : ArcRel V} (hD : Oriented D)
+    (hA : MaxAcyclic D A) {x y : V} (hxy : D x y) :
+    Comparable (Relation.TransGen A) x y := by
+  by_cases h : A x y
+  · exact .inl (.single h)
+  · exact .inr (maximal_backward hD hA hxy h)
+
+theorem cover_reaches_arc {V : Type} {A : ArcRel V} {x y : V}
+    (h : cover (Relation.TransGen A) x y) : A x y := by
+  obtain ⟨hxy,hNo⟩ := h
+  cases hxy with
+  | single h => exact h
+  | tail hp he => exact (hNo _ hp (.single he)).elim
+
+theorem compatible_of_maximal_realization {V : Type} {D A B : ArcRel V}
+    (hD : Oriented D) (hA : MaxAcyclic D A) (hB : MaxAcyclic D B) :
+    CompatibleCovers (Relation.TransGen A) (Relation.TransGen B) := by
+  refine ⟨?_,?_,?_⟩
+  · intro x y h
+    exact maximal_comparable hD hB (hA.2.1 (cover_reaches_arc h))
+  · intro x y h
+    exact maximal_comparable hD hA (hB.2.1 (cover_reaches_arc h))
+  · intro x y hp hq
+    exact hD (hA.2.1 (cover_reaches_arc hp)) (hB.2.1 (cover_reaches_arc hq))
+
+theorem realize_one_of_cover {V : Type} {P D : ArcRel V}
+    (hi : ∀ x, ¬ P x x) (ht : ∀ ⦃x y z⦄, P x y → P y z → P x z)
+    (hgen : ∀ ⦃x y⦄, P x y → Relation.TransGen (cover P) x y)
+    (hD : ∀ ⦃x y⦄, D x y → Comparable P x y)
+    (hs : ∀ ⦃x y⦄, cover P x y → D x y) :
+    let A : ArcRel V := fun x y => D x y ∧ P x y
+    MaxAcyclic D A ∧ Relation.TransGen A = P := by
+  dsimp only
+  let A : ArcRel V := fun x y => D x y ∧ P x y
+  have hPA {x y : V} (hp : P x y) : Relation.TransGen A x y :=
+    Relation.TransGen.mono (fun _ _ h => ⟨hs h,h.1⟩) x y (hgen hp)
+  have hAP {x y : V} (hp : Relation.TransGen A x y) : P x y := by
+    induction hp with
+    | single h => exact h.2
+    | tail _ h ih => exact ht ih h.2
+  change MaxAcyclic D A ∧ Relation.TransGen A = P
+  refine ⟨maxAcyclic_of_backward_paths (fun x hx => hi x (hAP hx)) (fun {_ _} h => h.1) ?_,
+    funext (fun x => funext (fun y => propext ⟨hAP,hPA⟩))⟩
+  intro x y h hn
+  exact hPA ((hD h).resolve_left (fun hp => hn ⟨h,hp⟩))
+
+theorem cover_compatibility_realization {V : Type} {P Q : ArcRel V}
+    (hPi : ∀ x, ¬ P x x) (hPt : ∀ ⦃x y z⦄, P x y → P y z → P x z) (hQi : ∀ x, ¬ Q x x) (hQt : ∀ ⦃x y z⦄, Q x y → Q y z → Q x z)
+    (hPg : ∀ ⦃x y⦄, P x y → Relation.TransGen (cover P) x y)
+    (hQg : ∀ ⦃x y⦄, Q x y → Relation.TransGen (cover Q) x y) :
+    CompatibleCovers P Q ↔
+      ∃ D A B : ArcRel V, Oriented D ∧ MaxAcyclic D A ∧ MaxAcyclic D B ∧
+        Relation.TransGen A = P ∧ Relation.TransGen B = Q := by
+  constructor
+  · intro h
+    let D : ArcRel V := fun x y => cover P x y ∨ cover Q x y
+    have hD : Oriented D := by
+      intro x y hp hq
+      rcases hp with hp|hp <;> rcases hq with hq|hq
+      · exact hPi x (hPt hp.1 hq.1)
+      · exact h.2.2 hp hq
+      · exact h.2.2 hq hp
+      · exact hQi x (hQt hp.1 hq.1)
+    have hRP := realize_one_of_cover hPi hPt hPg (D := D)
+      (fun {_ _} hd => hd.elim (fun hp => .inl hp.1) (fun hq => h.2.1 hq))
+      (fun {_ _} hp => .inl hp)
+    have hRQ := realize_one_of_cover hQi hQt hQg (D := D)
+      (fun {_ _} hd => hd.elim (fun hp => h.1 hp) (fun hq => .inl hq.1))
+      (fun {_ _} hq => .inr hq)
+    exact ⟨D,_,_,hD,hRP.1,hRQ.1,hRP.2,hRQ.2⟩
+  · rintro ⟨D,A,B,hD,hA,hB,hAP,hBQ⟩
+    rw [← hAP, ← hBQ]
+    exact compatible_of_maximal_realization hD hA hB
+
+end REGS.ExtensionRatio
+#print axioms REGS.ExtensionRatio.cover_compatibility_realization

@@ -1,0 +1,309 @@
+
+namespace REGS.ExtensionRatio
+
+def pairLeft {n : ℕ} (i : Fin (n/2)) : Fin n := ⟨2*i.val, by have := i.isLt; omega⟩
+def pairRight {n : ℕ} (i : Fin (n/2)) : Fin n := ⟨2*i.val+1, by have := i.isLt; omega⟩
+
+def swapSlotsFun {n : ℕ} (bits : Fin (n/2) → Bool) (x : Fin n) : Fin n :=
+  if h : x.val/2 < n/2 then
+    if bits ⟨x.val/2,h⟩ then
+      if he : x.val%2=0 then ⟨x.val+1,by omega⟩ else ⟨x.val-1,by omega⟩
+    else x
+  else x
+
+theorem pairLR_ne {n : ℕ} (i : Fin (n/2)) : pairLeft i ≠ pairRight i := by
+  intro h
+  have q := congrArg Fin.val h
+  change 2*i.val = 2*i.val+1 at q
+  omega
+
+theorem swapSlots_at_left {n : ℕ} (bits : Fin (n/2) → Bool) (i : Fin (n/2)) :
+    swapSlotsFun bits (pairLeft i) = if bits i then pairRight i else pairLeft i := by
+  have hd : (pairLeft i).val/2 = i.val := by change 2*i.val/2 = i.val; omega
+  have hh : (pairLeft i).val/2 < n/2 := hd.symm ▸ i.isLt
+  have hi : (⟨(pairLeft i).val/2,hh⟩ : Fin (n/2)) = i := Fin.ext hd
+  have hm : (pairLeft i).val%2=0 := by change (2*i.val)%2=0; omega
+  unfold swapSlotsFun
+  rw [dif_pos hh,hi,dif_pos hm]
+  rfl
+
+theorem swapSlots_at_right {n : ℕ} (bits : Fin (n/2) → Bool) (i : Fin (n/2)) :
+    swapSlotsFun bits (pairRight i) = if bits i then pairLeft i else pairRight i := by
+  have hd : (pairRight i).val/2 = i.val := by change (2*i.val+1)/2 = i.val; omega
+  have hh : (pairRight i).val/2 < n/2 := hd.symm ▸ i.isLt
+  have hi : (⟨(pairRight i).val/2,hh⟩ : Fin (n/2)) = i := Fin.ext hd
+  have hm : (pairRight i).val%2 ≠ 0 := by change (2*i.val+1)%2 ≠ 0; omega
+  have hs : (⟨(pairRight i).val-1,by have := (pairRight i).isLt; omega⟩ : Fin n) =
+      pairLeft i := Fin.ext (by change (2*i.val+1)-1=2*i.val; omega)
+  unfold swapSlotsFun
+  rw [dif_pos hh,hi,dif_neg hm,hs]
+
+theorem belongs_pair {n : ℕ} {x : Fin n} (h : x.val/2<n/2) :
+    x = pairLeft (⟨x.val/2,h⟩ : Fin (n/2)) ∨ x = pairRight (⟨x.val/2,h⟩ : Fin (n/2)) := by
+  by_cases h0 : x.val%2=0
+  · exact .inl (Fin.ext (by change x.val=2*(x.val/2); omega))
+  · exact .inr (Fin.ext (by change x.val=2*(x.val/2)+1; omega))
+
+theorem swapSlots_involutive {n : ℕ} (bits : Fin (n/2) → Bool) :
+    Function.Involutive (swapSlotsFun bits) := by
+  intro x
+  by_cases h : x.val/2<n/2
+  · obtain hx|hx := belongs_pair h <;> rw [hx] <;>
+      cases hb : bits (⟨x.val/2,h⟩ : Fin (n/2)) <;>
+      simp [swapSlots_at_left,swapSlots_at_right,hb]
+  · have hh : swapSlotsFun bits x = x := by unfold swapSlotsFun; rw [dif_neg h]
+    rw [hh,hh]
+
+def swapSlots {n : ℕ} (bits : Fin (n/2) → Bool) : Equiv.Perm (Fin n) :=
+  (swapSlots_involutive bits).toPerm _
+
+theorem swapSlots_div {n : ℕ} (bits : Fin (n/2) → Bool) (x : Fin n) :
+    (swapSlots bits x).val/2 = x.val/2 := by
+  change (swapSlotsFun bits x).val/2 = x.val/2
+  by_cases h : x.val/2<n/2
+  · obtain hx|hx := belongs_pair h <;> rw [hx] <;>
+      cases hb : bits (⟨x.val/2,h⟩ : Fin (n/2)) <;>
+      simp only [swapSlots_at_left,swapSlots_at_right,hb,Bool.coe_false,
+        if_true, if_false] <;> simp only [pairLeft,pairRight] <;> omega
+  · unfold swapSlotsFun
+    rw [dif_neg h]
+
+theorem swapSlots_order {n : ℕ} (bits : Fin (n/2) → Bool) {x y : Fin n}
+    (hxy : x < y) (hbits : ∀ i, x = pairLeft i → y = pairRight i → bits i = false) :
+    swapSlots bits x < swapSlots bits y := by
+  have hx := swapSlots_div bits x
+  have hy := swapSlots_div bits y
+  have hxy' : x.val<y.val := hxy
+  by_cases hs : x.val/2 < y.val/2
+  · change (swapSlots bits x).val < (swapSlots bits y).val
+    omega
+  · have heq : x.val/2 = y.val/2 := by omega
+    have hI : x.val/2 < n/2 := by have := y.isLt; omega
+    let i : Fin (n/2) := ⟨x.val/2,hI⟩
+    have xl : x = pairLeft i := Fin.ext (by change x.val=2*(x.val/2); omega)
+    have yr : y = pairRight i := Fin.ext (by change y.val=2*(x.val/2)+1; omega)
+    have hf := hbits i xl yr
+    change swapSlotsFun bits x < swapSlotsFun bits y
+    simpa [xl,yr,swapSlots_at_left,swapSlots_at_right,hf] using hxy
+
+noncomputable def pairsMask {n : ℕ} (K : Fin (n/2) → Prop)
+    (bits : Fin (n/2) → Bool) : Fin (n/2) → Bool := by
+  classical exact fun i => if K i then bits i else false
+
+def leftVertex {n : ℕ} (p : Equiv.Perm (Fin n)) (i : Fin (n/2)) : Fin n :=
+  p.symm (pairLeft i)
+def rightVertex {n : ℕ} (p : Equiv.Perm (Fin n)) (i : Fin (n/2)) : Fin n :=
+  p.symm (pairRight i)
+
+def flipVertices {n : ℕ} (p : Equiv.Perm (Fin n)) (bits : Fin (n/2) → Bool) :
+    Equiv.Perm (Fin n) := p.trans ((swapSlots bits).trans p.symm)
+
+theorem flip_left {n : ℕ} (p : Equiv.Perm (Fin n)) (bits : Fin (n/2) → Bool)
+    (i : Fin (n/2)) :
+    flipVertices p bits (leftVertex p i) =
+      if bits i then rightVertex p i else leftVertex p i := by
+  simp only [flipVertices,leftVertex,rightVertex,Equiv.trans_apply,Equiv.apply_symm_apply]
+  change p.symm (swapSlotsFun bits (pairLeft i)) = _
+  rw [swapSlots_at_left]
+  split <;> rfl
+
+theorem flip_right {n : ℕ} (p : Equiv.Perm (Fin n)) (bits : Fin (n/2) → Bool)
+    (i : Fin (n/2)) :
+    flipVertices p bits (rightVertex p i) =
+      if bits i then leftVertex p i else rightVertex p i := by
+  simp only [flipVertices,leftVertex,rightVertex,Equiv.trans_apply,Equiv.apply_symm_apply]
+  change p.symm (swapSlotsFun bits (pairRight i)) = _
+  rw [swapSlots_at_right]
+  split <;> rfl
+
+theorem freeSwap_isTopOrder {n : ℕ} {B : ArcRel (Fin n)} (p : Equiv.Perm (Fin n))
+    (hp : TopOrder B p) (bits : Fin (n/2) → Bool) :
+    TopOrder B (p.trans (swapSlots
+      (pairsMask (fun i => ¬ B (leftVertex p i) (rightVertex p i)) bits))) := by
+  classical
+  intro x y h
+  apply swapSlots_order _ (hp h)
+  intro i hx hy
+  have h1 : x = leftVertex p i := by unfold leftVertex; rw [← hx]; exact (p.symm_apply_apply x).symm
+  have h2 : y = rightVertex p i := by unfold rightVertex; rw [← hy]; exact (p.symm_apply_apply y).symm
+  simp [pairsMask,← h1,← h2,h]
+
+end REGS.ExtensionRatio
+
+namespace REGS.ExtensionRatio
+
+theorem flip_decoding {n : ℕ} {a b c d : Fin n} (hne : a ≠ b)
+    (sign : a < b ↔ c < d) (X Y : Bool)
+    (hl : (if X then b else a) = (if Y then d else c))
+    (hr : (if X then a else b) = (if Y then c else d)) : X = Y := by
+  have contra : ¬ (a < b ↔ b < a) := by
+    intro h
+    rcases lt_or_gt_of_ne hne with hlt|hgt
+    · exact hlt.not_gt (h.mp hlt)
+    · exact hgt.not_gt (h.mpr hgt)
+  cases X <;> cases Y
+  · rfl
+  · simp at hl hr
+    exact (contra (by simpa only [← hl, ← hr] using sign)).elim
+  · simp at hl hr
+    exact (contra (by simpa only [← hl, ← hr] using sign)).elim
+  · rfl
+
+theorem comparable_sign {n : ℕ} {A : ArcRel (Fin n)} {x y : Fin n}
+    (h : Comparable (Relation.TransGen A) x y) {p q : Equiv.Perm (Fin n)}
+    (hp : TopOrder A p) (hq : TopOrder A q) : p x < p y ↔ q x < q y := by
+  rcases h with h | h
+  · exact iff_of_true (topOrder_mono_on_path hp h) (topOrder_mono_on_path hq h)
+  · exact iff_of_false (topOrder_mono_on_path hp h).not_gt (topOrder_mono_on_path hq h).not_gt
+
+theorem pair_upper_with_topOrder {n : ℕ} {D A B : ArcRel (Fin n)}
+    (hD : Oriented D) (hA : MaxAcyclic D A) (hB : ∀ ⦃x y⦄, B x y → D x y)
+    (pB : Equiv.Perm (Fin n)) (hpB : TopOrder B pB) :
+    2^(n/2) * extCount n A ≤ Nat.factorial n * extCount n B := by
+  classical
+  let K (i : Fin (n/2)) := B (leftVertex pB i) (rightVertex pB i)
+  let aOut (p : Equiv.Perm (Fin n)) (bits : Fin (n/2) → Bool) :=
+    (flipVertices pB (pairsMask K bits)).trans p
+  let bOut (bits : Fin (n/2) → Bool) :=
+    pB.trans (swapSlots (pairsMask (fun i => ¬ K i) bits))
+  let f (z : {p : Equiv.Perm (Fin n) // TopOrder A p} × (Fin (n/2) → Bool)) :
+      Equiv.Perm (Fin n) × {p : Equiv.Perm (Fin n) // TopOrder B p} :=
+    (aOut z.1.val z.2,⟨bOut z.2,freeSwap_isTopOrder pB hpB z.2⟩)
+  have haL (p : Equiv.Perm (Fin n)) (bits : Fin (n/2) → Bool) (i : Fin (n/2))
+      (hi : K i) :
+      aOut p bits (leftVertex pB i) =
+        if bits i then p (rightVertex pB i) else p (leftVertex pB i) := by
+    change p (flipVertices pB (pairsMask K bits) (leftVertex pB i)) = _
+    rw [flip_left]
+    simp only [pairsMask,if_pos hi]
+    split <;> rfl
+  have haR (p : Equiv.Perm (Fin n)) (bits : Fin (n/2) → Bool) (i : Fin (n/2))
+      (hi : K i) :
+      aOut p bits (rightVertex pB i) =
+        if bits i then p (leftVertex pB i) else p (rightVertex pB i) := by
+    change p (flipVertices pB (pairsMask K bits) (rightVertex pB i)) = _
+    rw [flip_right]
+    simp only [pairsMask,if_pos hi]
+    split <;> rfl
+  have hbL (bits : Fin (n/2) → Bool) (i : Fin (n/2)) (hi : ¬ K i) :
+      bOut bits (leftVertex pB i) = if bits i then pairRight i else pairLeft i := by
+    change swapSlotsFun (pairsMask (fun j => ¬ K j) bits) (pB (leftVertex pB i)) = _
+    simp [leftVertex,swapSlots_at_left,pairsMask,hi]
+  have hf : Function.Injective f := by
+    intro x y h
+    have hAeq : aOut x.1.val x.2 = aOut y.1.val y.2 := congrArg Prod.fst h
+    have hBeq : bOut x.2 = bOut y.2 := congrArg (fun z => z.2.val) h
+    have hbits : x.2 = y.2 := by
+      funext i
+      by_cases hi : K i
+      · have hh := comparable_sign (maximal_comparable hD hA (hB hi))
+            x.1.property y.1.property
+        have hl := Equiv.congr_fun hAeq (leftVertex pB i)
+        have hr := Equiv.congr_fun hAeq (rightVertex pB i)
+        rw [haL _ _ _ hi,haL _ _ _ hi] at hl
+        rw [haR _ _ _ hi,haR _ _ _ hi] at hr
+        have hn : x.1.val (leftVertex pB i) ≠ x.1.val (rightVertex pB i) := fun he =>
+          pairLR_ne i (pB.symm.injective (x.1.val.injective he))
+        exact flip_decoding hn hh _ _ hl hr
+      · have he := Equiv.congr_fun hBeq (leftVertex pB i)
+        rw [hbL _ _ hi,hbL _ _ hi] at he
+        cases hx : x.2 i <;> cases hy : y.2 i
+        · rfl
+        · simp [hx,hy] at he
+          exact (pairLR_ne i he).elim
+        · simp [hx,hy] at he
+          exact (pairLR_ne i he.symm).elim
+        · rfl
+    apply Prod.ext ?_ hbits
+    apply Subtype.ext
+    apply Equiv.ext
+    intro a
+    rw [hbits] at hAeq
+    obtain ⟨v,rfl⟩ := (flipVertices pB (pairsMask K y.2)).surjective a
+    exact Equiv.congr_fun hAeq v
+  have hfin := Fintype.card_le_of_injective f hf
+  simpa only [Fintype.card_prod,Fintype.card_perm,Fintype.card_fin,Fintype.card_fun,
+    Fintype.card_bool,Nat.mul_comm,extCount] using hfin
+
+end REGS.ExtensionRatio
+#print axioms REGS.ExtensionRatio.pair_upper_with_topOrder
+
+namespace REGS.ExtensionRatio
+
+def TopoVertices (n : ℕ) := Fin n
+
+theorem finite_acyclic_has_topOrder {n : ℕ} {B : ArcRel (Fin n)} (hB : Acyclic B) :
+    ∃ p : Equiv.Perm (Fin n), TopOrder B p := by
+  classical
+  let _ : PartialOrder (TopoVertices n) := {
+    le := fun x y => Relation.ReflTransGen B x y
+    le_refl := fun _ => .refl
+    le_trans := fun _ _ _ x y => x.trans y
+    le_antisymm := by
+      intro x y hx hy
+      rcases Relation.reflTransGen_iff_eq_or_transGen.mp hx with he|hxy
+      · exact he.symm
+      rcases Relation.reflTransGen_iff_eq_or_transGen.mp hy with he|hyx
+      · exact he
+      · exact (hB x (hxy.trans hyx)).elim }
+  let e : Fin n ≃ LinearExtension (TopoVertices n) := Equiv.refl (Fin n)
+  let _ : Fintype (LinearExtension (TopoVertices n)) := Fintype.ofEquiv _ e
+  have hc : Fintype.card (LinearExtension (TopoVertices n)) = n :=
+    (Fintype.card_congr e).symm.trans (Fintype.card_fin _)
+  let I := (Fintype.orderIsoFinOfCardEq (LinearExtension (TopoVertices n)) hc).symm
+  refine ⟨I.toEquiv,?_⟩
+  intro x y h
+  have hxy : Relation.ReflTransGen B x y := .single h
+  let j := toLinearExtension (α := TopoVertices n)
+  have hle := j.monotone (a := x) (b := y) hxy
+  have hne : j x ≠ j y := by
+    intro he
+    have hh : x = y := he
+    have h' : B x x := by simpa only [← hh] using h
+    exact hB x (.single h')
+  exact I.strictMono (lt_of_le_of_ne hle hne)
+
+theorem pair_upper {n : ℕ} {D A B : ArcRel (Fin n)}
+    (hD : Oriented D) (hA : MaxAcyclic D A) (hB : MaxAcyclic D B) :
+    2^(n/2) * extCount n A ≤ Nat.factorial n * extCount n B := by
+  obtain ⟨p,hp⟩ := finite_acyclic_has_topOrder hB.1
+  exact pair_upper_with_topOrder hD hA hB.2.1 p hp
+
+end REGS.ExtensionRatio
+#print axioms REGS.ExtensionRatio.pair_upper
+
+namespace REGS.ExtensionRatio
+
+def strictRel {V : Type} (P : PartialOrder V) : ArcRel V :=
+  letI : PartialOrder V := P
+  fun x y => x < y
+
+theorem strictRel_irrefl {V : Type} (P : PartialOrder V) :
+    ∀ x, ¬ strictRel P x x := by
+  let _ : PartialOrder V := P
+  exact lt_irrefl
+
+theorem strictRel_trans {V : Type} (P : PartialOrder V) :
+    ∀ ⦃x y z⦄, strictRel P x y → strictRel P y z → strictRel P x z := by
+  let _ : PartialOrder V := P
+  exact fun {_ _ _} h₁ h₂ => lt_trans h₁ h₂
+
+theorem strictRel_cover_generated {V : Type} [Finite V] (P : PartialOrder V) :
+    ∀ ⦃x y⦄, strictRel P x y → Relation.TransGen (cover (strictRel P)) x y := by
+  let _ : PartialOrder V := P
+  let _ : LocallyFiniteOrder V := LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)
+  intro x y h
+  exact (lt_iff_transGen_covBy).mp h
+
+theorem finite_cover_compatibility_realization {V : Type} [Finite V] (P Q : PartialOrder V) :
+    CompatibleCovers (strictRel P) (strictRel Q) ↔
+      ∃ D A B : ArcRel V, Oriented D ∧ MaxAcyclic D A ∧ MaxAcyclic D B ∧
+        Relation.TransGen A = strictRel P ∧ Relation.TransGen B = strictRel Q :=
+  cover_compatibility_realization (strictRel_irrefl P)
+    (fun {_ _ _} h₁ h₂ => strictRel_trans P h₁ h₂) (strictRel_irrefl Q)
+    (fun {_ _ _} h₁ h₂ => strictRel_trans Q h₁ h₂)
+    (fun {_ _} h => strictRel_cover_generated P h)
+    (fun {_ _} h => strictRel_cover_generated Q h)
+
+end REGS.ExtensionRatio
+#print axioms REGS.ExtensionRatio.finite_cover_compatibility_realization
