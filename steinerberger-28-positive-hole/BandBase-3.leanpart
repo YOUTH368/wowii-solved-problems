@@ -1,0 +1,793 @@
+tegrable (fun z : ℂ => ‖z‖) γ →
+        Integrable (planarProjection t) γ := fun γ hγ =>
+      hγ.mono' hmeas.aestronglyMeasurable (Filter.Eventually.of_forall (by
+        intro z
+        rw [Real.norm_eq_abs]
+        exact planarProjection_le t z))
+    exact projected_negative_type α β (planarProjection t) hmeas (hp α ha) (hp β hb)
+  rw [← e₁, ← e₂, ← e₃] at hle
+  linarith
+
+end Plane
+
+section Euclidean
+
+open ProbabilityTheory
+open scoped RealInnerProductSpace
+
+noncomputable def gaussianAbsMean : ℝ :=
+  ∫ a : ℝ, |a| ∂(gaussianReal 0 1)
+
+theorem gaussianAbsMean_pos : 0 < gaussianAbsMean := by
+  have hi : Integrable (fun x : ℝ => |x|) (gaussianReal 0 1) := by
+    simpa [Real.norm_eq_abs] using (IsGaussian.integrable_id
+      (μ := gaussianReal 0 1)).norm
+  have hn : 0 ≤ gaussianAbsMean := integral_nonneg (fun x => abs_nonneg x)
+  by_contra! h
+  have hz : gaussianAbsMean = 0 := h.antisymm hn
+  have he : (fun x : ℝ => |x|) =ᵐ[gaussianReal 0 1] 0 :=
+    (integral_eq_zero_iff_of_nonneg (fun x => abs_nonneg x) hi).1 hz
+  have hm : gaussianReal 0 1 ({0} : Set ℝ) = 0 :=
+    gaussianReal_absolutelyContinuous 0 (by norm_num : (1 : NNReal) ≠ 0) (by simp)
+  have hne : ∀ᵐ x : ℝ ∂(gaussianReal 0 1), x ≠ 0 := by
+    rwa [ae_iff, show {x : ℝ | ¬ x ≠ 0} = {0} by ext; simp]
+  have : ∀ᵐ x : ℝ ∂(gaussianReal 0 1), False := by
+    filter_upwards [he, hne] with x hx hnx
+    exact hnx (abs_eq_zero.mp hx)
+  have hzμ : gaussianReal 0 1 = 0 := by simpa using this
+  exact IsProbabilityMeasure.ne_zero _ hzμ
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem inner_gaussian_integral (x : E) :
+    (∫ z : E, |⟪z,x⟫| ∂(stdGaussian E)) = gaussianAbsMean * ‖x‖ := by
+  let L := innerSL ℝ x
+  have hm : (stdGaussian E).map L =
+      (gaussianReal 0 1).map (fun a : ℝ => ‖x‖ * a) := by
+    rw [IsGaussian.map_eq_gaussianReal, integral_strongDual_stdGaussian,
+      variance_dual_stdGaussian, gaussianReal_map_const_mul]
+    simp [L, innerSL_apply_norm, Real.toNNReal_of_nonneg (sq_nonneg ‖x‖)]
+  calc
+    _ = ∫ z : E, |L z| ∂(stdGaussian E) := by
+      simp_rw [L, innerSL_apply_apply, real_inner_comm]
+    _ = ∫ a : ℝ, |a| ∂((stdGaussian E).map L) := by
+      rw [integral_map L.continuous.measurable.aemeasurable (by fun_prop)]
+    _ = ∫ a : ℝ, |‖x‖ * a| ∂(gaussianReal 0 1) := by
+      rw [hm, integral_map (by fun_prop) (by fun_prop)]
+    _ = _ := by
+      simp_rw [abs_mul, abs_of_nonneg (norm_nonneg x), integral_const_mul]
+      exact mul_comm ‖x‖ gaussianAbsMean
+
+variable (α β : Measure E) [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+
+noncomputable def innerSpaceMean : ℝ :=
+  ∫ p : E × E, ‖p.1 - p.2‖ ∂α.prod β
+
+theorem innerSpace_projection
+    (ha : Integrable (fun z : E => ‖z‖) α)
+    (hb : Integrable (fun z : E => ‖z‖) β) :
+    Integrable (fun t => projectedMean α β (fun x => ⟪t,x⟫)) (stdGaussian E) ∧
+      gaussianAbsMean * innerSpaceMean α β =
+        ∫ t, projectedMean α β (fun x => ⟪t,x⟫) ∂(stdGaussian E) := by
+  let k (p : E × E) (z : E) := |⟪z,p.1-p.2⟫|
+  have hmeas : Measurable (Function.uncurry k) := by
+    unfold Function.uncurry k
+    fun_prop
+  have hg : Integrable (fun z : E => ‖z‖) (stdGaussian E) :=
+    (IsGaussian.integrable_id (μ := stdGaussian E)).norm
+  have hs : Integrable (fun p : E × E => ‖p.1‖ + ‖p.2‖) (α.prod β) :=
+    (ha.comp_fst β).add (hb.comp_snd α)
+  have hh : Integrable (Function.uncurry k) ((α.prod β).prod (stdGaussian E)) := by
+    apply (hs.mul_prod hg).mono' hmeas.aestronglyMeasurable
+    exact Filter.Eventually.of_forall fun p => by
+      change ‖|⟪p.2,p.1.1 - p.1.2⟫|‖ ≤ (‖p.1.1‖ + ‖p.1.2‖) * ‖p.2‖
+      rw [Real.norm_eq_abs, abs_abs, mul_comm]
+      exact (abs_real_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _))
+  have hread (t : E) :
+      (∫ p : E × E, k p t ∂α.prod β) =
+        projectedMean α β (fun x => ⟪t,x⟫) := by
+    unfold projectedMean k
+    simp_rw [inner_sub_right]
+  constructor
+  · exact hh.integral_prod_right.congr (Filter.Eventually.of_forall hread)
+  · calc
+      _ = ∫ p : E × E, gaussianAbsMean * ‖p.1 - p.2‖ ∂α.prod β :=
+        (integral_const_mul _ _).symm
+      _ = ∫ p : E × E, ∫ t, k p t ∂(stdGaussian E) ∂α.prod β :=
+        integral_congr_ae (Filter.Eventually.of_forall (fun p => (inner_gaussian_integral _).symm))
+      _ = ∫ t, ∫ p : E × E, k p t ∂α.prod β ∂(stdGaussian E) :=
+        integral_integral_swap hh
+      _ = _ := integral_congr_ae (Filter.Eventually.of_forall hread)
+
+theorem inner_space_distance_negative_type
+    (ha : Integrable (fun z : E => ‖z‖) α)
+    (hb : Integrable (fun z : E => ‖z‖) β) :
+    innerSpaceMean α α + innerSpaceMean β β ≤ 2 * innerSpaceMean α β := by
+  obtain ⟨h₁,e₁⟩ := innerSpace_projection α α ha ha
+  obtain ⟨h₂,e₂⟩ := innerSpace_projection β β hb hb
+  obtain ⟨h₃,e₃⟩ := innerSpace_projection α β ha hb
+  have hle : (∫ t, projectedMean α α (fun x => ⟪t,x⟫) ∂(stdGaussian E)) +
+      (∫ t, projectedMean β β (fun x => ⟪t,x⟫) ∂(stdGaussian E)) ≤
+      2 * (∫ t, projectedMean α β (fun x => ⟪t,x⟫) ∂(stdGaussian E)) := by
+    rw [← integral_add h₁ h₂, ← integral_const_mul]
+    apply integral_mono (h₁.add h₂) (h₃.const_mul 2)
+    intro t
+    have hm : Measurable (fun x : E => ⟪t,x⟫) := by fun_prop
+    have hp : ∀ (γ : Measure E), Integrable (fun z : E => ‖z‖) γ →
+        Integrable (fun x : E => ⟪t,x⟫) γ := fun γ hγ =>
+      (hγ.const_mul ‖t‖).mono' hm.aestronglyMeasurable (Filter.Eventually.of_forall (by
+        intro z
+        rw [Real.norm_eq_abs]
+        exact abs_real_inner_le_norm _ _))
+    exact projected_negative_type α β _ hm (hp α ha) (hp β hb)
+  rw [← e₁, ← e₂, ← e₃] at hle
+  exact le_of_mul_le_mul_left (by linarith : gaussianAbsMean *
+    (innerSpaceMean α α + innerSpaceMean β β) ≤ gaussianAbsMean *
+      (2 * innerSpaceMean α β)) gaussianAbsMean_pos
+
+end Euclidean
+
+
+section StrictReal
+open ProbabilityTheory
+
+theorem cdfValue_eq_cdf (t : ℝ) : cdfValue μ t = cdf μ t := by
+  have he : step t = (Iic t).indicator (fun _ => (1:ℝ)) := by
+    funext x
+    simp [step, Set.indicator, mem_Iic]
+  rw [cdfValue, he, integral_indicator measurableSet_Iic, setIntegral_const, cdf_eq_real]
+  simp
+
+theorem real_distance_eq_iff
+    (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun x : ℝ => x) ν) :
+    meanDist μ μ + meanDist ν ν = 2 * meanDist μ ν ↔ μ = ν := by
+  refine ⟨?_, ?_⟩
+  · intro h
+    obtain ⟨hi, he⟩ := real_distance_identity μ ν hμ hν
+    have hz : (∫ t, (cdfValue μ t - cdfValue ν t)^2) = 0 := by linarith
+    have hae : (fun t => (cdfValue μ t - cdfValue ν t)^2) =ᵐ[volume] 0 :=
+      (integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) hi).1 hz
+    have hd : Dense {t | cdf μ t = cdf ν t} := Measure.dense_of_ae (μ := volume) (by
+      filter_upwards [hae] with t ht
+      change (cdfValue μ t - cdfValue ν t)^2 = 0 at ht
+      rw [cdfValue_eq_cdf μ, cdfValue_eq_cdf ν] at ht
+      nlinarith)
+    have hfun : cdf μ = cdf ν := by
+      ext t
+      let S := {x | cdf μ x = cdf ν x} ∩ Ici t
+      have hcl : t ∈ closure S := by
+        refine Metric.mem_closure_iff.mpr fun ε hε => ?_
+        obtain ⟨y, hy, hye⟩ := hd.exists_mem_open (U := Ioo t (t+ε))
+          isOpen_Ioo (nonempty_Ioo.mpr (by linarith))
+        refine ⟨y, ⟨hy, hye.1.le⟩, ?_⟩
+        rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hye.1.le)]
+        linarith [hye.2]
+      have hct : ContinuousWithinAt (fun x => cdf μ x - cdf ν x) S t :=
+        (((cdf μ).right_continuous t).sub ((cdf ν).right_continuous t)).mono inter_subset_right
+      have hzero := hct.mem_closure hcl (t := ({0} : Set ℝ)) (fun x hx => by
+        exact Set.mem_singleton_iff.mpr (sub_eq_zero.mpr hx.1))
+      simpa [sub_eq_zero] using hzero
+    rw [← measure_cdf μ, ← measure_cdf ν, hfun]
+  · rintro rfl
+    ring
+
+end StrictReal
+
+
+section StrictEuclidean
+
+open ProbabilityTheory
+open scoped RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem standardGaussian_openPositive : (stdGaussian E).IsOpenPosMeasure := by
+  let G := gaussianReal 0 1
+  let _ : G.IsOpenPosMeasure := by
+    constructor
+    intro U hU hne h0
+    exact hU.measure_ne_zero volume hne
+      (gaussianReal_absolutelyContinuous' 0 (by norm_num : (1 : NNReal) ≠ 0) h0)
+  let b := stdOrthonormalBasis ℝ E
+  rw [stdGaussian_eq_map_pi_orthonormalBasis b]
+  apply Continuous.isOpenPosMeasure_map (μ := Measure.pi (fun _ : Fin (Module.finrank ℝ E) => G))
+  · fun_prop
+  · intro x
+    exact ⟨fun i => b.repr x i, b.sum_repr x⟩
+
+variable (α β : Measure E) [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+theorem projected_eq_imp_map_eq (f : E → ℝ) (hf : Measurable f)
+    (ha : Integrable f α) (hb : Integrable f β)
+    (he : projectedMean α α f + projectedMean β β f = 2 * projectedMean α β f) :
+    α.map f = β.map f := by
+  let : IsProbabilityMeasure (α.map f) := α.isProbabilityMeasure_map hf.aemeasurable
+  let : IsProbabilityMeasure (β.map f) := β.isProbabilityMeasure_map hf.aemeasurable
+  have ha' : Integrable (fun x : ℝ => x) (α.map f) :=
+    (integrable_map_measure continuous_id.aestronglyMeasurable hf.aemeasurable).2 ha
+  have hb' : Integrable (fun x : ℝ => x) (β.map f) :=
+    (integrable_map_measure continuous_id.aestronglyMeasurable hf.aemeasurable).2 hb
+  apply (real_distance_eq_iff (α.map f) (β.map f) ha' hb').1
+  simpa only [meanDist_map _ _ f hf] using he
+
+theorem charFun_inner_map (γ : Measure E) (t : E) :
+    charFun (γ.map (fun x => ⟪t,x⟫)) 1 = charFun γ t := by
+  rw [charFun_apply_real, charFun_apply, integral_map (by fun_prop) (by fun_prop)]
+  congr 1
+  funext x
+  simp [real_inner_comm t x]
+
+theorem inner_space_distance_eq_iff
+    (ha : Integrable (fun z : E => ‖z‖) α)
+    (hb : Integrable (fun z : E => ‖z‖) β) :
+    innerSpaceMean α α + innerSpaceMean β β = 2 * innerSpaceMean α β ↔ α = β := by
+  refine ⟨?_, ?_⟩
+  · intro he
+    let f (t : E) (x : E) := ⟪t,x⟫
+    let g (t : E) := 2 * projectedMean α β (f t) -
+      (projectedMean α α (f t) + projectedMean β β (f t))
+    obtain ⟨h₁,e₁⟩ := innerSpace_projection α α ha ha
+    obtain ⟨h₂,e₂⟩ := innerSpace_projection β β hb hb
+    obtain ⟨h₃,e₃⟩ := innerSpace_projection α β ha hb
+    have h12 : Integrable (fun t => projectedMean α α (f t) + projectedMean β β (f t))
+        (stdGaussian E) := h₁.add h₂
+    have hi : Integrable g (stdGaussian E) := (h₃.const_mul 2).sub h12
+    have hm (t : E) : Measurable (f t) := by unfold f; fun_prop
+    have hp (t : E) (γ : Measure E) (hγ : Integrable (fun z : E => ‖z‖) γ) :
+        Integrable (f t) γ := (hγ.const_mul ‖t‖).mono' (hm t).aestronglyMeasurable
+          (Filter.Eventually.of_forall (by
+            intro z
+            change ‖⟪t,z⟫‖ ≤ _
+            rw [Real.norm_eq_abs]
+            exact abs_real_inner_le_norm _ _))
+    have hn (t : E) : 0 ≤ g t :=
+      sub_nonneg.mpr (projected_negative_type α β (f t) (hm t) (hp t α ha) (hp t β hb))
+    have hz : ∫ t, g t ∂(stdGaussian E) = 0 := by
+      unfold g
+      rw [integral_sub (h₃.const_mul 2) h12, integral_add h₁ h₂, integral_const_mul,
+        ← e₁, ← e₂, ← e₃]
+      linarith [congrArg (gaussianAbsMean * ·) he]
+    have heq := (integral_eq_zero_iff_of_nonneg hn hi).1 hz
+    have hae : charFun α =ᵐ[stdGaussian E] charFun β := by
+      filter_upwards [heq] with t ht
+      have hmap := projected_eq_imp_map_eq α β (f t) (hm t) (hp t α ha) (hp t β hb)
+        (by
+          change 2 * projectedMean α β (f t) -
+            (projectedMean α α (f t) + projectedMean β β (f t)) = 0 at ht
+          linarith)
+      have hc := congrArg (fun γ => charFun γ (1 : ℝ)) hmap
+      simpa only [f, charFun_inner_map] using hc
+    let _ : (stdGaussian E).IsOpenPosMeasure := standardGaussian_openPositive
+    exact Measure.ext_of_charFun
+      (Measure.eq_of_ae_eq hae continuous_charFun continuous_charFun)
+  · rintro rfl
+    ring
+
+end StrictEuclidean
+
+
+section Deficit
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable (α β : Measure E) [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+
+noncomputable def distancePotential (β : Measure E) (x : E) : ℝ :=
+  ∫ y, ‖x - y‖ ∂β
+
+theorem potential_integral
+    (ha : Integrable (fun z : E => ‖z‖) α) (hb : Integrable (fun z : E => ‖z‖) β) :
+    (∫ x, distancePotential β x ∂α) = innerSpaceMean α β := by
+  have hInt : Integrable (fun p : E × E => ‖p.1 - p.2‖) (α.prod β) :=
+    ((ha.comp_fst β).add (hb.comp_snd α)).mono'
+      (by fun_prop) (Filter.Eventually.of_forall (by
+        intro p
+        change ‖‖p.1 - p.2‖‖ ≤ _
+        rw [Real.norm_of_nonneg (norm_nonneg _)]
+        exact norm_sub_le _ _))
+  exact integral_integral hInt
+
+theorem distance_mean_deficit
+    (ha : Integrable (fun z : E => ‖z‖) α) (hb : Integrable (fun z : E => ‖z‖) β) :
+    innerSpaceMean α α - innerSpaceMean β β ≤
+      2 * ((∫ x, distancePotential β x ∂α) - (∫ x, distancePotential β x ∂β)) := by
+  rw [potential_integral α β ha hb, potential_integral β β hb hb]
+  linarith [inner_space_distance_negative_type α β ha hb]
+
+theorem distance_mean_deficit_strict
+    (ha : Integrable (fun z : E => ‖z‖) α) (hb : Integrable (fun z : E => ‖z‖) β)
+    (hne : α ≠ β) :
+    innerSpaceMean α α - innerSpaceMean β β <
+      2 * ((∫ x, distancePotential β x ∂α) - (∫ x, distancePotential β x ∂β)) := by
+  rw [potential_integral α β ha hb, potential_integral β β hb hb]
+  have hs := lt_of_le_of_ne (inner_space_distance_negative_type α β ha hb)
+    (fun h => hne ((inner_space_distance_eq_iff α β ha hb).1 h))
+  linarith
+
+end Deficit
+
+
+section Midpoint
+
+variable {X : Type*} [MeasurableSpace X]
+
+noncomputable def midpointLaw (α β : Measure X) : Measure X :=
+  (2 : ℝ≥0∞)⁻¹ • (α + β)
+
+instance midpointLaw_isProbability (α β : Measure X)
+    [IsProbabilityMeasure α] [IsProbabilityMeasure β] :
+    IsProbabilityMeasure (midpointLaw α β) := ⟨by
+  simp [midpointLaw]
+  rw [← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)]⟩
+
+theorem integrable_midpointLaw {Y : Type*} [NormedAddCommGroup Y] {f : X → Y}
+    {α β : Measure X} (ha : Integrable f α) (hb : Integrable f β) :
+    Integrable f (midpointLaw α β) :=
+  (ha.add_measure hb).smul_measure (by norm_num)
+
+theorem integral_midpointLaw {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {f : X → Y}
+    {α β : Measure X} (ha : Integrable f α) (hb : Integrable f β) :
+    (∫ x, f x ∂(midpointLaw α β)) = (2 : ℝ)⁻¹ • ((∫ x, f x ∂α) + (∫ x, f x ∂β)) := by
+  rw [midpointLaw, integral_smul_measure, integral_add_measure ha hb]
+  norm_num
+
+end Midpoint
+
+section MidpointEuclidean
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable (α β : Measure E) [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+
+theorem integrable_potential_slice (x : E) (ha : Integrable (fun z : E => ‖z‖) α) :
+    Integrable (fun y => ‖x-y‖) α := by
+  apply ((integrable_const ‖x‖).add ha).mono' (by fun_prop)
+  exact Filter.Eventually.of_forall fun y => by
+    change ‖‖x-y‖‖ ≤ ‖x‖ + ‖y‖
+    rw [Real.norm_of_nonneg (norm_nonneg _)]
+    exact norm_sub_le _ _
+
+theorem integrable_distancePotential
+    (ha : Integrable (fun z : E => ‖z‖) α) (hb : Integrable (fun z : E => ‖z‖) β) :
+    Integrable (distancePotential β) α := by
+  have hInt : Integrable (fun p : E × E => ‖p.1 - p.2‖) (α.prod β) :=
+    ((ha.comp_fst β).add (hb.comp_snd α)).mono'
+      (by fun_prop) (Filter.Eventually.of_forall (by
+        intro p
+        change ‖‖p.1 - p.2‖‖ ≤ _
+        rw [Real.norm_of_nonneg (norm_nonneg _)]
+        exact norm_sub_le _ _))
+  exact hInt.integral_prod_left
+
+omit [BorelSpace E] in
+theorem innerSpaceMean_symm : innerSpaceMean α β = innerSpaceMean β α := by
+  unfold innerSpaceMean
+  rw [← integral_prod_swap]
+  simp [norm_sub_rev]
+
+theorem midpoint_mean_formula
+    (ha : Integrable (fun z : E => ‖z‖) α) (hb : Integrable (fun z : E => ‖z‖) β) :
+    innerSpaceMean (midpointLaw α β) (midpointLaw α β) =
+      (innerSpaceMean α α + 2 * innerSpaceMean α β + innerSpaceMean β β)/4 := by
+  let m := midpointLaw α β
+  have hm : Integrable (fun z : E => ‖z‖) m := integrable_midpointLaw ha hb
+  change innerSpaceMean m m = _
+  rw [← potential_integral m m hm hm]
+  have hP (x : E) :
+      distancePotential m x = (2 : ℝ)⁻¹ * (distancePotential α x + distancePotential β x) := by
+    exact integral_midpointLaw (integrable_potential_slice α x ha)
+      (integrable_potential_slice β x hb)
+  simp_rw [hP]
+  rw [integral_const_mul, integral_add (integrable_distancePotential m α hm ha)
+    (integrable_distancePotential m β hm hb)]
+  rw [show (∫ x, distancePotential α x ∂m) = (2 : ℝ)⁻¹ *
+      ((∫ x, distancePotential α x ∂α) + (∫ x, distancePotential α x ∂β)) from
+      integral_midpointLaw (integrable_distancePotential α α ha ha)
+        (integrable_distancePotential β α hb ha),
+    show (∫ x, distancePotential β x ∂m) = (2 : ℝ)⁻¹ *
+      ((∫ x, distancePotential β x ∂α) + (∫ x, distancePotential β x ∂β)) from
+      integral_midpointLaw (integrable_distancePotential α β ha hb)
+        (integrable_distancePotential β β hb hb)]
+  rw [potential_integral α α ha ha, potential_integral β α hb ha,
+    potential_integral α β ha hb, potential_integral β β hb hb,
+    innerSpaceMean_symm β α]
+  ring
+
+theorem strict_midpoint_mean
+    (ha : Integrable (fun z : E => ‖z‖) α) (hb : Integrable (fun z : E => ‖z‖) β)
+    (hne : α ≠ β) :
+    (innerSpaceMean α α + innerSpaceMean β β) / 2 <
+      innerSpaceMean (midpointLaw α β) (midpointLaw α β) := by
+  rw [midpoint_mean_formula α β ha hb]
+  have hs := lt_of_le_of_ne (inner_space_distance_negative_type α β ha hb)
+    (fun h => hne ((inner_space_distance_eq_iff α β ha hb).1 h))
+  linarith
+
+end MidpointEuclidean
+
+
+section Rotation
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+noncomputable def centeredVarianceObj (μ : Measure E) : ℝ :=
+  2 * (∫ z, ‖z‖^2 ∂μ) - (innerSpaceMean μ μ)^2
+
+theorem strict_midpoint_centered_objective (α β : Measure E)
+    [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+    (ha : Integrable (fun z : E => ‖z‖) α) (hb : Integrable (fun z : E => ‖z‖) β)
+    (ha₂ : Integrable (fun z : E => ‖z‖^2) α) (hb₂ : Integrable (fun z : E => ‖z‖^2) β)
+    (he₁ : innerSpaceMean α α = innerSpaceMean β β)
+    (he₂ : (∫ z, ‖z‖^2 ∂α) = (∫ z, ‖z‖^2 ∂β))
+    (hne : α ≠ β) :
+    centeredVarianceObj (midpointLaw α β) < centeredVarianceObj α := by
+  have h := strict_midpoint_mean α β ha hb hne
+  have hm : 0 ≤ innerSpaceMean α α := integral_nonneg (fun _ => norm_nonneg _)
+  have hM : innerSpaceMean α α < innerSpaceMean (midpointLaw α β) (midpointLaw α β) := by
+    linarith
+  have hsq := sq_lt_sq' (by linarith : -innerSpaceMean
+    (midpointLaw α β) (midpointLaw α β) < innerSpaceMean α α) hM
+  unfold centeredVarianceObj
+  rw [integral_midpointLaw ha₂ hb₂, ← he₂]
+  change 2 * ((2 : ℝ)⁻¹ * _) - _ < _
+  norm_num
+  linarith
+
+theorem innerSpaceMean_isometry_map (μ : Measure E) [IsProbabilityMeasure μ]
+    (f : E → E) (hf : Isometry f) :
+    innerSpaceMean (μ.map f) (μ.map f) = innerSpaceMean μ μ := by
+  have hm := hf.continuous.measurable
+  unfold innerSpaceMean
+  rw [Measure.map_prod_map μ μ hm hm, integral_map (hm.prodMap hm).aemeasurable (by fun_prop)]
+  exact integral_congr_ae (Filter.Eventually.of_forall (by
+    intro p
+    change ‖f p.1 - f p.2‖ = ‖p.1 - p.2‖
+    simpa only [dist_eq_norm] using hf.dist_eq p.1 p.2))
+
+theorem rotation_midpoint_improves (μ : Measure E) [IsProbabilityMeasure μ]
+    (h₁ : Integrable (fun z : E => ‖z‖) μ)
+    (h₂ : Integrable (fun z : E => ‖z‖^2) μ)
+    (f : E → E) (hf : Isometry f) (h0 : f 0 = 0)
+    (hne : μ.map f ≠ μ) :
+    centeredVarianceObj (midpointLaw μ (μ.map f)) < centeredVarianceObj μ := by
+  have hm := hf.continuous.measurable
+  let : IsProbabilityMeasure (μ.map f) := μ.isProbabilityMeasure_map hm.aemeasurable
+  have hnorm (x : E) : ‖f x‖ = ‖x‖ := by
+    simpa only [h0, dist_zero_right] using hf.dist_eq x 0
+  have hf₁ : Integrable (fun z : E => ‖z‖) (μ.map f) := by
+    apply (integrable_map_measure (by fun_prop) hm.aemeasurable).2
+    change Integrable (fun z => ‖f z‖) μ
+    simp_rw [hnorm]
+    exact h₁
+  have hf₂ : Integrable (fun z : E => ‖z‖^2) (μ.map f) := by
+    apply (integrable_map_measure (by fun_prop) hm.aemeasurable).2
+    change Integrable (fun z => ‖f z‖^2) μ
+    simp_rw [hnorm]
+    exact h₂
+  refine strict_midpoint_centered_objective μ (μ.map f) h₁ hf₁ h₂ hf₂
+    (innerSpaceMean_isometry_map μ f hf).symm ?_ hne.symm
+  rw [integral_map hm.aemeasurable (by fun_prop)]
+  simp_rw [hnorm]
+
+/-- Any minimizer of the centered moment objective is invariant under a fixed
+origin-preserving isometry, provided the admissible class contains its midpoint
+with the image law. No Haar measure is needed. -/
+theorem minimizer_invariant_of_midpoint (μ : Measure E) [IsProbabilityMeasure μ]
+    (h₁ : Integrable (fun z : E => ‖z‖) μ)
+    (h₂ : Integrable (fun z : E => ‖z‖^2) μ)
+    (admissible : Measure E → Prop)
+    (hmin : ∀ ν, admissible ν → centeredVarianceObj μ ≤ centeredVarianceObj ν)
+    (f : E → E) (hf : Isometry f) (h0 : f 0 = 0)
+    (hmid : admissible (midpointLaw μ (μ.map f))) :
+    μ.map f = μ := by
+  by_contra h
+  exact (not_lt_of_ge (hmin _ hmid)) (rotation_midpoint_improves μ h₁ h₂ f hf h0 h)
+
+
+open scoped RealInnerProductSpace in
+theorem centered_pair_square (μ : Measure E) [IsProbabilityMeasure μ]
+    (h₁ : Integrable (fun z : E => ‖z‖) μ)
+    (h₂ : Integrable (fun z : E => ‖z‖^2) μ)
+    (hc : (∫ z : E, z ∂μ) = 0) :
+    (∫ p : E × E, ‖p.1 - p.2‖^2 ∂μ.prod μ) = 2 * (∫ z, ‖z‖^2 ∂μ) := by
+  have hid : Integrable (fun z : E => z) μ :=
+    (integrable_norm_iff continuous_id.aestronglyMeasurable).1 h₁
+  have hi : Integrable (fun p : E × E => ⟪p.1,p.2⟫) (μ.prod μ) :=
+    (h₁.mul_prod h₁).mono' (by fun_prop) (Filter.Eventually.of_forall (by
+      intro p
+      rw [Real.norm_eq_abs]
+      exact abs_real_inner_le_norm _ _))
+  have hz : (∫ p : E × E, ⟪p.1,p.2⟫ ∂μ.prod μ) = 0 := by
+    rw [integral_prod _ hi]
+    have he (x : E) : (∫ y : E, ⟪x,y⟫ ∂μ) = 0 := by
+      simpa [innerSL_apply_apply, hc] using (innerSL ℝ x).integral_comp_comm hid
+    simp_rw [he, integral_zero]
+  have hs : Integrable (fun p : E × E => ‖p.1‖^2 - 2*⟪p.1,p.2⟫) (μ.prod μ) :=
+    (h₂.comp_fst μ).sub (hi.const_mul 2)
+  simp_rw [norm_sub_sq_real]
+  rw [integral_add hs (h₂.comp_snd μ)]
+  rw [integral_sub (show Integrable (fun p : E × E => ‖p.1‖^2) (μ.prod μ)
+    from h₂.comp_fst μ) (hi.const_mul 2), integral_const_mul, hz]
+  rw [integral_prod _ (h₂.comp_fst μ), integral_prod _ (h₂.comp_snd μ)]
+  simp
+  ring
+
+theorem centered_objective_eq_pair_variance (μ : Measure E) [IsProbabilityMeasure μ]
+    (h₁ : Integrable (fun z : E => ‖z‖) μ)
+    (h₂ : Integrable (fun z : E => ‖z‖^2) μ)
+    (hc : (∫ z : E, z ∂μ) = 0) :
+    centeredVarianceObj μ =
+      (∫ p : E × E, ‖p.1 - p.2‖^2 ∂μ.prod μ) - (innerSpaceMean μ μ)^2 := by
+  rw [centeredVarianceObj, centered_pair_square μ h₁ h₂ hc]
+
+end Rotation
+
+
+section Capped
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+structure CenteredCappedLaw (c : ℝ≥0∞) (μ : Measure E) : Prop where
+  probability : IsProbabilityMeasure μ
+  cap : μ ≤ c • (volume : Measure E)
+  h₂ : Integrable (fun z : E => ‖z‖^2) μ
+  centered : (∫ z : E, z ∂μ) = 0
+
+theorem CenteredCappedLaw.firstMoment {c : ℝ≥0∞} {μ : Measure E}
+    (h : CenteredCappedLaw c μ) : Integrable (fun z : E => ‖z‖) μ := by
+  let := h.probability
+  apply ((integrable_const (1:ℝ)).add h.h₂).mono' (by fun_prop)
+  exact Filter.Eventually.of_forall (by
+    intro z
+    change ‖‖z‖‖ ≤ 1 + ‖z‖^2
+    rw [Real.norm_of_nonneg (norm_nonneg z)]
+    nlinarith [sq_nonneg (‖z‖ - 1/2)])
+
+theorem CenteredCappedLaw.midpoint {c : ℝ≥0∞} {α β : Measure E}
+    (ha : CenteredCappedLaw c α) (hb : CenteredCappedLaw c β) :
+    CenteredCappedLaw c (midpointLaw α β) := by
+  let := ha.probability
+  let := hb.probability
+  refine ⟨inferInstance, ?_, integrable_midpointLaw ha.h₂ hb.h₂, ?_⟩
+  · apply Measure.le_iff.2
+    intro s hs
+    simp only [midpointLaw, Measure.smul_apply, Measure.add_apply, smul_eq_mul]
+    calc
+      _ ≤ (2 : ℝ≥0∞)⁻¹ * ((c * volume s) + (c * volume s)) := by
+        gcongr
+        · exact Measure.le_iff.1 ha.cap s hs
+        · exact Measure.le_iff.1 hb.cap s hs
+      _ = _ := by
+        rw [← two_mul, ← mul_assoc, ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
+  · have ha' : Integrable (fun z : E => z) α :=
+      (integrable_norm_iff continuous_id.aestronglyMeasurable).1 ha.firstMoment
+    have hb' : Integrable (fun z : E => z) β :=
+      (integrable_norm_iff continuous_id.aestronglyMeasurable).1 hb.firstMoment
+    rw [integral_midpointLaw ha' hb', ha.centered, hb.centered, add_zero, smul_zero]
+
+theorem CenteredCappedLaw.rotate {c : ℝ≥0∞} {μ : Measure E}
+    (h : CenteredCappedLaw c μ) (L : E ≃ₗᵢ[ℝ] E) :
+    CenteredCappedLaw c (μ.map L) := by
+  let := h.probability
+  have hm := L.continuous.measurable
+  refine ⟨μ.isProbabilityMeasure_map hm.aemeasurable, ?_, ?_, ?_⟩
+  · calc
+      _ ≤ (c • (volume : Measure E)).map L := Measure.map_mono h.cap hm
+      _ = _ := by rw [Measure.map_smul, L.measurePreserving.map_eq]
+  · apply (integrable_map_measure (by fun_prop) hm.aemeasurable).2
+    change Integrable (fun z => ‖L z‖^2) μ
+    simpa only [LinearIsometryEquiv.norm_map] using h.h₂
+  · rw [integral_map hm.aemeasurable (by fun_prop)]
+    exact (L.toLinearIsometry.integral_comp_comm (fun z : E => z)).trans (by
+      rw [h.centered]
+      exact map_zero L)
+
+noncomputable def pairDistanceVariance (μ : Measure E) : ℝ :=
+  (∫ p : E × E, ‖p.1 - p.2‖^2 ∂μ.prod μ) - (innerSpaceMean μ μ)^2
+
+theorem CenteredCappedLaw.objective_eq {c : ℝ≥0∞} {μ : Measure E}
+    (h : CenteredCappedLaw c μ) : centeredVarianceObj μ = pairDistanceVariance μ := by
+  let := h.probability
+  exact centered_objective_eq_pair_variance μ h.firstMoment h.h₂ h.centered
+
+/-- A minimizer of pair-distance variance among centered Borel probability laws
+bounded by a fixed multiple of volume is invariant under every orthogonal
+linear transformation. Minimizer existence is not assumed or proved here. -/
+theorem pair_variance_minimizer_rotation_invariant {c : ℝ≥0∞} {μ : Measure E}
+    (h : CenteredCappedLaw c μ)
+    (hmin : ∀ ν : Measure E, CenteredCappedLaw c ν → pairDistanceVariance μ ≤ pairDistanceVariance ν)
+    (L : E ≃ₗᵢ[ℝ] E) :
+    μ.map L = μ := by
+  let := h.probability
+  apply minimizer_invariant_of_midpoint μ h.firstMoment h.h₂
+    (CenteredCappedLaw c) (f := (L : E → E)) (hf := L.isometry) (h0 := map_zero L)
+  · intro ν hν
+    rw [h.objective_eq, hν.objective_eq]
+    exact hmin ν hν
+  · exact h.midpoint (h.rotate L)
+
+end Capped
+
+
+section Blend
+
+variable {X : Type*} [MeasurableSpace X]
+
+noncomputable def blendLaw (t : ℝ) (α β : Measure X) : Measure X :=
+  ENNReal.ofReal (1-t) • α + ENNReal.ofReal t • β
+
+theorem blendLaw_probability (α β : Measure X) [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+    (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    IsProbabilityMeasure (blendLaw t α β) := ⟨by
+  simp [blendLaw]
+  rw [← ENNReal.ofReal_add (sub_nonneg.mpr ht') ht]
+  simp⟩
+
+theorem integrable_blendLaw {Y : Type*} [NormedAddCommGroup Y] {f : X → Y}
+    {α β : Measure X} (t : ℝ) (ha : Integrable f α) (hb : Integrable f β) :
+    Integrable f (blendLaw t α β) :=
+  (ha.smul_measure ENNReal.ofReal_ne_top).add_measure (hb.smul_measure ENNReal.ofReal_ne_top)
+
+theorem integral_blendLaw {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {f : X → Y}
+    {α β : Measure X} (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1)
+    (ha : Integrable f α) (hb : Integrable f β) :
+    (∫ x, f x ∂(blendLaw t α β)) =
+      (1-t) • (∫ x, f x ∂α) + t • (∫ x, f x ∂β) := by
+  rw [blendLaw, integral_add_measure (ha.smul_measure ENNReal.ofReal_ne_top)
+    (hb.smul_measure ENNReal.ofReal_ne_top)]
+  simp [integral_smul_measure, ENNReal.toReal_ofReal ht,
+    ENNReal.toReal_ofReal (sub_nonneg.mpr ht')]
+
+end Blend
+
+section FirstVariation
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem CenteredCappedLaw.blend {c : ℝ≥0∞} {α β : Measure E}
+    (ha : CenteredCappedLaw c α) (hb : CenteredCappedLaw c β)
+    (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    CenteredCappedLaw c (blendLaw t α β) := by
+  let := ha.probability
+  let := hb.probability
+  refine ⟨blendLaw_probability α β t ht ht', ?_, integrable_blendLaw t ha.h₂ hb.h₂, ?_⟩
+  · apply Measure.le_iff.2
+    intro s hs
+    simp only [blendLaw, Measure.smul_apply, Measure.add_apply, smul_eq_mul]
+    calc
+      _ ≤ ENNReal.ofReal (1-t) * (c * volume s) + ENNReal.ofReal t * (c * volume s) := by
+        gcongr
+        · exact Measure.le_iff.1 ha.cap s hs
+        · exact Measure.le_iff.1 hb.cap s hs
+      _ = _ := by
+        rw [← add_mul, ← ENNReal.ofReal_add (sub_nonneg.mpr ht') ht]
+        simp
+  · have ha' : Integrable (fun z : E => z) α :=
+      (integrable_norm_iff continuous_id.aestronglyMeasurable).1 ha.firstMoment
+    have hb' : Integrable (fun z : E => z) β :=
+      (integrable_norm_iff continuous_id.aestronglyMeasurable).1 hb.firstMoment
+    rw [integral_blendLaw t ht ht' ha' hb', ha.centered, hb.centered]
+    simp
+
+theorem blend_mean_formula (α β : Measure E) [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+    (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1)
+    (ha : Integrable (fun z : E => ‖z‖) α) (hb : Integrable (fun z : E => ‖z‖) β) :
+    innerSpaceMean (blendLaw t α β) (blendLaw t α β) =
+      (1-t)^2 * innerSpaceMean α α + 2*t*(1-t)*innerSpaceMean α β +
+        t^2 * innerSpaceMean β β := by
+  let m := blendLaw t α β
+  let : IsProbabilityMeasure m := blendLaw_probability α β t ht ht'
+  have hm : Integrable (fun z : E => ‖z‖) m := integrable_blendLaw t ha hb
+  change innerSpaceMean m m = _
+  rw [← potential_integral m m hm hm]
+  have hP (x : E) :
+      distancePotential m x = (1-t)*distancePotential α x + t*distancePotential β x :=
+    integral_blendLaw t ht ht' (integrable_potential_slice α x ha)
+      (integrable_potential_slice β x hb)
+  simp_rw [hP]
+  rw [integral_add ((integrable_distancePotential m α hm ha).const_mul (1-t))
+    ((integrable_distancePotential m β hm hb).const_mul t), integral_const_mul, integral_const_mul]
+  rw [show (∫ x, distancePotential α x ∂m) = (1-t) *
+      (∫ x, distancePotential α x ∂α) + t * (∫ x, distancePotential α x ∂β) from
+      integral_blendLaw t ht ht' (integrable_distancePotential α α ha ha)
+        (integrable_distancePotential β α hb ha),
+    show (∫ x, distancePotential β x ∂m) = (1-t) *
+      (∫ x, distancePotential β x ∂α) + t * (∫ x, distancePotential β x ∂β) from
+      integral_blendLaw t ht ht' (integrable_distancePotential α β ha hb)
+        (integrable_distancePotential β β hb hb)]
+  rw [potential_integral α α ha ha, potential_integral β α hb ha,
+    potential_integral α β ha hb, potential_integral β β hb hb,
+    innerSpaceMean_symm β α]
+  ring
+
+
+/-- First-order optimality among all centered laws with the same density cap:
+the minimizer minimizes the integrated potential-adjusted squared radius. -/
+theorem pair_variance_minimizer_first_variation {c : ℝ≥0∞} {α β : Measure E}
+    (ha : CenteredCappedLaw c α) (hb : CenteredCappedLaw c β)
+    (hmin : ∀ ν : Measure E, CenteredCappedLaw c ν →
+      pairDistanceVariance α ≤ pairDistanceVariance ν) :
+    (∫ x, (‖x‖^2 - 2 * innerSpaceMean α α * distancePotential α x) ∂α) ≤
+      (∫ x, (‖x‖^2 - 2 * innerSpaceMean α α * distancePotential α x) ∂β) := by
+  let := ha.probability
+  let := hb.probability
+  let A := ∫ z, ‖z‖^2 ∂α
+  let B := ∫ z, ‖z‖^2 ∂β
+  let M := innerSpaceMean α α
+  let K := innerSpaceMean α β
+  let N := innerSpaceMean β β
+  let d := 2*(K-M)
+  let e := M-2*K+N
+  let g (t : ℝ) := 2*(B-A)-2*M*d - (d^2+2*M*e)*t - 2*d*e*t^2 - e^2*t^3
+  have hge (t : ℝ) (ht : 0 < t) (ht' : t ≤ 1) : 0 ≤ g t := by
+    have hC := ha.blend hb t ht.le ht'
+    have hle := hmin _ hC
+    rw [← ha.objective_eq, ← hC.objective_eq] at hle
+    have hdiff :
+        centeredVarianceObj (blendLaw t α β) - centeredVarianceObj α = t * g t := by
+      unfold centeredVarianceObj
+      rw [integral_blendLaw t ht.le ht' ha.h₂ hb.h₂,
+        blend_mean_formula α β t ht.le ht' ha.firstMoment hb.firstMoment]
+      change 2*((1-t)*A+t*B) - ((1-t)^2*M+2*t*(1-t)*K+t^2*N)^2 -
+        (2*A-M^2) = t*g t
+      dsimp [g, d, e]
+      ring
+    have hg : 0 ≤ t * g t := hdiff ▸ sub_nonneg.mpr hle
+    exact nonneg_of_mul_nonneg_right hg ht
+  have hgc : Continuous g := by unfold g; fun_prop
+  have hcl : (0:ℝ) ∈ closure (Ioc 0 1) := by
+    rw [closure_Ioc (by norm_num : (0:ℝ) ≠ 1)]
+    norm_num
+  let : Filter.NeBot (𝓝[Ioc (0:ℝ) 1] 0) := mem_closure_iff_nhdsWithin_neBot.mp hcl
+  have hzero : 0 ≤ g 0 :=
+    ge_of_tendsto (show ContinuousWithinAt g (Ioc (0:ℝ) 1) 0 from
+      hgc.continuousAt.continuousWithinAt)
+      (Filter.Eventually.mono self_mem_nhdsWithin (fun t ht => hge t ht.1 ht.2))
+  rw [integral_sub ha.h₂ ((integrable_distancePotential α α ha.firstMoment
+    ha.firstMoment).const_mul (2 * innerSpaceMean α α)),
+    integral_sub hb.h₂ ((integrable_distancePotential β α hb.firstMoment
+    ha.firstMoment).const_mul (2 * innerSpaceMean α α)),
+    integral_const_mul, integral_const_mul, potential_integral α α ha.firstMoment ha.firstMoment,
+    potential_integral β α hb.firstMoment ha.firstMoment, innerSpaceMean_symm β α]
+  change A - 2*M*M ≤ B - 2*M*K
+  simp [g, d] at hzero
+  nlinarith
+
+end FirstVariation
+
+section Bathtub
+
+variable {X : Type*} [MeasurableSpace X]
+
+/-- The unique optimum of the linear cost under the cap `ω` is its
+restriction to the sublevel set, whenever that restriction has mass one. -/
+theorem capped_linear_cost_bathtub (α ω : Measure X) [IsProbabilityMeasure α]
+    (S : Set X) (hS : MeasurableSet S) [IsProbabilityMeasure (ω.restrict S)]
+    (hcap : α ≤ ω) (f : X → ℝ) (τ : ℝ)
+    (hfa : Integrable f α) (hfs : Integrable f (ω.restrict S))
+    (hIn : ∀ x ∈ S, f x ≤ τ) (hOut : ∀ x ∉ S, τ < f x) :
+    (∫ x, f x ∂(ω.restrict S)) ≤ (∫ x, f x ∂α) ∧
+    ((∫ x, f x ∂α) ≤ (∫ x, f x ∂(ω.restrict S)) → α = ω.restrict S) := by
+  let p (x : X) := f x - τ
+  have hpA : Integrable p α := hfa.sub (integrable_const τ)
+  have hpS : Integrable p (ω.restrict S) := hfs.sub (integrable_const τ)
+  have hsplit := integral_add_compl hS hpA
+  have hin :
+      (∫ x, p x ∂(ω.restrict S)) ≤ (∫ x, p x ∂(α.restrict S)) := by
+    have hn : 0 ≤ᵐ[ω.restrict S] fun x => -p x := by
+      filter_upwards [ae_restrict_mem (μ := ω) hS] with x hx
+      exact neg_nonneg.mpr (sub_nonpos.mpr (hIn x hx))
+    have h := integral_mono_measure (Measure.restrict_mono (by rfl) hcap)
+      hn hpS.neg
+    simpa only [integral_neg, neg_le_neg_iff] using h
+  have hout : 0 ≤ᵐ[α.restrict Sᶜ] p := by
+    filter_upwards [ae_restrict_mem (μ := α) hS.compl] with x hx
+    exact sub_nonneg.mpr (hOut x hx).le
+  have h0 := integral_nonneg_of_ae hout
+  have hnorm (γ : Measure X) [IsProbabilityMeasure γ] (hf :
