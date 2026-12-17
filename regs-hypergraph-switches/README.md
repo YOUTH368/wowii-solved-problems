@@ -5,7 +5,7 @@ This answers [REGS, Vertex Degrees in Uniform Hypergraphs, Question 1](https://d
 - **Lean-verified scope:** `RegsHyperSwitch.rules_out_three_switch_connectivity` proves the finite labeled obstruction. `only_two_realizations` proves that these are the only realizations, and `edge_change` computes the difference. The proof uses no `sorryAx`; the top-level axiom print lists `propext`, `Classical.choice`, and `Quot.sound`.
 - **Lean-verified family:** `RegsHyperSwitchFamily.arbitrarily_large_switches` proves that for every budget `b`, there are simple 3-uniform realizations on `3(b+4)` labeled vertices with the same vertex degrees that cannot be connected by moves deleting at most `b` edges. This uses the general weight and cyclic matching arguments, not a search over graphs.
 - **Labeled realizations at every fixed uniformity ≥ 3:** `every_fixed_uniformity` verifies the universal-padding reduction, the realization-fiber equivalence, and preservation of switch size. There is no fixed switch-size bound connecting all such simple realizations.
-- **Unlabeled 3-uniform realizations:** the two cyclic realizations have distinct vertex degrees, are nonisomorphic, and remain disconnected under the specified bounded switches even allowing relabeling at each step. This clause does not claim the unlabeled result for uniformities greater than three. See the [paper proof](proof.md).
+- **Unlabeled realizations at every fixed uniformity ≥ 3:** `RegsHyperSwitchUniform.every_fixed_uniformity_unlabelled` proves two nonisomorphic realizations with the same degrees that remain disconnected even when every step may relabel vertices. The new padding vertices are precisely the universal ones, so any isomorphism contracts to an isomorphism on the old vertices; an orbit path can be lifted to a degree-preserving path with consistent labels. See the [paper proof](proof.md).
 
 ## Reproduce
 
@@ -20,7 +20,7 @@ lake env lean -DwarningAsError=true RegsHyperSwitchFamily.lean
 
 Finite source SHA-256: `9b7c1ddd30ad6eb066a64bebb16dcd8f5f48c300651b27ee5b24584e55a84a68`.
 
-Family source SHA-256: `c8108cb36ef06f8d7b867fac50a2a96c9818192b63ce202b441f4974358aac54`.
+Family source SHA-256: `2b4140adfddb10490ffbcb4dba334c9e18987bf29729718baaf1aa97786b5485`.
 
 The threshold-weight method has direct antecedents cited in the paper proof. No claim of historical priority is made. The construction and formalization were developed with AI assistance and independently replayed against the same source.
 

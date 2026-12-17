@@ -6,7 +6,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | --- | --- |
 | [#436c](wowii-436c/) | The two-independence bound involving the Welsh–Powell invariant and the first zero in Havel–Hakimi. |
 | [#325](wowii-325/) | The well-total-domination implication using the catalogue's **closed** neighborhood; not a claim of catalogue acceptance; a 7-vertex Lean counterexample separates the open reading. |
-| [REGS: hypergraph degree switches, Q1](regs-hypergraph-switches/) | Unbounded switch-size obstructions at every fixed uniformity k ≥ 3 for labeled realizations, and already at k = 3 even up to isomorphism. |
+| [REGS: hypergraph degree switches, Q1](regs-hypergraph-switches/) | Unbounded switch-size obstructions at every fixed uniformity k ≥ 3, even up to isomorphism. |
 | [#247](wowii-247/) | Lean verification of the prior 37-vertex example, and an exact family with unbounded gap at every fixed regular degree d ≥ 7. |
 | [REGS: edge-disjoint caterpillar twins, Problem 5](regs-caterpillar-twins/) | Matching Θ(n^(2/3)) bounds for connected edge-disjoint isomorphic subtrees, verified in Lean. |
 | [#232](wowii-232/) | Lean proof of the catalogue bound and its stronger component-sensitive form for each total dominating set. |

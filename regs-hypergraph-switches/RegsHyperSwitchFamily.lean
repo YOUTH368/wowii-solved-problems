@@ -1207,3 +1207,254 @@ theorem arbitrarily_large_unlabelled_switches (k : ℕ) :
 #print axioms Gred_Gblue_not_isomorphic
 #print axioms arbitrarily_large_unlabelled_switches
 end RegsHyperSwitchFamily
+
+namespace RegsHyperSwitchUniform
+open Finset
+
+section Relabel
+variable {γ : Type*} [DecidableEq γ]
+
+def renameEdge (p : γ ≃ γ) (e : Finset γ) : Finset γ := e.map p.toEmbedding
+
+omit [DecidableEq γ] in
+theorem mem_renameEdge (p : γ ≃ γ) {e : Finset γ} {v : γ} :
+    v ∈ renameEdge p e ↔ p.symm v ∈ e := by
+  simp only [renameEdge, mem_map, Equiv.toEmbedding_apply]
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    simpa using ha
+  · exact fun h => ⟨_, h, p.apply_symm_apply v⟩
+
+omit [DecidableEq γ] in
+theorem renameEdge_inj (p : γ ≃ γ) : Function.Injective (renameEdge p) :=
+  Finset.map_injective _
+
+omit [DecidableEq γ] in
+theorem renameEdge_comp (p q : γ ≃ γ) (e : Finset γ) :
+    renameEdge p (renameEdge q e) = renameEdge (q.trans p) e := by
+  ext v
+  simp only [mem_renameEdge, Equiv.symm_trans_apply]
+
+omit [DecidableEq γ] in
+private theorem renameEdge_symm (p : γ ≃ γ) (e : Finset γ) :
+    renameEdge p.symm (renameEdge p e) = e := by
+  ext v
+  simp only [mem_renameEdge, Equiv.symm_symm, Equiv.symm_apply_apply]
+
+def rename (p : γ ≃ γ) (H : Hyper γ) : Hyper γ :=
+  H.map ⟨renameEdge p, renameEdge_inj p⟩
+
+omit [DecidableEq γ] in
+theorem mem_rename (p : γ ≃ γ) (H : Hyper γ) (e : Finset γ) :
+    e ∈ rename p H ↔ renameEdge p.symm e ∈ H := by
+  change e ∈ H.map (⟨renameEdge p, renameEdge_inj p⟩ : Finset γ ↪ Finset γ) ↔ _
+  rw [mem_map]
+  constructor
+  · rintro ⟨f,hf,rfl⟩
+    simpa only [Function.Embedding.coeFn_mk, renameEdge_symm] using hf
+  · exact fun hf => ⟨_,hf,by
+      change renameEdge p (renameEdge p.symm e) = e
+      simpa only [Equiv.symm_symm] using renameEdge_symm p.symm e⟩
+
+omit [DecidableEq γ] in
+theorem rename_comp (p q : γ ≃ γ) (H : Hyper γ) :
+    rename p (rename q H) = rename (q.trans p) H := by
+  ext e
+  simp only [mem_rename, renameEdge_comp, Equiv.symm_trans]
+
+omit [DecidableEq γ] in
+@[simp] theorem rename_id (H : Hyper γ) : rename (Equiv.refl γ) H = H := by
+  ext e
+  have he : renameEdge (Equiv.refl γ).symm e = e := by
+    ext v
+    simp only [mem_renameEdge, Equiv.symm_symm, Equiv.refl_apply]
+  rw [mem_rename,he]
+
+theorem degree_rename (p : γ ≃ γ) (H : Hyper γ) (v : γ) :
+    degree (rename p H) v = degree H (p.symm v) := by
+  unfold degree
+  have he : (rename p H).filter (fun e => v ∈ e) =
+      rename p (H.filter (fun e => p.symm v ∈ e)) := by
+    ext e
+    simp only [mem_filter, mem_rename, mem_renameEdge, Equiv.symm_symm, Equiv.apply_symm_apply]
+  rw [he]
+  exact card_map _
+
+theorem smallStep_rename (p : γ ≃ γ) {k b : ℕ} {F H : Hyper γ}
+    (hs : SmallStep k b F H) : SmallStep k b (rename p F) (rename p H) := by
+  refine ⟨?_,?_,?_⟩
+  · intro e he
+    have hh := hs.1 _ ((mem_rename p H e).mp he)
+    simpa [renameEdge] using hh
+  · intro v
+    rw [degree_rename, degree_rename]
+    exact hs.2.1 _
+  · have he : rename p F \ rename p H = rename p (F \ H) := by
+      ext e
+      simp only [mem_sdiff,mem_rename]
+    rw [he, rename, card_map]
+    exact hs.2.2
+
+def UnlabelledStep (k b : ℕ) (F H : Hyper γ) : Prop :=
+  ∃ p : γ ≃ γ, SmallStep k b F (rename p H)
+
+/-- Normalize the labels successively to lift every quotient path to a
+labelled path from the chosen initial representative. -/
+theorem lift_unlabelled_path {k b : ℕ} {F H : Hyper γ}
+    (hs : Relation.ReflTransGen (UnlabelledStep k b) F H) :
+    ∃ p : γ ≃ γ, Relation.ReflTransGen (SmallStep k b) F (rename p H) := by
+  induction hs with
+  | refl => exact ⟨Equiv.refl _, by
+      simpa only [rename_id] using
+        (Relation.ReflTransGen.refl : Relation.ReflTransGen (SmallStep k b) F F)⟩
+  | tail _ step ih =>
+    obtain ⟨p,hp⟩ := ih
+    obtain ⟨q,hq⟩ := step
+    have ht := smallStep_rename p hq
+    rw [rename_comp] at ht
+    exact ⟨q.trans p,hp.tail ht⟩
+
+theorem unlabelled_of_rigid_component {k b : ℕ} {F H : Hyper γ}
+    (hr : ∀ G, Relation.ReflTransGen (SmallStep k b) F G → G = F)
+    (hn : ∀ p : γ ≃ γ, rename p H ≠ F) :
+    ¬ Relation.ReflTransGen (UnlabelledStep k b) F H := by
+  intro hs
+  obtain ⟨p,hp⟩ := lift_unlabelled_path hs
+  exact hn p (hr _ hp)
+end Relabel
+
+theorem padded_labelled_rigid (n u : ℕ) {G : Hyper (RegsHyperSwitchFamily.V n ⊕ Fin u)}
+    (hp : Relation.ReflTransGen (SmallStep (3+u) n)
+      (pad (RegsHyperSwitchFamily.Gred n)) G) :
+    G = pad (RegsHyperSwitchFamily.Gred n) := by
+  induction hp with
+  | refl => rfl
+  | tail _ step ih =>
+    rw [ih] at step
+    rcases padded_only_two_realizations n u _ step.1 step.2.1 with h | h
+    · exact h
+    · have hb := step.2.2
+      rw [h, pad_difference, RegsHyperSwitchFamily.edge_change] at hb
+      omega
+
+#print axioms lift_unlabelled_path
+#print axioms padded_labelled_rigid
+end RegsHyperSwitchUniform
+
+namespace RegsHyperSwitchUniform
+
+open Finset
+open RegsHyperSwitchFamily (Gred Gblue V)
+
+variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
+
+lemma strip_permuted_pad (p : α ⊕ β ≃ α ⊕ β)
+    (hp : ∀ a : α, p (Sum.inl a) = Sum.inl a) (F : Hyper α) :
+    strip ((pad F).image (fun e => e.map p.toEmbedding)) = F := by
+  have h (e : Finset α) : stripEdge ((padEdge (β := β) e).map p.toEmbedding) = e := by
+    ext a
+    simp only [stripEdge, mem_filter, mem_univ, true_and, mem_map, Equiv.toEmbedding_apply]
+    constructor
+    · rintro ⟨w,hw,hwa⟩
+      have hh : w = Sum.inl a := p.injective (hwa.trans (hp a).symm)
+      exact (inl_mem_padEdge _ _).mp (hh ▸ hw)
+    · intro ha
+      exact ⟨Sum.inl a, (inl_mem_padEdge _ _).mpr ha, hp a⟩
+  ext e
+  simp only [strip, pad, mem_image]
+  constructor
+  · rintro ⟨_, ⟨_, ⟨f,hf,rfl⟩,rfl⟩,he⟩
+    rw [h] at he
+    exact he ▸ hf
+  · intro he
+    exact ⟨_, ⟨padEdge e, ⟨e,he,rfl⟩,rfl⟩,h e⟩
+
+lemma red_degree_lt_card (n : ℕ) (v : V n) :
+    degree (Gred n) v < (Gred n).card := by
+  change RegsHyperSwitchFamily.degree _ _ < _
+  rw [RegsHyperSwitchFamily.Gred,
+    RegsHyperSwitchFamily.degree_union RegsHyperSwitchFamily.red_pos_disj,
+    RegsHyperSwitchFamily.red_degree,
+    card_union_of_disjoint RegsHyperSwitchFamily.red_pos_disj,
+    RegsHyperSwitchFamily.red_card]
+  have hh : RegsHyperSwitchFamily.degree (RegsHyperSwitchFamily.pos n) v ≤
+      (RegsHyperSwitchFamily.pos n).card := card_le_card (filter_subset _ _)
+  omega
+
+lemma padded_same_degree (n u : ℕ) (v : V n ⊕ Fin u) :
+    degree (pad (Gred n)) v = degree (pad (Gblue n)) v := by
+  have hd := RegsHyperSwitchFamily.red_blue_same_degree (n := n)
+  cases v with
+  | inl a => rw [pad_degree_left, pad_degree_left]; exact hd a
+  | inr a =>
+    rw [pad_degree_right, pad_degree_right]
+    exact card_of_degrees (by decide : 0 < 3)
+      (base_uniform RegsHyperSwitchFamily.red_valid) (base_uniform RegsHyperSwitchFamily.blue_valid) hd
+
+lemma padded_degree_left_identifies (n u : ℕ) (a : V n) {w : V n ⊕ Fin u}
+    (h : degree (pad (Gred n)) (Sum.inl a : V n ⊕ Fin u) = degree (pad (Gred n)) w) :
+    w = Sum.inl a := by
+  cases w with
+  | inl b =>
+    rw [pad_degree_left, pad_degree_left] at h
+    exact congrArg Sum.inl (RegsHyperSwitchFamily.distinct_degrees h).symm
+  | inr b =>
+    rw [pad_degree_left, pad_degree_right] at h
+    exact False.elim ((ne_of_lt (red_degree_lt_card n a)) h)
+
+
+theorem padded_red_blue_not_isomorphic (n u : ℕ) (p : V n ⊕ Fin u ≃ V n ⊕ Fin u) :
+    rename p (pad (β := Fin u) (Gred n)) ≠ pad (Gblue n) := by
+  intro he
+  have hfix (a : V n) : p (Sum.inl a) = Sum.inl a := by
+    have hd := degree_rename p (pad (Gred n)) (p (Sum.inl a))
+    rw [he, ← padded_same_degree, Equiv.symm_apply_apply] at hd
+    exact padded_degree_left_identifies n u a hd.symm
+  have hh := strip_permuted_pad p hfix (Gred n)
+  have he' : (pad (Gred n)).image (fun e => e.map p.toEmbedding) = pad (Gblue n) := by
+    rw [rename, Finset.map_eq_image] at he
+    exact he
+  rw [he', strip_pad_hyper] at hh
+  have hex := RegsHyperSwitchFamily.edge_change (n := n)
+  rw [hh, sdiff_self] at hex
+  change 0 = n + 4 at hex
+  omega
+
+#print axioms padded_red_blue_not_isomorphic
+
+end RegsHyperSwitchUniform
+
+namespace RegsHyperSwitchUniform
+
+/-- The padded obstruction survives passage to isomorphism classes. -/
+theorem arbitrarily_large_unlabelled_switches (u b : ℕ) :
+    let F := pad (β := Fin u) (RegsHyperSwitchFamily.Gred b)
+    let H := pad (β := Fin u) (RegsHyperSwitchFamily.Gblue b)
+    Uniform (3+u) F ∧ Uniform (3+u) H ∧
+    (∀ v, degree F v = degree H v) ∧
+    ¬ Relation.ReflTransGen (UnlabelledStep (3+u) b) F H := by
+  have hlabel := arbitrarily_large_switches u b
+  refine ⟨hlabel.1,hlabel.2.1,hlabel.2.2.1,?_⟩
+  apply unlabelled_of_rigid_component (fun _ h => padded_labelled_rigid b u h)
+  intro p hp
+  have he := congrArg (rename p.symm) hp
+  rw [rename_comp, Equiv.self_trans_symm, rename_id] at he
+  exact padded_red_blue_not_isomorphic b u p.symm he.symm
+
+theorem every_fixed_uniformity_unlabelled (k b : ℕ) (hk : 3 ≤ k) :
+    ∃ F H : Hyper (RegsHyperSwitchFamily.V b ⊕ Fin (k-3)),
+      Uniform k F ∧ Uniform k H ∧
+      (∀ v, degree F v = degree H v) ∧
+      (∀ p, rename p F ≠ H) ∧
+      ¬ Relation.ReflTransGen (UnlabelledStep k b) F H := by
+  have he : 3+(k-3) = k := by omega
+  let F := pad (β := Fin (k-3)) (RegsHyperSwitchFamily.Gred b)
+  let H := pad (β := Fin (k-3)) (RegsHyperSwitchFamily.Gblue b)
+  have hn : ∀ p, rename p F ≠ H := padded_red_blue_not_isomorphic b (k-3)
+  have h := arbitrarily_large_unlabelled_switches (k-3) b
+  rw [he] at h
+  exact ⟨F,H,h.1,h.2.1,h.2.2.1,hn,h.2.2.2⟩
+
+#print axioms arbitrarily_large_unlabelled_switches
+#print axioms every_fixed_uniformity_unlabelled
+end RegsHyperSwitchUniform
