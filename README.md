@@ -9,5 +9,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [REGS: hypergraph degree switches, Q1](regs-hypergraph-switches/) | Simple 3-uniform counterexamples for every fixed switch-size budget, verified in Lean. |
 | [#247](wowii-247/) | A 37-vertex 8-regular counterexample to the total-domination bound by path cover number. |
 | [REGS: edge-disjoint caterpillar twins, Problem 5](regs-caterpillar-twins/) | Matching Θ(n^(2/3)) bounds for connected edge-disjoint isomorphic subtrees, verified in Lean. |
+| [#232](wowii-232/) | Full lower bound on total domination from radius and eccentricity of the periphery, verified in Lean. |
 
 Proof prose is CC BY 4.0. Lean source is MIT.
