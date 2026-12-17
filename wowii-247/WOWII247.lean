@@ -926,3 +926,681 @@ theorem pathCoverNumber_eq (m : ℕ) : Wowii247.pathCoverNumber (G m) = m+1 :=
 #print axioms pathCoverNumber_eq
 
 end Wowii247Family
+
+namespace Wowii247Fixed8
+open SimpleGraph
+open scoped BigOperators
+
+abbrev I (m : ℕ) := Fin (m+3)
+abbrev L (m : ℕ) := I m × Fin 4
+abbrev V (m : ℕ) := I m ⊕ (L m × Fin 9)
+
+def rot (m : ℕ) : Equiv.Perm (I m) := finRotate (m+3)
+def port (j : Fin 9) : Prop := j = 0 ∨ j = 1
+instance (j : Fin 9) : Decidable (port j) := inferInstanceAs (Decidable (j = 0 ∨ j = 1))
+
+def endpoint (l : L m) (j : Fin 9) : I m :=
+  if j = 1 ∧ l.2 = 3 then rot m l.1 else l.1
+
+def A : V m → V m → Prop
+  | .inl _, .inl _ => False
+  | .inl i, .inr (l,j) | .inr (l,j), .inl i => port j ∧ endpoint l j = i
+  | .inr (l,j), .inr (l',j') => l = l' ∧ j ≠ j' ∧ ¬ (port j ∧ port j')
+
+def G (m : ℕ) : SimpleGraph (V m) where
+  Adj := A
+  symm := ⟨by
+    intro a b h
+    cases a with
+    | inl a => cases b <;> exact h
+    | inr a =>
+      cases b with
+      | inl b => exact h
+      | inr b =>
+        obtain ⟨l,j⟩ := a
+        obtain ⟨l',j'⟩ := b
+        exact ⟨h.1.symm,h.2.1.symm,fun h' => h.2.2 h'.symm⟩⟩
+  loopless := ⟨by
+    intro a h
+    cases a with
+    | inl a => exact h
+    | inr a =>
+      obtain ⟨l,j⟩ := a
+      exact h.2.1 rfl⟩
+
+instance (m : ℕ) : DecidableRel (G m).Adj := by
+  intro a b
+  cases a with
+  | inl a =>
+    cases b with
+    | inl _ => exact isFalse id
+    | inr p =>
+      obtain ⟨l,j⟩ := p
+      exact inferInstanceAs (Decidable (port j ∧ endpoint l j = a))
+  | inr p =>
+    obtain ⟨l,j⟩ := p
+    cases b with
+    | inl b => exact inferInstanceAs (Decidable (port j ∧ endpoint l j = b))
+    | inr q =>
+      obtain ⟨l',j'⟩ := q
+      exact inferInstanceAs (Decidable (l = l' ∧ j ≠ j' ∧ ¬ (port j ∧ port j')))
+
+@[simp] theorem adj_hubs (i i' : I m) : ¬ (G m).Adj (.inl i) (.inl i') := id
+@[simp] theorem adj_hub (i : I m) (l : L m) (j : Fin 9) :
+    (G m).Adj (.inl i) (.inr (l,j)) ↔ port j ∧ endpoint l j = i := Iff.rfl
+@[simp] theorem adj_hub' (i : I m) (l : L m) (j : Fin 9) :
+    (G m).Adj (.inr (l,j)) (.inl i) ↔ port j ∧ endpoint l j = i := Iff.rfl
+@[simp] theorem adj_branch (l l' : L m) (j j' : Fin 9) :
+    (G m).Adj (.inr (l,j)) (.inr (l',j')) ↔ l=l' ∧ j≠j' ∧ ¬ (port j ∧ port j') := Iff.rfl
+
+theorem endpoint_zero (l : L m) : endpoint l 0 = l.1 := by
+  simp [endpoint, (by decide : (0 : Fin 9) ≠ 1)]
+theorem endpoint_loop (i : I m) : endpoint (i,0) 1 = i := by
+  simp [endpoint, (by decide : (0 : Fin 4) ≠ 3)]
+theorem endpoint_next (i : I m) : endpoint (i,3) 1 = rot m i := by
+  simp [endpoint]
+
+private theorem zero_port : port 0 := Or.inl rfl
+private theorem one_port : port 1 := Or.inr rfl
+private theorem two_nonport : ¬ port 2 := by decide
+private theorem zero_ne_two : (0 : Fin 9) ≠ 2 := by decide
+private theorem two_ne_one : (2 : Fin 9) ≠ 1 := by decide
+
+theorem route_next (i : I m) : (G m).Reachable (.inl i) (.inl (rot m i)) := by
+  have h0 : (G m).Adj (.inl i) (.inr ((i,3),0)) := (adj_hub _ _ _).2 ⟨zero_port,endpoint_zero _⟩
+  have h1 : (G m).Adj (.inr ((i,3),0)) (.inr ((i,3),2)) :=
+    (adj_branch _ _ _ _).2 ⟨rfl,zero_ne_two,fun hp => two_nonport hp.2⟩
+  have h2 : (G m).Adj (.inr ((i,3),2)) (.inr ((i,3),1)) :=
+    (adj_branch _ _ _ _).2 ⟨rfl,two_ne_one,fun hp => two_nonport hp.1⟩
+  have h3 : (G m).Adj (.inr ((i,3),1)) (.inl (rot m i)) :=
+    (adj_hub' _ _ _).2 ⟨one_port,endpoint_next _⟩
+  exact h0.reachable.trans (h1.reachable.trans (h2.reachable.trans h3.reachable))
+
+theorem connected (m : ℕ) : (G m).Connected := by
+  constructor
+  have hHub (i : I m) : (G m).Reachable (.inl 0) (.inl i) := by
+    generalize he : i.val = n
+    induction n using Nat.strong_induction_on generalizing i with
+    | h n ih =>
+      by_cases hz : n = 0
+      · have hi : i = 0 := Fin.ext (he.trans hz)
+        subst i
+        exact .rfl
+      · let j : I m := ⟨n-1,by omega⟩
+        have hji : rot m j = i := by
+          apply Fin.ext
+          rw [rot,finRotate_apply,Fin.val_add_one]
+          have hj : j ≠ Fin.last (m+2) := by
+            intro hh
+            have hval := congrArg Fin.val hh
+            change n-1 = m+2 at hval
+            have hb := i.isLt
+            omega
+          rw [if_neg hj]
+          change n-1+1 = i.val
+          omega
+        exact (ih (n-1) (by omega) j rfl).trans (hji ▸ route_next j)
+  have hall (v : V m) : (G m).Reachable (.inl 0) v := by
+    cases v with
+    | inl i => exact hHub i
+    | inr p =>
+      obtain ⟨l,j⟩ := p
+      by_cases hp : port j
+      · exact (hHub (endpoint l j)).trans (((adj_hub _ _ _).2 ⟨hp,rfl⟩).reachable)
+      · have hj : (0 : Fin 9) ≠ j := fun e => hp (e ▸ zero_port)
+        exact (hHub l.1).trans
+          (((adj_hub _ _ _).2 ⟨zero_port,endpoint_zero l⟩).reachable.trans
+          (((adj_branch _ _ _ _).2 ⟨rfl,hj,fun h => hp h.2⟩).reachable))
+  exact fun a b => (hall a).symm.trans (hall b)
+
+private def block (l : L m) : Finset (V m) :=
+  Finset.univ.image (fun j : Fin 9 => Sum.inr (l,j))
+
+private def localPorts (l : L m) : Finset (V m) := {.inr (l,0), .inr (l,1)}
+
+private theorem block_mem (l a : L m) (j : Fin 9) :
+    Sum.inr (a,j) ∈ block l ↔ a=l := by
+  constructor
+  · intro h
+    obtain ⟨k, -, he⟩ := Finset.mem_image.mp h
+    exact (congrArg Prod.fst (Sum.inr.inj he)).symm
+  · rintro rfl
+    exact Finset.mem_image.mpr ⟨j,Finset.mem_univ _,rfl⟩
+
+private theorem block_not_hub (l : L m) (i : I m) : Sum.inl i ∉ block l := by simp [block]
+
+private theorem block_card (l : L m) : (block l).card = 9 := by
+  unfold block
+  rw [Finset.card_image_of_injective]
+  · simp
+  · intro j k h
+    exact congrArg Prod.snd (Sum.inr.inj h)
+
+private theorem mem_localPorts (l a : L m) (j : Fin 9) :
+    Sum.inr (a,j) ∈ localPorts l ↔ a=l ∧ port j := by
+  simp [localPorts,port,and_or_left]
+
+private theorem localPorts_card (l : L m) : (localPorts l).card = 2 := by
+  simp [localPorts, (by decide : (0 : Fin 9) ≠ 1)]
+
+private theorem localPorts_sub (l : L m) : localPorts l ⊆ block l := by
+  intro v hv
+  simp only [localPorts, Finset.mem_insert, Finset.mem_singleton] at hv
+  rcases hv with rfl | rfl <;> exact (block_mem _ _ _).2 rfl
+
+private def hubSlot (i : I m) (p : Fin 4 × Bool) : V m :=
+  if p.2 then Sum.inr ((if p.1 = 3 then (rot m).symm i else i,p.1),1)
+  else Sum.inr ((i,p.1),0)
+
+private theorem hubSlot_inj (i : I m) : Function.Injective (hubSlot i) := by
+  rintro ⟨a,p⟩ ⟨b,q⟩ h
+  cases p <;> cases q <;> simp [hubSlot] at h ⊢
+  all_goals
+    first | exact h.2 | exact h
+
+private theorem hub_neighbors (i : I m) :
+    (G m).neighborFinset (.inl i) = Finset.univ.image (hubSlot i) := by
+  ext v
+  cases v with
+  | inl v =>
+    simp only [SimpleGraph.mem_neighborFinset, adj_hubs, Finset.mem_image, Finset.mem_univ, true_and,
+      false_iff, not_exists]
+    rintro ⟨b,c⟩
+    cases c <;> simp [hubSlot]
+  | inr v =>
+    obtain ⟨⟨a,b⟩,j⟩ := v
+    simp only [SimpleGraph.mem_neighborFinset, adj_hub, Finset.mem_image, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨h | h, he⟩
+      · subst j
+        rw [endpoint_zero] at he
+        change a = i at he
+        subst a
+        exact ⟨(b,false),by simp [hubSlot]⟩
+      · subst j
+        refine ⟨(b,true),?_⟩
+        by_cases hb : b = 3
+        · subst b
+          rw [endpoint_next] at he
+          have h' : (rot m).symm i = a := by rw [← he, Equiv.symm_apply_apply]
+          simp [hubSlot,h']
+        · have h' : a = i := by simpa [endpoint,hb] using he
+          simp [hubSlot,hb,h']
+    · rintro ⟨⟨b',c⟩,he⟩
+      cases c
+      · simp [hubSlot] at he
+        rcases he with ⟨⟨rfl,rfl⟩,rfl⟩
+        exact ⟨zero_port,endpoint_zero _⟩
+      · by_cases hb : b' = 3
+        · subst b'
+          simp [hubSlot] at he
+          rcases he with ⟨⟨rfl,rfl⟩,rfl⟩
+          exact ⟨one_port,(endpoint_next _).trans ((rot m).apply_symm_apply _)⟩
+        · simp [hubSlot,hb] at he
+          rcases he with ⟨⟨rfl,rfl⟩,rfl⟩
+          exact ⟨one_port,by simp [endpoint,hb]⟩
+
+theorem regular (m : ℕ) (v : V m) : (G m).degree v = 8 := by
+  change ((G m).neighborFinset v).card = _
+  cases v with
+  | inl i =>
+    rw [hub_neighbors i, Finset.card_image_of_injective _ (hubSlot_inj i), Finset.card_univ]
+    simp
+  | inr p =>
+    obtain ⟨l,j⟩ := p
+    by_cases hp : port j
+    · have he : (G m).neighborFinset (.inr (l,j)) =
+          insert (.inl (endpoint l j)) (block l \ localPorts l) := by
+        ext w
+        cases w with
+        | inl i => simp [hp,block_not_hub,eq_comm]
+        | inr w =>
+          obtain ⟨l',j'⟩ := w
+          simp only [SimpleGraph.mem_neighborFinset, adj_branch, hp, true_and, Finset.mem_insert,
+            Sum.inr_ne_inl, false_or, Finset.mem_sdiff, block_mem, mem_localPorts]
+          constructor
+          · rintro ⟨rfl,-,hj⟩
+            exact ⟨rfl,fun h => hj h.2⟩
+          · rintro ⟨rfl,hj⟩
+            exact ⟨rfl,fun e => hj ⟨rfl,e ▸ hp⟩,fun h => hj ⟨rfl,h⟩⟩
+      rw [he, Finset.card_insert_of_notMem (fun h => block_not_hub _ _ (Finset.mem_sdiff.mp h).1),
+        Finset.card_sdiff_of_subset (localPorts_sub l), block_card, localPorts_card]
+    · have he : (G m).neighborFinset (.inr (l,j)) = (block l).erase (.inr (l,j)) := by
+        ext w
+        cases w with
+        | inl i => simp [hp,block_not_hub]
+        | inr w =>
+          obtain ⟨l',j'⟩ := w
+          simp only [SimpleGraph.mem_neighborFinset, adj_branch, hp, false_and, not_false_eq_true,
+            and_true, Finset.mem_erase, block_mem]
+          constructor
+          · rintro ⟨rfl,h⟩
+            exact ⟨fun hh => h (congrArg Prod.snd (Sum.inr.inj hh)).symm,rfl⟩
+          · rintro ⟨h,rfl⟩
+            exact ⟨rfl,fun e => by cases e; exact h rfl⟩
+      rw [he, Finset.card_erase_of_mem ((block_mem _ _ _).2 rfl), block_card]
+
+end Wowii247Fixed8
+
+namespace Wowii247Fixed8
+open SimpleGraph
+open scoped BigOperators
+
+private def localHub : V m → Finset (I m)
+  | .inl i => {i}
+  | .inr _ => ∅
+
+private def localBranch : V m → Finset (L m)
+  | .inl _ => ∅
+  | .inr (l,_) => {l}
+
+private def hubs (S : Finset (V m)) : Finset (I m) := S.biUnion localHub
+private def branches (S : Finset (V m)) : Finset (L m) := S.biUnion localBranch
+
+private theorem mem_hubs (S : Finset (V m)) (i : I m) :
+    i ∈ hubs S ↔ Sum.inl i ∈ S := by
+  constructor
+  · intro h
+    obtain ⟨v,hv,hi⟩ := Finset.mem_biUnion.mp h
+    cases v with
+    | inl v =>
+      have eq : i = v := Finset.mem_singleton.mp hi
+      rwa [eq]
+    | inr v => simp [localHub] at hi
+  · intro h
+    exact Finset.mem_biUnion.mpr ⟨.inl i,h,Finset.mem_singleton_self _⟩
+
+private theorem mem_branches (S : Finset (V m)) (l : L m) (j : Fin 9) :
+    Sum.inr (l,j) ∈ S → l ∈ branches S :=
+  fun h => Finset.mem_biUnion.mpr ⟨.inr (l,j),h,Finset.mem_singleton_self _⟩
+
+private def isBranch : V m → ℕ | .inl _ => 0 | .inr _ => 1
+
+private theorem labels_walk_bound {u v : V m} (p : (G m).Walk u v) (hp : p.IsPath) :
+    (branches p.support.toFinset).card ≤ (hubs p.support.toFinset).card + isBranch u := by
+  induction p with
+  | nil =>
+    rename_i u
+    cases u with
+    | inl i => simp [branches,hubs,localHub,localBranch,isBranch]
+    | inr p => obtain ⟨l,j⟩ := p; simp [branches,hubs,localHub,localBranch,isBranch]
+  | @cons u z v huz p ih =>
+    have hn := hp.support_nodup
+    rw [Walk.support_cons,List.nodup_cons] at hn
+    have hi := ih (Walk.IsPath.mk' hn.2)
+    rw [Walk.support_cons,List.toFinset_cons]
+    cases u with
+    | inl i =>
+      have hh : i ∉ hubs p.support.toFinset := by
+        rw [mem_hubs,List.mem_toFinset]
+        exact hn.1
+      have h1 : isBranch z ≤ 1 := by cases z <;> simp [isBranch]
+      change (branches (insert (.inl i) p.support.toFinset)).card ≤
+        (hubs (insert (.inl i) p.support.toFinset)).card + 0
+      simp only [branches, hubs, Finset.biUnion_insert, localHub, localBranch,
+        Finset.empty_union, Finset.singleton_union, add_zero]
+      change (branches p.support.toFinset).card ≤ (insert i (hubs p.support.toFinset)).card
+      rw [Finset.card_insert_of_notMem hh]
+      omega
+    | inr u =>
+      obtain ⟨l,j⟩ := u
+      change (branches (insert (.inr (l,j)) p.support.toFinset)).card ≤
+        (hubs (insert (.inr (l,j)) p.support.toFinset)).card + 1
+      simp only [branches,hubs,Finset.biUnion_insert,localHub,localBranch,
+        Finset.empty_union,Finset.singleton_union]
+      change (insert l (branches p.support.toFinset)).card ≤ (hubs p.support.toFinset).card + 1
+      cases z with
+      | inl i =>
+        have hh := Finset.card_insert_le l (branches p.support.toFinset)
+        simp only [isBranch,add_zero] at hi
+        omega
+      | inr z =>
+        obtain ⟨l', j'⟩ := z
+        obtain ⟨rfl,-,-⟩ := (adj_branch _ _ _ _).1 huz
+        have hm := mem_branches p.support.toFinset _ _ (List.mem_toFinset.mpr p.start_mem_support)
+        rw [Finset.insert_eq_of_mem hm]
+        exact hi
+
+theorem cover_lower (m : ℕ) (P : Finset (Finset (V m))) (hP : Wowii247.IsPathCover (G m) P) :
+    3*(m+3) ≤ P.card := by
+  have hc (S : Finset (V m)) (hS : S ∈ P) : (branches S).card ≤ (hubs S).card+1 := by
+    obtain ⟨u,v,p,hp,rfl⟩ := hP.2.2 S hS
+    have h := labels_walk_bound p hp
+    have h1 : isBranch u ≤ 1 := by cases u <;> simp [isBranch]
+    omega
+  have hcov : (Finset.univ : Finset (L m)) ⊆ P.biUnion branches := by
+    intro l _
+    obtain ⟨S,hS,hv⟩ := Finset.mem_biUnion.mp (hP.2.1 (Finset.mem_univ (Sum.inr (l,0) : V m)))
+    exact Finset.mem_biUnion.mpr ⟨S,hS,mem_branches S l 0 hv⟩
+  have hcard : (Finset.univ : Finset (L m)).card = 4*(m+3) := by
+    simp [L,I,Nat.mul_comm]
+  have hb : 4*(m+3) ≤ ∑ S ∈ P, (branches S).card := by
+    rw [← hcard]
+    exact (Finset.card_le_card hcov).trans (Finset.card_biUnion_le (s:=P) (t:=branches))
+  have hd : (P : Set (Finset (V m))).PairwiseDisjoint hubs := by
+    intro S hS T hT hne
+    apply Finset.disjoint_left.mpr
+    intro i hi hj
+    exact (Finset.disjoint_left.mp (hP.1 S hS T hT hne)) ((mem_hubs _ _).mp hi) ((mem_hubs _ _).mp hj)
+  have hu : (∑ S ∈ P, (hubs S).card) ≤ m+3 := by
+    rw [← Finset.card_biUnion hd]
+    simpa [I] using Finset.card_le_univ (P.biUnion hubs)
+  have hs : (∑ S ∈ P, (branches S).card) ≤ ∑ S ∈ P, ((hubs S).card+1) :=
+    Finset.sum_le_sum hc
+  rw [Finset.sum_add_distrib] at hs
+  simp at hs
+  omega
+
+theorem path_cover_lower (m : ℕ) : 3*(m+3) ≤ Wowii247.pathCoverNumber (G m) := by
+  apply le_csInf
+  · refine ⟨Fintype.card (V m), Finset.univ.image (fun v : V m => ({v} : Finset (V m))), ?_, ?_⟩
+    · rw [Finset.card_image_of_injective _ (fun _ _ h => by simpa using h), Finset.card_univ]
+    · refine ⟨?_, ?_, ?_⟩
+      · intro s hs t ht hne
+        obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hs
+        obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp ht
+        simpa using (fun h : u = v => hne (congrArg (fun x : V m => ({x} : Finset (V m))) h))
+      · intro v _
+        exact Finset.mem_biUnion.mpr ⟨{v},Finset.mem_image.mpr ⟨v,Finset.mem_univ _,rfl⟩,by simp⟩
+      · intro s hs
+        obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hs
+        exact ⟨u,u,Walk.nil,Walk.IsPath.mk' (by simp), by simp⟩
+  · rintro k ⟨P,rfl,hP⟩
+    exact cover_lower _ P hP
+
+private def allHubs (m : ℕ) : Finset (V m) := Finset.univ.image Sum.inl
+private def allZeroPorts (m : ℕ) : Finset (V m) := Finset.univ.image (fun l : L m => .inr (l,0))
+private def pick (m : ℕ) : Finset (V m) := allHubs m ∪ allZeroPorts m
+
+private theorem hub_mem_pick (i : I m) : Sum.inl i ∈ pick m := by
+  unfold pick allHubs
+  exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩)
+
+private theorem port_mem_pick (l : L m) : Sum.inr (l,0) ∈ pick m := by
+  unfold pick allZeroPorts
+  exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨l,Finset.mem_univ _,rfl⟩)
+
+theorem pick_card (m : ℕ) : (pick m).card = 5*(m+3) := by
+  have hd : Disjoint (allHubs m) (allZeroPorts m) := by
+    apply Finset.disjoint_left.mpr
+    intro v hv hw
+    obtain ⟨i, -,rfl⟩ := Finset.mem_image.mp hv
+    obtain ⟨l,-,he⟩ := Finset.mem_image.mp hw
+    cases he
+  have hi : Function.Injective (fun l : L m => (Sum.inr (l,0) : V m)) :=
+    fun _ _ h => congrArg Prod.fst (Sum.inr.inj h)
+  unfold pick allHubs allZeroPorts at *
+  rw [Finset.card_union_of_disjoint hd, Finset.card_image_of_injective _ Sum.inl_injective,
+    Finset.card_image_of_injective _ hi]
+  simp [L,I]
+  omega
+
+theorem pick_dominates (m : ℕ) : Wowii247.TotallyDominates (G m) (pick m) := by
+  intro v
+  cases v with
+  | inl i => exact ⟨Sum.inr ((i,0),0),port_mem_pick _,(adj_hub _ _ _).2 ⟨zero_port,endpoint_zero _⟩⟩
+  | inr v =>
+    obtain ⟨l,j⟩ := v
+    by_cases hp : port j
+    · exact ⟨Sum.inl (endpoint l j),hub_mem_pick _,(adj_hub' _ _ _).2 ⟨hp,rfl⟩⟩
+    · have hj : j ≠ (0 : Fin 9) := fun e => hp (e.symm ▸ zero_port)
+      exact ⟨Sum.inr (l,0),port_mem_pick _,(adj_branch _ _ _ _).2 ⟨rfl,hj,fun h => hp h.1⟩⟩
+
+theorem domination_upper (m : ℕ) : Wowii247.totalDominationNumber (G m) ≤ 5*(m+3) :=
+  Nat.sInf_le ⟨pick m,pick_dominates m,pick_card m⟩
+
+theorem card_vertices (m : ℕ) : Fintype.card (V m) = 37*(m+3) := by
+  simp [V,L,I]
+  omega
+
+theorem fixed_degree_unbounded_gap (k : ℕ) :
+    ∃ m, 1 < Fintype.card (V m) ∧ (G m).Connected ∧
+      (∀ v : V m, (G m).degree v = 8) ∧
+      Wowii247.totalDominationNumber (G m) + k < 2 * Wowii247.pathCoverNumber (G m) := by
+  refine ⟨k, ?_, connected _, regular _, ?_⟩
+  · rw [card_vertices]; omega
+  · have hd := domination_upper k
+    have hp := path_cover_lower k
+    omega
+
+#print axioms connected
+#print axioms regular
+#print axioms cover_lower
+#print axioms fixed_degree_unbounded_gap
+
+end Wowii247Fixed8
+
+namespace Wowii247Fixed8
+open SimpleGraph
+open scoped BigOperators
+
+private theorem has_branch_witness (D : Finset (V m)) (hD : Wowii247.TotallyDominates (G m) D)
+    (l : L m) : ∃ j : Fin 9, Sum.inr (l,j) ∈ D := by
+  obtain ⟨v,hv,ha⟩ := hD (.inr (l,2))
+  cases v with
+  | inl i => exact (two_nonport ((adj_hub' _ _ _).1 ha).1).elim
+  | inr v =>
+    obtain ⟨l',j⟩ := v
+    have he := ((adj_branch _ _ _ _).1 ha).1
+    subst l'
+    exact ⟨j,hv⟩
+
+private def home : V m → I m
+  | .inl i => i
+  | .inr (l,_) => l.1
+
+theorem domination_card_lower (m : ℕ) (D : Finset (V m)) (hD : Wowii247.TotallyDominates (G m) D) :
+    5*(m+3) ≤ D.card := by
+  classical
+  choose f hf using has_branch_witness D hD
+  let F : L m → V m := fun l => Sum.inr (l,f l)
+  let U := Finset.univ.image F
+  have hU : U ⊆ D := by
+    intro v hv
+    obtain ⟨l,-,rfl⟩ := Finset.mem_image.mp hv
+    exact hf l
+  have hUcard : U.card = 4*(m+3) := by
+    have hi : Function.Injective F := fun _ _ h => congrArg Prod.fst (Sum.inr.inj h)
+    rw [Finset.card_image_of_injective _ hi,Finset.card_univ]
+    simp [L,I,Nat.mul_comm]
+  have hmore (i : I m) : ∃ v ∈ D, v ∉ U ∧ home v = i := by
+    by_cases hi : Sum.inl i ∈ D
+    · refine ⟨.inl i,hi,?_,rfl⟩
+      intro h
+      obtain ⟨l,-,he⟩ := Finset.mem_image.mp h
+      cases he
+    · obtain ⟨v,hv,ha⟩ := hD (F (i,0))
+      cases v with
+      | inl a =>
+        have ha' := ((adj_hub' _ _ _).1 ha).2
+        have he : a = i := by
+          simpa [endpoint,(by decide : (0 : Fin 4) ≠ 3)] using ha'.symm
+        exact (hi (he ▸ hv)).elim
+      | inr v =>
+        obtain ⟨l,j⟩ := v
+        obtain ⟨hl,hj,-⟩ := (adj_branch _ _ _ _).1 ha
+        subst l
+        refine ⟨.inr ((i,0),j),hv,?_,rfl⟩
+        intro h
+        obtain ⟨l,-,he⟩ := Finset.mem_image.mp h
+        obtain ⟨hleft,hright⟩ := Prod.mk.inj (Sum.inr.inj he)
+        subst l
+        exact hj hright
+  choose g hg hgn hgH using hmore
+  let T := Finset.univ.image g
+  have hT : T ⊆ D := by
+    intro v hv
+    obtain ⟨i,-,rfl⟩ := Finset.mem_image.mp hv
+    exact hg i
+  have hTcard : T.card = m+3 := by
+    have hi : Function.Injective g := by
+      intro i j h
+      simpa only [hgH] using congrArg home h
+    rw [Finset.card_image_of_injective _ hi,Finset.card_univ]
+    simp [I]
+  have hDisj : Disjoint U T := by
+    apply Finset.disjoint_left.mpr
+    intro v hv hv'
+    obtain ⟨i,-,rfl⟩ := Finset.mem_image.mp hv'
+    exact hgn i hv
+  have h := Finset.card_le_card (Finset.union_subset hU hT)
+  rw [Finset.card_union_of_disjoint hDisj,hUcard,hTcard] at h
+  omega
+
+theorem totalDominationNumber_eq (m : ℕ) : Wowii247.totalDominationNumber (G m) = 5*(m+3) := by
+  refine le_antisymm (domination_upper m) ?_
+  apply le_csInf
+  · exact ⟨5*(m+3),pick m,pick_dominates m,pick_card m⟩
+  · rintro k ⟨D,hD,rfl⟩
+    exact domination_card_lower m D hD
+
+private def row (l : L m) : List (V m) :=
+  [Sum.inr (l,0),.inr (l,2),.inr (l,1),.inr (l,3),.inr (l,4),.inr (l,5),
+   .inr (l,6),.inr (l,7),.inr (l,8)]
+
+private theorem row_chain (l : L m) : (row l).IsChain (G m).Adj := by
+  simp [row,List.isChain_cons_cons,port]
+
+private theorem row_nodup (l : L m) : (row l).Nodup := by
+  simp [row]
+
+private theorem row_finset (l : L m) : (row l).toFinset = block l := by
+  ext v
+  cases v with
+  | inl i => simp [row,block_not_hub]
+  | inr p =>
+    obtain ⟨l',j⟩ := p
+    rw [block_mem,List.mem_toFinset]
+    fin_cases j <;> simp [row]
+
+private def joined (i : I m) : List (V m) :=
+  (row (i,0)).reverse ++ (.inl i :: row (i,1))
+
+private theorem joined_chain (i : I m) : (joined i).IsChain (G m).Adj := by
+  apply List.IsChain.append
+  · exact List.isChain_reverse.mpr ((row_chain (i,0)).imp (fun _ _ h => h.symm))
+  · apply List.isChain_cons.2
+    refine ⟨?_,row_chain (i,1)⟩
+    intro v hv
+    have he : Sum.inr ((i,1),0) = v := Option.some.inj (Option.mem_def.mp hv)
+    rw [← he]
+    exact (adj_hub _ _ _).2 ⟨zero_port,endpoint_zero _⟩
+  · intro u hu v hv
+    have hu' : Sum.inr ((i,0),0) = u := Option.some.inj (Option.mem_def.mp hu)
+    have hv' : Sum.inl i = v := Option.some.inj (Option.mem_def.mp hv)
+    rw [← hu',← hv']
+    exact (adj_hub' _ _ _).2 ⟨zero_port,endpoint_zero _⟩
+
+private theorem joined_finset (i : I m) :
+    (joined i).toFinset = insert (.inl i) (block (i,0) ∪ block (i,1)) := by
+  simp [joined,List.toFinset_append,row_finset,Finset.union_insert]
+
+private theorem joined_nodup (i : I m) : (joined i).Nodup := by
+  refine List.nodup_append'.2 ⟨List.nodup_reverse.2 (row_nodup (i,0)),?_,?_⟩
+  · refine List.nodup_cons.2 ⟨?_,row_nodup (i,1)⟩
+    intro h
+    exact block_not_hub _ _ (by rw [← row_finset]; exact List.mem_toFinset.mpr h)
+  · intro v h0 h1
+    have hv0 : v ∈ block (i,0) := by
+      rw [← row_finset]
+      exact List.mem_toFinset.mpr (List.mem_reverse.mp h0)
+    rcases List.mem_cons.mp h1 with rfl | h1
+    · exact block_not_hub _ _ hv0
+    · have hv1 : v ∈ block (i,1) := by
+        rw [← row_finset]
+        exact List.mem_toFinset.mpr h1
+      cases v with
+      | inl v => exact block_not_hub _ _ hv0
+      | inr v =>
+        obtain ⟨l,j⟩ := v
+        have he := ((block_mem _ _ _).1 hv0).symm.trans ((block_mem _ _ _).1 hv1)
+        exact (by decide : (0 : Fin 4) ≠ 1) (congrArg Prod.snd he)
+
+private def owner : V m → I m × Fin 3
+  | .inl i => (i,0)
+  | .inr (l,_) => (l.1,if l.2 = 2 then 1 else if l.2 = 3 then 2 else 0)
+private def piece (p : I m × Fin 3) : Finset (V m) :=
+  Finset.univ.filter (fun v => owner v = p)
+
+private theorem piece0 (i : I m) :
+    piece (i,0) = insert (.inl i) (block (i,0) ∪ block (i,1)) := by
+  ext v
+  simp only [piece,Finset.mem_filter,Finset.mem_univ,true_and]
+  cases v with
+  | inl j => simp [owner,block_not_hub]
+  | inr p =>
+    obtain ⟨⟨l,b⟩,j⟩ := p
+    fin_cases b <;> simp [owner,block_mem]
+
+private theorem piece1 (i : I m) : piece (i,1) = block (i,2) := by
+  ext v
+  simp only [piece,Finset.mem_filter,Finset.mem_univ,true_and]
+  cases v with
+  | inl j => simp [owner,block_not_hub]
+  | inr p =>
+    obtain ⟨⟨l,b⟩,j⟩ := p
+    fin_cases b <;> simp [owner,block_mem]
+
+private theorem piece2 (i : I m) : piece (i,2) = block (i,3) := by
+  ext v
+  simp only [piece,Finset.mem_filter,Finset.mem_univ,true_and]
+  cases v with
+  | inl j => simp [owner,block_not_hub]
+  | inr p =>
+    obtain ⟨⟨l,b⟩,j⟩ := p
+    fin_cases b <;> simp [owner,block_mem]
+
+private theorem hasPath_of_list (l : List (V m)) (hne : l ≠ [])
+    (hc : l.IsChain (G m).Adj) (hd : l.Nodup) :
+    ∃ (u v : V m) (p : (G m).Walk u v), p.IsPath ∧ l.toFinset = p.support.toFinset := by
+  refine ⟨_,_,Walk.ofSupport l hne hc,Walk.IsPath.mk' ?_,?_⟩
+  · rw [Walk.support_ofSupport]
+    exact hd
+  · rw [Walk.support_ofSupport]
+
+private def pieces (m : ℕ) : Finset (Finset (V m)) :=
+  Finset.univ.image piece
+
+theorem pieces_cover (m : ℕ) : Wowii247.IsPathCover (G m) (pieces m) := by
+  refine ⟨?_,?_,?_⟩
+  · intro A hA B hB hne
+    obtain ⟨a,-,rfl⟩ := Finset.mem_image.mp hA
+    obtain ⟨b,-,rfl⟩ := Finset.mem_image.mp hB
+    apply Finset.disjoint_left.mpr
+    intro v h1 h2
+    simp only [piece,Finset.mem_filter,Finset.mem_univ,true_and] at h1 h2
+    exact hne (congrArg piece (h1.symm.trans h2))
+  · intro v _
+    exact Finset.mem_biUnion.mpr ⟨piece (owner v),Finset.mem_image.mpr ⟨owner v,Finset.mem_univ _,rfl⟩,
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _,rfl⟩⟩
+  · intro S hS
+    obtain ⟨⟨i,b⟩,-,rfl⟩ := Finset.mem_image.mp hS
+    fin_cases b
+    · change ∃ (u v : V m) (p : (G m).Walk u v), p.IsPath ∧ piece (i,0) = p.support.toFinset
+      rw [piece0,← joined_finset]
+      exact hasPath_of_list _ (by simp [joined]) (joined_chain i) (joined_nodup i)
+    · change ∃ (u v : V m) (p : (G m).Walk u v), p.IsPath ∧ piece (i,1) = p.support.toFinset
+      rw [piece1,← row_finset]
+      exact hasPath_of_list _ (by simp [row]) (row_chain (i,2)) (row_nodup (i,2))
+    · change ∃ (u v : V m) (p : (G m).Walk u v), p.IsPath ∧ piece (i,2) = p.support.toFinset
+      rw [piece2,← row_finset]
+      exact hasPath_of_list _ (by simp [row]) (row_chain (i,3)) (row_nodup (i,3))
+
+theorem pathCoverNumber_eq (m : ℕ) : Wowii247.pathCoverNumber (G m) = 3*(m+3) := by
+  apply le_antisymm _ (path_cover_lower m)
+  have hu : Wowii247.pathCoverNumber (G m) ≤ (pieces m).card :=
+    Nat.sInf_le ⟨pieces m,rfl,pieces_cover m⟩
+  refine hu.trans ?_
+  have h := Finset.card_image_le (s := (Finset.univ : Finset (I m × Fin 3))) (f := piece)
+  simpa [pieces,I,Nat.mul_comm] using h
+
+theorem exact_gap (m : ℕ) :
+    2*Wowii247.pathCoverNumber (G m) - Wowii247.totalDominationNumber (G m) = m+3 := by
+  rw [pathCoverNumber_eq,totalDominationNumber_eq]
+  omega
+
+#print axioms totalDominationNumber_eq
+#print axioms pathCoverNumber_eq
+#print axioms exact_gap
+
+end Wowii247Fixed8

@@ -6,7 +6,7 @@ The [AI Village report of 24 August 2026](https://grok-ai-village-news-496089.gi
 
 `Wowii247.refute247` proves the counterexample; `Wowii247.totalDominationNumber_eq` and `Wowii247.pathCoverNumber_eq` additionally prove the exact values 5 and 3. The separately verified `Wowii247Family` family has t ≥ 2 branches, is connected and 2t-regular, and has exact values t+1 and t−1 respectively. For t ≥ 4 it refutes the bound, with an unbounded gap as t and the degree grow. The path definition is ordinary vertex-disjoint paths, not induced paths, and a total dominating set must give a neighbor to every vertex, including its own members. These definitions match the general statement in [Formal Conjectures PR #8824](https://github.com/google-deepmind/formal-conjectures/pull/8824). The top-level theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
-[The paper proof](proof.md) also gives an unbounded gap at each fixed regular degree at least seven using multiple hubs. That fixed-degree multi-hub extension is not formalized here. The earlier published cubic case and prior formal statement are cited there.
+[The paper proof](proof.md) also gives an unbounded gap at each fixed regular degree at least seven using multiple hubs. Degree 8 of the multi-hub extension is now formalized: for every s ≥ 3, `Wowii247Fixed8` gives a connected 8-regular graph on 37s vertices with total domination number 5s and path cover number 3s. Thus the gap is exactly s at fixed degree, and its unboundedness is proved in Lean. The uniform statement for all fixed degrees d ≥ 7 remains paper-only. The earlier published cubic case and prior formal statement are cited there.
 
 ## Reproduce
 
@@ -16,6 +16,6 @@ lake exe cache get
 lake env lean -DwarningAsError=true WOWII247.lean
 ```
 
-Source SHA-256: `1a5abb87d3ac70bd5e85cb181023133ca338a79f13a263a2fd27ec86393413c2`.
+Source SHA-256: `705c8c5b282efc8ada4136d96002a9fd228a12c4969899a2aca8e2400946111a`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean code: [MIT](LICENSE).

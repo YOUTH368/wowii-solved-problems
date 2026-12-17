@@ -10,9 +10,9 @@ Deleting z leaves t components. A covering path not containing z stays in one br
 
 The hub and one port in every branch form a total dominating set of size t+1. The ordinary vertices see their selected port, both ports see the hub, and the hub sees selected ports. Every total dominating set must meet each branch because ordinary vertices have no neighbor outside it. If the hub is selected this costs at least t+1 vertices. If the hub is not selected, at least two vertices must be selected in each branch: otherwise its sole selected vertex would have no selected neighbor. For t ≥ 2 this costs at least t+1. Therefore the total domination number is exactly t+1, compared with 2(t−1), which is strictly larger for t ≥ 4.
 
-At t=4 there are 37 vertices, the regular degree is 8, the path cover number is 3, and the total domination number is 5. Lean verifies both exact values for the 37-vertex example and the full one-hub family with the exact values above. Its unbounded gap is formalized as the number of branches, and hence the regular degree, grows. The separate multi-hub result below keeps the degree fixed and remains paper-only.
+At t=4 there are 37 vertices, the regular degree is 8, the path cover number is 3, and the total domination number is 5. Lean verifies both exact values for the 37-vertex example and the full one-hub family with the exact values above. Its unbounded gap is formalized as the number of branches, and hence the regular degree, grows. The separate multi-hub result below keeps the degree fixed. Its degree-8 instance is also fully formalized with exact values; the remaining degrees are paper-only.
 
-## Fixed regular degree (paper proof)
+## Fixed regular degree (degree 8 verified; general degree argument)
 
 For each fixed d ≥ 7, take connected d-regular multigraphs on arbitrarily many hubs, allowing loops and parallel edges, with at least two loops at each hub. For even d use a cycle plus (d−2)/2 loops at each hub. For odd d use an even cycle plus a perfect matching (parallel edges are allowed), and (d−3)/2 loops at each hub. A loop counts twice towards the degree.
 
