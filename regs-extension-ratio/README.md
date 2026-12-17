@@ -13,7 +13,11 @@ For n=3b, `REGS.TriangleChain.chained_triangles_max_exponential` constructs two 
 ```text
 e(A) ≥ (3b)! · (37/60) · (19/150)^b.
 ```
-The base `(19/150)^(1/3)` is strictly greater than 1/2. The construction joins b directed triangles by one oriented edge between consecutive blocks. The triangles are edge-disjoint, and both witnesses omit exactly one edge per triangle, certifying maximum cardinality. A sorted-cell proof turns e(A)/(3b)! into the probability of the corresponding order inequalities on independent uniform variables. The resulting iterated integral has an explicit positive transfer operator; the factor 19/25 for each additional step is verified by a rational polynomial certificate. This is stronger along an infinite subsequence, not an all-orders exact optimum.
+The base `(19/150)^(1/3)` is strictly greater than 1/2. The construction joins b directed triangles by one oriented edge between consecutive blocks. The triangles are edge-disjoint, and both witnesses omit exactly one edge per triangle, certifying maximum cardinality. A sorted-cell proof turns e(A)/(3b)! into the probability of the corresponding order inequalities on independent uniform variables. The resulting iterated integral has an explicit positive transfer operator; the factor 19/25 for each additional step is verified by a rational polynomial certificate. The unpadded construction applies at multiples of three. The separate theorem `REGS.TriangleChain.chained_triangles_all_orders` pads by isolated vertices and extends the bound to **every** order n, with maximum-cardinality witnesses and
+```text
+e(A)/e(B) ≥ [n!/(n+1)^2] · (37/60) · (19/150)^floor(n/3).
+```
+Here e(B)>0. Each topological count acquires the same exact factor under padding, so the ratio is unchanged before the final polynomial-loss estimate. This remains a lower bound and does not determine the exact extremal ratio.
 
 ## The Euler zigzag upper bound
 
@@ -39,6 +43,6 @@ The exact Lean endpoints are `REGS.ExtensionRatio.odd_family_exact` (inclusion-m
 
 ## Replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then run `sh replay.sh` for the lower bound, `sh replay-upper.sh` for the elementary upper bound and compatibility criterion, `sh replay-euler.sh` for the stronger Euler upper and its dependencies, and `sh replay-triangle.sh` for the strengthened triangle-chain lower bound.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then run `sh replay.sh` for the lower bound, `sh replay-upper.sh` for the elementary upper bound and compatibility criterion, `sh replay-euler.sh` for the stronger Euler upper and its dependencies, `sh replay-triangle.sh` for the triangle-chain estimate, and `sh replay-padding.sh` for the all-orders lower bound.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
