@@ -1,0 +1,106 @@
+namespace Stein61AlmostEverywhere
+open Stein61 Stein61Fourier Stein61Global MeasureTheory intervalIntegral Set Filter
+open scoped Topology BigOperators ENNReal NNReal
+
+noncomputable def centeredLimit (x : ℝ) : ℝ := (4/Real.pi) * ∑' m : ℕ,
+    sineWeight m * Real.log (2*|Real.sin (Real.pi*((m:ℝ)+1)*x)|)
+
+noncomputable def centeredBound (x : ℝ) : ℝ :=
+    (4/Real.pi) * ((2*Real.pi^2+2)*(∑' m : ℕ, sineWeight m) + ∑' m : ℕ, divisorLog x m)
+
+theorem finite_divisor_lintegral_sum :
+    (∑' m : ℕ, ∫⁻ x : ℝ, ‖divisorLog x m‖ₑ ∂unitLebesgue) ≠ ∞ := by
+  have hs : Summable (fun m : ℕ => ∫ x : ℝ, ‖divisorLog x m‖ ∂unitLebesgue) := by
+    simp_rw [divisorLog_unit_norm]
+    exact summable_sineWeight.mul_right _
+  let A (m : ℕ) : ℝ≥0 := ⟨∫ x : ℝ, ‖divisorLog x m‖ ∂unitLebesgue,
+    integral_nonneg (fun _ => norm_nonneg _)⟩
+  have ha : Summable A := NNReal.summable_coe.1 hs
+  have he (m : ℕ) : (∫⁻ x : ℝ, ‖divisorLog x m‖ₑ ∂unitLebesgue) = (A m:ℝ≥0∞) := by
+    rw [← ofReal_integral_norm_eq_lintegral_enorm (divisorLog_integrable_unit m)]
+    change ENNReal.ofReal ((A m:ℝ≥0):ℝ) = _
+    exact ENNReal.ofReal_coe_nnreal
+  simp_rw [he]
+  exact ENNReal.tsum_coe_ne_top_iff_summable.2 ha
+
+theorem ae_bound_centered_all :
+    ∀ᵐ x ∂unitLebesgue, ∀ n, |centeredSine n x| ≤ centeredBound x := by
+  filter_upwards [a_e_summable_divisorLog, a_e_positive_gaps] with x hsum hgap
+  intro n
+  have hc : 0 ≤ centeredBound x := by
+    unfold centeredBound
+    exact mul_nonneg (by positivity) (add_nonneg
+      (mul_nonneg (by positivity) (tsum_nonneg sineWeight_nonneg))
+      (tsum_nonneg (divisorLog_nonneg_all x)))
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simpa [centeredSine] using hc
+  have hb : Summable (fun m => (2*Real.pi^2+2)*sineWeight m + divisorLog x m) :=
+    (summable_sineWeight.mul_left _).add hsum
+  have hnorm := (summable_weightedHarmonic n hn x).norm
+  rw [centeredSine_eq_weightedHarmonic, abs_mul, abs_neg, abs_of_nonneg (by positivity)]
+  unfold centeredBound
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  rw [← tsum_mul_left, ← Summable.tsum_add (summable_sineWeight.mul_left _) hsum]
+  calc
+    _ ≤ ∑' m : ℕ, |weightedHarmonic n x m| := by
+      simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hnorm
+    _ ≤ _ := Summable.tsum_le_tsum (fun m =>
+      abs_weightedHarmonic_bound n hn x m (hgap m)) (by simpa only [Real.norm_eq_abs] using hnorm) hb
+
+noncomputable instance : IsFiniteMeasure unitLebesgue :=
+  (by unfold unitLebesgue; infer_instance)
+
+theorem aestronglyMeasurable_centeredLimit :
+    AEStronglyMeasurable centeredLimit unitLebesgue := by
+  apply Measurable.aestronglyMeasurable
+  unfold centeredLimit
+  apply Measurable.const_mul
+  apply Measurable.tsum
+  intro m
+  fun_prop
+
+theorem integrable_centeredBound : Integrable centeredBound unitLebesgue := by
+  unfold centeredBound
+  apply Integrable.const_mul
+  apply (integrable_const _).add
+  constructor
+  · exact AEStronglyMeasurable.tsum (fun m => (divisorLog_integrable_unit m).aestronglyMeasurable)
+  · rw [hasFiniteIntegral_iff_enorm]
+    have hEq : (fun x => ‖∑' m : ℕ, divisorLog x m‖ₑ) =ᵐ[unitLebesgue]
+        (fun x => ∑' m : ℕ, ‖divisorLog x m‖ₑ) := by
+      filter_upwards [a_e_summable_divisorLog] with x hx
+      rw [Real.enorm_eq_ofReal (tsum_nonneg (divisorLog_nonneg_all x)),
+        ENNReal.ofReal_tsum_of_nonneg (divisorLog_nonneg_all x) hx]
+      apply tsum_congr
+      intro m
+      exact (Real.enorm_eq_ofReal (divisorLog_nonneg_all x m)).symm
+    rw [lintegral_congr_ae hEq, lintegral_tsum (fun m => (divisorLog_integrable_unit m).aestronglyMeasurable.enorm)]
+    exact finite_divisor_lintegral_sum.lt_top
+
+theorem centeredSine_L1 :
+    Tendsto (fun n => ∫ x : ℝ, |centeredSine n x - centeredLimit x| ∂unitLebesgue) atTop (𝓝 0) := by
+  have hlim : ∀ᵐ x ∂unitLebesgue, Tendsto (fun n => centeredSine n x) atTop (𝓝 (centeredLimit x)) :=
+    centeredSine_ae_tendsto_finite
+  have hbound_lim : ∀ᵐ x ∂unitLebesgue, |centeredLimit x| ≤ centeredBound x := by
+    filter_upwards [hlim, ae_bound_centered_all] with x hL hB
+    exact le_of_tendsto ((continuous_abs.tendsto _).comp hL) (Eventually.of_forall hB)
+  have h := tendsto_integral_of_dominated_convergence (μ:=unitLebesgue)
+    (F:=fun n x => |centeredSine n x - centeredLimit x|) (f:=fun _ => (0:ℝ))
+    (fun x => 2*centeredBound x) ?_ (integrable_centeredBound.const_mul 2) ?_ ?_
+  · simpa only [integral_zero] using h
+  · intro n
+    apply continuous_abs.comp_aestronglyMeasurable
+    apply AEStronglyMeasurable.sub _ aestronglyMeasurable_centeredLimit
+    apply Continuous.aestronglyMeasurable
+    unfold centeredSine
+    fun_prop
+  · intro n
+    filter_upwards [ae_bound_centered_all,hbound_lim] with x hB hC
+    rw [Real.norm_of_nonneg (abs_nonneg _),two_mul]
+    exact (abs_sub _ _).trans (add_le_add (hB n) hC)
+  · filter_upwards [hlim] with x hx
+    simpa only [Function.comp_def, sub_self, abs_zero] using
+      (continuous_abs.tendsto (centeredLimit x-centeredLimit x)).comp (hx.sub tendsto_const_nhds)
+
+#print axioms centeredSine_L1
+end Stein61AlmostEverywhere

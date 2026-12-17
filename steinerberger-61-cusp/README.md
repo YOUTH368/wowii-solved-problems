@@ -48,10 +48,14 @@ These are pointwise statements over all real x. The proof reconstructs the exact
 
 ## Almost-everywhere finite convergence
 
-The separate source `AlmostEverywhere.lean` checks that the finite branch holds for Lebesgue-almost-every x in (0,1], and proves summability of the finite-branch log-sine series by an absolute majorant. The main new endpoint is `Stein61AlmostEverywhere.centeredSine_ae_tendsto_finite`. The proof computes the integral of log(1/||x||) over one period as 1+log 2, shows that positive integer dilation preserves that integral, and uses summable L¹ norms. The countable set of points with a zero gap is null. This is not an Lᵖ-convergence theorem.
+The separate source `AlmostEverywhere.lean` checks that the finite branch holds for Lebesgue-almost-every x in (0,1], and proves summability of the finite-branch log-sine series by an absolute majorant. The main new endpoint is `Stein61AlmostEverywhere.centeredSine_ae_tendsto_finite`. The proof computes the integral of log(1/||x||) over one period as 1+log 2, shows that positive integer dilation preserves that integral, and uses summable L¹ norms. The countable set of points with a zero gap is null. ## L¹ convergence and zero mean
+
+The subsequent two fragments prove that the same centered sequence converges in L¹ on (0,1] to the real-valued log-sine series representative, in the exact sense `∫ |G_n − G| → 0`. Exceptional points in the preceding dichotomy are not assigned a real-valued −∞ in the L¹ theorem; the representative agrees with the finite branch almost everywhere. An integrable small-divisor majorant gives dominated convergence. Every Gₙ has mean zero, and so does its integrable limit.
+
+The new endpoints are `Stein61AlmostEverywhere.centeredSine_L1`, `Stein61AlmostEverywhere.centeredSine_mean_zero`, and `Stein61AlmostEverywhere.centeredLimit_mean_zero`. The result does not give a rate or an Lᵖ theorem for p>1.
 
 ## Exact replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, and `sh replay-ae.sh` for the almost-everywhere extension. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, and `sh replay-l1.sh` for L¹ and mean zero. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).

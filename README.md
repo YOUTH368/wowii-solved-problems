@@ -19,7 +19,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: a hole in dimension five](steinerberger-28-dim5/) | A positive-hole shell attains the minimum extended variance in dimension five, and no optimizing region has a convex representative up to null sets. |
 | [Steinerberger §28: exact five-dimensional shell](steinerberger-28-dim5-exact/) | Sharp constant and a unique optimal radius ratio, with equality up to translation and null sets. |
 | [Steinerberger §28: positive inner radius in all dimensions at least five](steinerberger-28-positive-hole/) | Every fixed-volume optimizer is a translated positive-hole spherical shell up to null sets, with no convex representative; covers extended variance. |
-| [Steinerberger §61: local cusp profiles and global centered limit](steinerberger-61-cusp/) | Uniform bounded-window cusp profile, critical exceptions, pointwise log-sine dichotomy, and an exact finite limit almost everywhere. |
+| [Steinerberger §61: local cusp profiles and global centered limit](steinerberger-61-cusp/) | Uniform bounded cusp profile, critical exceptions, global pointwise dichotomy, and L¹ convergence to a finite almost-everywhere log-sine limit. |
 
 Ongoing research: [#384b formalized 35-vertex reduction](wowii-384b-order35/). If there is a counterexample, there is a connected one with at most 35 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
 
