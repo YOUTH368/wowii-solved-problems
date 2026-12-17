@@ -5,9 +5,9 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | Problem | Result |
 | --- | --- |
 | [#436c](wowii-436c/) | The two-independence bound involving the Welsh–Powell invariant and the first zero in Havel–Hakimi. |
-| [#325](wowii-325/) | The well-total-domination implication using the catalogue's **closed** neighborhood; includes a note on the open-neighborhood alternative. |
+| [#325](wowii-325/) | The well-total-domination implication using the catalogue's **closed** neighborhood; not a claim of catalogue acceptance; the open reading differs. |
 | [REGS: hypergraph degree switches, Q1](regs-hypergraph-switches/) | Simple 3-uniform counterexamples for every fixed switch-size budget, verified in Lean. |
-| [#247](wowii-247/) | A 37-vertex 8-regular counterexample to the total-domination bound by path cover number. |
+| [#247](wowii-247/) | Lean verification of an earlier public 37-vertex 8-regular counterexample to the total-domination bound. |
 | [REGS: edge-disjoint caterpillar twins, Problem 5](regs-caterpillar-twins/) | Matching Θ(n^(2/3)) bounds for connected edge-disjoint isomorphic subtrees, verified in Lean. |
 | [#232](wowii-232/) | Full lower bound on total domination from radius and eccentricity of the periphery, verified in Lean. |
 | [Steinerberger §52: row projection complexity](steinerberger-52/) | Strict Lean replay of a matching worst-case projection lower bound; the log-free upper bound is credited to prior work. |

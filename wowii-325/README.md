@@ -4,6 +4,8 @@ The [UHD catalogue entry](https://www.uhd.edu/academics/sciences/mathematics-sta
 
 `Wowii325.conjecture325_catalogue` proves the literal finite-minimum implication when the complement has an edge. It uses Mathlib induced graphs and connected components. For complete graphs the empty minimum is undefined; `Wowii325.complete_wellTotal` proves the conclusion separately. The core argument promotes an edge witnessing the bound to an isolated K₂ component of the complement: all vertices except its endpoints are common neighbors in G. Every inclusion-minimal total dominating set then has size two. The Lean version does not need the catalogue's connectivity hypothesis.
 
+The [printed catalogue, pp. 190–191](https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/files/wowiiaii.pdf#page=190), explicitly defines `N[S]` as the closed neighborhood. This repository documents the result under that reading and does not claim that either the WOWII catalogue or Formal Conjectures has accepted a resolution of #325.
+
 ## Prior claim and different readings
 
 [Formal Conjectures PR #9785](https://github.com/google-deepmind/formal-conjectures/pull/9785) reports a seven-vertex counterexample without listing that graph in its description. We do not claim to know the convention used in that computation, or to have determined the historical intent beyond the current catalogue and its linked definitions.
