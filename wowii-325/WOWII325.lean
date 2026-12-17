@@ -382,3 +382,163 @@ theorem complete_wellTotal (x : V) (hc : ∀ a b : V, a ≠ b → G.Adj a b) :
 #print axioms complete_wellTotal
 end
 end Wowii325
+
+namespace Wowii325.OpenReading
+open Finset
+def openShell {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    Set V := {x | ∃ y, G.degree y = 2 ∧ G.Adj x y}
+noncomputable def openComponentCount {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] : ℕ := Nat.card (G.induce (openShell G)).ConnectedComponent
+
+private def listed (u v : Fin 7) : Prop :=
+    (u, v) ∈ ({(0, 2), (0, 4), (0, 5), (0, 6), (1, 4), (1, 5), (1, 6), (2, 3)} :
+      Finset (Fin 7 × Fin 7))
+private instance (u v : Fin 7) : Decidable (listed u v) := by
+  unfold listed
+  infer_instance
+def witness : SimpleGraph (Fin 7) where
+  Adj u v := listed u v ∨ listed v u
+  symm := ⟨fun _ _ h => Or.symm h⟩
+  loopless := by
+    constructor
+    change ∀ u : Fin 7, ¬ (listed u u ∨ listed u u)
+    decide
+instance : DecidableRel witness.Adj := fun u v =>
+  inferInstanceAs (Decidable (listed u v ∨ listed v u))
+
+theorem witness_connected : witness.Connected := by
+  have hc : ∀ v : Fin 7, v = 0 ∨ witness.Adj 0 v ∨
+      ∃ w, witness.Adj 0 w ∧ witness.Adj w v := by decide
+  have reach : ∀ v : Fin 7, witness.Reachable 0 v := by
+    intro v
+    rcases hc v with rfl | h | ⟨w, h0, hv⟩
+    · exact SimpleGraph.Reachable.refl _
+    · exact h.reachable
+    · exact h0.reachable.trans hv.reachable
+  exact { preconnected := fun a b => (reach a).symm.trans (reach b), nonempty := ⟨0⟩ }
+
+def degreeTwoSet : Finset (Fin 7) := {2, 4, 5, 6}
+def openVertices : Finset (Fin 7) := {0, 1, 3}
+theorem degreeTwoSet_correct (v : Fin 7) : witness.degree v = 2 ↔ v ∈ degreeTwoSet := by
+  have h : ∀ v : Fin 7, witness.degree v = 2 ↔ v ∈ degreeTwoSet := by decide
+  exact h v
+theorem openShell_eq : openShell witness = (openVertices : Set (Fin 7)) := by
+  have h : ∀ v : Fin 7, (∃ u, witness.degree u = 2 ∧ witness.Adj v u) ↔
+      v ∈ openVertices := by decide
+  exact Set.ext h
+theorem openShell_edgeless : witness.induce (openShell witness) = ⊥ := by
+  rw [openShell_eq]
+  have hn : ∀ u v : Fin 7, u ∈ openVertices → v ∈ openVertices → ¬ witness.Adj u v := by
+    decide
+  ext u v
+  exact ⟨hn _ _ u.property v.property, False.elim⟩
+theorem openComponentCount_eq : openComponentCount witness = 3 := by
+  unfold openComponentCount
+  rw [openShell_edgeless]
+  let H : SimpleGraph (openShell witness) := ⊥
+  let f := H.connectedComponentMk
+  have hi : Function.Injective f := fun _ _ h =>
+    SimpleGraph.reachable_bot.mp (SimpleGraph.ConnectedComponent.exact h)
+  have hs : Function.Surjective f := fun c =>
+    SimpleGraph.ConnectedComponent.ind (fun v => ⟨v, rfl⟩) c
+  calc
+    Nat.card H.ConnectedComponent = Nat.card (openShell witness) :=
+      (Nat.card_congr (Equiv.ofBijective f ⟨hi, hs⟩)).symm
+    _ = 3 := by
+      rw [openShell_eq]
+      rw [Nat.card_eq_fintype_card]
+      decide
+
+def small : Finset (Fin 7) := {0, 2, 4}
+def nonminimum : Finset (Fin 7) := {1, 2, 3, 4}
+theorem witness_not_wellTotal : ¬ WellTotal witness := by
+  have ht : Total witness nonminimum := by
+    unfold Total
+    decide
+  have hs : Total witness small := by
+    unfold Total
+    decide
+  have hw : ∀ y : Fin 7, y ∈ nonminimum →
+      ∃ x : Fin 7, ∀ z : Fin 7, z ∈ nonminimum → witness.Adj x z → z = y := by
+    decide
+  intro h
+  have hmin : ∀ E ⊆ nonminimum, Total witness E → E = nonminimum := by
+    intro E hE htot
+    refine le_antisymm hE ?_
+    intro y hy
+    obtain ⟨x, hx⟩ := hw y hy
+    obtain ⟨z, hz, ha⟩ := htot x
+    exact (hx z (hE hz) ha) ▸ hz
+  have hcard := h nonminimum ht hmin small hs
+  exact (by decide : ¬ nonminimum.card ≤ small.card) hcard
+
+private theorem zero_one_bound :
+    (edgeNeighborhoodComplement witness 0 1).card = 4 := by
+  classical
+  have hc : edgeNeighborhoodComplement witness 0 1 = {0, 1, 2, 3} := by
+    have h : ∀ x : Fin 7, ((0 : Fin 7) ≠ x ∧ ¬ witness.Adj 0 x) ∨
+        ((1 : Fin 7) ≠ x ∧ ¬ witness.Adj 1 x) ↔ x ∈ ({0, 1, 2, 3} : Finset (Fin 7)) := by
+      decide
+    ext x
+    simpa only [edgeNeighborhoodComplement, mem_filter, mem_univ, true_and,
+      SimpleGraph.compl_adj] using h x
+  rw [hc]
+  decide
+
+theorem four_mem_bounds : 4 ∈ edgeBoundValues witness := by
+  classical
+  unfold edgeBoundValues
+  refine mem_image.mpr ⟨(0, 1), mem_filter.mpr ⟨by simp, ?_⟩, zero_one_bound⟩
+  exact (witness.compl_adj 0 1).mpr ⟨by decide, by decide⟩
+
+private def compNbr (u v : Fin 7) : Finset (Fin 7) :=
+  univ.filter fun z => (u ≠ z ∧ ¬ witness.Adj u z) ∨ (v ≠ z ∧ ¬ witness.Adj v z)
+
+private theorem compNbr_eq (u v : Fin 7) :
+    edgeNeighborhoodComplement witness u v = compNbr u v := by
+  classical
+  ext z
+  simp only [edgeNeighborhoodComplement, compNbr, mem_filter, mem_univ, true_and,
+    SimpleGraph.compl_adj]
+
+theorem min_bound_eq (h : (edgeBoundValues witness).Nonempty) :
+    (edgeBoundValues witness).min' h = 4 := by
+  classical
+  apply le_antisymm (Finset.min'_le _ _ four_mem_bounds)
+  have hmin := Finset.min'_mem _ h
+  unfold edgeBoundValues at hmin
+  obtain ⟨⟨u, v⟩, he, heq⟩ := mem_image.mp hmin
+  have hle : ∀ u v : Fin 7, u ≠ v → ¬ witness.Adj u v → 4 ≤ (compNbr u v).card := by
+    decide
+  have ha := (witness.compl_adj u v).mp (mem_filter.mp he).2
+  change (edgeNeighborhoodComplement witness u v).card = _ at heq
+  change (edgeNeighborhoodComplement witness u v).card = (edgeBoundValues witness).min' h at heq
+  exact heq ▸ (compNbr_eq u v).symm ▸ hle u v ha.1 ha.2
+
+theorem closedComponentCount_eq : Nat.card (Component witness) = 1 := by
+  have hAll : ∀ x : Fin 7, witness.degree x = 2 ∨
+      ∃ y, witness.degree y = 2 ∧ witness.Adj x y := by decide
+  let root : shell witness := ⟨0, hAll 0⟩
+  have hc : ∀ x : shell witness, cls witness x = cls witness root := by
+    intro x
+    apply SimpleGraph.ConnectedComponent.sound
+    obtain ⟨p⟩ := witness_connected.preconnected x.val root.val
+    exact ⟨p.induce _ (fun y _ => hAll y)⟩
+  let : Unique (Component witness) :=
+    { default := cls witness root
+      uniq := fun c => SimpleGraph.ConnectedComponent.ind hc c }
+  simp
+
+/-- This refutes the open-neighborhood formulation, not the closed formulation
+proved in `conjecture325_catalogue`. -/
+theorem refutes_open_reading :
+    ∃ (G : SimpleGraph (Fin 7)) (d : DecidableRel G.Adj),
+      letI := d
+      G.Connected ∧ ∃ h : (edgeBoundValues G).Nonempty,
+        (edgeBoundValues G).min' h ≤ 1 + openComponentCount G ∧ ¬ WellTotal G := by
+  refine ⟨witness, inferInstance, witness_connected, ⟨4, four_mem_bounds⟩, ?_,
+    witness_not_wellTotal⟩
+  rw [openComponentCount_eq]
+  exact Finset.min'_le _ _ four_mem_bounds
+#print axioms refutes_open_reading
+end Wowii325.OpenReading

@@ -1,9 +1,12 @@
 name = "Steinerberger28Shell"
 version = "0.1.0"
-defaultTargets = ["Steinerberger28Shell"]
+defaultTargets = ["Steinerberger28Shell", "Steinerberger28LineExtended"]
 
 [[lean_lib]]
 name = "Steinerberger28Shell"
+
+[[lean_lib]]
+name = "Steinerberger28LineExtended"
 
 [[require]]
 name = "mathlib"
