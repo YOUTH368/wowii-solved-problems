@@ -21,6 +21,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: positive inner radius in all dimensions at least five](steinerberger-28-positive-hole/) | Every fixed-volume optimizer is a translated positive-hole spherical shell up to null sets, with no convex representative; covers extended variance. |
 | [Steinerberger §61: cusp profiles, global limit and maxima](steinerberger-61-cusp/) | Uniform cusp profile and critical exceptions, global log-sine limit, L¹ convergence, and convergence of centered maximum values. |
 
-Ongoing research: [#384b formalized 35-vertex reduction](wowii-384b-order35/). If there is a counterexample, there is a connected one with at most 35 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
+Ongoing research: [#384b formalized 34-vertex reduction](wowii-384b-order34/). If there is a counterexample, there is a connected one with at most 34 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
 
 Proof prose is CC BY 4.0. Lean source is MIT.
