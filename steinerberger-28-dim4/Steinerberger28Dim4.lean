@@ -3989,6 +3989,1507 @@ theorem centered_minimizer_shell_dim_five_positive_hole
 end VarianceDFive
 #print axioms VarianceDFive.centered_minimizer_shell_dim_five_positive_hole
 
+open MeasureTheory Set
+open scoped ENNReal
+
+namespace VarianceTail
+
+theorem capacity_replacement {X : Type*} [MeasurableSpace X]
+    (μ ρ : Measure X) [IsProbabilityMeasure μ] (S T : Set X)
+    (hS : MeasurableSet S) (hT : MeasurableSet T) (hST : S ⊆ T)
+    (hμ : μ ≤ ρ) (hcap : 1 ≤ ρ S) (hfin : ρ S < ∞) :
+    ∃ σ : Measure X, σ univ = μ Tᶜ ∧ σ Sᶜ = 0 ∧
+      μ.restrict T + σ ≤ ρ ∧ (μ.restrict T + σ) Tᶜ = 0 ∧
+      IsProbabilityMeasure (μ.restrict T + σ) := by
+  let η := ρ.restrict S - μ.restrict S
+  let a := μ Tᶜ
+  let b := η univ
+  have hres : μ.restrict S ≤ ρ.restrict S := Measure.restrict_mono_measure hμ S
+  have hadd : η + μ.restrict S = ρ.restrict S :=
+    Measure.sub_add_cancel_of_le hres
+  have hbs : b + μ S = ρ S := by
+    have h := congrArg (fun m : Measure X => m univ) hadd
+    simpa [b, Measure.add_apply, Measure.restrict_apply_univ] using h
+  have hab : a ≤ b := by
+    have hp := congrArg (fun m : Measure X => m univ)
+      (μ.restrict_add_restrict_compl hT)
+    have hp' : μ T + a = 1 := by
+      simpa [a, Measure.add_apply, Measure.restrict_apply_univ] using hp
+    apply ENNReal.le_of_add_le_add_right (measure_ne_top μ S)
+    calc
+      a + μ S ≤ a + μ T := add_le_add le_rfl (measure_mono hST)
+      _ = 1 := by simpa [add_comm] using hp'
+      _ ≤ b + μ S := hbs ▸ hcap
+  have hηρ : η ≤ ρ.restrict S := Measure.sub_le
+  have hbtop : b ≠ ∞ := ne_of_lt <| calc
+    b ≤ ρ.restrict S univ := hηρ univ
+    _ = ρ S := Measure.restrict_apply_univ _
+    _ < ∞ := hfin
+  let σ : Measure X := (a / b) • η
+  have hsm : σ univ = a := by
+    change a / b * b = a
+    exact ENNReal.div_mul_cancel' (fun e => le_antisymm (e ▸ hab) bot_le)
+      (fun e => (hbtop e).elim)
+  have hσ : σ ≤ η := by
+    have hr : a / b ≤ 1 := by
+      by_cases hb : b = 0
+      · have ha : a = 0 := le_antisymm (hb ▸ hab) bot_le
+        simp [ha]
+      · exact (ENNReal.div_le_iff hb hbtop).2 (by simpa using hab)
+    intro u
+    change a / b * η u ≤ η u
+    calc
+      _ ≤ 1 * η u := by gcongr
+      _ = _ := one_mul _
+  have hσS : σ Sᶜ = 0 := by
+    apply le_antisymm _ bot_le
+    calc
+      σ Sᶜ ≤ ρ.restrict S Sᶜ := (hσ.trans hηρ) _
+      _ = 0 := by simp [Measure.restrict_apply hS.compl]
+  have hdom : μ.restrict T + σ ≤ ρ := calc
+    μ.restrict T + σ ≤ μ + η :=
+      add_le_add Measure.restrict_le_self hσ
+    _ = μ.restrict Sᶜ + ρ.restrict S := by
+      conv_lhs => rw [← μ.restrict_compl_add_restrict hS]
+      rw [add_assoc, add_comm (μ.restrict S), hadd]
+    _ ≤ ρ.restrict Sᶜ + ρ.restrict S :=
+      add_le_add (Measure.restrict_mono_measure hμ _) le_rfl
+    _ = ρ := ρ.restrict_compl_add_restrict hS
+  refine ⟨σ, hsm, hσS, hdom, ?_, ⟨?_⟩⟩
+  · have hσT : σ Tᶜ = 0 :=
+      le_antisymm ((measure_mono (compl_subset_compl.mpr hST)).trans_eq hσS) bot_le
+    simp [Measure.add_apply, Measure.restrict_apply hT.compl, hσT]
+  · rw [Measure.add_apply, Measure.restrict_apply_univ, hsm]
+    have hp := congrArg (fun m : Measure X => m univ)
+      (μ.restrict_add_restrict_compl hT)
+    simpa [a, Measure.add_apply, Measure.restrict_apply_univ] using hp
+
+#print axioms VarianceTail.capacity_replacement
+
+end VarianceTail
+
+open MeasureTheory Set
+
+namespace VarianceTail
+
+theorem no_increase_from_tail_moment_identities
+    {X : Type*} [MeasurableSpace X] (σ τ : Measure X)
+    [IsFiniteMeasure σ] [IsFiniteMeasure τ]
+    (r P : X → ℝ) (R m p0 V V' δ : ℝ)
+    (hR : 0 ≤ R) (hm : 0 ≤ m) (hmass : σ univ = τ univ)
+    (hrτ : Integrable r τ)
+    (hsσ : Integrable (fun x => r x ^ 2) σ)
+    (hsτ : Integrable (fun x => r x ^ 2) τ)
+    (hpσ : Integrable P σ) (hpτ : Integrable P τ)
+    (hσ : ∀ᵐ x ∂σ, 0 ≤ r x ∧ r x ≤ R)
+    (hτ : ∀ᵐ x ∂τ, R + 2*m ≤ r x)
+    (hPσ : ∀ᵐ x ∂σ, -2*r x ≤ P x - p0)
+    (hPτ : ∀ᵐ x ∂τ, P x - p0 ≤ 2*r x)
+    (hδ : δ = (∫ x, P x ∂σ) - ∫ x, P x ∂τ)
+    (hV : V' - V ≤ 2 * ((∫ x, r x ^ 2 ∂σ) - ∫ x, r x ^ 2 ∂τ) - 2*m*δ - δ^2) :
+    V' ≤ V := by
+  let a := τ.real univ
+  have hreal : σ.real univ = a := congrArg ENNReal.toReal hmass
+  have hmass' : (∫ _ : X, p0 ∂σ) = ∫ _ : X, p0 ∂τ := by
+    simp [hreal, a]
+  have hδ' : δ = (∫ x, (P x - p0) ∂σ) - ∫ x, (P x - p0) ∂τ := by
+    rw [integral_sub hpσ (integrable_const p0), integral_sub hpτ (integrable_const p0),
+      hmass', hδ]
+    ring
+  have hP1 : -2*R*a ≤ ∫ x, (P x - p0) ∂σ := by
+    have b := integral_mono_ae (integrable_const (-2*R))
+      (hpσ.sub (integrable_const p0))
+      (hσ.and hPσ |>.mono fun x hx => show -2*R ≤ P x-p0 by linarith [hx.1.2, hx.2])
+    simpa [MeasureTheory.integral_const, hreal, smul_eq_mul, mul_comm] using b
+  have hP2 : (∫ x, (P x - p0) ∂τ) ≤ 2 * ∫ x, r x ∂τ := by
+    have b := integral_mono_ae (hpτ.sub (integrable_const p0)) (hrτ.const_mul 2) hPτ
+    simpa [MeasureTheory.integral_const_mul] using b
+  have hQ1 : (∫ x, r x ^ 2 ∂σ) ≤ R^2*a := by
+    have b := integral_mono_ae hsσ (integrable_const (R^2))
+      (hσ.mono fun x hx => show r x ^ 2 ≤ R^2 by
+        nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (add_nonneg hx.1 hR)])
+    simpa [MeasureTheory.integral_const, hreal, smul_eq_mul, mul_comm] using b
+  have hQ2 : (R^2+2*m*R)*a + 2*m*(∫ x, r x ∂τ) ≤ ∫ x, r x ^ 2 ∂τ := by
+    have b := integral_mono_ae ((integrable_const (R^2+2*m*R)).add (hrτ.const_mul (2*m)))
+      hsτ (hτ.mono fun x hx => show R^2+2*m*R+2*m*r x ≤ r x^2 by
+        have h₁ : 0 ≤ r x + R := by linarith [hx]
+        have h₂ : 0 ≤ r x-R-2*m := by linarith [hx]
+        nlinarith [mul_nonneg h₁ h₂])
+    change (∫ x, (R^2+2*m*R) + (2*m)*r x ∂τ) ≤ _ at b
+    rw [integral_add (integrable_const _) (hrτ.const_mul _), MeasureTheory.integral_const,
+      MeasureTheory.integral_const_mul, smul_eq_mul] at b
+    change a*(R^2+2*m*R) + 2*m*(∫ x, r x ∂τ) ≤ _ at b
+    linarith
+  have hD : -2*R*a - 2*(∫ x, r x ∂τ) ≤ δ := by linarith
+  have hDM := mul_le_mul_of_nonneg_left hD (by positivity : 0 ≤ 2*m)
+  nlinarith [sq_nonneg δ]
+
+#print axioms VarianceTail.no_increase_from_tail_moment_identities
+
+end VarianceTail
+
+namespace VarianceCut
+
+section TailMoments
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+
+theorem pair_square_sub_centroid (μ : Measure E) [IsProbabilityMeasure μ]
+    (h₁ : Integrable (fun z : E => ‖z‖) μ) (h₂ : Integrable (fun z : E => ‖z‖^2) μ) :
+    (∫ p : E × E, ‖p.1 - p.2‖^2 ∂μ.prod μ) =
+      2 * (∫ z, ‖z‖^2 ∂μ) - 2 * ‖∫ z : E, z ∂μ‖^2 := by
+  have hid : Integrable (fun z : E => z) μ :=
+    (integrable_norm_iff continuous_id.aestronglyMeasurable).1 h₁
+  have hi : Integrable (fun p : E × E => (@inner ℝ E _ p.1 p.2)) (μ.prod μ) :=
+    (h₁.mul_prod h₁).mono' (by fun_prop) (Filter.Eventually.of_forall (by
+      intro p
+      rw [Real.norm_eq_abs]
+      exact abs_real_inner_le_norm _ _))
+  let b := ∫ z : E, z ∂μ
+  have hz : (∫ p : E × E, (@inner ℝ E _ p.1 p.2) ∂μ.prod μ) = ‖b‖^2 := by
+    rw [integral_prod _ hi]
+    have he (x : E) : (∫ y : E, (@inner ℝ E _ x y) ∂μ) = (@inner ℝ E _ x b) := by
+      simpa [innerSL_apply_apply, b] using (innerSL ℝ x).integral_comp_comm hid
+    simp_rw [he]
+    calc
+      (∫ x : E, (@inner ℝ E _ x b) ∂μ) = ∫ x : E, (@inner ℝ E _ b x) ∂μ :=
+        integral_congr_ae (Filter.Eventually.of_forall fun x => real_inner_comm _ _)
+      _ = ‖b‖^2 := by rw [he b, real_inner_self_eq_norm_sq]
+  have hs : Integrable (fun p : E × E => ‖p.1‖^2 - 2*(@inner ℝ E _ p.1 p.2)) (μ.prod μ) :=
+    (h₂.comp_fst μ).sub (hi.const_mul 2)
+  simp_rw [norm_sub_sq_real]
+  rw [integral_add hs (h₂.comp_snd μ)]
+  rw [integral_sub (show Integrable (fun p : E × E => ‖p.1‖^2) (μ.prod μ)
+    from h₂.comp_fst μ) (hi.const_mul 2), MeasureTheory.integral_const_mul, hz]
+  rw [integral_prod _ (h₂.comp_fst μ), integral_prod _ (h₂.comp_snd μ)]
+  simp [b]
+  ring
+
+theorem distancePotential_deviation_at_origin (μ : Measure E) [IsProbabilityMeasure μ]
+    (h₁ : Integrable (fun z : E => ‖z‖) μ) (x : E) :
+    |distancePotential μ x - distancePotential μ 0| ≤ ‖x‖ := by
+  change |(∫ y : E, ‖x-y‖ ∂μ) - ∫ y : E, ‖(0:E)-y‖ ∂μ| ≤ ‖x‖
+  rw [← integral_sub (integrable_potential_slice μ x h₁)
+    (integrable_potential_slice μ 0 h₁), ← Real.norm_eq_abs]
+  refine (MeasureTheory.norm_integral_le_integral_norm _).trans ?_
+  calc
+    _ ≤ ∫ _ : E, ‖x‖ ∂μ := integral_mono_ae
+      ((integrable_potential_slice μ x h₁).sub (integrable_potential_slice μ 0 h₁)).norm
+      (integrable_const _) (Filter.Eventually.of_forall fun y => by
+        change ‖‖x-y‖ - ‖(0:E)-y‖‖ ≤ ‖x‖
+        rw [Real.norm_eq_abs, zero_sub, norm_neg]
+        simpa [sub_neg_eq_add] using abs_norm_sub_norm_le (x - y) (-y))
+    _ = _ := by simp
+
+theorem mean_replacement_identity (μ ν ι σ τ : Measure E)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hμ : μ = ι + τ) (hν : ν = ι + σ)
+    (hμ₁ : Integrable (fun z : E => ‖z‖) μ)
+    (hν₁ : Integrable (fun z : E => ‖z‖) ν) :
+    innerSpaceMean ν ν - innerSpaceMean μ μ =
+      (∫ x, (distancePotential μ x + distancePotential ν x) ∂σ) -
+      ∫ x, (distancePotential μ x + distancePotential ν x) ∂τ := by
+  have hfμ : Integrable (fun x => distancePotential μ x + distancePotential ν x) μ :=
+    (integrable_distancePotential μ μ hμ₁ hμ₁).add
+      (integrable_distancePotential μ ν hμ₁ hν₁)
+  have hfν : Integrable (fun x => distancePotential μ x + distancePotential ν x) ν :=
+    (integrable_distancePotential ν μ hν₁ hμ₁).add
+      (integrable_distancePotential ν ν hν₁ hν₁)
+  let P := fun x => distancePotential μ x + distancePotential ν x
+  have hι : ι ≤ μ := hμ ▸ Measure.le_add_right (le_refl ι)
+  have hτ : τ ≤ μ := hμ ▸ Measure.le_add_left (le_refl τ)
+  have hσ : σ ≤ ν := hν ▸ Measure.le_add_left (le_refl σ)
+  have hsplitμ : (∫ x, P x ∂μ) = (∫ x, P x ∂ι) + ∫ x, P x ∂τ := by
+    rw [hμ, integral_add_measure (hfμ.mono_measure hι) (hfμ.mono_measure hτ)]
+  have hsplitν : (∫ x, P x ∂ν) = (∫ x, P x ∂ι) + ∫ x, P x ∂σ := by
+    rw [hν, integral_add_measure (hfμ.mono_measure hι) (hfν.mono_measure hσ)]
+  have hmu : (∫ x, P x ∂μ) = innerSpaceMean μ μ + innerSpaceMean μ ν := by
+    unfold P
+    rw [integral_add (integrable_distancePotential μ μ hμ₁ hμ₁)
+      (integrable_distancePotential μ ν hμ₁ hν₁), potential_integral μ μ hμ₁ hμ₁,
+      potential_integral μ ν hμ₁ hν₁]
+  have hnu : (∫ x, P x ∂ν) = innerSpaceMean μ ν + innerSpaceMean ν ν := by
+    unfold P
+    rw [integral_add (integrable_distancePotential ν μ hν₁ hμ₁)
+      (integrable_distancePotential ν ν hν₁ hν₁), potential_integral ν μ hν₁ hμ₁,
+      potential_integral ν ν hν₁ hν₁, innerSpaceMean_symm ν μ]
+  change _ = (∫ x, P x ∂σ) - ∫ x, P x ∂τ
+  linarith
+
+end TailMoments
+end VarianceCut
+
+#print axioms VarianceCut.pair_square_sub_centroid
+#print axioms VarianceCut.distancePotential_deviation_at_origin
+#print axioms VarianceCut.mean_replacement_identity
+
+namespace VarianceCut
+
+section ActualTail
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem capped_tail_variance_nonincrease {c : ℝ≥0∞} {μ : Measure E}
+    (h : CenteredCappedLaw c μ) (hc : c < ∞) (R L : ℝ) (hR : 0 ≤ R)
+    (hL : R + 2 * innerSpaceMean μ μ ≤ L)
+    (hcap : 1 ≤ (c • (volume : Measure E)) (Metric.closedBall 0 R)) :
+    ∃ ν : Measure E, IsProbabilityMeasure ν ∧ ν ≤ c • (volume : Measure E) ∧
+      ν (Metric.closedBall 0 L)ᶜ = 0 ∧ pairDistanceVariance ν ≤ pairDistanceVariance μ := by
+  let := h.probability
+  let S := Metric.closedBall (0:E) R
+  let T := Metric.closedBall (0:E) L
+  let ρ := c • (volume : Measure E)
+  let m := innerSpaceMean μ μ
+  have hm : 0 ≤ m := integral_nonneg fun _ => norm_nonneg _
+  have hSL : R ≤ L := by linarith
+  have hS : MeasurableSet S := Metric.isClosed_closedBall.measurableSet
+  have hT : MeasurableSet T := Metric.isClosed_closedBall.measurableSet
+  have hST : S ⊆ T := Metric.closedBall_subset_closedBall hSL
+  have hcapfin : ρ S < ∞ := by
+    rw [Measure.smul_apply, smul_eq_mul]
+    exact ENNReal.mul_lt_top hc (isCompact_closedBall (0:E) R).measure_lt_top
+  obtain ⟨σ, hmass, hσS, hdom, hsupp, hprob⟩ :=
+    VarianceTail.capacity_replacement μ ρ S T hS hT hST h.cap hcap hcapfin
+  let ι := μ.restrict T
+  let τ := μ.restrict Tᶜ
+  let ν := ι+σ
+  let : IsProbabilityMeasure ν := hprob
+  have hσν : σ ≤ ν := Measure.le_add_left (le_refl _)
+  let : IsFiniteMeasure σ := MeasureTheory.isFiniteMeasure_of_le _ hσν
+  have hιμ : ι ≤ μ := Measure.restrict_le_self
+  have hτμ : τ ≤ μ := Measure.restrict_le_self
+  have hμsplit : μ = ι + τ := (μ.restrict_add_restrict_compl hT).symm
+  have hσr : ∀ᵐ x ∂σ, 0 ≤ ‖x‖ ∧ ‖x‖ ≤ R := by
+    have hAE : ∀ᵐ x ∂σ, x ∈ S := by rwa [ae_iff]
+    filter_upwards [hAE] with x hx
+    exact ⟨norm_nonneg _, by simpa [S, Metric.mem_closedBall, dist_zero_right] using hx⟩
+  have hτr : ∀ᵐ x ∂τ, R+2*m ≤ ‖x‖ := by
+    filter_upwards [ae_restrict_mem hT.compl] with x hx
+    have hlt : L < ‖x‖ := by simpa [T, Metric.mem_closedBall, dist_zero_right] using hx
+    exact hL.trans hlt.le
+  have hσ₂ : Integrable (fun x : E => ‖x‖^2) σ := by
+    apply (integrable_const (R^2)).mono' (by fun_prop)
+    filter_upwards [hσr] with x hx
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (add_nonneg hx.1 hR)]
+  have hν₂ : Integrable (fun x : E => ‖x‖^2) ν :=
+    (h.h₂.mono_measure hιμ).add_measure hσ₂
+  have hν₁ : Integrable (fun x : E => ‖x‖) ν := by
+    apply ((integrable_const (1:ℝ)).add hν₂).mono' (by fun_prop)
+    exact Filter.Eventually.of_forall (by
+      intro x
+      change ‖‖x‖‖ ≤ 1 + ‖x‖^2
+      rw [Real.norm_of_nonneg (norm_nonneg x)]
+      nlinarith [sq_nonneg (‖x‖ - 1/2)])
+  let P := fun x => distancePotential μ x + distancePotential ν x
+  have hPσ : Integrable P σ :=
+    ((integrable_distancePotential ν μ hν₁ h.firstMoment).add
+      (integrable_distancePotential ν ν hν₁ hν₁)).mono_measure hσν
+  have hPτ : Integrable P τ :=
+    ((integrable_distancePotential μ μ h.firstMoment h.firstMoment).add
+      (integrable_distancePotential μ ν h.firstMoment hν₁)).mono_measure hτμ
+  have hdlo (x : E) : -2 * ‖x‖ ≤ P x - P 0 := by
+    have a := neg_le_of_abs_le (distancePotential_deviation_at_origin μ h.firstMoment x)
+    have b := neg_le_of_abs_le (distancePotential_deviation_at_origin ν hν₁ x)
+    dsimp [P]
+    linarith
+  have hdhi (x : E) : P x - P 0 ≤ 2 * ‖x‖ := by
+    have a := le_of_abs_le (distancePotential_deviation_at_origin μ h.firstMoment x)
+    have b := le_of_abs_le (distancePotential_deviation_at_origin ν hν₁ x)
+    dsimp [P]
+    linarith
+  let δ := innerSpaceMean ν ν - m
+  have hδ : δ = (∫ x, P x ∂σ) - ∫ x, P x ∂τ :=
+    mean_replacement_identity μ ν ι σ τ hμsplit rfl h.firstMoment hν₁
+  have hQμ : (∫ x : E, ‖x‖^2 ∂μ) = (∫ x : E, ‖x‖^2 ∂ι)+(∫ x : E, ‖x‖^2 ∂τ) := by
+    rw [hμsplit, integral_add_measure (h.h₂.mono_measure hιμ) (h.h₂.mono_measure hτμ)]
+  have hQν : (∫ x : E, ‖x‖^2 ∂ν) = (∫ x : E, ‖x‖^2 ∂ι)+(∫ x : E, ‖x‖^2 ∂σ) :=
+    integral_add_measure (h.h₂.mono_measure hιμ) hσ₂
+  have hV : pairDistanceVariance ν - pairDistanceVariance μ ≤
+      2*((∫ x : E, ‖x‖^2 ∂σ)-(∫ x : E, ‖x‖^2 ∂τ))-2*m*δ-δ^2 := by
+    rw [pairDistanceVariance, pairDistanceVariance, pair_square_sub_centroid ν hν₁ hν₂,
+      centered_pair_square μ h.firstMoment h.h₂ h.centered, hQμ, hQν]
+    dsimp [m, δ]
+    nlinarith [sq_nonneg (‖∫ z : E, z ∂ν‖)]
+  exact ⟨ν, hprob, hdom, hsupp,
+    VarianceTail.no_increase_from_tail_moment_identities σ τ (fun x => ‖x‖) P
+      R m (P 0) (pairDistanceVariance μ) (pairDistanceVariance ν) δ hR hm
+      (by simpa [τ, Measure.restrict_apply_univ] using hmass) (h.firstMoment.mono_measure hτμ)
+      hσ₂ (h.h₂.mono_measure hτμ) hPσ hPτ hσr hτr
+      (Filter.Eventually.of_forall hdlo) (Filter.Eventually.of_forall hdhi) hδ hV⟩
+
+end ActualTail
+end VarianceCut
+
+#print axioms VarianceCut.capped_tail_variance_nonincrease
+
+/- SPDX-License-Identifier: MIT -/
+
+open MeasureTheory Set Metric
+open scoped BigOperators
+namespace DistanceVarianceCoercive
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+private theorem dist_affine_scale (x y c : E) (r : ℝ) (hr : 0 < r) :
+    dist y (x + r • c) = r * dist (r⁻¹ • (y-x)) c := by
+  have hEq : y = x + r • (r⁻¹ • (y-x)) := by
+    rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
+    abel
+  conv_lhs => rw [hEq]
+  rw [dist_add_left, dist_smul₀, Real.norm_of_nonneg hr.le]
+
+private theorem scaled_cover (T : Finset E)
+    (hT : closedBall (0:E) 2 ⊆ ⋃ c ∈ T, ball c (1/4)) (x : E)
+    (r : ℝ) (hr : 0 < r) :
+    closedBall x (2*r) ⊆ ⋃ c ∈ T, ball (x + r • c) (r/4) := by
+  intro y hy
+  have hy' : ‖y-x‖ ≤ 2*r := by
+    rwa [mem_closedBall, dist_eq_norm] at hy
+  have H : (r⁻¹ • (y-x)) ∈ closedBall (0:E) 2 := by
+    rw [mem_closedBall, dist_zero_right, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hr.le)]
+    calc
+      _ ≤ r⁻¹*(2*r) := mul_le_mul_of_nonneg_left hy' (inv_nonneg.mpr hr.le)
+      _ = 2 := by field_simp
+  obtain ⟨c,hcT,hc⟩ := mem_iUnion₂.mp (hT H)
+  apply mem_iUnion₂.mpr
+  refine ⟨c,hcT,?_⟩
+  rw [mem_ball, dist_affine_scale x y c r hr]
+  rw [mem_ball] at hc
+  exact (mul_lt_mul_of_pos_left hc hr).trans_le (by norm_num [div_eq_mul_inv, mul_comm])
+
+variable [MeasurableSpace E] [BorelSpace E]
+
+omit [NormedSpace ℝ E] in
+private theorem some_ball_large (μ : Measure E) [IsProbabilityMeasure μ]
+    (hD : Integrable (fun p : E × E ↦ dist p.1 p.2) (μ.prod μ))
+    (m : ℝ) (hm : m = ∫ p : E × E, dist p.1 p.2 ∂μ.prod μ) (hpos : 0 < m) :
+    ∃ x : E, 1/4 ≤ μ.real (closedBall x (2*m)) := by
+  by_contra! H
+  have hpoint : ∀ᵐ x ∂μ, 3*m/2 ≤ ∫ y : E, dist x y ∂μ := by
+    filter_upwards [hD.prod_right_ae] with x hx
+    let S : Set E := (closedBall x (2*m))ᶜ
+    have hS : MeasurableSet S := measurableSet_closedBall.compl
+    have hV : 3/4 ≤ μ.real S := by
+      rw [show μ.real S = 1-μ.real (closedBall x (2*m)) by
+        rw [show S = (closedBall x (2*m))ᶜ from rfl, measureReal_compl measurableSet_closedBall]
+        simp [Measure.real]]
+      linarith [H x]
+    have hcmp : ∀ y : E, S.indicator (fun _ : E ↦ 2*m) y ≤ dist x y := by
+      intro y
+      by_cases hy : y ∈ S
+      · rw [indicator_of_mem hy]
+        have U : 2*m < dist y x := lt_of_not_ge hy
+        rw [dist_comm]
+        exact U.le
+      · rw [indicator_of_notMem hy]
+        positivity
+    calc
+      _ ≤ μ.real S * (2*m) := by nlinarith
+      _ = ∫ y : E, S.indicator (fun _ : E ↦ 2*m) y ∂μ := by
+        rw [MeasureTheory.integral_indicator hS, setIntegral_const, smul_eq_mul]
+      _ ≤ _ := integral_mono ((integrable_const _).indicator hS) hx hcmp
+  have hc : (3*m/2) ≤ ∫ x : E, ∫ y : E, dist x y ∂μ ∂μ := by
+    simpa [Measure.real] using
+      integral_mono_ae (integrable_const (3*m/2)) hD.integral_prod_left hpoint
+  rw [← integral_prod _ hD, ← hm] at hc
+  linarith
+
+omit [BorelSpace E] in
+private theorem large_cell (μ : Measure E) [IsProbabilityMeasure μ] (T : Finset E)
+    (hT : closedBall (0:E) 2 ⊆ ⋃ c ∈ T, ball c (1/4))
+    (x : E) (m : ℝ) (hpos : 0 < m)
+    (hx : 1/4 ≤ μ.real (closedBall x (2*m))) :
+    ∃ c : E, 1/(4*(T.card+1):ℝ) ≤ μ.real (ball c (m/4)) := by
+  by_contra! H
+  have hcover := scaled_cover T hT x m hpos
+  have hμ : μ.real (closedBall x (2*m)) ≤
+      ∑ c ∈ T, μ.real (ball (x + m • c) (m/4)) :=
+    (measureReal_mono hcover (measure_ne_top μ _)).trans (measureReal_biUnion_finset_le _ _)
+  have hu : (∑ c ∈ T, μ.real (ball (x + m • c) (m/4))) ≤
+      ∑ _c ∈ T, (1/(4*(T.card+1):ℝ)) :=
+    Finset.sum_le_sum (fun c _ ↦ (H (x + m • c)).le)
+  simp only [Finset.sum_const, nsmul_eq_mul] at hu
+  have Z := (hx.trans (hμ.trans hu))
+  have Z' : (1:ℝ)/4 ≤ (T.card:ℝ)/(4*(T.card+1)) := by
+    simpa only [one_div, div_eq_mul_inv, one_mul] using Z
+  have R := (le_div_iff₀ (by positivity : (0:ℝ) < 4*(T.card+1))).mp Z'
+  linarith
+
+/-- Any normed space with a compact radius-two ball has a uniform positive
+variance-to-mean-squared constant for pairwise distances under probability laws. -/
+theorem uniform_distance_variance (hcompact : IsCompact (closedBall (0:E) 2)) :
+    ∃ κ : ℝ, 0 < κ ∧ ∀ (μ : Measure E) [IsProbabilityMeasure μ],
+      let m := ∫ p : E × E, dist p.1 p.2 ∂μ.prod μ
+      Integrable (fun p : E × E ↦ dist p.1 p.2) (μ.prod μ) →
+      Integrable (fun p : E × E ↦ (dist p.1 p.2-m)^2) (μ.prod μ) →
+      κ*m^2 ≤ ∫ p : E × E, (dist p.1 p.2-m)^2 ∂μ.prod μ := by
+  classical
+  obtain ⟨S,_,hS,hCov⟩ := hcompact.finite_cover_balls (show (0:ℝ) < 1/4 by norm_num)
+  let T := hS.toFinset
+  have hTCov : closedBall (0:E) 2 ⊆ ⋃ c ∈ T, ball c (1/4) := by
+    simpa [T] using hCov
+  let b : ℝ := 1/(4*(T.card+1):ℝ)
+  have hb : 0 < b := by dsimp [b]; positivity
+  refine ⟨b^2/4,by positivity,?_⟩
+  intro μ _ m hD hV
+  have hm₀ : 0 ≤ m := integral_nonneg (fun _ ↦ dist_nonneg)
+  rcases eq_or_lt_of_le hm₀ with he | hp
+  · simp only [← he, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, sub_zero]
+    exact integral_nonneg (fun _ ↦ sq_nonneg _)
+  obtain ⟨x,hx⟩ := some_ball_large μ hD m rfl hp
+  obtain ⟨c,hc⟩ := large_cell μ T hTCov x m hp hx
+  let A := ball c (m/4)
+  have hMeas : MeasurableSet (A ×ˢ A) := measurableSet_ball.prod measurableSet_ball
+  have hDt : ∀ p : E × E, (A ×ˢ A).indicator (fun _ ↦ m^2/4) p ≤
+      (dist p.1 p.2-m)^2 := by
+    intro p
+    by_cases h : p ∈ A ×ˢ A
+    · rw [indicator_of_mem h]
+      have h₁ : dist p.1 c < m/4 := h.1
+      have h₂ : dist p.2 c < m/4 := h.2
+      have hdist := dist_triangle_right p.1 p.2 c
+      nlinarith [sq_nonneg (dist p.1 p.2-m), mul_nonneg (show 0 ≤ m/2-dist p.1 p.2 by linarith)
+        (show 0 ≤ 3*m/2-dist p.1 p.2 by linarith)]
+    · rw [indicator_of_notMem h]
+      positivity
+  have hcmp := integral_mono ((integrable_const (m^2/4)).indicator hMeas) hV hDt
+  rw [MeasureTheory.integral_indicator hMeas, setIntegral_const, smul_eq_mul, measureReal_prod_prod] at hcmp
+  have hh : b ≤ μ.real A := hc
+  have hs : b^2 ≤ (μ.real A)^2 := pow_le_pow_left₀ hb.le hh 2
+  calc
+    b^2/4*m^2 = b^2*(m^2/4) := by ring
+    _ ≤ (μ.real A)^2*(m^2/4) := mul_le_mul_of_nonneg_right hs (by positivity)
+    _ ≤ _ := by simpa only [pow_two] using hcmp
+
+omit [NormedSpace ℝ E] [BorelSpace E] in
+private theorem variance_dist_eq_second_sub (μ : Measure E) [IsProbabilityMeasure μ]
+    (m : ℝ) (hm : m = ∫ p : E × E, dist p.1 p.2 ∂μ.prod μ)
+    (hD : Integrable (fun p : E × E ↦ dist p.1 p.2) (μ.prod μ))
+    (hD2 : Integrable (fun p : E × E ↦ (dist p.1 p.2)^2) (μ.prod μ)) :
+    (∫ p : E × E, (dist p.1 p.2-m)^2 ∂μ.prod μ) =
+      (∫ p : E × E, (dist p.1 p.2)^2 ∂μ.prod μ)-m^2 := by
+  have he : ∀ p : E × E, (dist p.1 p.2-m)^2 =
+      (dist p.1 p.2)^2 - (2*m)*dist p.1 p.2 + m^2 := by intro p; ring
+  have hInt := hD2.sub (hD.const_mul (2*m))
+  have HH := integral_add hInt (integrable_const (m^2))
+  simp only [Pi.sub_apply] at HH
+  simp_rw [he]
+  rw [HH, integral_sub hD2 (hD.const_mul (2*m)),
+    MeasureTheory.integral_const_mul, ← hm]
+  simp [Measure.real]
+  ring
+
+/-- Uniform control of the raw second moment of pairwise distance by its variance. -/
+theorem distance_variance_controls_second (hcompact : IsCompact (closedBall (0:E) 2)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (μ : Measure E) [IsProbabilityMeasure μ],
+      let m := ∫ p : E × E, dist p.1 p.2 ∂μ.prod μ
+      Integrable (fun p : E × E ↦ dist p.1 p.2) (μ.prod μ) →
+      Integrable (fun p : E × E ↦ (dist p.1 p.2)^2) (μ.prod μ) →
+      (∫ p : E × E, (dist p.1 p.2)^2 ∂μ.prod μ) ≤
+        C * ((∫ p : E × E, (dist p.1 p.2)^2 ∂μ.prod μ) - m^2) := by
+  obtain ⟨κ,hκ,h⟩ := uniform_distance_variance hcompact
+  refine ⟨1+κ⁻¹,by positivity,?_⟩
+  intro μ _ m hD hD2
+  have hInt : Integrable (fun p : E × E ↦ (dist p.1 p.2-m)^2) (μ.prod μ) := by
+    have HI := (hD2.sub (hD.const_mul (2*m))).add (integrable_const (m^2))
+    apply HI.congr
+    filter_upwards [] with p
+    change (dist p.1 p.2)^2 - (2*m)*dist p.1 p.2 + m^2 = (dist p.1 p.2-m)^2
+    ring
+  have H := h μ hD hInt
+  change κ*m^2 ≤ _ at H
+  rw [variance_dist_eq_second_sub μ m rfl hD hD2] at H
+  have K := mul_le_mul_of_nonneg_left H (inv_nonneg.mpr hκ.le)
+  rw [← mul_assoc, inv_mul_cancel₀ hκ.ne', one_mul] at K
+  linarith
+
+end DistanceVarianceCoercive
+#print axioms DistanceVarianceCoercive.distance_variance_controls_second
+#print axioms DistanceVarianceCoercive.uniform_distance_variance
+
+/- SPDX-License-Identifier: MIT -/
+
+open MeasureTheory Set Metric
+open scoped ENNReal NNReal
+namespace DistanceVarianceTight
+
+variable {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- Uniform second moment bounds imply weak relative compactness of probability laws. -/
+theorem compact_closure_of_uniform_second (S : Set (ProbabilityMeasure E)) (B : ℝ≥0)
+    (hB : ∀ μ ∈ S, (∫⁻ x : E, ENNReal.ofReal (‖x‖^2) ∂(μ : Measure E)) ≤ (B:ℝ≥0∞)) :
+    IsCompact (closure S) := by
+  apply isCompact_closure_of_isTightMeasureSet
+  apply isTightMeasureSet_iff_exists_isCompact_measure_compl_le.mpr
+  intro ε hε
+  by_cases htop : ε = ∞
+  · subst ε
+    exact ⟨∅,isCompact_empty,fun _ _ ↦ le_top⟩
+  have hepos : 0 < ε.toReal := ENNReal.toReal_pos hε.ne' htop
+  let R := Real.sqrt ((B:ℝ)/ε.toReal)+1
+  have hp : 0 < R := by dsimp [R]; positivity
+  refine ⟨closedBall (0:E) R,isCompact_closedBall _ _,?_⟩
+  rintro _ ⟨μ,hμ,rfl⟩
+  have hF : Measurable (fun x : E ↦ ENNReal.ofReal (‖x‖^2)) := by fun_prop
+  have H := meas_ge_le_lintegral_div (μ := (μ : Measure E)) hF.aemeasurable
+    (show ENNReal.ofReal (R^2) ≠ 0 by positivity)
+    (show ENNReal.ofReal (R^2) ≠ ∞ by finiteness)
+  have hsub : (closedBall (0:E) R)ᶜ ⊆ {x : E | ENNReal.ofReal (R^2) ≤ ENNReal.ofReal (‖x‖^2)} := by
+    intro x hx
+    have hdist : R < ‖x‖ := by
+      have J : ¬ dist x 0 ≤ R := hx
+      simpa using lt_of_not_ge J
+    simpa using ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ hp.le hdist.le 2)
+  calc
+    _ ≤ _ := (measure_mono hsub).trans H
+    _ ≤ (B:ℝ≥0∞) / ENNReal.ofReal (R^2) := ENNReal.div_le_div_right (hB μ hμ) _
+    _ ≤ ε := by
+      apply (ENNReal.div_le_iff (ne_of_gt (ENNReal.ofReal_pos.mpr (sq_pos_of_pos hp))) (by finiteness)).2
+      rw [← ENNReal.ofReal_toReal htop, ← ENNReal.ofReal_mul hepos.le]
+      have haux : (B:ℝ)/ε.toReal ≤ R^2 := by
+        dsimp [R]
+        have hb : 0 ≤ (B:ℝ)/ε.toReal := by positivity
+        have heq := Real.sq_sqrt hb
+        nlinarith [Real.sqrt_nonneg ((B:ℝ)/ε.toReal)]
+      simpa only [ENNReal.ofReal_coe_nnreal] using ENNReal.ofReal_le_ofReal ((div_le_iff₀ hepos).mp haux |>.trans_eq (mul_comm _ _))
+
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.compact_closure_of_uniform_second
+
+open Filter
+open scoped Topology
+namespace DistanceVarianceTight
+
+/-- Weak limits preserve domination by a fixed outer-regular measure. -/
+theorem measure_cap_of_weak_limit {X ι : Type*} [MeasurableSpace X]
+    [TopologicalSpace X] [OpensMeasurableSpace X] [HasOuterApproxClosed X]
+    (cap : Measure X) [Measure.OuterRegular cap]
+    (L : Filter ι) [L.NeBot] (P : ι → ProbabilityMeasure X)
+    (μ : ProbabilityMeasure X) (hμ : Tendsto P L (𝓝 μ))
+    (hcap : ∀ᶠ i in L, (P i : Measure X) ≤ cap) : (μ : Measure X) ≤ cap := by
+  apply Measure.le_iff'.mpr
+  intro A
+  by_contra! hd
+  obtain ⟨U,hAU,hU,hlt⟩ := A.exists_isOpen_lt_of_lt _ hd
+  have hL : (L.liminf fun i ↦ (P i : Measure X) U) ≤ cap U := by
+    simpa using (liminf_le_liminf (hcap.mono fun _ hi ↦ hi U))
+  exact (not_le_of_gt hlt)
+    ((measure_mono hAU).trans ((ProbabilityMeasure.le_liminf_measure_open_of_tendsto hμ hU).trans hL))
+
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.measure_cap_of_weak_limit
+
+
+open Filter
+open scoped Topology
+namespace DistanceVarianceTight
+
+section Compact
+variable {X : Type*} [MetricSpace X] [SecondCountableTopology X]
+  [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+
+omit [SecondCountableTopology X] [CompactSpace X] in
+theorem isClosed_measure_cap (cap : Measure X) [Measure.OuterRegular cap] :
+    IsClosed {μ : ProbabilityMeasure X | (μ : Measure X) ≤ cap} := by
+  let S : Set (ProbabilityMeasure X) := {μ | (μ : Measure X) ≤ cap}
+  change IsClosed S
+  apply isClosed_of_closure_subset
+  intro μ hμ
+  let : (𝓝[S] μ).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hμ
+  have ht : Tendsto (id : ProbabilityMeasure X → ProbabilityMeasure X) (𝓝[S] μ) (𝓝 μ) := nhdsWithin_le_nhds
+  exact measure_cap_of_weak_limit cap (𝓝[S] μ) id μ ht self_mem_nhdsWithin
+
+noncomputable def compactKernelVariance (f : C(X × X, ℝ))
+    (μ : ProbabilityMeasure X) : ℝ :=
+  (∫ p, (f p)^2 ∂((μ.prod μ) : Measure (X × X))) -
+      (∫ p, f p ∂((μ.prod μ) : Measure (X × X)))^2
+
+theorem continuous_compactKernelVariance (f : C(X × X, ℝ)) :
+    Continuous (compactKernelVariance f) := by
+  have hprod : Continuous (fun μ : ProbabilityMeasure X ↦ μ.prod μ) :=
+    ProbabilityMeasure.continuous_prod.comp (continuous_id.prodMk continuous_id)
+  let fsq : C(X × X, ℝ) := ⟨fun x ↦ (f x)^2, f.continuous.pow 2⟩
+  have hi := (ProbabilityMeasure.continuous_integral_continuousMap f).comp hprod
+  have hsq := (ProbabilityMeasure.continuous_integral_continuousMap fsq).comp hprod
+  exact hsq.sub (hi.pow 2)
+
+theorem exists_compact_capped_variance_min
+    (cap : Measure X) [Measure.OuterRegular cap] (f : C(X × X, ℝ))
+    (h : ∃ μ : ProbabilityMeasure X, (μ : Measure X) ≤ cap) :
+    ∃ μ : ProbabilityMeasure X, (μ : Measure X) ≤ cap ∧
+      ∀ ν : ProbabilityMeasure X, (ν : Measure X) ≤ cap →
+        compactKernelVariance f μ ≤ compactKernelVariance f ν := by
+  obtain ⟨μ,hμ,hmin⟩ := (isClosed_measure_cap cap).isCompact.exists_isMinOn
+    h (continuous_compactKernelVariance f).continuousOn
+  exact ⟨μ,hμ,fun ν hν ↦ hmin hν⟩
+
+end Compact
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.exists_compact_capped_variance_min
+
+namespace DistanceVarianceTight
+section Supported
+variable {E : Type*} [MetricSpace E] [SecondCountableTopology E]
+  [MeasurableSpace E] [BorelSpace E]
+
+noncomputable def pairDistVariance (μ : Measure E) : ℝ :=
+  (∫ p : E × E, dist p.1 p.2 ^ 2 ∂(μ.prod μ)) -
+    (∫ p : E × E, dist p.1 p.2 ∂(μ.prod μ)) ^ 2
+
+theorem exists_supported_capped_variance_min (K : Set E) (hK : IsCompact K)
+    (cap : Measure E)
+    [Measure.OuterRegular (cap.comap (Subtype.val : K → E))]
+    (h : ∃ μ : ProbabilityMeasure E, (μ : Measure E) ≤ cap ∧ (μ : Measure E) Kᶜ = 0) :
+    ∃ μ : ProbabilityMeasure E, (μ : Measure E) ≤ cap ∧ (μ : Measure E) Kᶜ = 0 ∧
+      ∀ ν : ProbabilityMeasure E, (ν : Measure E) ≤ cap → (ν : Measure E) Kᶜ = 0 →
+        pairDistVariance (μ : Measure E) ≤ pairDistVariance (ν : Measure E) := by
+  let : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  let f : K → E := Subtype.val
+  have hf : MeasurableEmbedding f := MeasurableEmbedding.subtype_coe hK.isClosed.measurableSet
+  have hKf : range f = K := Subtype.range_coe
+  let k : C(K × K, ℝ) :=
+    ⟨fun p ↦ dist (f p.1) (f p.2), (continuous_subtype_val.comp continuous_fst).dist (continuous_subtype_val.comp continuous_snd)⟩
+  let push (μ : ProbabilityMeasure K) : ProbabilityMeasure E :=
+    μ.map hf.measurable.aemeasurable
+  let pull (ν : ProbabilityMeasure E) (hv : (ν : Measure E) Kᶜ = 0) : ProbabilityMeasure K :=
+    ⟨(ν : Measure E).comap f, ⟨by
+      rw [hf.comap_apply, image_univ, hKf]
+      have hv' : ∀ᵐ x ∂(ν : Measure E), x ∈ K := by rw [ae_iff]; exact hv
+      rw [← Measure.restrict_apply_univ, Measure.restrict_eq_self_of_ae_mem hv', measure_univ]⟩⟩
+  have pull_le {ν : ProbabilityMeasure E} (hν : (ν : Measure E) ≤ cap)
+      (hs : (ν : Measure E) Kᶜ = 0) :
+      (pull ν hs : Measure K) ≤ cap.comap f := by
+    apply Measure.le_iff'.mpr
+    intro A
+    change (ν : Measure E).comap f A ≤ cap.comap f A
+    simp only [hf.comap_apply]
+    exact hν _
+  have push_pull (ν : ProbabilityMeasure E) (hs : (ν : Measure E) Kᶜ = 0) :
+      (push (pull ν hs) : Measure E) = (ν : Measure E) := by
+    change ((ν : Measure E).comap f).map f = (ν : Measure E)
+    rw [hf.map_comap, hKf]
+    exact Measure.restrict_eq_self_of_ae_mem (by rw [ae_iff]; exact hs)
+  have cost (μ : ProbabilityMeasure K) :
+      pairDistVariance (push μ : Measure E) = compactKernelVariance k μ := by
+    change (∫ p : E × E, dist p.1 p.2 ^ 2 ∂(((μ : Measure K).map f).prod
+      ((μ : Measure K).map f))) -
+      (∫ p : E × E, dist p.1 p.2 ∂(((μ : Measure K).map f).prod
+      ((μ : Measure K).map f))) ^ 2 = _
+    rw [Measure.map_prod_map _ _ hf.measurable hf.measurable]
+    rw [(hf.prodMap hf).integral_map, (hf.prodMap hf).integral_map]
+    rfl
+  obtain ⟨ν,hν,hs⟩ := h
+  obtain ⟨μ,hμ,hmin⟩ := exists_compact_capped_variance_min (cap.comap f) k
+    ⟨pull ν hs, pull_le hν hs⟩
+  refine ⟨push μ, ?_, ?_, ?_⟩
+  · change (μ : Measure K).map f ≤ cap
+    exact ((Measure.map_mono hμ hf.measurable).trans (by
+      rw [hf.map_comap]
+      exact Measure.restrict_le_self))
+  · change (μ : Measure K).map f Kᶜ = 0
+    rw [hf.map_apply]
+    have hh : f ⁻¹' Kᶜ = ∅ := by
+      ext x
+      simp [f]
+    rw [hh, measure_empty]
+  · intro ρ hρ hρs
+    rw [cost, ← push_pull ρ hρs, cost]
+    exact hmin _ (pull_le hρ hρs)
+end Supported
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.exists_supported_capped_variance_min
+
+namespace DistanceVarianceTight
+section Supported
+variable {E : Type*} [MetricSpace E] [SecondCountableTopology E]
+  [MeasurableSpace E] [BorelSpace E]
+
+theorem exists_supported_capped_variance_min_of_finite (K : Set E) (hK : IsCompact K)
+    (cap : Measure E) (hc : cap K < ∞)
+    (h : ∃ μ : ProbabilityMeasure E, (μ : Measure E) ≤ cap ∧ (μ : Measure E) Kᶜ = 0) :
+    ∃ μ : ProbabilityMeasure E, (μ : Measure E) ≤ cap ∧ (μ : Measure E) Kᶜ = 0 ∧
+      ∀ ν : ProbabilityMeasure E, (ν : Measure E) ≤ cap → (ν : Measure E) Kᶜ = 0 →
+        pairDistVariance (μ : Measure E) ≤ pairDistVariance (ν : Measure E) := by
+  let : IsFiniteMeasure (cap.comap (Subtype.val : K → E)) := ⟨by
+    rw [comap_subtype_coe_apply hK.isClosed.measurableSet, image_univ, Subtype.range_coe]
+    exact hc⟩
+  exact exists_supported_capped_variance_min K hK cap h
+end Supported
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.exists_supported_capped_variance_min_of_finite
+
+namespace DistanceVarianceTight
+section Supported
+variable {E : Type*} [MetricSpace E] [SecondCountableTopology E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- It suffices to replace competitors no worse than the reference law by
+capped laws of compact support with no increase in variance. -/
+theorem exists_global_capped_variance_min_of_replacement (K : Set E) (hK : IsCompact K)
+    (cap : Measure E) (hc : cap K < ∞)
+    (ref : ProbabilityMeasure E) (href : (ref : Measure E) ≤ cap)
+    (hrefs : (ref : Measure E) Kᶜ = 0)
+    (hreplace : ∀ ν : ProbabilityMeasure E, (ν : Measure E) ≤ cap →
+      pairDistVariance (ν : Measure E) ≤ pairDistVariance (ref : Measure E) →
+      ∃ σ : ProbabilityMeasure E, (σ : Measure E) ≤ cap ∧ (σ : Measure E) Kᶜ = 0 ∧
+        pairDistVariance (σ : Measure E) ≤ pairDistVariance (ν : Measure E)) :
+    ∃ μ : ProbabilityMeasure E, (μ : Measure E) ≤ cap ∧ (μ : Measure E) Kᶜ = 0 ∧
+      ∀ ν : ProbabilityMeasure E, (ν : Measure E) ≤ cap →
+        pairDistVariance (μ : Measure E) ≤ pairDistVariance (ν : Measure E) := by
+  obtain ⟨μ,hμ,hμs,hmin⟩ := exists_supported_capped_variance_min_of_finite K hK cap hc
+    ⟨ref,href,hrefs⟩
+  refine ⟨μ,hμ,hμs,?_⟩
+  intro ν hν
+  by_cases hle : pairDistVariance (ν : Measure E) ≤ pairDistVariance (ref : Measure E)
+  · obtain ⟨σ,hσ,hσs,hvar⟩ := hreplace ν hν hle
+    exact (hmin σ hσ hσs).trans hvar
+  · exact (hmin ref href hrefs).trans (le_of_lt (lt_of_not_ge hle))
+
+end Supported
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.exists_global_capped_variance_min_of_replacement
+
+namespace DistanceVarianceTight
+section Supported
+variable {E : Type*} [MetricSpace E] [SecondCountableTopology E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- It suffices to replace competitors no worse than the reference law by
+capped laws of compact support with no increase in variance. -/
+theorem exists_global_capped_variance_min_of_good_replacement (K : Set E) (hK : IsCompact K)
+    (cap : Measure E) (hc : cap K < ∞)
+    (Good : ProbabilityMeasure E → Prop)
+    (ref : ProbabilityMeasure E) (href : (ref : Measure E) ≤ cap)
+    (hrefs : (ref : Measure E) Kᶜ = 0)
+    (hgood : ∀ μ : ProbabilityMeasure E, (μ : Measure E) Kᶜ = 0 → Good μ)
+    (hreplace : ∀ ν : ProbabilityMeasure E, (ν : Measure E) ≤ cap → Good ν →
+      pairDistVariance (ν : Measure E) ≤ pairDistVariance (ref : Measure E) →
+      ∃ σ : ProbabilityMeasure E, (σ : Measure E) ≤ cap ∧ (σ : Measure E) Kᶜ = 0 ∧
+        pairDistVariance (σ : Measure E) ≤ pairDistVariance (ν : Measure E)) :
+    ∃ μ : ProbabilityMeasure E, (μ : Measure E) ≤ cap ∧ (μ : Measure E) Kᶜ = 0 ∧ Good μ ∧
+      ∀ ν : ProbabilityMeasure E, (ν : Measure E) ≤ cap → Good ν →
+        pairDistVariance (μ : Measure E) ≤ pairDistVariance (ν : Measure E) := by
+  obtain ⟨μ,hμ,hμs,hmin⟩ := exists_supported_capped_variance_min_of_finite K hK cap hc
+    ⟨ref,href,hrefs⟩
+  refine ⟨μ,hμ,hμs,hgood μ hμs,?_⟩
+  intro ν hν hνg
+  by_cases hle : pairDistVariance (ν : Measure E) ≤ pairDistVariance (ref : Measure E)
+  · obtain ⟨σ,hσ,hσs,hvar⟩ := hreplace ν hν hνg hle
+    exact (hmin σ hσ hσs).trans hvar
+  · exact (hmin ref href hrefs).trans (le_of_lt (lt_of_not_ge hle))
+
+end Supported
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.exists_global_capped_variance_min_of_good_replacement
+
+namespace DistanceVarianceTight
+section CompactMoments
+variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
+
+theorem secondMoment_of_compact_support {K : Set E} (hK : IsCompact K)
+    (μ : ProbabilityMeasure E) (hs : (μ : Measure E) Kᶜ = 0) :
+    Integrable (fun x : E ↦ ‖x‖ ^ 2) (μ : Measure E) := by
+  let := μ.prop
+  obtain ⟨R,hR⟩ := hK.isBounded.subset_closedBall (0 : E)
+  have hμ : ∀ᵐ x ∂(μ : Measure E), x ∈ K := by rw [ae_iff]; exact hs
+  apply (integrable_const ((max 0 R) ^ 2) : Integrable (fun _ : E ↦ (max 0 R) ^ 2)
+    (μ : Measure E)).mono' (by fun_prop)
+  filter_upwards [hμ] with x hx
+  have hxR : ‖x‖ ≤ R := by simpa [dist_zero_right] using hR hx
+  rw [Real.norm_of_nonneg (sq_nonneg _)]
+  nlinarith [norm_nonneg x, le_max_right 0 R]
+end CompactMoments
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.secondMoment_of_compact_support
+
+namespace DistanceVarianceTight
+section Center
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+  [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+
+theorem recenter_capped_variance (cap : Measure E)
+    (hinv : ∀ a : E, cap.map (fun x ↦ x + a) = cap)
+    (μ : ProbabilityMeasure E) (hcap : (μ : Measure E) ≤ cap)
+    (h₂ : Integrable (fun x : E ↦ ‖x‖^2) (μ : Measure E)) :
+    ∃ ν : ProbabilityMeasure E, (ν : Measure E) ≤ cap ∧
+      Integrable (fun x : E ↦ ‖x‖^2) (ν : Measure E) ∧
+      (∫ x : E, x ∂(ν : Measure E)) = 0 ∧
+      pairDistVariance (ν : Measure E) = pairDistVariance (μ : Measure E) := by
+  let m : E := ∫ x : E, x ∂(μ : Measure E)
+  let e := MeasurableEquiv.addRight (-m)
+  let f : E → E := e
+  have hf : MeasurableEmbedding f := e.measurableEmbedding
+  let ν : ProbabilityMeasure E := μ.map hf.measurable.aemeasurable
+  let := μ.prop
+  refine ⟨ν, ?_, ?_, ?_, ?_⟩
+  · change (μ : Measure E).map f ≤ cap
+    exact (Measure.map_mono hcap hf.measurable).trans_eq (hinv (-m))
+  · change Integrable (fun x : E ↦ ‖x‖^2) ((μ : Measure E).map f)
+    rw [hf.integrable_map_iff]
+    have hm : Integrable (fun x : E ↦ 2 * ‖x‖ ^ 2 + 2 * ‖m‖ ^ 2) (μ : Measure E) :=
+      (h₂.const_mul 2).add (integrable_const _)
+    have hg : Measurable (fun x : E ↦ ‖x‖ ^ 2) := by fun_prop
+    apply hm.mono' (hg.comp hf.measurable).aestronglyMeasurable
+    filter_upwards [] with x
+    change ‖‖x + -m‖ ^ 2‖ ≤ _
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    have hh : ‖x + -m‖ ≤ ‖x‖ + ‖m‖ := by simpa using norm_add_le x (-m)
+    nlinarith [norm_nonneg (x + -m), norm_nonneg x, norm_nonneg m, sq_nonneg (‖x‖ - ‖m‖)]
+  · change (∫ x : E, x ∂((μ : Measure E).map f)) = 0
+    rw [hf.integral_map]
+    have hx : Integrable (fun x : E ↦ x) (μ : Measure E) := by
+      refine (integrable_norm_iff (measurable_id.aestronglyMeasurable : AEStronglyMeasurable
+        (fun x : E ↦ x) (μ : Measure E))).mp ?_
+      apply (h₂.add (integrable_const (1 : ℝ))).mono' (by fun_prop)
+      filter_upwards [] with x
+      change ‖‖x‖‖ ≤ ‖x‖ ^ 2 + 1
+      rw [Real.norm_of_nonneg (norm_nonneg x)]
+      nlinarith [sq_nonneg (‖x‖ - 1)]
+    change (∫ x : E, x + -m ∂(μ : Measure E)) = 0
+    rw [integral_add hx (integrable_const _), MeasureTheory.integral_const]
+    simp [m]
+  · unfold pairDistVariance
+    change (∫ p : E × E, dist p.1 p.2 ^ 2 ∂(((μ : Measure E).map f).prod
+      ((μ : Measure E).map f))) -
+      (∫ p : E × E, dist p.1 p.2 ∂(((μ : Measure E).map f).prod
+      ((μ : Measure E).map f))) ^ 2 = _
+    rw [Measure.map_prod_map _ _ hf.measurable hf.measurable]
+    rw [(hf.prodMap hf).integral_map, (hf.prodMap hf).integral_map]
+    change (∫ p : E × E, dist (p.1 + -m) (p.2 + -m)^2 ∂((μ : Measure E).prod μ)) -
+      (∫ p : E × E, dist (p.1 + -m) (p.2 + -m) ∂((μ : Measure E).prod μ))^2 = _
+    simp [dist_eq_norm]
+end Center
+end DistanceVarianceTight
+#print axioms DistanceVarianceTight.recenter_capped_variance
+
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceCut
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+theorem pairDistVariance_agrees (μ : Measure E) :
+    DistanceVarianceTight.pairDistVariance μ = pairDistanceVariance μ := by
+  simp only [DistanceVarianceTight.pairDistVariance, pairDistanceVariance, innerSpaceMean, dist_eq_norm]
+
+theorem uniform_centered_mean_coercivity :
+    ∃ κ : ℝ, 0 < κ ∧ ∀ {c : ℝ≥0∞} {μ : Measure E}, CenteredCappedLaw c μ →
+      κ * (innerSpaceMean μ μ)^2 ≤ pairDistanceVariance μ := by
+  obtain ⟨κ,hκ,hco⟩ := DistanceVarianceCoercive.uniform_distance_variance
+    (isCompact_closedBall (0 : E) 2)
+  refine ⟨κ,hκ,?_⟩
+  intro c μ hμ
+  let := hμ.probability
+  let m : ℝ := ∫ p : E × E, dist p.1 p.2 ∂μ.prod μ
+  have hd : Integrable (fun p : E × E ↦ dist p.1 p.2) (μ.prod μ) := by
+    apply ((hμ.firstMoment.comp_fst μ).add (hμ.firstMoment.comp_snd μ)).mono' (by fun_prop)
+    filter_upwards [] with p
+    change ‖dist p.1 p.2‖ ≤ ‖p.1‖ + ‖p.2‖
+    rw [Real.norm_of_nonneg dist_nonneg, dist_eq_norm]
+    exact norm_sub_le _ _
+  have hd2 : Integrable (fun p : E × E ↦ dist p.1 p.2 ^ 2) (μ.prod μ) := by
+    apply (((hμ.h₂.comp_fst μ).const_mul 2).add ((hμ.h₂.comp_snd μ).const_mul 2)).mono'
+      (by fun_prop)
+    filter_upwards [] with p
+    change ‖dist p.1 p.2 ^ 2‖ ≤ 2 * ‖p.1‖ ^ 2 + 2 * ‖p.2‖ ^ 2
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    have h := norm_sub_le p.1 p.2
+    rw [← dist_eq_norm] at h
+    nlinarith [dist_nonneg (x := p.1) (y := p.2), norm_nonneg p.1, norm_nonneg p.2,
+      sq_nonneg (‖p.1‖ - ‖p.2‖)]
+  have heq (p : E × E) : (dist p.1 p.2-m)^2 =
+      (dist p.1 p.2 ^ 2 - (2*m) * dist p.1 p.2) + m^2 := by ring
+  have hi := (hd2.sub (hd.const_mul (2*m))).add (integrable_const (m^2))
+  have hv : Integrable (fun p : E × E ↦ (dist p.1 p.2-m)^2) (μ.prod μ) :=
+    hi.congr (Filter.Eventually.of_forall fun p ↦ (heq p).symm)
+  have H := hco μ hd hv
+  change κ * m^2 ≤ ∫ p : E × E, (dist p.1 p.2-m)^2 ∂μ.prod μ at H
+  simp_rw [heq] at H
+  have HI := integral_add (hd2.sub (hd.const_mul (2*m))) (integrable_const (m^2))
+  simp only [Pi.sub_apply] at HI
+  rw [HI, integral_sub hd2 (hd.const_mul (2*m)), MeasureTheory.integral_const_mul] at H
+  simp only [MeasureTheory.integral_const, probReal_univ, one_smul] at H
+  have hm : m = innerSpaceMean μ μ := by simp only [m, innerSpaceMean, dist_eq_norm]
+  rw [hm] at H
+  rw [pairDistanceVariance]
+  simp only [dist_eq_norm] at H
+  rw [← show innerSpaceMean μ μ = (∫ p : E × E, ‖p.1 - p.2‖ ∂μ.prod μ) from rfl] at H
+  nlinarith
+
+private theorem cap_translate (c : ℝ≥0∞) (a : E) :
+    (c • (volume : Measure E)).map (fun x ↦ x+a) = c • (volume : Measure E) := by
+  rw [Measure.map_smul, map_add_right_eq_self]
+
+theorem exists_centered_capped_minimizer_of_reference {c : ℝ≥0∞} (hc : c < ∞)
+    (R : ℝ) (hR : 0 ≤ R)
+    (hrefcap : 1 ≤ (c • (volume : Measure E)) (closedBall 0 R))
+    (ref : ProbabilityMeasure E) (href : (ref : Measure E) ≤ c • (volume : Measure E))
+    (hrefs : (ref : Measure E) (closedBall 0 R)ᶜ = 0) :
+    ∃ μ : Measure E, CenteredCappedLaw c μ ∧
+      ∀ ν : Measure E, CenteredCappedLaw c ν → pairDistanceVariance μ ≤ pairDistanceVariance ν := by
+  obtain ⟨κ,hκ,hco⟩ := uniform_centered_mean_coercivity (E := E)
+  let V := pairDistanceVariance (ref : Measure E)
+  let M := Real.sqrt (max 0 (V / κ))
+  let L := R + 2*M
+  let K := closedBall (0:E) L
+  let cap : Measure E := c • (volume : Measure E)
+  have hML : 0 ≤ M := Real.sqrt_nonneg _
+  have hRL : R ≤ L := by dsimp [L]; linarith
+  have hK : IsCompact K := isCompact_closedBall _ _
+  have hKfin : cap K < ∞ := by
+    change (c • (volume : Measure E)) K < ∞
+    rw [Measure.smul_apply, smul_eq_mul]
+    exact ENNReal.mul_lt_top hc hK.measure_lt_top
+  have hrefK : (ref : Measure E) Kᶜ = 0 :=
+    measure_mono_null (compl_subset_compl.mpr (closedBall_subset_closedBall hRL)) hrefs
+  let Good : ProbabilityMeasure E → Prop := fun ν ↦
+    Integrable (fun x : E ↦ ‖x‖^2) (ν : Measure E)
+  have hgood (ν : ProbabilityMeasure E) (h : (ν : Measure E) Kᶜ = 0) : Good ν :=
+    DistanceVarianceTight.secondMoment_of_compact_support hK ν h
+  have hrepl (ν : ProbabilityMeasure E) (hν : (ν : Measure E) ≤ cap) (hν₂ : Good ν)
+      (hvar : DistanceVarianceTight.pairDistVariance (ν : Measure E) ≤
+        DistanceVarianceTight.pairDistVariance (ref : Measure E)) :
+      ∃ σ : ProbabilityMeasure E, (σ : Measure E) ≤ cap ∧ (σ : Measure E) Kᶜ = 0 ∧
+        DistanceVarianceTight.pairDistVariance (σ : Measure E) ≤
+          DistanceVarianceTight.pairDistVariance (ν : Measure E) := by
+    obtain ⟨ν',hν'cap,hν'₂,hν'0,hν'eq⟩ :=
+      DistanceVarianceTight.recenter_capped_variance cap (cap_translate c) ν hν hν₂
+    have hn : CenteredCappedLaw c (ν' : Measure E) :=
+      ⟨ν'.prop,hν'cap,hν'₂,hν'0⟩
+    rw [pairDistVariance_agrees, pairDistVariance_agrees] at hν'eq hvar
+    have hnV : pairDistanceVariance (ν' : Measure E) ≤ V := hν'eq.trans_le hvar
+    let m := innerSpaceMean (ν' : Measure E) (ν' : Measure E)
+    have hm : 0 ≤ m := integral_nonneg (fun _ ↦ norm_nonneg _)
+    have hmsq : m^2 ≤ M^2 := by
+      have hh : κ*m^2 ≤ V := (hco hn).trans hnV
+      rw [Real.sq_sqrt (le_max_left _ _)]
+      exact ((le_div_iff₀ hκ).mpr (by simpa [mul_comm] using hh)).trans (le_max_right _ _)
+    have htail : R + 2*m ≤ L := by dsimp [L]; nlinarith
+    obtain ⟨σ,hσ,hσc,hσs,hσv⟩ := capped_tail_variance_nonincrease hn hc R L hR htail hrefcap
+    refine ⟨⟨σ,hσ⟩,hσc,hσs,?_⟩
+    rw [pairDistVariance_agrees, pairDistVariance_agrees]
+    exact hσv.trans_eq hν'eq
+  obtain ⟨μ,hμc,_,hμ₂,hmin⟩ :=
+    DistanceVarianceTight.exists_global_capped_variance_min_of_good_replacement
+      K hK cap hKfin Good ref href hrefK hgood hrepl
+  obtain ⟨μ',hμ'cap,hμ'₂,hμ'0,hμ'eq⟩ :=
+    DistanceVarianceTight.recenter_capped_variance cap (cap_translate c) μ hμc hμ₂
+  refine ⟨μ', ⟨μ'.prop,hμ'cap,hμ'₂,hμ'0⟩, ?_⟩
+  intro ν hν
+  have hv := hmin ⟨ν,hν.probability⟩ hν.cap hν.h₂
+  rw [pairDistVariance_agrees, pairDistVariance_agrees] at hμ'eq hv
+  exact hμ'eq.trans_le hv
+
+end VarianceCut
+#print axioms VarianceCut.exists_centered_capped_minimizer_of_reference
+
+open MeasureTheory Set
+open scoped ENNReal
+
+namespace VarianceTail
+
+theorem exists_capped_unit_ball_radius {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E]
+    (hd : 0 < Module.finrank ℝ E) {c : ℝ≥0∞} (hc : c < ∞) (hc₀ : c ≠ 0) :
+    ∃ r : ℝ, 0 < r ∧ (c • (volume : Measure E)) (Metric.closedBall 0 r) = 1 := by
+  let d := Module.finrank ℝ E
+  let V := (volume : Measure E) (Metric.closedBall 0 1)
+  let u := c * V
+  have hV₀ : 0 < V := Metric.measure_closedBall_pos volume (0 : E) zero_lt_one
+  have hVfin : V < ∞ := (isCompact_closedBall (0:E) 1).measure_lt_top
+  have hu₀ : u ≠ 0 := mul_ne_zero hc₀ hV₀.ne'
+  have hufin : u ≠ ∞ := (ENNReal.mul_lt_top hc hVfin).ne
+  have hui₀ : u⁻¹ ≠ 0 := ENNReal.inv_ne_zero.mpr hufin
+  have huifin : u⁻¹ ≠ ∞ := ENNReal.inv_ne_top.mpr hu₀
+  let r := (u⁻¹).toReal ^ (d:ℝ)⁻¹
+  have hp : 0 < (u⁻¹).toReal := ENNReal.toReal_pos hui₀ huifin
+  have hr : 0 < r := Real.rpow_pos_of_pos hp _
+  refine ⟨r, hr, ?_⟩
+  have hpower : r ^ d = (u⁻¹).toReal :=
+    Real.rpow_inv_natCast_pow hp.le (Nat.ne_of_gt hd)
+  rw [Measure.smul_apply, smul_eq_mul, Measure.addHaar_closedBall' _ _ hr.le]
+  change c * (ENNReal.ofReal (r ^ d) * V) = _
+  rw [hpower, ENNReal.ofReal_toReal huifin, mul_left_comm c, ← show u = c * V from rfl]
+  exact ENNReal.inv_mul_cancel hu₀ hufin
+
+#print axioms VarianceTail.exists_capped_unit_ball_radius
+
+end VarianceTail
+
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceCut
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem exists_centered_capped_minimizer
+    (hd : 0 < Module.finrank ℝ E) {c : ℝ≥0∞} (hc : c < ∞) (hc₀ : c ≠ 0) :
+    ∃ μ : Measure E, CenteredCappedLaw c μ ∧
+      ∀ ν : Measure E, CenteredCappedLaw c ν → pairDistanceVariance μ ≤ pairDistanceVariance ν := by
+  obtain ⟨R,hR,hmass⟩ := VarianceTail.exists_capped_unit_ball_radius (E:=E) hd hc hc₀
+  let cap : Measure E := c • (volume : Measure E)
+  let K := closedBall (0:E) R
+  let ref : ProbabilityMeasure E := ⟨cap.restrict K, ⟨by rwa [Measure.restrict_apply_univ]⟩⟩
+  have href : (ref : Measure E) ≤ cap := Measure.restrict_le_self
+  have hzero : (ref : Measure E) Kᶜ = 0 := by
+    change cap.restrict K Kᶜ = 0
+    rw [Measure.restrict_apply' isClosed_closedBall.measurableSet, compl_inter_self, measure_empty]
+  exact exists_centered_capped_minimizer_of_reference hc R hR.le hmass.ge ref href hzero
+
+end VarianceCut
+#print axioms VarianceCut.exists_centered_capped_minimizer
+
+open MeasureTheory Set
+open scoped ENNReal
+namespace DistanceVarianceSet
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+noncomputable def pairVariance (μ : Measure E) : ℝ :=
+  (∫ p : E × E, ‖p.1 - p.2‖^2 ∂μ.prod μ) -
+    (∫ p : E × E, ‖p.1 - p.2‖ ∂μ.prod μ)^2
+
+noncomputable def uniformOn (v : ℝ≥0∞) (S : Set E) : Measure E :=
+  (v⁻¹ • (volume : Measure E)).restrict S
+
+structure CappedCentered (c : ℝ≥0∞) (μ : Measure E) : Prop where
+  probability : IsProbabilityMeasure μ
+  cap : μ ≤ c • (volume : Measure E)
+  second : Integrable (fun x : E => ‖x‖^2) μ
+  centered : (∫ x : E, x ∂μ) = 0
+
+def SetCompetitor (v : ℝ≥0∞) (S : Set E) : Prop :=
+  MeasurableSet S ∧ (volume : Measure E) S = v ∧
+  Integrable (fun z : E × E => ‖z.1 - z.2‖^2) ((uniformOn v S).prod (uniformOn v S))
+
+theorem variance_map_add (μ : Measure E) [IsProbabilityMeasure μ] (b : E) :
+    pairVariance (μ.map (fun x : E => x + b)) = pairVariance μ := by
+  have hf : Measurable (fun x : E => x + b) := by fun_prop
+  have hp : Measurable (Prod.map (fun x : E => x + b) (fun x : E => x + b)) :=
+    hf.prodMap hf
+  unfold pairVariance
+  rw [Measure.map_prod_map μ μ hf hf]
+  rw [integral_map hp.aemeasurable (show Measurable (fun p : E × E => ‖p.1 - p.2‖ ^ 2) by fun_prop).aestronglyMeasurable,
+    integral_map hp.aemeasurable (show Measurable (fun p : E × E => ‖p.1 - p.2‖) by fun_prop).aestronglyMeasurable]
+  simp [Prod.map]
+
+theorem uniformOn_probability (v : ℝ≥0∞) (S : Set E) (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (hS : (volume : Measure E) S = v) : IsProbabilityMeasure (uniformOn v S) := by
+  constructor
+  rw [uniformOn, Measure.restrict_apply_univ, Measure.smul_apply, smul_eq_mul, hS,
+    ENNReal.inv_mul_cancel hv hvt]
+
+theorem uniformOn_cap (v : ℝ≥0∞) (S : Set E) :
+    uniformOn v S ≤ v⁻¹ • (volume : Measure E) :=
+  Measure.restrict_le_self
+
+theorem uniformOn_translate (v : ℝ≥0∞) (S : Set E) (b : E) :
+    (uniformOn v S).map (fun x : E => x + b) =
+      uniformOn v ((fun x : E => x - b) ⁻¹' S) := by
+  let T : E ≃ᵐ E := MeasurableEquiv.addRight b
+  have hT : (T : E → E) = fun x : E => x + b := rfl
+  rw [← hT]
+  unfold uniformOn
+  have hs : T ⁻¹' ((fun x : E => x - b) ⁻¹' S) = S := by
+    ext x
+    simp [hT]
+  calc
+    _ = ((v⁻¹ • (volume : Measure E)).restrict (T ⁻¹' ((fun x : E => x - b) ⁻¹' S))).map T := by rw [hs]
+    _ = _ := by
+      rw [← T.measurableEmbedding.restrict_map, Measure.map_smul, hT, (measurePreserving_add_right volume b).map_eq]
+
+theorem recenter_cap (c : ℝ≥0∞) (μ : Measure E) [IsProbabilityMeasure μ]
+    (hcap : μ ≤ c • (volume : Measure E)) (h₂ : Integrable (fun x : E => ‖x‖^2) μ) :
+    CappedCentered c (μ.map (fun x : E => x + -(∫ z : E, z ∂μ))) := by
+  let b := -(∫ z : E, z ∂μ)
+  let f := fun x : E => x + b
+  have hf : Measurable f := by dsimp [f]; fun_prop
+  change CappedCentered c (μ.map f)
+  refine ⟨Measure.isProbabilityMeasure_map hf.aemeasurable, ?_, ?_, ?_⟩
+  · have hh := Measure.map_mono hcap hf
+    rwa [Measure.map_smul, show μ.map f = μ.map f from rfl,
+      show Measure.map f (volume : Measure E) = volume from
+      (measurePreserving_add_right volume b).map_eq] at hh
+  · apply (integrable_map_measure (by fun_prop) hf.aemeasurable).2
+    refine ((h₂.const_mul 2).add (integrable_const (2 * ‖b‖^2))).mono' (by fun_prop) ?_
+    filter_upwards with x
+    change ‖(‖x+b‖ ^ 2 : ℝ)‖ ≤ 2 * ‖x‖^2 + 2 * ‖b‖^2
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    nlinarith [norm_add_le x b, norm_nonneg (x+b), add_nonneg (norm_nonneg x) (norm_nonneg b),
+      sq_nonneg (‖x‖-‖b‖), mul_nonneg (sub_nonneg.mpr (norm_add_le x b))
+        (show 0 ≤ ‖x‖ + ‖b‖ + ‖x+b‖ by positivity)]
+  · have hnorm : Integrable (fun x : E => ‖x‖) μ := by
+      refine ((integrable_const (1 : ℝ)).add h₂).mono' (by fun_prop) ?_
+      filter_upwards with x
+      change ‖(‖x‖ : ℝ)‖ ≤ 1 + ‖x‖ ^ 2
+      rw [Real.norm_of_nonneg (norm_nonneg x)]
+      nlinarith [sq_nonneg (‖x‖-1/2)]
+    have hi : Integrable (fun x : E => x) μ := (integrable_norm_iff (by fun_prop)).mp hnorm
+    rw [integral_map hf.aemeasurable (by fun_prop)]
+    change (∫ x : E, x + b ∂μ) = 0
+    rw [integral_add hi (integrable_const b)]
+    simp [b]
+
+theorem second_iff_pair_second (μ : Measure E) [IsProbabilityMeasure μ] :
+    Integrable (fun x : E => ‖x‖^2) μ ↔
+      Integrable (fun z : E × E => ‖z.1 - z.2‖^2) (μ.prod μ) := by
+  constructor
+  · intro h
+    refine (((h.comp_fst μ).const_mul 2).add ((h.comp_snd μ).const_mul 2)).mono'
+      ((show Measurable (fun p : E × E => ‖p.1 - p.2‖ ^ 2) by fun_prop).aestronglyMeasurable) ?_
+    filter_upwards with z
+    change ‖(‖z.1-z.2‖^2 : ℝ)‖ ≤ 2 * ‖z.1‖^2 + 2 * ‖z.2‖^2
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    nlinarith [sq_nonneg (‖z.1‖-‖z.2‖), mul_nonneg (sub_nonneg.mpr (norm_sub_le z.1 z.2))
+      (show 0 ≤ ‖z.1‖ + ‖z.2‖ + ‖z.1-z.2‖ by positivity)]
+  · intro h
+    obtain ⟨y,hy⟩ := h.prod_left_ae.exists
+    refine ((hy.const_mul 2).add (integrable_const (2 * ‖y‖^2))).mono' (by fun_prop) ?_
+    filter_upwards with x
+    change ‖(‖x‖^2 : ℝ)‖ ≤ 2 * ‖x-y‖^2 + 2 * ‖y‖^2
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    have hh : ‖x‖ ≤ ‖x-y‖ + ‖y‖ := by simpa using norm_add_le (x-y) y
+    nlinarith [sq_nonneg (‖x-y‖-‖y‖), mul_nonneg (sub_nonneg.mpr hh)
+      (show 0 ≤ ‖x-y‖ + ‖y‖ + ‖x‖ by positivity)]
+
+def shell (a b : ℝ) : Set E := {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b}
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+theorem shell_measurable (a b : ℝ) : MeasurableSet (shell (E := E) a b) := by
+  have h : Measurable (fun x : E => ‖x‖ ^ 2) := by fun_prop
+  exact (measurableSet_le measurable_const h).inter (measurableSet_le h measurable_const)
+
+theorem uniformOn_same_law_ae (v : ℝ≥0∞) (hv : v ≠ ∞)
+    {S T : Set E} (hS : MeasurableSet S) (hT : MeasurableSet T)
+    (h : uniformOn v S = uniformOn v T) : S =ᵐ[(volume : Measure E)] T := by
+  have aux {P Q : Set E} (hp : MeasurableSet P) (hq : MeasurableSet Q)
+      (heq : uniformOn v P = uniformOn v Q) : (volume : Measure E) (P \ Q) = 0 := by
+    have h₀ := congrArg (fun m : Measure E => m (P \ Q)) heq
+    rw [uniformOn, uniformOn, Measure.restrict_apply (hp.diff hq),
+      Measure.restrict_apply (hp.diff hq), Measure.smul_apply, Measure.smul_apply,
+      smul_eq_mul, smul_eq_mul, inter_eq_left.mpr sdiff_subset] at h₀
+    have hempty : (P \ Q) ∩ Q = ∅ := by ext x; simp
+    rw [hempty, measure_empty, mul_zero] at h₀
+    exact (mul_eq_zero.mp h₀).resolve_left (ENNReal.inv_ne_zero.mpr hv)
+  exact ae_eq_set.mpr ⟨aux hS hT h, aux hT hS h.symm⟩
+
+theorem global_capped_minimizer_to_sets_positive_hole (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (μ : Measure E) (hμ : CappedCentered v⁻¹ μ)
+    (hmin : ∀ ν : Measure E, CappedCentered v⁻¹ ν → pairVariance μ ≤ pairVariance ν)
+    (hshape : ∀ ν : Measure E, CappedCentered v⁻¹ ν →
+      (∀ ξ : Measure E, CappedCentered v⁻¹ ξ → pairVariance ν ≤ pairVariance ξ) →
+      ∃ a b : ℝ, 0 < a ∧ a < b ∧ ν = uniformOn v (shell a b)) :
+    (∃ a b : ℝ, 0 < a ∧ a < b ∧ SetCompetitor v (shell (E := E) a b) ∧
+      ∀ S : Set E, SetCompetitor v S →
+        pairVariance (uniformOn v (shell (E := E) a b)) ≤ pairVariance (uniformOn v S)) ∧
+    (∀ S : Set E, SetCompetitor v S →
+      (∀ T : Set E, SetCompetitor v T → pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T)) →
+      ∃ z : E, ∃ a b : ℝ, 0 < a ∧ a < b ∧ S =ᵐ[(volume : Measure E)]
+        (fun x : E => x - z) ⁻¹' shell a b) := by
+  obtain ⟨a,b,ha,hab,hEq⟩ := hshape μ hμ hmin
+  let S₀ : Set E := shell a b
+  have hμS : μ = uniformOn v S₀ := hEq
+  let : IsProbabilityMeasure μ := hμ.probability
+  have hV : (volume : Measure E) S₀ = v := by
+    have e := measure_univ (μ := μ)
+    rw [hμS, uniformOn, Measure.restrict_apply_univ, Measure.smul_apply, smul_eq_mul] at e
+    have e' := congrArg (fun u : ℝ≥0∞ => v * u) e
+    simpa only [← mul_assoc, ENNReal.mul_inv_cancel hv hvt, one_mul, mul_one] using e'
+  have hS₀ : SetCompetitor v S₀ := by
+    refine ⟨shell_measurable a b, hV, ?_⟩
+    rw [← hμS]
+    exact (second_iff_pair_second μ).mp hμ.second
+  have comp : ∀ S : Set E, SetCompetitor v S →
+      ∃ z : E, ∃ ν : Measure E, CappedCentered v⁻¹ ν ∧
+        ν = uniformOn v ((fun x : E => x - z) ⁻¹' S) ∧
+          pairVariance ν = pairVariance (uniformOn v S) := by
+    intro S h
+    let σ := uniformOn v S
+    let z := ∫ x : E, x ∂σ
+    let : IsProbabilityMeasure σ := uniformOn_probability v S hv hvt h.2.1
+    refine ⟨-z, σ.map (fun x : E => x + -z), ?_, uniformOn_translate v S (-z),
+      variance_map_add σ (-z)⟩
+    exact recenter_cap v⁻¹ σ (uniformOn_cap v S) ((second_iff_pair_second σ).mpr h.2.2)
+  refine ⟨⟨a,b,ha,hab,hS₀,?_⟩, ?_⟩
+  · intro S hS
+    obtain ⟨z,ν,hν,_,hvar⟩ := comp S hS
+    rw [← hμS, ← hvar]
+    exact hmin ν hν
+  · intro S hS hsmin
+    obtain ⟨z,ν,hν,hνS,hvar⟩ := comp S hS
+    have hνmin : ∀ ξ : Measure E, CappedCentered v⁻¹ ξ → pairVariance ν ≤ pairVariance ξ := by
+      intro ξ hξ
+      rw [hvar]
+      exact (hsmin S₀ hS₀).trans (hμS ▸ hmin ξ hξ)
+    obtain ⟨a',b',ha',hab',heq⟩ := hshape ν hν hνmin
+    have hae : ((fun x : E => x-z) ⁻¹' S) =ᵐ[(volume : Measure E)] shell a' b' :=
+      uniformOn_same_law_ae v hvt ((by fun_prop : Measurable (fun x : E => x-z)) hS.1)
+        (shell_measurable a' b') (hνS.symm.trans heq)
+    have hp : MeasurePreserving (fun x : E => x+z) volume volume :=
+      measurePreserving_add_right volume z
+    have he := hp.quasiMeasurePreserving.tendsto_ae.eventually hae
+    refine ⟨-z,a',b',ha',hab',?_⟩
+    filter_upwards [he] with x hx
+    change (x + z - z ∈ S) = (x + z ∈ shell a' b') at hx
+    change (x ∈ S) = (x - (-z) ∈ shell a' b')
+    simpa only [add_sub_cancel_right, sub_neg_eq_add] using hx
+
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.global_capped_minimizer_to_sets_positive_hole
+
+
+namespace DistanceVarianceSet
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+open scoped ENNReal
+open MeasureTheory Set
+
+theorem prescribed_volume_five_positive_hole_shell_from_capped_existence
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (hd : Module.finrank ℝ E = 5)
+    (hex : ∃ μ : Measure E, VarianceCut.CenteredCappedLaw v⁻¹ μ ∧
+      ∀ ν : Measure E, VarianceCut.CenteredCappedLaw v⁻¹ ν →
+        VarianceCut.pairDistanceVariance μ ≤ VarianceCut.pairDistanceVariance ν) :
+    (∃ a b : ℝ, 0 < a ∧ a < b ∧ SetCompetitor v (shell (E := E) a b) ∧
+      ∀ S : Set E, SetCompetitor v S →
+        pairVariance (uniformOn v (shell (E := E) a b)) ≤ pairVariance (uniformOn v S)) ∧
+    (∀ S : Set E, SetCompetitor v S →
+      (∀ T : Set E, SetCompetitor v T → pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T)) →
+      ∃ z : E, ∃ a b : ℝ, 0 < a ∧ a < b ∧ S =ᵐ[(volume : Measure E)]
+        (fun x : E => x - z) ⁻¹' shell a b) := by
+  obtain ⟨μ, hμ, hmin⟩ := hex
+  refine global_capped_minimizer_to_sets_positive_hole v hv hvt μ
+    ⟨hμ.probability,hμ.cap,hμ.h₂,hμ.centered⟩ (fun ν hν => ?_) ?_
+  · exact hmin ν ⟨hν.probability,hν.cap,hν.second,hν.centered⟩
+  · intro ν hν hνmin
+    exact VarianceDFive.centered_minimizer_shell_dim_five_positive_hole hd
+      (lt_top_iff_ne_top.mpr (ENNReal.inv_ne_top.mpr hv)) (ENNReal.inv_ne_zero.mpr hvt)
+      ⟨hν.probability,hν.cap,hν.second,hν.centered⟩
+      (fun ξ hξ => hνmin ξ ⟨hξ.probability,hξ.cap,hξ.h₂,hξ.centered⟩)
+
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.prescribed_volume_five_positive_hole_shell_from_capped_existence
+
+
+namespace DistanceVarianceSet
+open MeasureTheory Set
+open scoped ENNReal
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem prescribed_volume_five_positive_hole_shell_minimizer_and_all_optima
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (hd : Module.finrank ℝ E = 5) :
+    (∃ a b : ℝ, 0 < a ∧ a < b ∧ SetCompetitor v (shell (E := E) a b) ∧
+      ∀ S : Set E, SetCompetitor v S →
+        pairVariance (uniformOn v (shell (E := E) a b)) ≤ pairVariance (uniformOn v S)) ∧
+    (∀ S : Set E, SetCompetitor v S →
+      (∀ T : Set E, SetCompetitor v T → pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T)) →
+      ∃ z : E, ∃ a b : ℝ, 0 < a ∧ a < b ∧ S =ᵐ[(volume : Measure E)]
+        (fun x : E => x - z) ⁻¹' shell a b) := by
+  exact prescribed_volume_five_positive_hole_shell_from_capped_existence v hv hvt hd
+    (VarianceCut.exists_centered_capped_minimizer (show 0 < Module.finrank ℝ E from by omega)
+      (lt_top_iff_ne_top.mpr (ENNReal.inv_ne_top.mpr hv)) (ENNReal.inv_ne_zero.mpr hvt))
+
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.prescribed_volume_five_positive_hole_shell_minimizer_and_all_optima
+
+
+
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceDFive
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+
+/-- A positive-hole spherical shell cannot agree a.e. with a convex set. -/
+theorem convex_not_ae_eq_positive_hole_shell {a b : ℝ} (ha : 0 < a) (hab : a < b)
+    {K : Set E} (hconv : Convex ℝ K) :
+    ¬ (K =ᵐ[(volume : Measure E)] {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b}) := by
+  intro hAE
+  let A : Set E := {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b}
+  let U : Set E := {x : E | a < ‖x‖^2 ∧ ‖x‖^2 < b}
+  have hUopen : IsOpen U :=
+    (isOpen_Ioi.preimage (continuous_norm.pow 2)).inter
+      (isOpen_Iio.preimage (continuous_norm.pow 2))
+  have hclos : closure K =ᵐ[(volume : Measure E)] K := by
+    rw [ae_eq_set]
+    refine ⟨measure_mono_null ?_ (hconv.addHaar_frontier volume), ?_⟩
+    · exact fun x hx => ⟨hx.1, fun hi => hx.2 (interior_subset hi)⟩
+    · rw [sdiff_eq_empty.mpr subset_closure, measure_empty]
+  have hAB : closure K =ᵐ[(volume : Measure E)] A := hclos.trans hAE
+  have hUc : U ⊆ closure K := by
+    intro x hx
+    by_contra hxc
+    let T := U ∩ (closure K)ᶜ
+    have hT : IsOpen T := hUopen.inter isClosed_closure.isOpen_compl
+    have hzne : T.Nonempty := ⟨x, hx, hxc⟩
+    have hsub : T ⊆ A \ closure K := fun _ hy => ⟨⟨hy.1.1.le,hy.1.2.le⟩,hy.2⟩
+    exact (hT.measure_pos volume hzne).ne' (measure_mono_null hsub (ae_eq_set.mp hAB).2)
+  obtain ⟨e,he⟩ := exists_norm_eq E (Real.sqrt_nonneg ((a+b)/2))
+  have hesq : ‖e‖^2 = (a+b)/2 := by rw [he, Real.sq_sqrt (by linarith)]
+  have heU : e ∈ U := ⟨by rw [hesq]; linarith, by rw [hesq]; linarith⟩
+  have hnU : -e ∈ U := by simpa [U] using heU
+  obtain ⟨ε,hε,hεU⟩ := Metric.isOpen_iff.mp hUopen e heU
+  let d := min (ε/2) (Real.sqrt a)
+  have hd : 0 < d := lt_min (by positivity) (Real.sqrt_pos.mpr ha)
+  let B : Set E := ball 0 d
+  have hBclos : B ⊆ closure K := by
+    intro z hz
+    have hnorm : ‖z‖ < d := by simpa only [B,mem_ball,dist_zero_right] using hz
+    have hε' : 2*‖z‖ < ε := by
+      have hh := hnorm.trans_le (min_le_left (ε/2) (Real.sqrt a))
+      linarith
+    have hx : (2:ℝ) • z + e ∈ closure K := by
+      apply hUc (hεU ?_)
+      rw [mem_ball, dist_eq_norm, add_sub_cancel_right, norm_smul, Real.norm_eq_abs]
+      simpa using hε'
+    have hzEq : (1/2:ℝ) • ((2:ℝ) • z + e) + (1/2:ℝ) • (-e) = z := by module
+    rw [← hzEq]
+    exact hconv.closure hx (hUc hnU) (by norm_num) (by norm_num) (by norm_num)
+  have hBA : B ⊆ closure K \ A := by
+    intro z hz
+    refine ⟨hBclos hz, ?_⟩
+    have hnorm : ‖z‖ < d := by simpa only [B,mem_ball,dist_zero_right] using hz
+    have hh := hnorm.trans_le (min_le_right (ε/2) (Real.sqrt a))
+    have hsq : ‖z‖^2 < a := by
+      have h := pow_lt_pow_left₀ hh (norm_nonneg z) (by decide : (2:ℕ) ≠ 0)
+      rwa [Real.sq_sqrt ha.le] at h
+    exact fun hz => (not_le_of_gt hsq) hz.1
+  exact (measure_ball_pos (volume : Measure E) 0 hd).ne'
+    (measure_mono_null hBA (ae_eq_set.mp hAB).1)
+
+end VarianceDFive
+#print axioms VarianceDFive.convex_not_ae_eq_positive_hole_shell
+
+namespace DistanceVarianceSet
+open MeasureTheory Set
+open scoped ENNReal
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem five_optimizer_no_convex_representative
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (hd : Module.finrank ℝ E = 5) {S : Set E} (hS : SetCompetitor v S)
+    (hmin : ∀ T : Set E, SetCompetitor v T →
+      pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T))
+    {K : Set E} (hK : Convex ℝ K) :
+    ¬ (K =ᵐ[(volume : Measure E)] S) := by
+  intro hKS
+  let : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega : 0 < Module.finrank ℝ E)
+  obtain ⟨z,a,b,ha,hab,h⟩ :=
+    (prescribed_volume_five_positive_hole_shell_minimizer_and_all_optima v hv hvt hd).2 S hS hmin
+  let K' : Set E := (fun x : E => x + z) ⁻¹' K
+  have hK' : Convex ℝ K' := by
+    intro x hx y hy p q hp hq hpq
+    change (p • x + q • y) + z ∈ K
+    have hx' : x + z ∈ K := hx
+    have hy' : y + z ∈ K := hy
+    have hh := hK hx' hy' hp hq hpq
+    have heq : p • (x + z) + q • (y + z) = (p • x + q • y) + z := by
+      simp only [smul_add]
+      rw [add_add_add_comm, ← add_smul, hpq, one_smul]
+    rwa [heq] at hh
+  have hp : MeasurePreserving (fun x : E => x + z) volume volume :=
+    measurePreserving_add_right volume z
+  apply VarianceDFive.convex_not_ae_eq_positive_hole_shell ha hab hK'
+  filter_upwards [hp.quasiMeasurePreserving.tendsto_ae.eventually (hKS.trans h)] with x hx
+  change (x + z ∈ K) = (x + z - z ∈ shell a b) at hx
+  change (x + z ∈ K) = (a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b)
+  simpa only [add_sub_cancel_right, shell, mem_ofPred_eq] using hx
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.five_optimizer_no_convex_representative
+
+open MeasureTheory Set ProbabilityTheory
+open scoped ENNReal Classical
+namespace DistanceVarianceSet
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+noncomputable def pairEvariance (μ : Measure E) : ℝ≥0∞ :=
+  evariance (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ)
+
+theorem pairEvariance_eq (μ : Measure E) [IsProbabilityMeasure μ] :
+    pairEvariance μ = if Integrable (fun p : E × E => ‖p.1 - p.2‖^2) (μ.prod μ)
+      then ENNReal.ofReal (pairVariance μ) else ∞ := by
+  classical
+  have hM : AEStronglyMeasurable (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ) := by fun_prop
+  have hI := memLp_two_iff_integrable_sq hM
+  unfold pairEvariance
+  split_ifs with h
+  · have hp := hI.mpr h
+    rw [← hp.ofReal_variance_eq, variance_eq_sub hp]
+    rfl
+  · exact evariance_eq_top hM (fun q => h (hI.mp q))
+
+theorem pairVariance_nonneg (μ : Measure E) [IsProbabilityMeasure μ]
+    (h : Integrable (fun p : E × E => ‖p.1 - p.2‖^2) (μ.prod μ)) :
+    0 ≤ pairVariance μ := by
+  have hM : AEStronglyMeasurable (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ) := by fun_prop
+  have hEq := variance_eq_sub ((memLp_two_iff_integrable_sq hM).mpr h)
+  rw [← show variance (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ) = pairVariance μ from hEq]
+  exact variance_nonneg _ _
+
+theorem prescribed_volume_five_positive_hole_evariance_minimizer_and_all_optima
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞) (hd : Module.finrank ℝ E = 5) :
+    (∃ a b : ℝ, 0 < a ∧ a < b ∧ SetCompetitor v (shell (E := E) a b) ∧
+      ∀ S : Set E, MeasurableSet S → (volume : Measure E) S = v →
+        pairEvariance (uniformOn v (shell (E := E) a b)) ≤ pairEvariance (uniformOn v S)) ∧
+    (∀ S : Set E, MeasurableSet S → (volume : Measure E) S = v →
+      (∀ T : Set E, MeasurableSet T → (volume : Measure E) T = v →
+        pairEvariance (uniformOn v S) ≤ pairEvariance (uniformOn v T)) →
+      (∃ z : E, ∃ a b : ℝ, 0 < a ∧ a < b ∧ S =ᵐ[(volume : Measure E)]
+        (fun x : E => x - z) ⁻¹' shell a b) ∧
+      ∀ K : Set E, Convex ℝ K → ¬ (K =ᵐ[(volume : Measure E)] S)) := by
+  obtain ⟨⟨a,b,ha,hab,hB,hmin⟩,hclass⟩ :=
+    prescribed_volume_five_positive_hole_shell_minimizer_and_all_optima (E:=E) v hv hvt hd
+  let B := shell (E:=E) a b
+  have probability (S : Set E) (hvol : (volume : Measure E) S = v) :
+      IsProbabilityMeasure (uniformOn v S) := uniformOn_probability v S hv hvt hvol
+  let _ := probability B hB.2.1
+  have hbeq : pairEvariance (uniformOn v B) = ENNReal.ofReal (pairVariance (uniformOn v B)) := by
+    rw [pairEvariance_eq, if_pos hB.2.2]
+  refine ⟨⟨a,b,ha,hab,hB,?_⟩, ?_⟩
+  · intro S hS hvol
+    let _ := probability S hvol
+    rw [show shell a b = B from rfl, hbeq, pairEvariance_eq]
+    split_ifs with h
+    · exact ENNReal.ofReal_le_ofReal (hmin S ⟨hS,hvol,h⟩)
+    · exact le_top
+  · intro S hS hvol hopt
+    let _ := probability S hvol
+    have hfin : Integrable (fun p : E × E => ‖p.1 - p.2‖^2)
+        ((uniformOn v S).prod (uniformOn v S)) := by
+      by_contra hn
+      have hh := hopt B hB.1 hB.2.1
+      rw [hbeq, pairEvariance_eq, if_neg hn] at hh
+      exact ENNReal.ofReal_ne_top (top_unique hh)
+    have hSC : SetCompetitor v S := ⟨hS,hvol,hfin⟩
+    have hopt' : ∀ T : Set E, SetCompetitor v T →
+        pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T) := by
+      intro T hT
+      let _ := probability T hT.2.1
+      have hh := hopt T hT.1 hT.2.1
+      rw [pairEvariance_eq, pairEvariance_eq, if_pos hfin, if_pos hT.2.2] at hh
+      exact (ENNReal.ofReal_le_ofReal_iff (pairVariance_nonneg _ hT.2.2)).mp hh
+    exact ⟨hclass S hSC hopt', fun _ hK =>
+      five_optimizer_no_convex_representative v hv hvt hd hSC hopt' hK⟩
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.prescribed_volume_five_positive_hole_evariance_minimizer_and_all_optima
+
 
 
 
@@ -6639,3 +8140,307 @@ theorem normalized_ball_four_unique_centered_minimizer
 
 end VarianceDFour
 #print axioms VarianceDFour.normalized_ball_four_unique_centered_minimizer
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceDFour
+open VarianceCut
+theorem volume_four_ball_pos {r : ℝ} (hr : 0 < r) :
+    (volume : Measure Space) (ball 0 r) = ENNReal.ofReal (r^4)*ENNReal.ofReal (Real.pi^2/2) := by
+  rw [Measure.addHaar_ball_of_pos volume 0 hr, finrank_space, volume_four_ball_unit]
+
+theorem normalized_four_dilate_map {r : ℝ} (hr : 0 < r) :
+    normalizedBallFour.map (fun x : Space => r • x) =
+      (ENNReal.ofReal (r^4)⁻¹) • ((capFour • (volume : Measure Space)).restrict (ball 0 r)) := by
+  let g (x : Space) := r • x
+  let ω := capFour • (volume : Measure Space)
+  have hg : Measurable g := by unfold g; fun_prop
+  have hpre : g ⁻¹' ball (0:Space) r = ball 0 1 := by
+    ext x
+    simp only [mem_preimage, mem_ball, dist_zero_right, g, norm_smul, Real.norm_eq_abs, abs_of_pos hr]
+    constructor
+    · intro h
+      exact (mul_lt_mul_iff_of_pos_left hr).mp (by simpa only [mul_one] using h)
+    · intro h
+      simpa only [mul_one] using (mul_lt_mul_iff_of_pos_left hr).mpr h
+  have hscale : ω.map g = (ENNReal.ofReal (r^4)⁻¹) • ω := by
+    unfold ω g
+    rw [Measure.map_smul, Measure.map_addHaar_smul volume hr.ne', finrank_space,
+      abs_of_pos (inv_pos.mpr (pow_pos hr _)), smul_comm]
+  rw [normalized_ball_four_as_restrict]
+  change (ω.restrict (ball 0 1)).map g = _
+  rw [← Measure.restrict_smul, ← hscale]
+  ext U hU
+  rw [Measure.map_apply hg hU, Measure.restrict_apply (hg hU), Measure.restrict_apply hU, ← hpre,
+    ← Set.preimage_inter, ← Measure.map_apply hg (hU.inter isOpen_ball.measurableSet)]
+
+theorem ballLaw_four_dilate_centeredCap {c : ℝ≥0∞} {α : Measure Space}
+    (hα : CenteredCappedLaw c α) {r : ℝ} (hr : 0 < r) :
+    CenteredCappedLaw (c*(ENNReal.ofReal (r^4))⁻¹) (α.map (fun x : Space => r • x)) := by
+  let _ := hα.probability
+  let g (x : Space) := r • x
+  have hg : Measurable g := by unfold g; fun_prop
+  change CenteredCappedLaw _ (α.map g)
+  refine ⟨α.isProbabilityMeasure_map hg.aemeasurable, ?_, ?_, ?_⟩
+  · have h := Measure.map_mono hα.cap hg
+    rw [Measure.map_smul, Measure.map_addHaar_smul volume hr.ne', finrank_space,
+      abs_of_pos (inv_pos.mpr (pow_pos hr _)), ENNReal.ofReal_inv_of_pos (pow_pos hr _),
+      smul_smul] at h
+    exact h
+  · exact finite_second_moment_map_positive_smul α hr hα.h₂
+  · rw [integral_map hg.aemeasurable (by fun_prop)]
+    change (∫ x : Space, r • x ∂α) = 0
+    rw [MeasureTheory.integral_smul, hα.centered, smul_zero]
+
+
+theorem scaled_ball_four_unique_centered_minimizer {c : ℝ≥0∞} {r : ℝ}
+    (hr : 0 < r) (hcap : c = capFour*(ENNReal.ofReal (r^4))⁻¹)
+    (μ : Measure Space) (hμ : CenteredCappedLaw c μ) :
+    let ν := (c • (volume : Measure Space)).restrict (ball 0 r)
+    CenteredCappedLaw c ν ∧ pairDistanceVariance ν ≤ pairDistanceVariance μ ∧
+      (pairDistanceVariance μ = pairDistanceVariance ν ↔ μ = ν) := by
+  let ν := (c • (volume : Measure Space)).restrict (ball 0 r)
+  have hνmap : normalizedBallFour.map (fun x : Space => r • x) = ν := by
+    rw [normalized_four_dilate_map hr,Measure.restrict_smul,smul_smul,mul_comm,
+      ENNReal.ofReal_inv_of_pos (pow_pos hr _),← hcap,← Measure.restrict_smul]
+  have hν : CenteredCappedLaw c ν := by
+    rw [hcap,← hνmap]
+    exact ballLaw_four_dilate_centeredCap normalizedBallFour_centered_capped hr
+  have hr' : 0 < r⁻¹ := inv_pos.mpr hr
+  let g (x : Space) := r • x
+  let f (x : Space) := r⁻¹ • x
+  have hg : Measurable g := by unfold g; fun_prop
+  have hf : Measurable f := by unfold f; fun_prop
+  have hfg : f ∘ g = id := by funext x; simp [f,g,smul_smul,inv_mul_cancel₀ hr.ne']
+  have hgf : g ∘ f = id := by funext x; simp [f,g,smul_smul,mul_inv_cancel₀ hr.ne']
+  have hnormalize : ν.map f = normalizedBallFour := by
+    rw [← hνmap,show (fun x : Space => r • x) = g from rfl,Measure.map_map hf hg,
+      hfg,Measure.map_id]
+  have hc' : c*(ENNReal.ofReal ((r⁻¹)^4))⁻¹ = capFour := by
+    rw [hcap,inv_pow,ENNReal.ofReal_inv_of_pos (pow_pos hr _),inv_inv,mul_assoc,
+      ENNReal.inv_mul_cancel (ENNReal.ofReal_ne_zero_iff.mpr (pow_pos hr _)) ENNReal.ofReal_ne_top,
+      mul_one]
+  have hμ' : CenteredCappedLaw capFour (μ.map f) := by
+    rw [← hc']
+    exact ballLaw_four_dilate_centeredCap hμ hr'
+  have h := normalized_ball_four_unique_centered_minimizer (μ.map f) hμ'
+  rw [← hnormalize] at h
+  let _ := hμ.probability
+  let _ := hν.probability
+  change pairDistanceVariance (ν.map (fun x : Space => r⁻¹ • x)) ≤
+    pairDistanceVariance (μ.map (fun x : Space => r⁻¹ • x)) ∧
+    (pairDistanceVariance (μ.map (fun x : Space => r⁻¹ • x)) =
+      pairDistanceVariance (ν.map (fun x : Space => r⁻¹ • x)) ↔ μ.map f = ν.map f) at h
+  rw [pairDistanceVariance_map_positive_smul ν hr',pairDistanceVariance_map_positive_smul μ hr'] at h
+  refine ⟨hν, (mul_le_mul_iff_of_pos_left (sq_pos_of_pos hr')).mp h.1, ?_⟩
+  constructor
+  · intro heq
+    have he : μ.map f = ν.map f := h.2.mp (congrArg ((r⁻¹)^2 * ·) heq)
+    have hh := congrArg (fun a : Measure Space => a.map g) he
+    rwa [Measure.map_map hg hf,Measure.map_map hg hf,hgf,Measure.map_id,Measure.map_id] at hh
+  · rintro rfl
+    rfl
+
+end VarianceDFour
+#print axioms VarianceDFour.scaled_ball_four_unique_centered_minimizer
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceDFour
+open VarianceCut
+
+noncomputable def volumeRadiusFour (v : ℝ≥0∞) : ℝ :=
+  Real.sqrt (Real.sqrt (v.toReal/(Real.pi^2/2)))
+
+theorem volume_radius_four_pos {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞) :
+    0 < volumeRadiusFour v := by
+  unfold volumeRadiusFour
+  exact Real.sqrt_pos.mpr (Real.sqrt_pos.mpr (div_pos (ENNReal.toReal_pos hv hvt) (by positivity)))
+
+theorem volume_radius_four_pow (v : ℝ≥0∞) :
+    (volumeRadiusFour v)^4 = v.toReal/(Real.pi^2/2) := by
+  unfold volumeRadiusFour
+  rw [show (4:ℕ)=2*2 from rfl,pow_mul,Real.sq_sqrt (Real.sqrt_nonneg _),Real.sq_sqrt (by positivity)]
+
+theorem volume_radius_four_vol {v : ℝ≥0∞} (hvt : v ≠ ∞) :
+    (volume : Measure Space) (ball 0 (volumeRadiusFour v)) = v := by
+  rw [volume_four_ball (volumeRadiusFour v) (by unfold volumeRadiusFour; exact Real.sqrt_nonneg _),
+    volume_radius_four_pow,
+    mul_div_cancel₀ _ (by positivity : (Real.pi^2/2:ℝ) ≠ 0),ENNReal.ofReal_toReal hvt]
+
+theorem volume_radius_four_cap {v : ℝ≥0∞} (hvt : v ≠ ∞) :
+    v⁻¹ = capFour*(ENNReal.ofReal ((volumeRadiusFour v)^4))⁻¹ := by
+  have hV0 : ENNReal.ofReal (Real.pi^2/2) ≠ 0 := ENNReal.ofReal_ne_zero_iff.mpr (by positivity)
+  rw [capFour,← ENNReal.mul_inv (Or.inl hV0) (Or.inl ENNReal.ofReal_ne_top),
+    ← ENNReal.ofReal_mul (by positivity : (0:ℝ) ≤ Real.pi^2/2),
+    volume_radius_four_pow,mul_div_cancel₀ _ (by positivity : (Real.pi^2/2:ℝ) ≠ 0),
+    ENNReal.ofReal_toReal hvt]
+
+theorem prescribed_volume_ball_four_centered_minimum
+    {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (μ : Measure Space) (hμ : CenteredCappedLaw v⁻¹ μ) :
+    let ν := (v⁻¹ • (volume : Measure Space)).restrict (ball 0 (volumeRadiusFour v))
+    CenteredCappedLaw v⁻¹ ν ∧ pairDistanceVariance ν ≤ pairDistanceVariance μ ∧
+      (pairDistanceVariance μ = pairDistanceVariance ν ↔ μ = ν) :=
+  scaled_ball_four_unique_centered_minimizer
+    (volume_radius_four_pos hv hvt) (volume_radius_four_cap hvt) μ hμ
+
+theorem volume_radius_four_squared (v : ℝ≥0∞) :
+    (volumeRadiusFour v)^2 = Real.sqrt (v.toReal/(Real.pi^2/2)) := by
+  unfold volumeRadiusFour
+  rw [Real.sq_sqrt (Real.sqrt_nonneg _)]
+
+theorem normalized_four_ball_fixed_volume_variance {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞) :
+    pairDistanceVariance ((v⁻¹ • (volume : Measure Space)).restrict (ball 0 (volumeRadiusFour v))) =
+      (4/3-(16384/(4725*Real.pi))^2)*Real.sqrt (v.toReal/(Real.pi^2/2)) := by
+  let r := volumeRadiusFour v
+  have hr := volume_radius_four_pos hv hvt
+  have hmap : normalizedBallFour.map (fun z : Space => r • z) =
+      (v⁻¹ • (volume : Measure Space)).restrict (ball 0 r) := by
+    rw [normalized_four_dilate_map hr,Measure.restrict_smul,smul_smul,mul_comm,
+      ENNReal.ofReal_inv_of_pos (pow_pos hr _),← volume_radius_four_cap hvt,← Measure.restrict_smul]
+  let _ := normalized_ball_four_probability
+  change pairDistanceVariance ((v⁻¹ • (volume : Measure Space)).restrict (ball 0 r)) = _
+  rw [← hmap,pairDistanceVariance_map_positive_smul normalizedBallFour hr,
+    normalized_ball_four_variance_value,show r^2 = _ from volume_radius_four_squared v]
+  ring
+
+end VarianceDFour
+#print axioms VarianceDFour.prescribed_volume_ball_four_centered_minimum
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace DistanceVarianceSet
+open VarianceDFour VarianceCut
+
+theorem positive_volume_four_ball_is_competitor {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (z : Space) :
+    SetCompetitor v (ball z (volumeRadiusFour v)) := by
+  let S := ball z (volumeRadiusFour v)
+  let σ := uniformOn v S
+  have hVS : (volume : Measure Space) S = v := by
+    rw [show S = ball z (volumeRadiusFour v) from rfl, Measure.addHaar_ball_center volume z,
+      volume_radius_four_vol hvt]
+  let _ := uniformOn_probability v S hv hvt hVS
+  have hae : ∀ᵐ x ∂σ, x ∈ S := by
+    unfold σ uniformOn
+    exact ae_restrict_mem isOpen_ball.measurableSet
+  refine ⟨isOpen_ball.measurableSet,hVS,?_⟩
+  apply (integrable_const ((2*volumeRadiusFour v)^2 : ℝ)).mono' (by fun_prop)
+  filter_upwards [measurePreserving_fst.quasiMeasurePreserving.ae hae,
+    measurePreserving_snd.quasiMeasurePreserving.ae hae] with p hp hq
+  have hB : ‖p.1-p.2‖ ≤ 2*volumeRadiusFour v := by
+    have h := dist_triangle p.1 z p.2
+    rw [dist_comm z p.2] at h
+    rw [← dist_eq_norm]
+    exact h.trans (by linarith [mem_ball.mp hp,mem_ball.mp hq])
+  rw [Real.norm_of_nonneg (sq_nonneg _)]
+  exact pow_le_pow_left₀ (norm_nonneg _) hB 2
+
+theorem prescribed_volume_four_ball_sharp_shape {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (S : Set Space) (hS : MeasurableSet S) (hSV : (volume : Measure Space) S = v) :
+    let C := ENNReal.ofReal ((4/3-(16384/(4725*Real.pi))^2)*Real.sqrt (v.toReal/(Real.pi^2/2)))
+    C ≤ pairEvariance (uniformOn v S) ∧
+      (pairEvariance (uniformOn v S) = C ↔
+        ∃ z : Space, S =ᵐ[(volume : Measure Space)] ball z (volumeRadiusFour v)) := by
+  let C := ENNReal.ofReal ((4/3-(16384/(4725*Real.pi))^2)*Real.sqrt (v.toReal/(Real.pi^2/2)))
+  let r := volumeRadiusFour v
+  let B := ball (0:Space) r
+  let ballLaw := uniformOn v B
+  let α := uniformOn v S
+  have hBC : SetCompetitor v B := positive_volume_four_ball_is_competitor hv hvt 0
+  let _ := uniformOn_probability v B hv hvt hBC.2.1
+  let _ := uniformOn_probability v S hv hvt hSV
+  have hballLaw : pairEvariance ballLaw = C := by
+    rw [pairEvariance_eq, if_pos hBC.2.2]
+    congr 1
+    exact normalized_four_ball_fixed_volume_variance hv hvt
+  have hconverse : (∃ z : Space, S =ᵐ[(volume : Measure Space)] ball z r) →
+      pairEvariance α = C := by
+    rintro ⟨z,hz⟩
+    let T := ball z r
+    have hTC := positive_volume_four_ball_is_competitor hv hvt z
+    let _ := uniformOn_probability v T hv hvt hTC.2.1
+    have hα : α = uniformOn v T := by
+      unfold α uniformOn
+      rw [Measure.restrict_smul, Measure.restrict_smul, Measure.restrict_congr_set hz]
+    rw [hα,pairEvariance_eq,if_pos hTC.2.2]
+    rw [← hballLaw,pairEvariance_eq,if_pos hBC.2.2]
+    have ht : T = (fun x : Space => x-z) ⁻¹' B := by
+      ext x
+      simp [T,B,mem_ball,dist_eq_norm]
+    rw [ht,← uniformOn_translate v B z,variance_map_add]
+  by_cases hf : Integrable (fun x : Space × Space => ‖x.1-x.2‖^2) (α.prod α)
+  · let z := ∫ x : Space, x ∂α
+    let β := α.map (fun x : Space => x + -z)
+    have hbC := recenter_cap v⁻¹ α (uniformOn_cap v S) ((second_iff_pair_second α).mpr hf)
+    change CappedCentered v⁻¹ β at hbC
+    have hbC' : CenteredCappedLaw v⁻¹ β :=
+      ⟨hbC.probability,hbC.cap,hbC.second,hbC.centered⟩
+    have hvβ : pairVariance β = pairVariance α := variance_map_add α (-z)
+    have hmin := prescribed_volume_ball_four_centered_minimum hv hvt β hbC'
+    change CenteredCappedLaw v⁻¹ ballLaw ∧ pairVariance ballLaw ≤ pairVariance β ∧
+      (pairVariance β = pairVariance ballLaw ↔ β = ballLaw) at hmin
+    change C ≤ pairEvariance α ∧ (pairEvariance α = C ↔ _)
+    rw [← hballLaw,pairEvariance_eq (μ:=ballLaw),if_pos hBC.2.2,pairEvariance_eq (μ:=α),if_pos hf,← hvβ]
+    refine ⟨ENNReal.ofReal_le_ofReal hmin.2.1, ?_⟩
+    constructor
+    · intro he
+      let _ := hbC.probability
+      have hbq := ((second_iff_pair_second β).mp hbC.second)
+      have he' := (ENNReal.ofReal_eq_ofReal_iff (pairVariance_nonneg β hbq)
+        (pairVariance_nonneg ballLaw hBC.2.2)).mp he
+      have hBLaw : β = ballLaw := hmin.2.2.mp he'
+      have hScenter : ((fun x : Space => x-(-z)) ⁻¹' S) =ᵐ[(volume : Measure Space)] B := by
+        apply uniformOn_same_law_ae v hvt ((by fun_prop : Measurable (fun x : Space => x-(-z))) hS)
+          isOpen_ball.measurableSet
+        exact (uniformOn_translate v S (-z)).symm.trans hBLaw
+      have hp : MeasurePreserving (fun x : Space => x+(-z)) volume volume :=
+        measurePreserving_add_right volume (-z)
+      refine ⟨z,?_⟩
+      filter_upwards [hp.quasiMeasurePreserving.tendsto_ae.eventually hScenter] with x hx
+      change (x+(-z)-(-z) ∈ S) = (x+(-z) ∈ B) at hx
+      change (x ∈ S) = (x ∈ ball z r)
+      rw [add_sub_cancel_right] at hx
+      have hball : (x+(-z) ∈ B) ↔ x ∈ ball z r := by
+        simp [B,mem_ball,dist_eq_norm,sub_eq_add_neg]
+      rw [hball] at hx
+      exact hx
+    · intro h
+      have hh := hconverse h
+      rw [← hballLaw,pairEvariance_eq (μ:=ballLaw),if_pos hBC.2.2,pairEvariance_eq (μ:=α),if_pos hf,← hvβ] at hh
+      exact hh
+  · have htop : pairEvariance α = ∞ := by rw [pairEvariance_eq,if_neg hf]
+    change C ≤ pairEvariance α ∧ (pairEvariance α = C ↔ _)
+    refine ⟨(by rw [htop]; exact le_top),⟨fun h => False.elim ?_, hconverse⟩⟩
+    rw [htop] at h
+    exact ENNReal.ofReal_ne_top h.symm
+
+end DistanceVarianceSet
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace DistanceVarianceSet
+open VarianceDFour
+
+noncomputable def sharpConstantFour : ℝ :=
+  (4/3-(16384/(4725*Real.pi))^2)*(Real.sqrt 2/Real.pi)
+
+theorem explicit_sharp_evariance_four {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (S : Set Space) (hS : MeasurableSet S) (hSV : (volume : Measure Space) S = v) :
+    let C := ENNReal.ofReal (sharpConstantFour*Real.sqrt v.toReal)
+    C ≤ pairEvariance (uniformOn v S) ∧
+      (pairEvariance (uniformOn v S) = C ↔
+        ∃ z : Space, S =ᵐ[(volume : Measure Space)] ball z (volumeRadiusFour v)) := by
+  have h := prescribed_volume_four_ball_sharp_shape hv hvt S hS hSV
+  dsimp only at h ⊢
+  have hs : Real.sqrt (v.toReal/(Real.pi^2/2)) =
+      (Real.sqrt 2/Real.pi)*Real.sqrt v.toReal := by
+    rw [Real.sqrt_div ENNReal.toReal_nonneg,
+      Real.sqrt_div (sq_nonneg Real.pi),Real.sqrt_sq Real.pi_pos.le]
+    field_simp [Real.pi_ne_zero, (Real.sqrt_pos.mpr (by norm_num : (0:ℝ) < 2)).ne']
+  rw [hs, ← mul_assoc] at h
+  exact h
+
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.explicit_sharp_evariance_four
