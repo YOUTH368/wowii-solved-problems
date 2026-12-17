@@ -7,7 +7,7 @@ The [paper proof](proof.md) gives a reflection argument for the lower bound and 
 - `CaterpillarTwins.universal_lower_threshold`: every n-vertex caterpillar has such a pair of at least k edges per copy if `72*k^3 < n^2`.
 - `CaterpillarTwins.existential_upper_threshold`: at every order `n ≥ 512`, there exists a caterpillar in which any such pair of at least m edges per copy satisfies `m^3 ≤ 5832*n^2`.
 
-A caterpillar is represented up to graph isomorphism as a path with leaves attached to its vertices. The two copies are injective images of the same finite connected simple graph with disjoint images of its edges. Together the finite inequalities imply the stated order of growth. The top-level proofs use only `propext`, `Classical.choice`, and `Quot.sound`, and were replayed independently.
+A caterpillar is represented up to graph isomorphism as a path with leaves attached to its vertices. The two copies are injective images of the same finite connected simple graph with disjoint images of its edges. Together the finite inequalities imply the stated order of growth. The lower certificate also permits `k=0`; the two singleton images can then coincide because their edge sets are empty. When `k>0`, edge-disjointness forces the copies to be distinct, and the usual positive-size interpretation and asymptotic result are unchanged. The top-level proofs use only `propext`, `Classical.choice`, and `Quot.sound`, and were replayed independently.
 
 ## Reproduce
 
