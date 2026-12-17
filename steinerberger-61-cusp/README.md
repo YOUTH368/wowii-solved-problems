@@ -33,8 +33,21 @@ For two sequences with even q, namely n=q² and n=q²+q/2, the ratio q²/n tends
 
 In the regime q²/n→0, `Stein61.nearCusp_parabolic_uniform_error` also covers arbitrary varying sequences of parameters |u|≤1. The critical-regime formulas are on the first window |u|≤1 and for p=1. The subcritical theorem covers all bounded windows, but not a global convergence theorem for the unscaled graphs or critical-regime formulas for arbitrary numerators. The work used AI assistance; no claim of priority.
 
+## Global limit after subtracting the harmonic mean term
+
+The separate file `GlobalCentered.lean` deals with the unscaled spatial series after subtracting its mean:
+`G_n(x)=f_n(x)−(2/π)H_n`, where Hₙ is the nth harmonic number. Write ||mx|| for the distance to the nearest integer.
+
+- If ||mx||>0 for every m≥1 and Σₘ log(1/||mx||)/(4m²−1) is finite, then
+  ```text
+  G_n(x) → (4/π) Σ_{m≥1} log(2|sin(π m x)|)/(4m²−1).
+  ```
+- In every other case, Gₙ(x)→−∞. In particular this holds at every rational x, and also at irrational points where the small-divisor sum diverges.
+
+These are pointwise statements over all real x. The proof reconstructs the exact absolute-sine Fourier series, identifies each cosine harmonic limit by Abel's theorem, and splits the global sum into monotone truncated nonnegative logarithms plus a bounded, summably weighted remainder. The two Lean endpoints are `Stein61Global.centeredSine_global_dichotomy` and `Stein61Global.centeredSine_tendsto_finite_logSin`. No almost-everywhere or dimension claim beyond what is stated here is part of this file. The centered global result is distinct from the local scaling and its critical exceptions above.
+
 ## Exact replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, and `sh replay-global.sh` for the global centered series. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
