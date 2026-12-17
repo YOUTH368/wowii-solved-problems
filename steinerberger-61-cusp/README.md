@@ -44,10 +44,14 @@ The separate file `GlobalCentered.lean` deals with the unscaled spatial series a
   ```
 - In every other case, Gₙ(x)→−∞. In particular this holds at every rational x, and also at irrational points where the small-divisor sum diverges.
 
-These are pointwise statements over all real x. The proof reconstructs the exact absolute-sine Fourier series, identifies each cosine harmonic limit by Abel's theorem, and splits the global sum into monotone truncated nonnegative logarithms plus a bounded, summably weighted remainder. The two Lean endpoints are `Stein61Global.centeredSine_global_dichotomy` and `Stein61Global.centeredSine_tendsto_finite_logSin`. No almost-everywhere or dimension claim beyond what is stated here is part of this file. The centered global result is distinct from the local scaling and its critical exceptions above.
+These are pointwise statements over all real x. The proof reconstructs the exact absolute-sine Fourier series, identifies each cosine harmonic limit by Abel's theorem, and splits the global sum into monotone truncated nonnegative logarithms plus a bounded, summably weighted remainder. The two Lean endpoints are `Stein61Global.centeredSine_global_dichotomy` and `Stein61Global.centeredSine_tendsto_finite_logSin`. A separate file formalizes the almost-everywhere corollary below; no Hausdorff dimension claim is made. The centered global result is distinct from the local scaling and its critical exceptions above.
+
+## Almost-everywhere finite convergence
+
+The separate source `AlmostEverywhere.lean` checks that the finite branch holds for Lebesgue-almost-every x in (0,1], and proves summability of the finite-branch log-sine series by an absolute majorant. The main new endpoint is `Stein61AlmostEverywhere.centeredSine_ae_tendsto_finite`. The proof computes the integral of log(1/||x||) over one period as 1+log 2, shows that positive integer dilation preserves that integral, and uses summable L¹ norms. The countable set of points with a zero gap is null. This is not an Lᵖ-convergence theorem.
 
 ## Exact replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, and `sh replay-global.sh` for the global centered series. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, and `sh replay-ae.sh` for the almost-everywhere extension. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
