@@ -23,6 +23,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: canonical shell in dimension at least 33](steinerberger-28-ge33-canonical/) | At each finite positive volume, every optimum agrees up to translation and null sets with the very same positive-hole shell. |
 | [Steinerberger §61: cusp profiles, global limit and maxima](steinerberger-61-cusp/) | Uniform cusp profile and critical exceptions, global log-sine limit, L¹ convergence, and convergence of centered maximum values. |
 
-Ongoing research: [#384b formalized 33-vertex reduction](wowii-384b-order33/). If there is a counterexample, there is a connected one with at most 33 vertices. [Further verified classification](wowii-384b-order33-residual/) narrows the remaining 33-vertex cases without excluding them. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
+Ongoing research: [#384b formalized 33-vertex reduction](wowii-384b-order33/). If there is a counterexample, there is a connected one with at most 33 vertices. [A verified structural argument](wowii-384b-order33-even-rich/) excludes one of four remaining 33-vertex cases; three remain. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
 
 Proof prose is CC BY 4.0. Lean source is MIT.
