@@ -181,3 +181,304 @@ theorem lower (r : ℕ) (ε : ℝ) (hε : 0 < ε) (hε' : ε ≤ 1/2) :
 
 end Steinerberger52Lower
 #print axioms Steinerberger52Lower.lower
+
+namespace Steinerberger52Matrix
+
+open Steinerberger52Lower
+open scoped BigOperators RealInnerProductSpace
+open WithLp
+
+abbrev Idx (r k : ℕ) := (Fin r × Bool) ⊕ Fin k
+abbrev Vec (r k : ℕ) := EuclideanSpace ℝ (Idx r k)
+
+variable {r k : ℕ}
+
+def pack (p : Fin r → ℝ × ℝ) : Vec r k :=
+  toLp 2 (fun i => match i with
+   | .inl (j, b) => if b then (p j).2 else (p j).1
+   | .inr _ => 0)
+
+def row (c s : ℝ) (i j : Idx r k) : ℝ :=
+  match i, j with
+  | .inl (a,b), .inl (d,e) =>
+    if a = d then if b then (if e then s else c) else (if e then 0 else 1)
+    else 0
+  | .inr a, .inr b => if a = b then 1 else 0
+  | _, _ => 0
+
+def matrix (c s : ℝ) : Matrix (Idx r k) (Idx r k) ℝ := row c s
+
+noncomputable def op (c s : ℝ) : Vec r k →L[ℝ] Vec r k :=
+  (Matrix.toEuclideanLin (matrix c s)).toContinuousLinearMap
+
+noncomputable def proj (c s : ℝ) (rhs : Vec r k) (j : Idx r k) (y : Vec r k) : Vec r k :=
+  toLp 2 (fun i => y i - (op c s y j - rhs j) * row c s j i)
+
+noncomputable def iterate (c s : ℝ) (rhs : Vec r k) : List (Idx r k) → Vec r k → Vec r k
+  | [], y => y
+  | j :: js, y => iterate c s rhs js (proj c s rhs j y)
+
+def extract : List (Idx r k) → List (Fin r × Bool)
+  | [] => []
+  | (.inl j)::js => j :: extract js
+  | (.inr _)::js => extract js
+
+theorem extract_length (w : List (Idx r k)) : (extract w).length ≤ w.length := by
+  induction w with
+  | nil => rfl
+  | cons i w ih => cases i <;> simp [extract] <;> omega
+
+lemma sum_bool (f : Bool → ℝ) : ∑ b, f b = f false + f true := by simp [add_comm]
+
+lemma op_apply (c s : ℝ) (z : Vec r k) (i : Idx r k) :
+    op c s z i = ∑ j, row c s i j * z j := by
+  rfl
+
+lemma op_inl (c s : ℝ) (z : Vec r k) (i : Fin r) (b : Bool) :
+    op c s z (.inl (i,b)) =
+      if b then c*z (.inl (i,false)) + s*z (.inl (i,true)) else z (.inl (i,false)) := by
+  rw [op_apply, Fintype.sum_sum_type, Fintype.sum_prod_type]
+  simp only [row, zero_mul, Finset.sum_const_zero, add_zero, sum_bool]
+  rw [Finset.sum_eq_single i]
+  · cases b <;> simp
+  · intro j hj hne
+    simp [Ne.symm hne]
+  · simp
+
+lemma op_inr (c s : ℝ) (z : Vec r k) (i : Fin k) :
+    op c s z (.inr i) = z (.inr i) := by
+  rw [op_apply, Fintype.sum_sum_type]
+  simp only [row, zero_mul, Finset.sum_const_zero, zero_add]
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro j hj hne
+    simp [Ne.symm hne]
+  · simp
+
+theorem norm_pack_sq (p : Fin r → ℝ × ℝ) :
+    ‖(pack p : Vec r k)‖ ^ 2 = stateEnergy p := by
+  rw [EuclideanSpace.real_norm_sq_eq, Fintype.sum_sum_type, Fintype.sum_prod_type]
+  simp [pack, stateEnergy, energy, add_comm]
+
+theorem norm_op_pack_sq (c s : ℝ) (p : Fin r → ℝ × ℝ) :
+    ‖op c s (pack p : Vec r k)‖ ^ 2 = stateResidual c s p := by
+  rw [EuclideanSpace.real_norm_sq_eq, Fintype.sum_sum_type, Fintype.sum_prod_type]
+  simp [op_inl, op_inr, pack, stateResidual, Steinerberger52Lower.residual, form, add_comm]
+
+theorem op_bound (c s : ℝ) (hu : c^2+s^2=1) :
+    ‖(op c s : Vec r k →L[ℝ] Vec r k)‖ ≤ Real.sqrt 2 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _)
+  intro z
+  apply nonneg_le_nonneg_of_sq_le_sq (by positivity : 0 ≤ Real.sqrt 2 * ‖z‖)
+  simp only [← pow_two]
+  rw [mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2),
+    EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
+    Fintype.sum_sum_type, Fintype.sum_sum_type,
+    Fintype.sum_prod_type, Fintype.sum_prod_type]
+  simp only [sum_bool, op_inl, op_inr, Bool.false_eq_true, ↓reduceIte]
+  rw [mul_add, Finset.mul_sum]
+  apply add_le_add
+  · exact Finset.sum_le_sum fun i _ => residual_bound c s hu
+                    (z (.inl (i,false)), z (.inl (i,true)))
+  · have h : 0 ≤ ∑ i : Fin k, z (.inr i) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    linarith
+
+lemma proj_error (c s : ℝ) (x y : Vec r k) (j : Idx r k) :
+    proj c s (op c s x) j (x+y) = x + proj c s 0 j y := by
+  ext i
+  change x i + y i - ((op c s (x+y)) j - (op c s x) j) * row c s j i =
+    x i + (y i - ((op c s y) j - 0) * row c s j i)
+  rw [map_add]
+  change _ - ((op c s x j + op c s y j) - op c s x j) * _ = _
+  ring
+
+lemma proj_pack_inl (c s : ℝ) (p : Fin r → ℝ × ℝ) (j : Fin r × Bool) :
+    proj c s 0 (.inl j) (pack p : Vec r k) = pack (change c s j p) := by
+  ext i
+  rcases j with ⟨j,b⟩
+  rcases i with ⟨i,a⟩ | i
+  · by_cases h : i = j
+    · subst i
+      cases a <;> cases b <;>
+        simp [proj, pack, op_inl, row, change, project, form, mul_comm]
+    · cases a <;> cases b <;>
+        simp [proj, pack, row, change, h, Ne.symm h, Function.update_of_ne]
+  · simp [proj, pack, row]
+
+lemma proj_pack_inr (c s : ℝ) (p : Fin r → ℝ × ℝ) (j : Fin k) :
+    proj c s 0 (.inr j) (pack p : Vec r k) = pack p := by
+  ext i
+  simp [proj, op_inr, pack]
+
+lemma iterate_add_pack (c s : ℝ) (x : Vec r k) (p : Fin r → ℝ × ℝ)
+    (w : List (Idx r k)) :
+    iterate c s (op c s x) w (x + pack p) = x + pack (run c s (extract w) p) := by
+  induction w generalizing p with
+  | nil => rfl
+  | cons i w ih =>
+    simp only [iterate, proj_error]
+    cases i with
+    | inl j => rw [proj_pack_inl, ih]; rfl
+    | inr j => rw [proj_pack_inr, ih]; rfl
+
+end Steinerberger52Matrix
+
+namespace Steinerberger52Matrix
+
+open Steinerberger52Lower
+open scoped BigOperators
+open WithLp
+
+theorem row_sq (c s : ℝ) (hu : c^2+s^2=1)
+    (j : Idx r k) : ∑ i, (row c s j i)^2 = 1 := by
+  rw [Fintype.sum_sum_type, Fintype.sum_prod_type]
+  cases j with
+  | inl j =>
+    rcases j with ⟨j,b⟩
+    simp only [row, zero_pow (by decide : (2:ℕ) ≠ 0), Finset.sum_const_zero,
+      add_zero, sum_bool]
+    rw [Finset.sum_eq_single j]
+    · cases b <;> simp [hu]
+    · intro i hi hn
+      simp [Ne.symm hn]
+    · simp
+  | inr j =>
+    simp only [row, zero_pow (by decide : (2:ℕ) ≠ 0), Finset.sum_const_zero, zero_add]
+    rw [Finset.sum_eq_single j]
+    · simp
+    · intro i hi hn
+      simp [Ne.symm hn]
+    · simp
+
+theorem actual_matrix_lower (r k : ℕ) (ε : ℝ) (hε : 0 < ε) (hε' : ε ≤ 1/2) :
+    ∃ c s : ℝ, ∃ x : Vec r k,
+      c^2+s^2=1 ∧ 0 < s ∧ (∀ j : Idx r k, ∑ i, (matrix c s j i)^2 = 1) ∧
+      ∀ w : List (Idx r k),
+        ‖op c s (iterate c s (op c s x) w 0) - op c s x‖ ≤
+            ε * ‖(op c s : Vec r k →L[ℝ] Vec r k)‖ * ‖x‖ →
+        (r : ℝ) / (16 * ε^2) ≤ (w.length : ℝ) := by
+  obtain ⟨c,s,hu,hs,_,hl⟩ := lower r ε hε hε'
+  let p : Fin r → ℝ × ℝ := fun _ => (0,1)
+  let x : Vec r k := -pack p
+  refine ⟨c,s,x,hu,hs,row_sq c s hu,?_⟩
+  intro w hw
+  have hx : x + pack p = 0 := by simp [x]
+  have hres :
+      op c s (iterate c s (op c s x) w 0) - op c s x =
+        op c s (pack (run c s (extract w) p) : Vec r k) := by
+    rw [← hx, iterate_add_pack, map_add, add_sub_cancel_left]
+  rw [hres] at hw
+  have hsqu := pow_le_pow_left₀ (norm_nonneg _) hw 2
+  have hxsq : ‖x‖ ^ 2 = r := by
+    rw [show x = -pack p from rfl, norm_neg, norm_pack_sq]
+    simp [p, stateEnergy, energy]
+  have hO := pow_le_pow_left₀ (norm_nonneg _) (op_bound (r:=r) (k:=k) c s hu) 2
+  rw [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)] at hO
+  simp only [mul_pow] at hsqu
+  rw [hxsq, norm_op_pack_sq] at hsqu
+  have hstop : stateResidual c s (run c s (extract w) p) ≤ 2 * ε ^ 2 * r := calc
+    _ ≤ ε^2 * ‖(op c s : Vec r k →L[ℝ] Vec r k)‖^2 * r := hsqu
+    _ ≤ ε^2 * 2 * r := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hO (sq_nonneg _)) (by positivity)
+    _ = _ := by ring
+  exact (hl _ hstop).trans (by exact_mod_cast extract_length w)
+
+/-- With one identity coordinate, the actual Euclidean lower bound survives
+in odd dimension, including arbitrary selections of that identity row. -/
+theorem actual_odd_lower (r : ℕ) (hr : 1 ≤ r) (ε : ℝ)
+    (hε : 0 < ε) (hε' : ε ≤ 1/2) :
+    ∃ c s : ℝ, ∃ x : Vec r 1,
+      Fintype.card (Idx r 1) = 2*r+1 ∧ c^2+s^2=1 ∧ 0 < s ∧
+      (∀ j : Idx r 1, ∑ i, (matrix c s j i)^2 = 1) ∧
+      ∀ w : List (Idx r 1),
+        ‖op c s (iterate c s (op c s x) w 0) - op c s x‖ ≤
+            ε * ‖(op c s : Vec r 1 →L[ℝ] Vec r 1)‖ * ‖x‖ →
+        ((2*r+1 : ℕ) : ℝ) / (48 * ε^2) ≤ (w.length : ℝ) := by
+  obtain ⟨c,s,x,hu,hs,hrows,hl⟩ := actual_matrix_lower r 1 ε hε hε'
+  refine ⟨c,s,x,by simp [Idx, Fintype.card_sum, Fintype.card_prod, mul_comm],
+    hu,hs,hrows,?_⟩
+  intro w hw
+  refine le_trans ?_ (hl _ hw)
+  have hr' : (1:ℝ) ≤ (r:ℝ) := by exact_mod_cast hr
+  apply (div_le_div_iff₀ (by positivity : 0 < 48*ε^2)
+    (by positivity : 0 < 16*ε^2)).mpr
+  push_cast
+  nlinarith [mul_nonneg (sub_nonneg.mpr hr') (sq_nonneg ε)]
+
+end Steinerberger52Matrix
+#print axioms Steinerberger52Matrix.op_bound
+#print axioms Steinerberger52Matrix.actual_matrix_lower
+#print axioms Steinerberger52Matrix.actual_odd_lower
+
+namespace Steinerberger52Matrix
+
+open scoped BigOperators
+open WithLp
+
+theorem op_injective (c s : ℝ) (hs : s ≠ 0) :
+    Function.Injective (op c s : Vec r k →L[ℝ] Vec r k) := by
+  intro a b hh
+  ext i
+  have hi (j : Idx r k) : op c s a j = op c s b j := congrArg (fun z : Vec r k => z j) hh
+  rcases i with ⟨i,j⟩ | i
+  · have h0 := hi (.inl (i,false))
+    have h1 := hi (.inl (i,true))
+    simp only [op_inl, Bool.false_eq_true, ↓reduceIte] at h0 h1
+    rw [h0] at h1
+    have hm : s * a (.inl (i,true)) = s * b (.inl (i,true)) := by linarith
+    have he := mul_left_cancel₀ hs hm
+    cases j
+    · exact h0
+    · exact he
+  · simpa only [op_inr] using hi (.inr i)
+
+/-- The update exactly has the usual row projection denominator, which is
+one for the realized matrix. -/
+theorem proj_standard_row (c s : ℝ) (hu : c^2+s^2=1)
+    (b y : Vec r k) (j : Idx r k) (i : Idx r k) :
+    proj c s b j y i = y i -
+      ((∑ v, matrix c s j v * y v) - b j) /
+        (∑ v, (matrix c s j v)^2) * matrix c s j i := by
+  change _ = y i - ((∑ v, row c s j v * y v) - b j) /
+    (∑ v, (row c s j v)^2) * row c s j i
+  rw [row_sq c s hu j, div_one]
+  rfl
+
+end Steinerberger52Matrix
+#print axioms Steinerberger52Matrix.op_injective
+#print axioms Steinerberger52Matrix.proj_standard_row
+
+namespace Steinerberger52Matrix
+
+open scoped BigOperators
+
+/-- The original operator-norm residual criterion, with actual matrix rows,
+zero initial iterate and a unique exact solution, requires Ω(n/ε²) steps in
+every dimension n ≥ 2. The index type is explicitly finite of cardinality n. -/
+theorem actual_every_dimension_lower (n : ℕ) (hn : 2 ≤ n) (ε : ℝ)
+    (hε : 0 < ε) (hε' : ε ≤ 1/2) :
+    let r := n / 2
+    let k := n % 2
+    ∃ c s : ℝ, ∃ x : Vec r k,
+      Fintype.card (Idx r k) = n ∧
+      Function.Injective (op c s : Vec r k →L[ℝ] Vec r k) ∧
+      (∀ j : Idx r k, ∑ i, (matrix c s j i)^2 = 1) ∧
+      ∀ w : List (Idx r k),
+        ‖op c s (iterate c s (op c s x) w 0) - op c s x‖ ≤
+            ε * ‖(op c s : Vec r k →L[ℝ] Vec r k)‖ * ‖x‖ →
+        (n : ℝ) / (48 * ε^2) ≤ (w.length : ℝ) := by
+  dsimp only
+  obtain ⟨c,s,x,_,hs,hrows,hl⟩ := actual_matrix_lower (n/2) (n%2) ε hε hε'
+  refine ⟨c,s,x,?_,op_injective c s hs.ne',hrows,?_⟩
+  · simp only [Idx, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
+    omega
+  · intro w hw
+    have hnr : n ≤ 3*(n/2) := by omega
+    have hnr' : (n : ℝ) ≤ 3*((n/2 : ℕ) : ℝ) := by exact_mod_cast hnr
+    refine le_trans ?_ (hl _ hw)
+    apply (div_le_div_iff₀ (by positivity : 0 < 48*ε^2)
+      (by positivity : 0 < 16*ε^2)).mpr
+    nlinarith [mul_nonneg (sub_nonneg.mpr hnr') (sq_nonneg ε)]
+
+end Steinerberger52Matrix
+#print axioms Steinerberger52Matrix.actual_every_dimension_lower

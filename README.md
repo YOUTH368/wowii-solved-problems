@@ -10,7 +10,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [#247](wowii-247/) | Lean verification of the prior 37-vertex example, and an exact family with unbounded gap at every fixed regular degree d ≥ 7. |
 | [REGS: edge-disjoint caterpillar twins, Problem 5](regs-caterpillar-twins/) | Matching Θ(n^(2/3)) bounds for connected edge-disjoint isomorphic subtrees, verified in Lean. |
 | [#232](wowii-232/) | Lean proof of the catalogue bound and its stronger component-sensitive form for each total dominating set. |
-| [Steinerberger §52: row projection complexity](steinerberger-52/) | Strict Lean replay of a matching worst-case projection lower bound; the log-free upper bound is credited to prior work. |
+| [Steinerberger §52: row projection complexity](steinerberger-52/) | Lean lower bound for actual matrices in every dimension n ≥ 2 under individual row projections; the log-free upper bound is credited to prior work. |
 | [Steinerberger §28: optimal fixed-volume shells](steinerberger-28-shell/) | In dimension at least four all minimizing regions are translated shells up to null sets; in dimension one the exact minimum is attained only by intervals up to null sets. Both results are Lean-verified. |
 | [Steinerberger §28: the planar disk](steinerberger-28-planar/) | Sharp explicit coefficient for the extended distance variance, with equality exactly for translated disks up to null sets. |
 | [Steinerberger §28: the three-dimensional ball](steinerberger-28-dim3/) | Sharp explicit coefficient for three-dimensional extended distance variance, with equality exactly for translated balls up to null sets. |
