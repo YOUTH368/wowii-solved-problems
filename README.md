@@ -15,6 +15,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: the planar disk](steinerberger-28-planar/) | Sharp explicit coefficient for the extended distance variance, with equality exactly for translated disks up to null sets. |
 | [Steinerberger §28: the three-dimensional ball](steinerberger-28-dim3/) | Sharp explicit coefficient for three-dimensional extended distance variance, with equality exactly for translated balls up to null sets. |
 
-Ongoing research: [#384b formalized supporting lemmas](wowii-384b-lemmas/). The conjecture itself and the graph-order reductions are not proved by these files.
+Ongoing research: [#384b formalized 43-vertex reduction](wowii-384b-lemmas/). If there is a counterexample, some canonical counterexample has at most 43 vertices. The remaining cases have not been exhausted.
 
 Proof prose is CC BY 4.0. Lean source is MIT.

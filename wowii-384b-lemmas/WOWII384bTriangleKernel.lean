@@ -9,6 +9,9 @@ import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.SDiff
 import Mathlib.Data.Finset.Sort
 import Mathlib.Logic.Equiv.Fintype
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.BigOperators
 /- SPDX-License-Identifier: MIT -/
 
 open Finset SimpleGraph
@@ -80,10 +83,6 @@ theorem canOmit_compl_iff (G : SimpleGraph V) (S : Finset V) :
 theorem target_arithmetic (n t k : ℕ) (hk : k ≤ n) (ht : t ≤ n) :
     (t + 1) / 2 ≤ k ↔ n-k ≤ (2*n-t)/2 := by omega
 
-#print axioms triangleCount_eq_of_sandwich
-#print axioms countSet_eq_of_sandwich
-#print axioms canOmit_compl_iff
-#print axioms target_arithmetic
 section Components
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
@@ -155,8 +154,6 @@ theorem halfUp_sum_le (s : Finset I) (a : I → ℕ) :
 
 end Components
 
-#print axioms canOmit_combineFibers
-#print axioms halfUp_sum_le
 section InducedCounts
 
 /-- Inducing on a set containing every triangle through a vertex preserves
@@ -190,8 +187,6 @@ theorem triangleCount_pos_iff (G : SimpleGraph V) (v : V) :
 
 end InducedCounts
 
-#print axioms triangleCount_induce_eq
-#print axioms triangleCount_pos_iff
 section ComponentReduction
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
@@ -231,7 +226,6 @@ theorem omission_of_fiber_witnesses
 
 end ComponentReduction
 
-#print axioms omission_of_fiber_witnesses
 section ReducedCounts
 
 /-- Restriction to a vertex set containing all positive-count vertices and at
@@ -263,7 +257,6 @@ theorem countSet_induce_eq_of_keptCounts
 
 end ReducedCounts
 
-#print axioms countSet_induce_eq_of_keptCounts
 section Leaf
 
 theorem exists_crossing_zero_positive {G : SimpleGraph V} (hc : G.Connected)
@@ -314,8 +307,6 @@ theorem only_leaf_neighbor {G : SimpleGraph V} {z w : V}
 
 end Leaf
 
-#print axioms exists_crossing_zero_positive
-#print axioms only_leaf_neighbor
 omit [Fintype V] [DecidableEq V] in
 /-- An omission witness in an induced subgraph lifts without losing any
 vertices, as long as its edges are available in the original graph. -/
@@ -335,7 +326,6 @@ theorem canOmit_lift_induced {G H : SimpleGraph V} (hHG : H ≤ G)
   exact ⟨f a,f b,localNot a ha,localNot b hb,fun e => hab (f.injective e),
     hHG hwa,hHG hwb⟩
 
-#print axioms canOmit_lift_induced
 /-- A reduced induced graph with the same distinct triangle counts must
 remain a counterexample if the original graph was one. -/
 theorem failure_induce_of_keptCounts {G H : SimpleGraph V}
@@ -352,7 +342,6 @@ theorem failure_induce_of_keptCounts {G H : SimpleGraph V}
   rw [countSet_induce_eq_of_keptCounts hL hU Q hpos hzero] at hCard
   exact hEq.symm ▸ hCard
 
-#print axioms failure_induce_of_keptCounts
 /-- If a graph fails the omission inequality, some connected component also
 fails it for its own exact triangle counts. -/
 theorem failure_some_component
@@ -373,7 +362,6 @@ theorem failure_some_component
   by_contra hi
   exact hn ⟨i,hi⟩
 
-#print axioms failure_some_component
 section DeleteZero
 
 /-- Deleting the sole zero-triangle vertex preserves every other vertex's
@@ -415,8 +403,6 @@ theorem ceil_half_delete_sole_zero_even (G : SimpleGraph V) (z : V)
 
 end DeleteZero
 
-#print axioms countSet_delete_sole_zero
-#print axioms ceil_half_delete_sole_zero_even
 section Pruning
 
 /-- Explicit pruning of a counterexample with a triangle. The new graph is
@@ -469,7 +455,6 @@ theorem exists_pruned_failure (G : SimpleGraph V) (hc : G.Connected)
 
 end Pruning
 
-#print axioms exists_pruned_failure
 section DegreeAndComponent
 
 theorem connected_two_neighbors (G : SimpleGraph V) (hc : G.Connected)
@@ -547,8 +532,6 @@ theorem component_order_of_positive_reachable (G : SimpleGraph V) (v : V)
 
 end DegreeAndComponent
 
-#print axioms omission_without_triangles
-#print axioms component_order_of_positive_reachable
 section Canonical
 universe u
 variable {W : Type u} [Fintype W] [DecidableEq W]
@@ -663,8 +646,6 @@ theorem minimum_failure_canonical_shape
 
 end Canonical
 
-#print axioms edgeCount_lt
-#print axioms minimum_failure_canonical_shape
 section MaxCut
 
 noncomputable def cutNbrs (G : SimpleGraph V) (v : V) : Finset V := by
@@ -804,8 +785,6 @@ theorem triangleCount_le_choose_cutNbrs (G : SimpleGraph V) (u : V) :
 
 end MaxCut
 
-#print axioms exists_stable_cut
-#print axioms triangleCount_le_choose_cutNbrs
 section PositiveParity
 
 noncomputable def highVertices (G : SimpleGraph V) : Finset V := by
@@ -885,7 +864,6 @@ theorem omission_of_positive_even (G : SimpleGraph V)
 
 end PositiveParity
 
-#print axioms omission_of_positive_even
 section OddWithLeaf
 
 universe u
@@ -945,8 +923,6 @@ theorem minimum_failure_canonical_odd
 
 end OddWithLeaf
 
-#print axioms odd_of_minimal_failure_with_zero_leaf
-#print axioms minimum_failure_canonical_odd
 section ExistenceOfMinima
 
 universe u
@@ -995,7 +971,6 @@ theorem exists_canonical_odd_failure_of_failure
 
 end ExistenceOfMinima
 
-#print axioms exists_canonical_odd_failure_of_failure
 end Wowii384b.Kernel
 
 
@@ -1114,10 +1089,6 @@ theorem card_forced_present_absent (P A B : Finset V) (k : ℕ)
     have hkc := (mem_powersetCard.mp hK').2
     exact hk (hkc ▸ card_le_card hAK)
 
-#print axioms incidence_sum_eq
-#print axioms exists_omission_gt_of_lower_bounds
-#print axioms omitMarked_sound
-#print axioms card_forced_present_absent
 section Nominal
 
 def guardedChoose (n k r : ℕ) : ℕ :=
@@ -1284,8 +1255,6 @@ theorem card_nominal_success
 
 end Nominal
 
-#print axioms mem_forced_one_missing
-#print axioms card_nominal_success
 section Padding
 
 /-- Nominal slots can be chosen before marking. Keep every sampled actual
@@ -1381,9 +1350,6 @@ theorem exists_marking_of_nominal_sum
 
 end Padding
 
-#print axioms exists_nominal_neighbor_slots
-#print axioms actual_degree_baseline
-#print axioms exists_marking_of_nominal_sum
 section LowBonus
 
 /-- Unmarked low vertices can also be omitted when they have at least two
@@ -1501,10 +1467,6 @@ theorem exists_augmented_omission_of_sum
 
 end LowBonus
 
-#print axioms augmentOmit_sound
-#print axioms card_omitLow
-#print axioms low_nominal_lower
-#print axioms exists_augmented_omission_of_sum
 section CheckedRange
 
 /-- Finite nominal degrees sufficient for ranked triangle incidences 2..50. -/
@@ -1591,8 +1553,6 @@ theorem baseline_checked_range (t h n : ℕ)
 
 end CheckedRange
 
-#print axioms baselineFastTable
-#print axioms baseline_checked_range
 section AppliedRange
 
 theorem pair_bonus_dominates (h k : ℕ) (hh : 2 ≤ h) (hk : h-1 ≤ 2*k) :
@@ -1719,8 +1679,6 @@ theorem exists_omission_in_checked_profile
 
 end AppliedRange
 
-#print axioms pair_bonus_dominates
-#print axioms exists_omission_in_checked_profile
 end Wowii384b.Marking
 
 namespace Wowii384b.Kernel
@@ -1847,9 +1805,6 @@ theorem exists_rank_profile_equiv (G : SimpleGraph V)
     · rw [profileDegree,if_neg hi]
       omega
 
-#print axioms exists_ranked_high_embedding
-#print axioms highVertices_card_ge_countSet_sub_two
-#print axioms exists_rank_profile_equiv
 end Wowii384b.Kernel
 
 namespace Wowii384b.Marking
@@ -1949,7 +1904,6 @@ theorem select_low_singletons_and_pairs (N : V → Finset V) (D : Finset V)
     obtain ⟨b,hbD,hbN,_⟩ := ((h2 a).1 ha).2
     exact ⟨b,hbD,hbN⟩
 
-#print axioms select_low_singletons_and_pairs
 end Wowii384b.Marking
 
 namespace Wowii384b.Kernel
@@ -2113,8 +2067,6 @@ theorem exists_low_cover_of_canonical (G : SimpleGraph V) (hc : G.Connected)
     exact hcard₁
   · exact (high_low_cover_of_canonical G hshape).trans_eq hcard
 
-#print axioms lowTwo_at_most_one_low_neighbor
-#print axioms exists_low_cover_of_canonical
 end Wowii384b.Kernel
 
 namespace Wowii384b.Kernel
@@ -2165,8 +2117,6 @@ theorem canonical_omission_of_checked_range (G : SimpleGraph V)
       (fun _ _ h => mem_cutNbrs.2 (mem_cutNbrs.1 h).symm) hInd v hv
     exact ⟨a,b,haO,hbO,hab,mem_cutNbrs.1 ha,mem_cutNbrs.1 hb⟩
 
-#print axioms omission_of_high_enough
-#print axioms canonical_omission_of_checked_range
 end Wowii384b.Kernel
 
 namespace Wowii384b.Kernel
@@ -2238,7 +2188,557 @@ theorem exists_restricted_canonical_failure (G : SimpleGraph W)
 
 end RestrictedExistence
 
-#print axioms canonical_omission_of_small_count
-#print axioms exists_restricted_canonical_failure
+end Wowii384b.Kernel
+
+/- SPDX-License-Identifier: MIT -/
+
+namespace Wowii384b.Bernoulli
+open Finset
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+abbrev Trial (V : Type*) := V → Fin 100
+
+/-- Uniformly ranging over all trials realizes independent marking of each
+vertex with probability 63/100; no probability axioms are needed. -/
+def marked (f : Trial V) : Finset V := univ.filter (fun v => (f v).val < 63)
+
+omit [DecidableEq V] in
+theorem mem_marked {f : Trial V} {v : V} : v ∈ marked f ↔ (f v).val < 63 := by
+  simp [marked]
+
+noncomputable def pattern (A B : Finset V) : Finset (Trial V) := by
+  classical
+  exact univ.filter (fun f => (∀ v ∈ A, (f v).val < 63) ∧ ∀ v ∈ B, 63 ≤ (f v).val)
+
+theorem mem_pattern {A B : Finset V} {f : Trial V} :
+    f ∈ pattern A B ↔ (∀ v ∈ A, (f v).val < 63) ∧ ∀ v ∈ B, 63 ≤ (f v).val := by
+  classical
+  simp [pattern]
+
+/-- Exact count of trials that mark every vertex in A and do not mark any
+vertex in B. Other coordinates independently range over all 100 digits. -/
+theorem pattern_card (A B : Finset V) (hAB : Disjoint A B) :
+    (pattern A B).card = 63^A.card * 37^B.card * 100^(Fintype.card V-A.card-B.card) := by
+  classical
+  let C (v : V) := if v ∈ A then 63 else if v ∈ B then 37 else 100
+  let off (v : V) := if v ∈ B then 63 else 0
+  have haB {x : V} (hA : x ∈ A) : x ∉ B := (Finset.disjoint_left.mp hAB) hA
+  have hbA {x : V} (hB : x ∈ B) : x ∉ A := fun hx => haB hx hB
+  have digit_lt (v : V) (z : Fin (C v)) : z.val + off v < 100 := by
+    have hz := z.isLt
+    by_cases ha : v ∈ A
+    · have hb := haB ha
+      simp [C,off,ha,hb] at hz ⊢
+      omega
+    · by_cases hb : v ∈ B
+      · simp [C,off,ha,hb] at hz ⊢
+        omega
+      · simpa [C,off,ha,hb] using hz
+  have rev_lt (f : pattern A B) (v : V) : (f.val v).val - off v < C v := by
+    have hP := mem_pattern.mp f.prop
+    by_cases ha : v ∈ A
+    · simpa [C,off,ha,haB ha] using hP.1 v ha
+    · by_cases hb : v ∈ B
+      · have hlo := hP.2 v hb
+        have hhi := (f.val v).isLt
+        simp [C,off,ha,hb]
+        omega
+      · simp [C,off,ha,hb]
+  let e : (∀ v : V, Fin (C v)) ≃ (pattern A B) := {
+    toFun g := ⟨(fun v => ⟨(g v).val + off v, digit_lt v (g v)⟩), by
+      apply mem_pattern.mpr
+      constructor
+      · intro v hv
+        have hg := (g v).isLt
+        simpa [C,off,hv,haB hv] using hg
+      · intro v hv
+        simp [off,hv]⟩
+    invFun f v := ⟨(f.val v).val - off v, rev_lt f v⟩
+    left_inv g := by
+      funext v
+      apply Fin.ext
+      simp
+    right_inv f := by
+      apply Subtype.ext
+      funext v
+      apply Fin.ext
+      have hOff : off v ≤ (f.val v).val := by
+        by_cases hv : v ∈ B
+        · simpa [off,hv] using (mem_pattern.mp f.prop).2 v hv
+        · simp [off,hv]
+      exact Nat.sub_add_cancel hOff }
+  let R := (univ : Finset V) \ (A ∪ B)
+  have hR : R.card = Fintype.card V-A.card-B.card := by
+    change (univ \ (A ∪ B)).card = _
+    rw [card_sdiff_of_subset (subset_univ _),card_univ,card_union_of_disjoint hAB]
+    omega
+  have part : A ∪ B ∪ R = univ := union_sdiff_of_subset (subset_univ _)
+  have disj : Disjoint (A ∪ B) R := Finset.disjoint_left.mpr
+    fun _ hx hy => (mem_sdiff.mp hy).2 hx
+  have hprod :
+      (∏ v : V,C v) = (∏ v ∈ A,C v) * (∏ v ∈ B,C v) * (∏ v ∈ R,C v) := by
+    rw [← part,prod_union disj,prod_union hAB]
+  have hA : (∏ v ∈ A,C v) = 63^A.card := by
+    calc
+      _ = ∏ _v ∈ A, (63 : ℕ) := prod_congr rfl fun v hv => by simp [C,hv]
+      _ = _ := by simp
+  have hB : (∏ v ∈ B,C v) = 37^B.card := by
+    calc
+      _ = ∏ _v ∈ B, (37 : ℕ) := prod_congr rfl fun v hv => by simp [C,hv,hbA hv]
+      _ = _ := by simp
+  have hR' : (∏ v ∈ R,C v) = 100^R.card := by
+    calc
+      _ = ∏ _v ∈ R, (100 : ℕ) := by
+        apply prod_congr rfl
+        intro v hv
+        have h := (mem_sdiff.mp hv).2
+        have ha : v ∉ A := fun ha => h (mem_union_left _ ha)
+        have hb : v ∉ B := fun hb => h (mem_union_right _ hb)
+        simp [C,ha,hb]
+      _ = _ := by simp
+  calc
+    (pattern A B).card = Fintype.card (pattern A B) := (Fintype.card_coe _).symm
+    _ = Fintype.card (∀ v : V, Fin (C v)) := Fintype.card_congr e.symm
+    _ = ∏ v : V,C v := by simp [Fintype.card_pi]
+    _ = _ := by rw [hprod,hA,hB,hR',hR]
+
+#print axioms pattern_card
+section LocalTrial
+
+theorem mem_pattern_marks {A B : Finset V} {f : Trial V} :
+    f ∈ pattern A B ↔ A ⊆ marked f ∧ Disjoint (marked f) B := by
+  constructor
+  · intro h
+    obtain ⟨hA,hB⟩ := mem_pattern.mp h
+    exact ⟨fun v hv => mem_marked.2 (hA v hv),
+      Finset.disjoint_left.mpr fun v hv hb => (not_lt_of_ge (hB v hb)) (mem_marked.1 hv)⟩
+  · rintro ⟨hA,hB⟩
+    exact mem_pattern.mpr ⟨fun v hv => mem_marked.1 (hA hv),
+      fun v hv => Nat.le_of_not_gt (fun h => (Finset.disjoint_left.mp hB) (mem_marked.2 h) hv)⟩
+
+theorem mem_trial_one_missing {N : Finset V} {w y : V} {f : Trial V}
+    (hy : y ∈ N) :
+    f ∈ pattern (insert w (N.erase y)) {y} ↔
+      w ∈ marked f ∧ N \ marked f = {y} := by
+  classical
+  constructor
+  · intro h
+    obtain ⟨hA,hD⟩ := mem_pattern_marks.mp h
+    refine ⟨hA (mem_insert_self _ _),?_⟩
+    ext v
+    simp only [mem_sdiff,mem_singleton]
+    constructor
+    · rintro ⟨hv,hvK⟩
+      by_contra hne
+      exact hvK (hA (mem_insert_of_mem (mem_erase.mpr ⟨hne,hv⟩)))
+    · rintro rfl
+      exact ⟨hy,fun hK => (Finset.disjoint_left.mp hD) hK (mem_singleton_self _)⟩
+  · rintro ⟨hw,hd⟩
+    have hyK : y ∉ marked f := (mem_sdiff.mp (hd.symm ▸ mem_singleton_self y)).2
+    refine mem_pattern_marks.mpr ⟨?_ ,Finset.disjoint_left.mpr ?_⟩
+    · intro v hv
+      rcases mem_insert.mp hv with rfl | hv
+      · exact hw
+      · obtain ⟨hvY,hvN⟩ := mem_erase.mp hv
+        by_contra h
+        exact hvY (mem_singleton.mp (hd ▸ mem_sdiff.mpr ⟨hvN,h⟩))
+    · intro v hvK hv
+      obtain rfl := mem_singleton.mp hv
+      exact hyK hvK
+
+noncomputable def goodTrial (N : Finset V) (w : V) : Finset (Trial V) := by
+  classical
+  exact univ.filter (fun f => w ∈ marked f ∧ 2 ≤ (N \ marked f).card)
+
+theorem mem_goodTrial {N : Finset V} {w : V} {f : Trial V} :
+    f ∈ goodTrial N w ↔ w ∈ marked f ∧ 2 ≤ (N \ marked f).card := by
+  classical
+  simp [goodTrial]
+
+/-- Local success probability numerator, derived with an exact count of
+the 100^n trials using the zero- and one-unmarked disjoint failure events. -/
+theorem goodTrial_card (N : Finset V) (w : V) (hwN : w ∉ N) :
+    (goodTrial N w).card =
+      63*100^(Fintype.card V-1) -
+        63^(N.card+1)*100^(Fintype.card V-(N.card+1)) -
+        N.card*(63^N.card*37*100^(Fintype.card V-(N.card+1))) := by
+  classical
+  let M := pattern ({w} : Finset V) ∅
+  let Z := pattern (insert w N) ∅
+  let E := fun y => pattern (insert w (N.erase y)) {y}
+  let O := N.biUnion E
+  let A := goodTrial N w
+  have memM {f : Trial V} : f ∈ M ↔ w ∈ marked f := by
+    simp [M,mem_pattern_marks]
+  have memZ {f : Trial V} : f ∈ Z ↔ w ∈ marked f ∧ N \ marked f = ∅ := by
+    simp [Z,mem_pattern_marks,sdiff_eq_empty_iff_subset,insert_subset_iff]
+  have memO {f : Trial V} : f ∈ O ↔ w ∈ marked f ∧ (N \ marked f).card = 1 := by
+    constructor
+    · intro hh
+      obtain ⟨y,hy,hfy⟩ := mem_biUnion.mp hh
+      obtain ⟨hw',he⟩ := (mem_trial_one_missing hy).mp hfy
+      exact ⟨hw',by simp [he]⟩
+    · rintro ⟨hw',hcard⟩
+      obtain ⟨y,hy⟩ := card_eq_one.mp hcard
+      have hyMem : y ∈ N \ marked f := hy.symm ▸ mem_singleton_self y
+      have hy' : y ∈ N := (mem_sdiff.mp hyMem).1
+      exact mem_biUnion.mpr ⟨y,hy',(mem_trial_one_missing hy').2 ⟨hw',hy⟩⟩
+  have memA {f : Trial V} : f ∈ A ↔ w ∈ marked f ∧ 2 ≤ (N \ marked f).card :=
+    mem_goodTrial
+  have hu : M = (Z ∪ O) ∪ A := by
+    ext f
+    simp only [memM,mem_union,memZ,memO,memA,← card_eq_zero]
+    constructor
+    · intro hw'
+      rcases Nat.eq_zero_or_pos (N \ marked f).card with h | h
+      · exact Or.inl (Or.inl ⟨hw',h⟩)
+      · by_cases hh : (N \ marked f).card = 1
+        · exact Or.inl (Or.inr ⟨hw',hh⟩)
+        · exact Or.inr ⟨hw',by omega⟩
+    · rintro ((⟨hw',_⟩ | ⟨hw',_⟩) | ⟨hw',_⟩)
+      all_goals exact hw'
+  have dZO : Disjoint Z O := by
+    apply Finset.disjoint_left.mpr
+    intro f hZ hO
+    have hz := (memZ.mp hZ).2
+    have ho := (memO.mp hO).2
+    simp [hz] at ho
+  have dA : Disjoint (Z ∪ O) A := by
+    apply Finset.disjoint_left.mpr
+    intro f hz ha
+    have hge := (memA.mp ha).2
+    rcases mem_union.mp hz with hz | ho
+    · simp [(memZ.mp hz).2] at hge
+    · have h := (memO.mp ho).2
+      omega
+  have hMcard : M.card = 63*100^(Fintype.card V-1) := by
+    change (pattern ({w} : Finset V) ∅).card = _
+    rw [pattern_card _ _ (by simp)]
+    simp
+  have hZcard : Z.card = 63^(N.card+1)*100^(Fintype.card V-(N.card+1)) := by
+    change (pattern (insert w N) ∅).card = _
+    rw [pattern_card _ _ (by simp),card_insert_of_notMem hwN]
+    simp
+  have hOcard : O.card = N.card*(63^N.card*37*100^(Fintype.card V-(N.card+1))) := by
+    have hp : (N : Set V).PairwiseDisjoint E := by
+      intro y hy z hz hyz
+      apply Finset.disjoint_left.mpr
+      intro f hyf hzf
+      have hy' := (mem_trial_one_missing hy).mp hyf
+      have hz' := (mem_trial_one_missing hz).mp hzf
+      exact hyz (Finset.singleton_injective (hy'.2.symm.trans hz'.2))
+    change (N.biUnion E).card = _
+    rw [card_biUnion hp]
+    calc
+      _ = ∑ y ∈ N, 63^N.card*37*100^(Fintype.card V-(N.card+1)) := by
+        apply sum_congr rfl
+        intro y hy
+        have hD : Disjoint (insert w (N.erase y)) {y} := by
+          apply Finset.disjoint_left.mpr
+          intro a ha e
+          have eq := mem_singleton.mp e
+          subst a
+          rcases mem_insert.mp ha with e | e
+          · exact hwN (e ▸ hy)
+          · exact notMem_erase _ _ e
+        have hcard : (insert w (N.erase y)).card = N.card := by
+          rw [card_insert_of_notMem (fun h => hwN (erase_subset _ _ h)),card_erase_of_mem hy]
+          have nh := Finset.card_pos.mpr ⟨y,hy⟩
+          omega
+        change (pattern (insert w (N.erase y)) {y}).card = _
+        rw [pattern_card _ _ hD,hcard,card_singleton,pow_one, ← Nat.sub_add_eq]
+      _ = _ := by simp
+  have hsum : M.card = Z.card + O.card + A.card := by
+    rw [hu,card_union_of_disjoint dA,card_union_of_disjoint dZO]
+  change A.card = _
+  rw [hMcard,hZcard,hOcard] at hsum
+  omega
+
+/-- Integer numerator at the common denominator 100^12, for nominal
+degrees d up to eleven. -/
+def score (d : ℕ) : ℕ :=
+  63*100^11 - 63^(d+1)*100^(11-d) - d*(63^d*37*100^(11-d))
+
+theorem goodTrial_card_scaled (N : Finset V) (w : V) (hwN : w ∉ N)
+    (hN : N.card ≤ 11) (hV : 12 ≤ Fintype.card V) :
+    (goodTrial N w).card = score N.card * 100^(Fintype.card V-12) := by
+  rw [goodTrial_card _ _ hwN]
+  unfold score
+  rw [show Fintype.card V-1 = 11+(Fintype.card V-12) by omega,
+    show Fintype.card V-(N.card+1) = 11-N.card+(Fintype.card V-12) by omega]
+  simp only [pow_add,Nat.sub_mul,Nat.mul_assoc]
+
+end LocalTrial
+
+#print axioms mem_trial_one_missing
+#print axioms goodTrial_card
+#print axioms goodTrial_card_scaled
+section FirstMoment
+
+def trialOmit (N : V → Finset V) (f : Trial V) : Finset V :=
+  (marked f).filter (fun v => 2 ≤ (N v \ marked f).card)
+
+theorem trialOmit_sound (N : V → Finset V) (f : Trial V) :
+    ∀ v ∈ trialOmit N f,
+      ∃ a b : V, a ∈ N v ∧ b ∈ N v ∧ a ≠ b ∧
+        a ∉ trialOmit N f ∧ b ∉ trialOmit N f := by
+  intro v hv
+  have ht : 1 < (N v \ marked f).card := lt_of_lt_of_le (by decide) (mem_filter.mp hv).2
+  obtain ⟨a,ha,b,hb,hab⟩ := Finset.one_lt_card_iff_nontrivial.mp ht
+  have ha' := mem_sdiff.mp (show a ∈ N v \ marked f from ha)
+  have hb' := mem_sdiff.mp (show b ∈ N v \ marked f from hb)
+  exact ⟨a,b,ha'.1,hb'.1,hab,fun h => ha'.2 (mem_filter.mp h).1,
+    fun h => hb'.2 (mem_filter.mp h).1⟩
+
+theorem actual_trial_card_lower (N : V → Finset V) (v : V) (d : ℕ)
+    (hself : v ∉ N v) (hd : d ≤ (N v).card) (h11 : d ≤ 11) (hn : 12 ≤ Fintype.card V) :
+    score d * 100^(Fintype.card V-12) ≤
+      (Finset.univ.filter (fun f : Trial V => v ∈ trialOmit N f)).card := by
+  classical
+  obtain ⟨A,hAN,hAd⟩ := exists_subset_card_eq hd
+  have hnom := goodTrial_card_scaled A v (fun h => hself (hAN h)) (hAd.symm ▸ h11) hn
+  rw [hAd] at hnom
+  rw [← hnom]
+  apply Finset.card_le_card
+  intro f hf
+  obtain ⟨hM,hcount⟩ := mem_goodTrial.mp hf
+  refine mem_filter.mpr ⟨mem_univ _,mem_filter.mpr ⟨hM,?_⟩⟩
+  refine hcount.trans (card_le_card ?_)
+  intro x hx
+  exact mem_sdiff.mpr ⟨hAN (mem_sdiff.mp hx).1,(mem_sdiff.mp hx).2⟩
+
+theorem trialOmit_double_count (N : V → Finset V) :
+    (∑ v : V, (Finset.univ.filter (fun f : Trial V => v ∈ trialOmit N f)).card) =
+      ∑ f : Trial V, (trialOmit N f).card := by
+  classical
+  calc
+    _ = ∑ v : V, ∑ f : Trial V, if v ∈ trialOmit N f then 1 else 0 := by
+      apply sum_congr rfl
+      intro v _
+      exact (Finset.sum_boole (R := ℕ) (fun f : Trial V => v ∈ trialOmit N f) univ).symm
+    _ = ∑ f : Trial V, ∑ v : V, if v ∈ trialOmit N f then 1 else 0 := Finset.sum_comm
+    _ = _ := by
+      apply sum_congr rfl
+      intro f _
+      exact (Finset.card_eq_sum_ite (subset_univ (trialOmit N f))).symm
+
+/-- A proved common-denominator integer inequality suffices for an actual
+omission in one of the 100^n trials. -/
+theorem exists_trial_omission_of_sum (N : V → Finset V) (d : V → ℕ) (b : ℕ)
+    (hn : 12 ≤ Fintype.card V) (hs : ∀ v, v ∉ N v)
+    (hd : ∀ v, d v ≤ (N v).card) (h11 : ∀ v, d v ≤ 11)
+    (hnum : 100^12*b < ∑ v : V, score (d v)) :
+    ∃ f : Trial V, b < (trialOmit N f).card := by
+  classical
+  let scale := 100^(Fintype.card V-12)
+  have hScale : 0 < scale := by exact Nat.pow_pos (by decide : 0 < (100 : ℕ))
+  have hbase : 100^12 * scale = 100^(Fintype.card V) := by
+    change (100 : ℕ)^12 * 100^(Fintype.card V-12) = _
+    rw [← pow_add,show 12+(Fintype.card V-12) = Fintype.card V by omega]
+  have hTot : (Finset.univ : Finset (Trial V)).card = 100^(Fintype.card V) := by
+    rw [card_univ,Fintype.card_pi]
+    simp
+  have hL : (Finset.univ : Finset (Trial V)).card * b <
+      ∑ v : V, score (d v) * scale := by
+    have hmul := Nat.mul_lt_mul_of_pos_right hnum hScale
+    rw [Finset.sum_mul, Nat.mul_right_comm _ b, hbase, ← hTot] at hmul
+    exact hmul
+  have hlow : (∑ v : V, score (d v) * scale) ≤ ∑ v : V,
+      (Finset.univ.filter (fun f : Trial V => v ∈ trialOmit N f)).card :=
+    Finset.sum_le_sum fun v _ => actual_trial_card_lower N v (d v) (hs v) (hd v) (h11 v) hn
+  rw [trialOmit_double_count] at hlow
+  by_contra! hNot
+  have hUpper : (∑ f : Trial V, (trialOmit N f).card) ≤ ∑ _f : Trial V, b :=
+    Finset.sum_le_sum fun f _ => hNot f
+  simp only [sum_const,nsmul_eq_mul] at hUpper
+  exact (not_lt_of_ge (hlow.trans hUpper)) hL
+
+end FirstMoment
+
+#print axioms trialOmit_sound
+#print axioms actual_trial_card_lower
+#print axioms exists_trial_omission_of_sum
+section LargeNumerics
+
+def largeDegree (i : ℕ) : ℕ :=
+  if i = 0 then 0 else if i = 1 then 2 else
+  if i ≤ 3 then 3 else if i ≤ 6 then 4 else if i ≤ 10 then 5 else if i ≤ 15 then 6 else
+  if i ≤ 21 then 7 else if i ≤ 28 then 8 else if i ≤ 36 then 9 else if i ≤ 45 then 10 else 11
+
+theorem largeDegree_eq_11 {i : ℕ} (h : 45 < i) : largeDegree i = 11 := by
+  unfold largeDegree
+  rw [if_neg (by omega),if_neg (by omega),if_neg (by omega),if_neg (by omega),
+    if_neg (by omega),if_neg (by omega),if_neg (by omega),if_neg (by omega),
+    if_neg (by omega),if_neg (by omega)]
+
+set_option maxRecDepth 12000 in
+theorem largeDegree_small_le_actual :
+    ∀ (i : Fin 46) (d : Fin 11), i.val ≤ d.val.choose 2 → largeDegree i.val ≤ d.val := by
+  decide +kernel
+
+theorem largeDegree_le_11 (i : ℕ) : largeDegree i ≤ 11 := by
+  by_cases h : i < 46
+  · have htab : ∀ j : Fin 46, largeDegree j.val ≤ 11 := by decide +kernel
+    exact htab ⟨i,h⟩
+  · rw [largeDegree_eq_11 (by omega)]
+
+theorem largeDegree_le_actual (i d : ℕ) (hchoose : i ≤ d.choose 2) :
+    largeDegree i ≤ d := by
+  by_cases h : d < 11
+  · have hchoose' := Nat.choose_le_choose 2 (show d ≤ 10 by omega)
+    have ht : (10 : ℕ).choose 2 = 45 := by decide
+    rw [ht] at hchoose'
+    exact largeDegree_small_le_actual ⟨i,by omega⟩ ⟨d,h⟩ hchoose
+  · exact (largeDegree_le_11 i).trans (by omega)
+
+def totalScore (t : ℕ) : ℕ := ∑ i ∈ range t, score (largeDegree i)
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+theorem totalScore_53 : 100^12*26 < totalScore 53 := by decide +kernel
+
+theorem score_11_big : 100^12 < 2 * score 11 := by decide +kernel
+
+theorem totalScore_odd_large (t : ℕ) (ht : 53 ≤ t) (hOdd : Odd t) :
+    100^12*(((t+1)/2)-1) < totalScore t := by
+  have step (m : ℕ) : 100^12*(26+m) < totalScore (53+2*m) := by
+    induction m with
+    | zero => exact totalScore_53
+    | succ m ih =>
+      have he : 53+2*(m+1) = (53+2*m)+1+1 := by omega
+      change 100^12*(26+(m+1)) < totalScore (53+2*(m+1))
+      rw [he]
+      unfold totalScore
+      rw [Finset.sum_range_succ,Finset.sum_range_succ,largeDegree_eq_11 (by omega),
+        largeDegree_eq_11 (by omega)]
+      change 100^12*(26+(m+1)) < totalScore (53+2*m) + score 11 + score 11
+      rw [show 26+(m+1) = (26+m)+1 by omega,Nat.mul_add,Nat.mul_one]
+      have h := Nat.add_lt_add ih score_11_big
+      omega
+  obtain ⟨u,hu⟩ := hOdd
+  let m := u-26
+  have hm : 53+2*m = t := by dsimp [m]; omega
+  have hdiv : 26+m = (t+1)/2-1 := by omega
+  simpa only [hm,hdiv] using step m
+
+end LargeNumerics
+
+#print axioms largeDegree_le_actual
+#print axioms totalScore_53
+#print axioms totalScore_odd_large
+end Wowii384b.Bernoulli
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+theorem exists_full_ranked_embedding (G : SimpleGraph V) :
+    ∃ r : Fin (countSet G).card ↪ V, ∀ i, i.val ≤ triangleCount G (r i) := by
+  classical
+  let T := countSet G
+  let s (i : Fin T.card) : ℕ := T.orderEmbOfFin rfl i
+  have hs (i : Fin T.card) : i.val ≤ s i := finset_sorted_rank_ge T _ _
+  have hm (i : Fin T.card) : ∃ v : V, triangleCount G v = s i := by
+    have q : s i ∈ T := T.orderEmbOfFin_mem rfl i
+    change s i ∈ Finset.univ.image (triangleCount G) at q
+    obtain ⟨v,_,e⟩ := mem_image.mp q
+    exact ⟨v,e⟩
+  choose f hf using hm
+  have hInj : Function.Injective f := by
+    intro i j hij
+    apply (T.orderEmbOfFin rfl).injective
+    exact (hf i).symm.trans ((congrArg (triangleCount G) hij).trans (hf j))
+  exact ⟨⟨f,hInj⟩, by intro i; change i.val ≤ triangleCount G (f i); rw [hf]; exact hs i⟩
+
+/-- Odd diversity at least 53 admits an actual omission set, regardless of
+canonical structure or connectedness. The high-diversity branch uses a
+separate exact independent-trial argument. -/
+theorem omission_of_large_odd_diversity (G : SimpleGraph V)
+    (ht : 53 ≤ (countSet G).card) (ho : Odd (countSet G).card) :
+    ∃ T : Finset V, CanOmit G T ∧ ((countSet G).card+1)/2 ≤ T.card := by
+  classical
+  let t := (countSet G).card
+  let b := (t+1)/2-1
+  have htN : t ≤ Fintype.card V := by
+    change (Finset.univ.image (triangleCount G)).card ≤ Fintype.card V
+    exact Finset.card_image_le.trans (le_of_eq Finset.card_univ)
+  have hn : 12 ≤ Fintype.card V := (show 12 ≤ 53 by decide).trans (ht.trans htN)
+  obtain ⟨r,hr⟩ := exists_full_ranked_embedding G
+  let d (v : V) : ℕ :=
+    if h : v ∈ Set.range r then Bernoulli.largeDegree (Classical.choose h).val else 0
+  have hRep (i : Fin t) : d (r i) = Bernoulli.largeDegree i.val := by
+    let h : r i ∈ Set.range r := ⟨i,rfl⟩
+    have hEq : Classical.choose h = i := r.injective (Classical.choose_spec h)
+    unfold d
+    rw [dif_pos h,hEq]
+  have hd (v : V) : d v ≤ (cutNbrs G v).card := by
+    by_cases h : v ∈ Set.range r
+    · rw [show d v = Bernoulli.largeDegree (Classical.choose h).val by unfold d; rw [dif_pos h]]
+      apply Bernoulli.largeDegree_le_actual
+      have hR := hr (Classical.choose h)
+      rw [Classical.choose_spec h] at hR
+      exact hR.trans (triangleCount_le_choose_cutNbrs G v)
+    · unfold d
+      rw [dif_neg h]
+      exact Nat.zero_le _
+  have h11 (v : V) : d v ≤ 11 := by
+    by_cases h : v ∈ Set.range r
+    · unfold d
+      rw [dif_pos h]
+      exact Bernoulli.largeDegree_le_11 (Classical.choose h).val
+    · unfold d
+      rw [dif_neg h]
+      exact Nat.zero_le _
+  have hsum : Bernoulli.totalScore t ≤ ∑ v : V, Bernoulli.score (d v) := by
+    have hMap : (∑ v ∈ (univ : Finset (Fin t)).map r, Bernoulli.score (d v)) =
+        ∑ i : Fin t, Bernoulli.score (Bernoulli.largeDegree i.val) := by
+      rw [Finset.sum_map]
+      apply sum_congr rfl
+      intro i _
+      rw [hRep]
+    unfold Bernoulli.totalScore
+    rw [Finset.sum_range (fun i : ℕ => Bernoulli.score (Bernoulli.largeDegree i)), ← hMap]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => Nat.zero_le _)
+  have hnum : 100^12*b < ∑ v : V, Bernoulli.score (d v) :=
+    (Bernoulli.totalScore_odd_large t ht ho).trans_le hsum
+  obtain ⟨f,hf⟩ := Bernoulli.exists_trial_omission_of_sum (cutNbrs G) d b hn
+    (fun v h => G.irrefl (mem_cutNbrs.1 h)) hd h11 hnum
+  refine ⟨Bernoulli.trialOmit (cutNbrs G) f, ?_, ?_⟩
+  · intro v hv
+    obtain ⟨a,b,ha,hb,hab,haO,hbO⟩ := Bernoulli.trialOmit_sound (cutNbrs G) f v hv
+    exact ⟨a,b,haO,hbO,hab,mem_cutNbrs.1 ha,mem_cutNbrs.1 hb⟩
+  · change b < _ at hf
+    dsimp [b] at hf
+    omega
+
+section FinalBound
+
+universe u
+variable {W : Type u} [Fintype W] [DecidableEq W]
+
+/-- Order-43 reduction for the original mathematical conjecture (expressed
+by the equivalent exact omission inequality).
+If a counterexample exists, one of order 3..43 exists. No exhaustion of
+orders at most 43 or full proof of the conjecture is asserted. -/
+theorem exists_canonical_failure_le_43 (G : SimpleGraph W)
+    (hc : G.Connected) (hn : 2 < Fintype.card W) (hfail : Fails G) :
+    ∃ (X : Type u) (fX : Fintype X) (dX : DecidableEq X) (J : SimpleGraph X),
+      2 < @Fintype.card X fX ∧ @Fintype.card X fX ≤ 43 ∧
+      @Fintype.card X fX ≤ Fintype.card W ∧ J.Connected ∧
+      @Fails X fX dX J ∧ @CanonicalShape X fX dX J ∧ Odd (@countSet X fX dX J).card := by
+  obtain ⟨X,fX,dX,J,hX,hXW,hJc,hJf,hJs,hJo,hcases⟩ :=
+    exists_restricted_canonical_failure G hc hn hfail
+  refine ⟨X,fX,dX,J,hX,?_ ,hXW,hJc,hJf,hJs,hJo⟩
+  rcases hcases with h | h
+  · exact h
+  · exact (hJf (@omission_of_large_odd_diversity X fX dX J h hJo)).elim
+
+end FinalBound
+
+#print axioms exists_full_ranked_embedding
+#print axioms omission_of_large_odd_diversity
+#print axioms exists_canonical_failure_le_43
 end Wowii384b.Kernel
 
