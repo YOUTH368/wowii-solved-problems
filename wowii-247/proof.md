@@ -10,7 +10,7 @@ Deleting z leaves t components. A covering path not containing z stays in one br
 
 The hub and one port in every branch form a total dominating set of size t+1. The ordinary vertices see their selected port, both ports see the hub, and the hub sees selected ports. Every total dominating set must meet each branch because ordinary vertices have no neighbor outside it. If the hub is selected this costs at least t+1 vertices. If the hub is not selected, at least two vertices must be selected in each branch: otherwise its sole selected vertex would have no selected neighbor. For t ≥ 2 this costs at least t+1. Therefore the total domination number is exactly t+1, compared with 2(t−1), which is strictly larger for t ≥ 4.
 
-At t=4 there are 37 vertices, the regular degree is 8, the path cover number is 3, and the total domination number is 5. Lean verifies the hypotheses, the lower bound of 3 on the path cover number, and the upper bound of 5 on the total domination number, which suffice to refute the conjecture. Exact equality and the general family are proved above.
+At t=4 there are 37 vertices, the regular degree is 8, the path cover number is 3, and the total domination number is 5. Lean verifies both exact values for the 37-vertex example and the full one-hub family with the exact values above. Its unbounded gap is formalized as the number of branches, and hence the regular degree, grows. The separate multi-hub result below keeps the degree fixed and remains paper-only.
 
 ## Fixed regular degree (paper proof)
 
