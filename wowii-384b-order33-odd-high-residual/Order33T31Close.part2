@@ -1,0 +1,582 @@
+
+      have keep (u : V) (hu : u∈U \ Q) : u∉S ∧ G.Adj w u := by
+        obtain ⟨hn,hQ'⟩ := mem_sdiff.mp hu
+        obtain ⟨had,hnA⟩ := mem_sdiff.mp hn
+        have e (h : u=p ∨ u=y) : False := hQ' (by simpa [Q] using h)
+        exact ⟨hNS u hnA (fun h=>e (Or.inl h)) (fun h=>e (Or.inr h)),mem_cutNbrs.mp had⟩
+      have hInter : (Q∩U).card≤2 := (card_le_card inter_subset_left).trans_eq hQ
+      have hDiff : (U\Q).card=U.card-(Q∩U).card := card_sdiff
+      by_cases hwEq : w∈E
+      · obtain ⟨haq,haRow⟩ := hE w hwA hwEq
+        have h1 : 0<(U\Q).card := by
+          change 3≤U.card at haRow
+          omega
+        obtain ⟨u,hu⟩ := card_pos.mp h1
+        have hqu : q≠u := fun he=> (mem_sdiff.mp (mem_sdiff.mp hu).1).2 (he ▸ hq)
+        exact ⟨q,u,hqS,(keep _ hu).1,hqu,haq,(keep _ hu).2⟩
+      · have hTwo : 1<(U\Q).card := by
+          rcases hRows w hwA with h3|⟨h2,hnotP,hnotY⟩
+          · change 3≤U.card at h3
+            by_cases hEq : U.card=3
+            · have hAtMost : (Q∩U).card≤1 := by
+                by_contra hn
+                have hAll : Q∩U=Q := eq_of_subset_of_card_le inter_subset_left (by omega)
+                have hSub : Q⊆U := hAll ▸ inter_subset_right
+                have hAdj (v : V) (hv : v∈Q) : G.Adj w v :=
+                  mem_cutNbrs.mp (mem_sdiff.mp (hSub hv)).1
+                exact hNot ⟨w,hwA,hwEq,hEq,hAdj p (mem_insert_self _ _),
+                  hAdj y (mem_insert_of_mem (mem_singleton_self _))⟩
+              omega
+            · omega
+          · change 2≤U.card at h2
+            have he : Q∩U=∅ := by
+              apply eq_empty_iff_forall_notMem.mpr
+              intro u hu
+              obtain ⟨huQ,huU⟩ := mem_inter.mp hu
+              have hh := mem_cutNbrs.mp (mem_sdiff.mp huU).1
+              have he : u=p ∨ u=y := by simpa [Q] using huQ
+              rcases he with rfl|rfl
+              · exact hnotP hh
+              · exact hnotY hh
+            rw [he,card_empty] at hDiff
+            omega
+        obtain ⟨u,hu,v,hv,huv⟩ := one_lt_card.mp hTwo
+        exact ⟨u,v,(keep _ hu).1,(keep _ hv).1,huv,(keep _ hu).2,(keep _ hv).2⟩
+    · have he : w=p ∨ w=y := by simpa [Q] using hwQ
+      rcases he with rfl|rfl
+      · obtain ⟨u,hu,hup,huy,hAdj⟩ := hP
+        exact ⟨q,u,hqS,hNS u hu hup huy,fun he=>hu (he ▸ hq),hqp.symm,hAdj⟩
+      · obtain ⟨u,hu,hup,huy,hAdj⟩ := hY
+        exact ⟨q,u,hqS,hNS u hu hup huy,fun he=>hu (he ▸ hq),hqy.symm,hAdj⟩
+  have h := hFail S hCan
+  omega
+
+#print axioms pair_forces_row_three_blocker
+
+
+/-- All pairs left in the candidate set either are matching edges or are
+nonedges blocked at a vertex with exactly three effective witnesses. -/
+theorem linked_candidate_pair_budget (G : SimpleGraph V) (A R : Finset V)
+    (x : V) (hx : x∈A) (hAR : Disjoint A R)
+    (hParents : ∀ r∈R, ∃ p, p∉A ∧ G.Adj r p)
+    (hX : ∀ r∈R, G.Adj x r)
+    (hRows : ∀ w∈A.erase x, 3≤((cutNbrs G w) \ A).card ∨
+      (2≤((cutNbrs G w) \ A).card ∧ Disjoint ((cutNbrs G w) \ A) R))
+    (hFail : ∀ S : Finset V, CanOmit G S → S.card≤A.card) :
+    R.card.choose 2 ≤ (adjacentPairFamily G R).card +
+      ∑ w ∈ (A.erase x).filter (fun v => ((cutNbrs G v) \ A).card=3),
+        min 3 ((capMissingPairs G w).card) := by
+  classical
+  let C := (A.erase x).filter (fun v => ((cutNbrs G v) \ A).card=3)
+  let B := fun v => ((cutNbrs G v \ A).powersetCard 2) ∩ capMissingPairs G v
+  let F := adjacentPairFamily G R
+  have hSub : R.powersetCard 2 ⊆ F ∪ C.biUnion B := by
+    intro Q hQ
+    obtain ⟨hQR,hQc⟩ := mem_powersetCard.mp hQ
+    obtain ⟨p,y,hpy,rfl⟩ := card_eq_two.mp hQc
+    by_cases hAdj : G.Adj p y
+    · apply mem_union_left
+      change ({p,y} : Finset V)∈(R.powersetCard 2).filter (fun U : Finset V => G.IsClique (U:Set V))
+      refine mem_filter.mpr ⟨hQ,?_⟩
+      intro u hu v hv hne
+      simp only [coe_insert,coe_singleton,Set.mem_insert_iff,Set.mem_singleton_iff] at hu hv
+      rcases hu with rfl|rfl <;> rcases hv with rfl|rfl
+      · contradiction
+      · exact hAdj
+      · exact hAdj.symm
+      · contradiction
+    · have hpR := hQR (mem_insert_self _ _)
+      have hyR := hQR (mem_insert_of_mem (mem_singleton_self _))
+      obtain ⟨a,haA,haP⟩ := hParents p hpR
+      obtain ⟨b,hbA,hbY⟩ := hParents y hyR
+      have hAa : a≠p := haP.ne.symm
+      have hAb : b≠y := hbY.ne.symm
+      have hAy : a≠y := fun h=>hAdj (h ▸ haP)
+      have hBp : b≠p := fun h=>hAdj ((h ▸ hbY).symm)
+      have hRow (w : V) (hw : w∈A.erase x) :
+          3≤((cutNbrs G w) \ A).card ∨
+            (2≤((cutNbrs G w) \ A).card ∧ ¬G.Adj w p ∧ ¬G.Adj w y) := by
+        rcases hRows w hw with h|⟨h,hDis⟩
+        · exact Or.inl h
+        · refine Or.inr ⟨h,?_ ,?_⟩
+          · intro he
+            exact Finset.disjoint_left.mp hDis
+              (mem_sdiff.mpr ⟨mem_cutNbrs.mpr he,fun hh=>Finset.disjoint_left.mp hAR hh hpR⟩) hpR
+          · intro he
+            exact Finset.disjoint_left.mp hDis
+              (mem_sdiff.mpr ⟨mem_cutNbrs.mpr he,fun hh=>Finset.disjoint_left.mp hAR hh hyR⟩) hyR
+      obtain ⟨w,hw,_,hw3,hwp,hwy⟩ := pair_forces_row_three_blocker G A x p y hx ∅
+        (fun h=>Finset.disjoint_left.mp hAR h hpR) (fun h=>Finset.disjoint_left.mp hAR h hyR)
+        hpy (hX p hpR) (hX y hyR) ⟨a,haA,hAa,hAy,haP⟩ ⟨b,hbA,hBp,hAb,hbY⟩ hRow
+        (fun _ _ h=>by simp at h) hFail
+      apply mem_union_right
+      refine mem_biUnion.mpr ⟨w,mem_filter.mpr ⟨hw,hw3⟩,mem_inter.mpr ⟨?_,?_⟩⟩
+      · apply mem_powersetCard.mpr
+        refine ⟨insert_subset ?_ (singleton_subset_iff.mpr ?_),by simp [hpy]⟩
+        · exact mem_sdiff.mpr ⟨mem_cutNbrs.mpr hwp,fun h=>Finset.disjoint_left.mp hAR h hpR⟩
+        · exact mem_sdiff.mpr ⟨mem_cutNbrs.mpr hwy,fun h=>Finset.disjoint_left.mp hAR h hyR⟩
+      · refine mem_sdiff.mpr ⟨mem_powersetCard.mpr ⟨?_,by simp [hpy]⟩,?_⟩
+        · exact insert_subset (mem_cutNbrs.mpr hwp) (singleton_subset_iff.mpr (mem_cutNbrs.mpr hwy))
+        · exact nonadj_pair_not_incidentImage G w p y hAdj hpy
+  have hBc (w : V) (hw : w∈C) : (B w).card≤min 3 ((capMissingPairs G w).card) := by
+    apply le_min
+    · have h := card_le_card (s:=B w) inter_subset_left
+      rw [card_powersetCard,(mem_filter.mp hw).2] at h
+      exact h.trans_eq (by decide)
+    · exact card_le_card inter_subset_right
+  have h := (card_le_card hSub).trans (card_union_le _ _)
+  rw [card_powersetCard] at h
+  exact h.trans (Nat.add_le_add_left (card_biUnion_le.trans (sum_le_sum hBc)) _)
+
+#print axioms linked_candidate_pair_budget
+
+
+def outsideBlockWeight (n : ℕ) : ℕ := min 3 (6-n)
+
+theorem canonical_high31_threshold_card (G : SimpleGraph V) (hShape : CanonicalShape G)
+    (hn : (highVertices G).card+2≤Fintype.card V)
+    (ht : (countSet G).card=(highVertices G).card+1) (k : ℕ) :
+    ((highVertices G).filter (fun v => triangleCount G v≤k)).card≤k := by
+  classical
+  let H := highVertices G
+  let A := H.filter (fun v => triangleCount G v≤k)
+  let f := triangleCount G
+  let I := H.image f
+  let J := A.image f
+  have hAH : A⊆H := filter_subset _ _
+  have hCap : H.card-I.card ≥ A.card-J.card := by
+    have hSub : I⊆J∪(H\A).image f := by
+      intro l hl
+      obtain ⟨v,hv,rfl⟩ := mem_image.mp hl
+      by_cases ha : v∈A
+      · exact mem_union_left _ (mem_image.mpr ⟨v,ha,rfl⟩)
+      · exact mem_union_right _ (mem_image.mpr ⟨v,mem_sdiff.mpr ⟨hv,ha⟩,rfl⟩)
+    have hI := (card_le_card hSub).trans (card_union_le _ _)
+    have hA := card_le_card hAH
+    have hJ : J.card≤A.card := card_image_le
+    have hRest : ((H\A).image f).card≤ H.card-A.card := by
+      rw [←card_sdiff_of_subset hAH]
+      exact card_image_le
+    omega
+  have hPoss := canonical_high_one_below_count G hShape hn ht
+  change (0∈countSet G ∧ 1∉I ∧ H.card-I.card=1) ∨ H.card-I.card=0 at hPoss
+  have hJ (lo : ℕ) (hLo : ∀ w∈A, lo≤f w) : J.card≤k+1-lo := by
+    have hSS : J⊆Finset.Icc lo k := by
+      intro l hl
+      obtain ⟨v,hv,rfl⟩ := mem_image.mp hl
+      exact mem_Icc.mpr ⟨hLo v hv,(mem_filter.mp hv).2⟩
+    have hC := card_le_card hSS
+    rwa [Nat.card_Icc] at hC
+  change A.card≤k
+  rcases hPoss with ⟨_,hNo1,hOne⟩ | hZero
+  · by_cases hk : k=0
+    · have hEmpty : A=∅ := eq_empty_iff_forall_notMem.mpr (by
+        intro v hv
+        have hP := high_pos_of_canonical G hShape (hAH hv)
+        have hV := (mem_filter.mp hv).2
+        omega)
+      simp [hEmpty]
+    · have hh := hJ 2 (fun w hw => by
+        have hP := high_pos_of_canonical G hShape (hAH hw)
+        have hNo : triangleCount G w≠1 := fun e=>hNo1 (mem_image.mpr ⟨w,hAH hw,e⟩)
+        change 2≤triangleCount G w
+        omega)
+      omega
+  · have hh := hJ 1 (fun w hw => high_pos_of_canonical G hShape (hAH hw))
+    omega
+
+theorem canonical_high31_weight_budget (G : SimpleGraph V) (hShape : CanonicalShape G)
+    (hn : (highVertices G).card+2≤Fintype.card V)
+    (ht : (countSet G).card=(highVertices G).card+1) :
+    (∑ v ∈ highVertices G, outsideBlockWeight (triangleCount G v))≤12 := by
+  classical
+  let H := highVertices G
+  have hl (n : ℕ) : outsideBlockWeight n =
+      (if n≤5 then 1 else 0)+(if n≤4 then 1 else 0)+(if n≤3 then 1 else 0) := by
+    unfold outsideBlockWeight
+    split <;> split <;> split <;> omega
+  have hh (k : ℕ) : (∑ v ∈ H, if triangleCount G v≤k then 1 else 0)≤k := by
+    rw [←Finset.card_filter]
+    exact canonical_high31_threshold_card G hShape hn ht k
+  simp only [hl,sum_add_distrib]
+  have h5 := hh 5
+  have h4 := hh 4
+  have h3 := hh 3
+  change (∑ v ∈ H, if triangleCount G v≤5 then 1 else 0) +
+      (∑ v ∈ H, if triangleCount G v≤4 then 1 else 0) +
+      (∑ v ∈ H, if triangleCount G v≤3 then 1 else 0) ≤ 12
+  omega
+
+theorem canonical_high31_regular_block_budget (G : SimpleGraph V) (hShape : CanonicalShape G)
+    (hn : (highVertices G).card+2≤Fintype.card V)
+    (ht : (countSet G).card=(highVertices G).card+1)
+    (D F : Finset V) (hDH : D⊆highVertices G) (hFH : F⊆highVertices G)
+    (hDF : Disjoint D F)
+    (hD : ∀ w∈D, (cutNbrs G w).card≤4)
+    (hF : ∀ w∈F, triangleCount G w=2 ∨ triangleCount G w=3) :
+    (∑ w∈D, min 3 (capMissingPairs G w).card) + 3*F.card ≤12 := by
+  classical
+  have hReg : (∑ w∈D, min 3 (capMissingPairs G w).card) ≤
+      ∑ w∈D, outsideBlockWeight (triangleCount G w) := by
+    apply sum_le_sum
+    intro w hw
+    rw [capMissingPairs_card]
+    have hC : (cutNbrs G w).card.choose 2≤6 :=
+      (Nat.choose_le_choose 2 (hD w hw)).trans_eq (by decide)
+    unfold outsideBlockWeight
+    omega
+  have hFrag : (∑ w∈F, outsideBlockWeight (triangleCount G w))=3*F.card := by
+    rw [sum_const_nat (m:=3) (fun w hw => by rcases hF w hw with e|e <;> rw [e] <;> decide),Nat.mul_comm]
+  have hSub : D∪F ⊆ highVertices G := union_subset hDH hFH
+  have hSum : (∑ w ∈ D∪F, outsideBlockWeight (triangleCount G w)) ≤
+      ∑ w ∈ highVertices G, outsideBlockWeight (triangleCount G w) :=
+    sum_le_sum_of_subset_of_nonneg hSub (fun _ _ _=>Nat.zero_le _)
+  rw [sum_union hDF,hFrag] at hSum
+  have hh := canonical_high31_weight_budget G hShape hn ht
+  omega
+
+#print axioms canonical_high31_threshold_card
+#print axioms canonical_high31_regular_block_budget
+
+
+/-- Zero edges outside the selected vertex set without changing the ambient type. -/
+def highRestrictionGraph (G : SimpleGraph V) (H : Finset V) : SimpleGraph V where
+  Adj a b := G.Adj a b ∧ a∈H ∧ b∈H
+  symm := ⟨fun _ _ h => ⟨h.1.symm,h.2.2,h.2.1⟩⟩
+  loopless := ⟨fun _ h => G.irrefl h.1⟩
+
+private theorem triangleFamily_restricted_subset (G : SimpleGraph V) (H : Finset V)
+    {x : V} {T : Finset V} (hT : T∈triangleFamily (highRestrictionGraph G H) x) : T⊆H := by
+  classical
+  obtain ⟨hC,_⟩ := mem_triangleFamily.mp hT
+  intro y hy
+  have hTwo : 1<(T.erase y).card := by rw [card_erase_of_mem hy,hC.card_eq]; decide
+  obtain ⟨a,ha⟩ := card_pos.mp (show 0<(T.erase y).card by omega)
+  exact (hC.isClique hy (mem_of_mem_erase ha) (mem_erase.mp ha).1.symm).2.1
+
+private theorem triangleFamily_restricted_of_subset (G : SimpleGraph V) (H : Finset V)
+    {x : V} {T : Finset V} (hT : T∈triangleFamily G x) (hTH : T⊆H) :
+    T∈triangleFamily (highRestrictionGraph G H) x := by
+  obtain ⟨hC,hx⟩ := mem_triangleFamily.mp hT
+  refine mem_triangleFamily.mpr ⟨⟨?_,hC.card_eq⟩,hx⟩
+  exact fun a ha b hb hab => ⟨hC.isClique ha hb hab,hTH ha,hTH hb⟩
+
+theorem triangleCount_le_restricted_add (G : SimpleGraph V) (H : Finset V)
+    (x : V) (hx : x∈H) :
+    triangleCount G x≤triangleCount (highRestrictionGraph G H) x+
+      ∑ z ∈ (cutNbrs G x \ H),((cutNbrs G z).card-1) := by
+  classical
+  let U := triangleFamily G x
+  let A := U.filter (fun T => T⊆H)
+  let B := U.filter (fun T => ¬T⊆H)
+  let L := cutNbrs G x \ H
+  let I := incidentPairImage G x
+  have hS : A.card+B.card=triangleCount G x := card_filter_add_card_filter_not _
+  have hA : A.card≤triangleCount (highRestrictionGraph G H) x := by
+    rw [←triangleFamily_card]
+    exact card_le_card (fun _ ht => triangleFamily_restricted_of_subset G H
+      (mem_filter.mp ht).1 (mem_filter.mp ht).2)
+  have hB : B.card≤∑ z ∈ L,((cutNbrs G z).card-1) := by
+    let R := L.biUnion (fun z=>I.filter (fun P=>z∈P))
+    have hBR : B.card≤R.card := by
+      apply card_le_card_of_injOn (fun T : Finset V => T.erase x)
+      · intro T ht
+        obtain ⟨hT,hnot⟩ := mem_filter.mp ht
+        obtain ⟨z,hz,hzN⟩ := Finset.not_subset.mp hnot
+        obtain ⟨hC,hxT⟩ := mem_triangleFamily.mp hT
+        have hzx : z≠x := fun h=>hzN (h.symm ▸ hx)
+        refine mem_biUnion.mpr ⟨z,mem_sdiff.mpr ⟨mem_cutNbrs.mpr (hC.isClique hxT hz hzx.symm),hzN⟩,?_⟩
+        exact mem_filter.mpr ⟨mem_image.mpr ⟨T,hT,rfl⟩,mem_erase.mpr ⟨hzx,hz⟩⟩
+      · intro T ht Q hq he
+        have hh := congrArg (insert x) he
+        rwa [insert_erase (mem_triangleFamily.mp (mem_filter.mp ht).1).2,
+          insert_erase (mem_triangleFamily.mp (mem_filter.mp hq).1).2] at hh
+    exact hBR.trans (card_biUnion_le.trans (sum_le_sum
+      (fun z hz => incidentPairs_through_neighbor_card G x z (mem_sdiff.mp hz).1)))
+  change triangleCount G x≤triangleCount (highRestrictionGraph G H) x+
+    ∑ z∈L,((cutNbrs G z).card-1)
+  omega
+
+noncomputable def positiveLowCost (G : SimpleGraph V) (x : V) : ℕ := by
+  classical
+  exact if ∃ l∈lowTwo G,G.Adj x l then 1 else 0
+
+theorem order33_high30_low_triangle_cost (G : SimpleGraph V) (hc : G.Connected)
+    (hShape : CanonicalShape G) (hN : Fintype.card V=33)
+    (hH : (highVertices G).card=30) (hT : (countSet G).card=31)
+    (hZero : 0∈countSet G) (hF : Fails G) (c : V → Bool)
+    (hMax : ∀ f, cutScore G f≤cutScore G c) (x : V) :
+    let L := cutNbrs G x \ highVertices G
+    (∑ z∈L,((cutNbrs G z).card-1)) ≤ positiveLowCost G x := by
+  classical
+  dsimp only
+  obtain ⟨z,w,hZ,_,_,hCover⟩ := order33_high30_low_partition G hShape hN hH hZero
+  obtain ⟨_,_,hSep⟩ := order33_high30_low_support_matching G hc hShape hN hH hT hZero hF c hMax
+  let L := cutNbrs G x \ highVertices G
+  let D := L.filter (fun l => l∈lowTwo G)
+  have hD : D.card≤1 := by
+    apply card_le_one.mpr
+    intro a ha b hb
+    by_contra hn
+    obtain ⟨haL,haT⟩ := mem_filter.mp ha
+    obtain ⟨hbL,hbT⟩ := mem_filter.mp hb
+    have haX : x∈cutNbrs G a := mem_cutNbrs.mpr (mem_cutNbrs.mp (mem_sdiff.mp haL).1).symm
+    have hbX : x∈cutNbrs G b := mem_cutNbrs.mpr (mem_cutNbrs.mp (mem_sdiff.mp hbL).1).symm
+    exact Finset.disjoint_left.mp (hSep _ haT _ hbT hn) haX hbX
+  have hSum : (∑ l∈L,((cutNbrs G l).card-1))=D.card := by
+    rw [show D.card=∑ l∈L, if l∈lowTwo G then 1 else 0 from card_filter _ _]
+    apply sum_congr rfl
+    intro v hv
+    by_cases h : v∈lowTwo G
+    · simp [h,mem_lowTwo.mp h]
+    · have hvH := (mem_sdiff.mp hv).2
+      have hvz : v=z := (hCover v).resolve_left hvH |>.resolve_left h
+      rw [if_neg h,hvz,hZ,card_singleton,Nat.sub_self]
+  change (∑ z∈L,((cutNbrs G z).card-1)) ≤ positiveLowCost G x
+  rw [hSum,positiveLowCost]
+  by_cases hS : ∃ l∈lowTwo G,G.Adj x l
+  · simpa only [if_pos hS] using hD
+  · rw [if_neg hS]
+    have hEmpty : D=∅ := eq_empty_iff_forall_notMem.mpr (by
+      intro l hl
+      have hh := mem_filter.mp hl
+      exact hS ⟨l,hh.2,mem_cutNbrs.mp (mem_sdiff.mp hh.1).1⟩)
+    simp [hEmpty]
+
+#print axioms triangleCount_le_restricted_add
+#print axioms order33_high30_low_triangle_cost
+
+
+structure T31H30Frame (G : SimpleGraph V) where
+  conn : G.Connected
+  shape : CanonicalShape G
+  n : Fintype.card V=33
+  h : (highVertices G).card=30
+  t : (countSet G).card=31
+  zero : 0∈countSet G
+  fail : Fails G
+  color : V → Bool
+  maximum : ∀ f, cutScore G f≤cutScore G color
+
+namespace T31H30Frame
+variable {G : SimpleGraph V} (f : T31H30Frame G)
+
+noncomputable def side (b : Bool) : Finset V := highSide G f.color b
+
+noncomputable def out (v : V) : Finset V := cutNbrs G v \ f.side (f.color v)
+
+noncomputable def fragile (b : Bool) : Finset V := (f.side b).filter (fun v => (f.out v).card=2)
+
+noncomputable def exceptional (b : Bool) : Finset V :=
+  (f.fragile (!b)).biUnion (fun v => cutNbrs G v ∩ f.side b)
+
+noncomputable def linked (b : Bool) (x : V) : Finset V :=
+  (cutNbrs G x ∩ f.side b).filter
+    (fun r => r∉f.exceptional b ∧ ((cutNbrs G r)∩f.side b).Nonempty)
+
+noncomputable def rowThree (b : Bool) (x : V) : Finset V :=
+  ((f.side b).erase x).filter (fun v => (f.out v).card=3)
+
+theorem side_card (b : Bool) : (f.side b).card=15 :=
+  highSide_balanced_of_failure G f.color f.maximum 15 f.h f.t f.fail b
+
+theorem side_high {b : Bool} {v : V} (hv : v∈f.side b) : v∈highVertices G :=
+  (highSide_mem.mp hv).1
+
+theorem side_color {b : Bool} {v : V} (hv : v∈f.side b) : f.color v=b :=
+  (highSide_mem.mp hv).2
+
+theorem side_out_eq {b : Bool} {v : V} (hv : v∈f.side b) :
+    f.out v = cutNbrs G v \ f.side b := by
+  unfold out
+  rw [f.side_color hv]
+
+theorem sides_disjoint (b : Bool) : Disjoint (f.side b) (f.side (!b)) :=
+  highSides_disjoint G f.color b
+
+theorem sides_union (b : Bool) : f.side b ∪ f.side (!b) = highVertices G :=
+  highSides_union G f.color b
+
+theorem out_ge_two (v : V) (hv : v∈highVertices G) : 2≤(f.out v).card := by
+  have hD := mem_highVertices.mp hv
+  have hS := maximal_cut_stable G f.color f.maximum v
+  have hSub : crossNbrs G f.color v ⊆ f.out v := by
+    intro w hw
+    have ⟨ha,hc⟩ := mem_crossNbrs.mp hw
+    exact mem_sdiff.mpr ⟨mem_cutNbrs.mpr ha,fun hh=>hc (f.side_color hh).symm⟩
+  have hh := card_le_card hSub
+  omega
+
+theorem outside_strict_degree (v : V) (hv : v∈highVertices G) :
+    (cutNbrs G v).card<2*(f.out v).card := by
+  have hD := maximal_cut_strict_high G f.color f.maximum 15 f.h f.t f.fail v hv
+  have hSub : crossNbrs G f.color v ⊆ f.out v := by
+    intro w hw
+    have ⟨ha,hc⟩ := mem_crossNbrs.mp hw
+    exact mem_sdiff.mpr ⟨mem_cutNbrs.mpr ha,fun hh=>hc (f.side_color hh).symm⟩
+  have hh := card_le_card hSub
+  omega
+
+include f in
+theorem no_large_omission (S : Finset V) (hS : CanOmit G S) : S.card≤15 := by
+  by_contra h
+  exact f.fail ⟨S,hS,by have ht := f.t; omega⟩
+
+theorem fragile_spec {v : V} {b : Bool} (hv : v∈f.fragile b) :
+    (cutNbrs G v).card=3 ∧ (triangleCount G v=2 ∨ triangleCount G v=3) ∧
+      cutNbrs G v ⊆ highVertices G := by
+  obtain ⟨hV,hO⟩ := mem_filter.mp hv
+  exact order33_high30_effective_fragile G f.conn f.shape f.n f.h f.t f.zero f.fail f.color f.maximum
+    (f.side_high hV) hO
+
+theorem exceptional_sub (b : Bool) : f.exceptional b⊆f.side b :=
+  biUnion_subset.mpr (fun _ _ => inter_subset_right)
+
+theorem fragile_cross_neighbors_card (b : Bool) {v : V} (hv : v∈f.fragile b) :
+    (cutNbrs G v ∩ f.side (!b)).card=2 := by
+  classical
+  obtain ⟨hvA,hRow⟩ := mem_filter.mp hv
+  have hCut : cutNbrs G v ∩ f.side (!b)= f.out v := by
+    ext w
+    rw [mem_inter,f.side_out_eq hvA,mem_sdiff]
+    constructor
+    · intro ⟨hn,hB⟩
+      exact ⟨hn,fun hA => Finset.disjoint_left.mp (f.sides_disjoint b) hA hB⟩
+    · intro ⟨hn,hA⟩
+      have hH := (f.fragile_spec hv).2.2 hn
+      rw [←f.sides_union b] at hH
+      exact ⟨hn,(mem_union.mp hH).resolve_left hA⟩
+  rw [hCut]
+  exact hRow
+
+theorem exceptional_card (b : Bool) : (f.exceptional b).card≤2*(f.fragile (!b)).card := by
+  classical
+  calc
+    _ ≤ ∑ v ∈ f.fragile (!b), (cutNbrs G v ∩ f.side b).card := card_biUnion_le
+    _ = _ := by
+      rw [sum_const_nat (m:=2) (fun _ hv=>by simpa only [Bool.not_not] using f.fragile_cross_neighbors_card (!b) hv)]
+      exact Nat.mul_comm _ _
+
+theorem regular_internal_le_one {v : V} {b : Bool} (hv : v∈f.side b)
+    (hReg : v∉f.exceptional b) : (cutNbrs G v∩f.side b).card≤1 := by
+  classical
+  let A := f.side b
+  let B := f.side (!b)
+  have hnV : v∉B := fun h => Finset.disjoint_left.mp (f.sides_disjoint b) hv h
+  by_contra hNo
+  have hNew : 2≤(cutNbrs G v\B).card := by
+    have hSub : cutNbrs G v∩A⊆cutNbrs G v\B := fun _ h=>mem_sdiff.mpr
+      ⟨(mem_inter.mp h).1,Finset.disjoint_left.mp (f.sides_disjoint b) (mem_inter.mp h).2⟩
+    have hh := card_le_card hSub
+    change ¬(cutNbrs G v∩A).card≤1 at hNo
+    omega
+  have hO : CanOmit G (insert v B) := by
+    apply canOmit_insert_of_outside G B hNew
+    intro w hw
+    have hEq := f.side_out_eq hw
+    change f.out w=cutNbrs G w\B at hEq
+    rw [←hEq]
+    have hd := f.out_ge_two w (f.side_high hw)
+    by_cases hw2 : (f.out w).card=2
+    · right; refine ⟨hd,?_⟩
+      intro hN
+      apply hReg
+      exact mem_biUnion.mpr ⟨w,mem_filter.mpr ⟨hw,hw2⟩,mem_inter.mpr ⟨hN,hv⟩⟩
+    · left; omega
+  have hCard : (insert v B).card=16 := by rw [card_insert_of_notMem hnV,f.side_card (!b)]
+  have hh := f.no_large_omission _ hO
+  omega
+
+theorem regular_row_three_deg {v : V} {b : Bool} (hv : v∈f.side b)
+    (hReg : v∉f.exceptional b) (h3 : (f.out v).card=3) :
+    (cutNbrs G v).card≤4 := by
+  have h := f.regular_internal_le_one hv hReg
+  have hEq := card_sdiff_add_card_inter (cutNbrs G v) (f.side b)
+  rw [←f.side_out_eq hv,h3] at hEq
+  omega
+
+theorem fragile_budget (b : Bool) :
+    (f.fragile b).card+(f.fragile (!b)).card≤3 := by
+  classical
+  let F := f.fragile b ∪ f.fragile (!b)
+  have hSub : F⊆highVertices G := by
+    intro v hv
+    exact (mem_union.mp hv).elim (fun h=>f.side_high (mem_filter.mp h).1)
+      (fun h=>f.side_high (mem_filter.mp h).1)
+  have hFF (v : V) (hv : v∈F) : triangleCount G v=2 ∨ triangleCount G v=3 :=
+    (mem_union.mp hv).elim (fun h=>(f.fragile_spec h).2.1) (fun h=>(f.fragile_spec h).2.1)
+  have h := canonical_high31_regular_block_budget G f.shape (by have := f.h; have := f.n; omega)
+    (by have := f.h; have := f.t; omega) ∅ F (empty_subset _) hSub (by simp) (by simp) hFF
+  have hDis : Disjoint (f.fragile b) (f.fragile (!b)) :=
+    (f.sides_disjoint b).mono (filter_subset _ _) (filter_subset _ _)
+  rw [sum_empty,zero_add] at h
+  dsimp only [F] at h
+  rw [card_union_of_disjoint hDis] at h
+  -- The general weight count gives 4. The sharp 3 uses the two-value image.
+  let I := (highVertices G).image (triangleCount G)
+  let J := F.image (triangleCount G)
+  have hSub' : I⊆J∪((highVertices G)\F).image (triangleCount G) := by
+    intro u hu
+    obtain ⟨v,hv,rfl⟩ := mem_image.mp hu
+    by_cases hf : v∈F
+    · exact mem_union_left _ (mem_image.mpr ⟨v,hf,rfl⟩)
+    · exact mem_union_right _ (mem_image.mpr ⟨v,mem_sdiff.mpr ⟨hv,hf⟩,rfl⟩)
+  have hi := (card_le_card hSub').trans (card_union_le _ _)
+  have hRF : (((highVertices G)\F).image (triangleCount G)).card≤(highVertices G).card-F.card := by
+    rw [←card_sdiff_of_subset hSub]
+    exact card_image_le
+  have hJ : J.card≤2 := by
+    have hSS : J⊆({2,3}:Finset ℕ) := by
+      intro u hu
+      obtain ⟨v,hv,rfl⟩ := mem_image.mp hu
+      simpa using hFF _ hv
+    exact (card_le_card hSS).trans_eq (by decide)
+  have hI : 29≤I.card := by
+    have hP := canonical_high_one_below_count G f.shape (by have := f.h; have := f.n; omega)
+      (by have := f.h; have := f.t; omega)
+    change (0∈countSet G ∧ 1∉I ∧ (highVertices G).card-I.card=1) ∨
+      (highVertices G).card-I.card=0 at hP
+    have hH := f.h
+    rcases hP <;> omega
+  have hCardF : F.card≤(highVertices G).card := card_le_card hSub
+  have hH := f.h
+  have h3 : F.card≤3 := by omega
+  rwa [card_union_of_disjoint hDis] at h3
+
+end T31H30Frame
+
+#print axioms T31H30Frame.regular_internal_le_one
+#print axioms T31H30Frame.fragile_budget
+
+
+namespace T31H30Frame
+variable {G : SimpleGraph V} (f : T31H30Frame G)
+
+theorem linked_spec {b : Bool} {x v : V} (hv : v∈f.linked b x) :
+    G.Adj x v ∧ v∈f.side b ∧ v∉f.exceptional b ∧ (cutNbrs G v∩f.side b).Nonempty := by
+  obtain ⟨hN,hReg,hP⟩ := mem_filter.mp hv
+  exact ⟨mem_cutNbrs.mp (mem_inter.mp hN).1,(mem_inter.mp hN).2,hReg,hP⟩
+
+theorem pair_neighbors_no_fragile {b : Bool} {v : V} {x : V}
+    (hv : v∈f.side b) (h2 : (f.out v).card=2)
+    {r : V} (hr : r∈f.linked (!b) x) : ¬G.Adj v r := by
+  intro h
+  obtain ⟨_,hrSide,hR,_⟩ := f.linked_spec hr
+  apply hR
+  have hvF : v∈f.fragile (!(!b)) := by simpa only [Bool.not_not] using
+    (show v∈f.fragile b from mem_filter.mpr ⟨hv,h2⟩)
+  exact mem_biUnion.mpr ⟨v,hvF,mem_inter.mpr ⟨mem_cutNbrs.mpr h,hrSide⟩⟩
+
+theorem linked_budget (b : Bool) {x : V} (hx : x∈f.side b) :
+    let R := f.linked (!b) x
+    R.card.choose 2+3*((f.fragile b).card+(f.fragile (!b)).card) ≤
+      (adjacentPairFamily G R).card+12+3*((f.rowThree b x)∩f.exceptional b).card := by
+  classical
+  dsimp only
+  let A := f.side b
+  let R := f.linked (!b) x
+  let C := f.rowThree b x
+  let E := f.exceptional b
+  let D := C\E
+  let F := f.fragile b ∪ f.fragile (!b)
+  hav

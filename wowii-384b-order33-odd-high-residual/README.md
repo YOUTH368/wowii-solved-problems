@@ -1,0 +1,21 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+# WOWII #384b: only odd high-vertex counts remain at order 33
+
+[The original conjecture](https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/) concerns the two-domination number of finite connected simple graphs on more than two vertices. The exact Lean endpoint `Wowii384b.Kernel.exists_catalog_counterexample_le_32_or_order33_t_minus_two` starts from an actual counterexample and produces an actual connected counterexample of no larger order. It is on **3–32 vertices, or on exactly 33 vertices** in canonical form with a degree-one zero-triangle leaf and one of these two parameter pairs:
+
+| Distinct triangle counts `t` | Vertices of degree at least 3 `h` | Remaining normalized mask codes |
+| ---: | ---: | --- |
+| 31 | 29 | 60–63 |
+| 33 | 31 | 54, 55, 57–63 |
+
+The previously remaining `(31,30)` branch is now ruled out as well as `(33,32)`. The proof does **not** eliminate the two odd-high 33-vertex cases, give an unconditional reduction to 32 vertices, or settle the conjecture.
+
+The symbolic exclusion of `(31,30)` uses disjoint adjacent supports of the two degree-two vertices, changes along a maximum cut, and weighted counting of pairs whose omission would fail. In the terminal case three special degree-three vertices lie on one side, and repeated legal exchanges force a degree cap incompatible with the sorted triangle counts. The final graph witnesses are checked in Lean, not supplied by a finite-graph search.
+
+## Replay
+
+Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. First rebuild the [pinned 187-source even-rich predecessor](https://github.com/YOUTH368/wowii-solved-problems/tree/a77df00858062408ab2dc4a31b1fd58a7f76923a/wowii-384b-order33-even-rich) and its dependencies. Set `b37`, `b36`, `b35`, `b34`, `b33`, `res33`, and `even33` to the corresponding directories. From this package run `sh replay.sh`. It concatenates the six exact parts into `Order33T31Close.lean` without inserting separators, verifies both new module source hashes, and checks both modules with warnings as errors. The final source SHA-256 is `2cbb7533bb0ea1e694e0e97ccf8518e0a885dcf7302584dd4f8d61cf008804f3`; `CLOSURE_SHA256SUMS` pins the whole 189-source closure.
+
+Scope and rigor were independently checked, and the exact two new modules were strictly replayed using independently verified unchanged predecessors. Both final theorems use only `propext`, `Classical.choice`, and `Quot.sound`. AI assistance was used. No priority or catalogue acceptance claim is made.
+
+[Proof prose: CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [Lean code: MIT](LICENSE).

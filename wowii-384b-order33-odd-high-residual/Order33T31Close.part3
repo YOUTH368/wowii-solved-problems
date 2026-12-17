@@ -1,0 +1,535 @@
+e hAR : Disjoint A R := (f.sides_disjoint b).mono_right (fun _ hr=>(f.linked_spec hr).2.1)
+  have hU (v : V) (hv : v∈A.erase x) :
+      3≤(cutNbrs G v\A).card ∨
+        (2≤(cutNbrs G v\A).card ∧ Disjoint (cutNbrs G v\A) R) := by
+    have hvA := mem_of_mem_erase hv
+    have he := f.side_out_eq hvA
+    change f.out v = cutNbrs G v\A at he
+    rw [←he]
+    have hh := f.out_ge_two v (f.side_high hvA)
+    by_cases h2 : (f.out v).card=2
+    · right
+      exact ⟨hh,Finset.disjoint_left.mpr (fun _ hn hr => f.pair_neighbors_no_fragile hvA h2 hr
+        (mem_cutNbrs.mp (mem_sdiff.mp hn).1))⟩
+    · left; omega
+  have hP (r : V) (hr : r∈R) : ∃ p, p∉A ∧ G.Adj r p := by
+    obtain ⟨p,hp⟩ := (f.linked_spec hr).2.2.2
+    exact ⟨p,fun h=>Finset.disjoint_left.mp (f.sides_disjoint b) h (mem_inter.mp hp).2,
+      mem_cutNbrs.mp (mem_inter.mp hp).1⟩
+  have hB := linked_candidate_pair_budget G A R x hx hAR hP (fun _ hr=>(f.linked_spec hr).1) hU
+    (fun S hS => (f.no_large_omission S hS).trans_eq (f.side_card b).symm)
+  have hC : (A.erase x).filter (fun v => ((cutNbrs G v)\A).card=3)=C := by
+    ext v
+    change v∈(A.erase x).filter _ ↔ v∈(A.erase x).filter (fun v => (f.out v).card=3)
+    rw [mem_filter,mem_filter]
+    exact and_congr_right (fun h=>by rw [f.side_out_eq (mem_of_mem_erase h)])
+  rw [hC] at hB
+  have hFD : Disjoint D F := by
+    apply Finset.disjoint_left.mpr
+    intro v hv hF'
+    have hd := (mem_filter.mp (mem_sdiff.mp hv).1).2
+    have h2 : (f.out v).card=2 :=
+      (mem_union.mp hF').elim (fun h=>(mem_filter.mp h).2) (fun h=>(mem_filter.mp h).2)
+    omega
+  have hDH : D⊆highVertices G := fun _ hv=>f.side_high (mem_of_mem_erase
+    (mem_filter.mp (mem_sdiff.mp hv).1).1)
+  have hFH : F⊆highVertices G := fun _ hv=>(mem_union.mp hv).elim
+    (fun h=>f.side_high (mem_filter.mp h).1) (fun h=>f.side_high (mem_filter.mp h).1)
+  have hDB (v : V) (hv : v∈D) : (cutNbrs G v).card≤4 := by
+    obtain ⟨hC,hE⟩ := mem_sdiff.mp hv
+    obtain ⟨ha,h3⟩ := mem_filter.mp hC
+    exact f.regular_row_three_deg (mem_of_mem_erase ha) hE h3
+  have hFF (v : V) (hv : v∈F) : triangleCount G v=2 ∨ triangleCount G v=3 :=
+    (mem_union.mp hv).elim (fun h=>(f.fragile_spec h).2.1) (fun h=>(f.fragile_spec h).2.1)
+  have h12 := canonical_high31_regular_block_budget G f.shape (by have := f.h; have := f.n; omega)
+    (by have := f.h; have := f.t; omega) D F hDH hFH hFD hDB hFF
+  have hFR : F.card=(f.fragile b).card+(f.fragile (!b)).card :=
+    card_union_of_disjoint ((f.sides_disjoint b).mono (filter_subset _ _) (filter_subset _ _))
+  have hD' : C\(C∩E)=D := by ext v; simp [D]
+  have hSum := sum_sdiff (f:=fun w=>min 3 (capMissingPairs G w).card)
+    (inter_subset_left : C∩E⊆C)
+  rw [hD'] at hSum
+  have hSmall : (∑ w∈C∩E, min 3 (capMissingPairs G w).card)≤(C∩E).card*3 := by
+    exact (sum_le_sum (fun w (_ : w∈C∩E)=>min_le_left 3 (capMissingPairs G w).card)).trans_eq (by simp)
+  rw [hFR] at h12
+  change R.card.choose 2+3*((f.fragile b).card+(f.fragile (!b)).card) ≤
+    (adjacentPairFamily G R).card+12+3*(C∩E).card
+  omega
+
+theorem support_linked_card_le_one (b : Bool) {x : V} (hx : x∈f.side b)
+    (hSupport : ∃ l∈lowTwo G, G.Adj x l) : (f.linked (!b) x).card≤1 := by
+  classical
+  obtain ⟨l,hl,hxl⟩ := hSupport
+  obtain ⟨_,hSupp,_⟩ := order33_high30_low_support_matching G f.conn f.shape f.n f.h f.t f.zero f.fail f.color f.maximum
+  obtain ⟨p,y,hpH,hyH,_,hcy,hL⟩ := hSupp l hl
+  have hxN := mem_cutNbrs.mpr hxl.symm
+  rw [hL,mem_insert,mem_singleton] at hxN
+  obtain ⟨u,hu,huC,huN⟩ : ∃ u, u∈highVertices G ∧ f.color x≠f.color u ∧ cutNbrs G l={x,u} := by
+    rcases hxN with rfl | rfl
+    · exact ⟨y,hyH,hcy,hL⟩
+    · exact ⟨p,hpH,hcy.symm,by simpa [pair_comm] using hL⟩
+  let A := f.side b
+  let R := f.linked (!b) x
+  have hxC := f.side_color hx
+  have huA : u∉A := fun h=>huC (hxC.trans (f.side_color h).symm)
+  by_contra h
+  have hNE : (R.erase u).Nonempty := by
+    apply card_pos.mp
+    by_cases huR : u∈R
+    · rw [card_erase_of_mem huR]; change ¬R.card≤1 at h; omega
+    · rw [erase_eq_of_notMem huR]; change ¬R.card≤1 at h; omega
+  obtain ⟨r,hr⟩ := hNE
+  obtain ⟨hru,hrR⟩ := mem_erase.mp hr
+  obtain ⟨hxr,hrB,_,hPar⟩ := f.linked_spec hrR
+  obtain ⟨a,ha⟩ := hPar
+  obtain ⟨haN,haB⟩ := mem_inter.mp ha
+  have haR := mem_cutNbrs.mp haN
+  have hlr : l≠r := fun hlr=>lowTwo_not_high hl (hlr.symm ▸ f.side_high hrB)
+  have hwu (w : V) (hw : w∈A.erase x) : ¬G.Adj w l := by
+    intro had
+    have hh := mem_cutNbrs.mpr had.symm
+    rw [huN,mem_insert,mem_singleton] at hh
+    exact hh.elim (mem_erase.mp hw).1 (fun e=>huA (e ▸ mem_of_mem_erase hw))
+  have hRows (w : V) (hw : w∈A.erase x) :
+      3≤(cutNbrs G w\A).card ∨
+        (2≤(cutNbrs G w\A).card ∧ ¬G.Adj w l ∧ ¬G.Adj w r) := by
+    have hwA := mem_of_mem_erase hw
+    have he := f.side_out_eq hwA
+    change f.out w = cutNbrs G w\A at he
+    rw [←he]
+    have hh := f.out_ge_two w (f.side_high hwA)
+    by_cases hh2 : (f.out w).card=2
+    · exact Or.inr ⟨hh,hwu w hw,f.pair_neighbors_no_fragile hwA hh2 hrR⟩
+    · left; omega
+  have hPA : ∃ a, a∉A ∧ a≠l ∧ a≠r ∧ G.Adj l a := by
+    exact ⟨u,huA,fun e=>lowTwo_not_high hl (e ▸ hu),hru.symm,
+      mem_cutNbrs.mp (huN.symm ▸ mem_insert_of_mem (mem_singleton_self _))⟩
+  have hRA : ∃ a, a∉A ∧ a≠l ∧ a≠r ∧ G.Adj r a := by
+    exact ⟨a,fun he=>Finset.disjoint_left.mp (f.sides_disjoint b) he haB,
+      fun e=>lowTwo_not_high hl (e ▸ f.side_high haB),haR.ne.symm,haR⟩
+  obtain ⟨w,hw,_,_,hW,_⟩ := pair_forces_row_three_blocker G A x l r hx ∅ (lowTwo_not_side hl)
+    (fun he=>Finset.disjoint_left.mp (f.sides_disjoint b) he hrB) hlr hxl hxr hPA hRA hRows
+    (fun _ _ hh=>by simp at hh)
+    (fun S hS=>(f.no_large_omission S hS).trans_eq (f.side_card b).symm)
+  exact hwu w hw hW
+
+end T31H30Frame
+
+#print axioms T31H30Frame.linked_budget
+#print axioms T31H30Frame.support_linked_card_le_one
+
+
+private theorem restricted_cut_inter (G : SimpleGraph V) (H A : Finset V)
+    (x : V) (hx : x∈H) (hAH : A⊆H) :
+    cutNbrs (highRestrictionGraph G H) x ∩ A = cutNbrs G x ∩ A := by
+  classical
+  ext v
+  rw [mem_inter,mem_inter,mem_cutNbrs,mem_cutNbrs]
+  change (G.Adj x v ∧ x∈H ∧ v∈H) ∧ v∈A ↔ _
+  exact ⟨fun h=>⟨h.1.1,h.2⟩,fun h=>⟨⟨h.1,hx,hAH h.2⟩,h.2⟩⟩
+
+private theorem restricted_common_inter (G : SimpleGraph V) (H B : Finset V)
+    (x a : V) (hx : x∈H) (ha : a∈H) (hBH : B⊆H) :
+    (cutNbrs (highRestrictionGraph G H) x ∩ cutNbrs (highRestrictionGraph G H) a) ∩ B =
+    (cutNbrs G x ∩ cutNbrs G a) ∩ B := by
+  classical
+  rw [inter_right_comm,restricted_cut_inter G H B x hx hBH,inter_assoc,
+    inter_comm B,restricted_cut_inter G H B a ha hBH,←inter_assoc]
+
+omit [Fintype V] in
+private theorem adjacentPairs_restricted (G : SimpleGraph V) (H S : Finset V)
+    (hSH : S⊆H) :
+    adjacentPairFamily (highRestrictionGraph G H) S = adjacentPairFamily G S := by
+  classical
+  ext P
+  unfold adjacentPairFamily
+  constructor <;> intro hh
+  · obtain ⟨hP,hC⟩ := mem_filter.mp hh
+    exact mem_filter.mpr ⟨hP,fun x hx y hy hne => (hC hx hy hne).1⟩
+  · obtain ⟨hP,hC⟩ := mem_filter.mp hh
+    have hPH := (mem_powersetCard.mp hP).1.trans hSH
+    exact mem_filter.mpr ⟨hP,fun x hx y hy hne=>⟨hC hx hy hne,hPH hx,hPH hy⟩⟩
+
+namespace T31H30Frame
+variable {G : SimpleGraph V} (f : T31H30Frame G)
+
+theorem triangle_regular_bound (b : Bool) {x : V} (hx : x∈f.side b)
+    (hReg : x∉f.exceptional b) (k : ℕ)
+    (hCommon : ∀ a∈f.side b, G.Adj x a → ((cutNbrs G x∩cutNbrs G a)∩f.side (!b)).card≤k) :
+    triangleCount G x ≤ (adjacentPairFamily G (cutNbrs G x∩f.side (!b))).card+k+positiveLowCost G x := by
+  classical
+  let H := highVertices G
+  let J := highRestrictionGraph G H
+  let A := f.side b
+  let B := f.side (!b)
+  have hAH : A⊆H := fun _ h=>f.side_high h
+  have hBH : B⊆H := fun _ h=>f.side_high h
+  have hxH := hAH hx
+  have hLow := order33_high30_low_triangle_cost G f.conn f.shape f.n f.h f.t f.zero f.fail
+    f.color f.maximum x
+  have hLoss := triangleCount_le_restricted_add G H x hxH
+  have hA := f.regular_internal_le_one hx hReg
+  have hGeom := triangleCount_le_pairs_add_of_common_bound J A B x k
+    (fun T hT=>by
+      change T∈triangleFamily (highRestrictionGraph G H) x at hT
+      rw [f.sides_union b]
+      exact (erase_subset _ _).trans (triangleFamily_restricted_subset G H hT))
+    (by rw [restricted_cut_inter G H A x hxH hAH]; exact hA)
+    (fun a ha had=>by
+      rw [restricted_common_inter G H B x a hxH (hAH ha) hBH]
+      exact hCommon a ha had.1)
+  change triangleCount J x≤(adjacentPairFamily J (cutNbrs J x∩B)).card+k at hGeom
+  rw [restricted_cut_inter G H B x hxH hBH,
+    adjacentPairs_restricted G H _ (fun _ hh=>hBH (mem_inter.mp hh).2)] at hGeom
+  change triangleCount G x≤triangleCount J x+_ at hLoss
+  exact hLoss.trans (Nat.add_le_add hGeom hLow)
+
+theorem regular_bound_linked (b : Bool) {x : V} (hx : x∈f.side b) (hReg : x∉f.exceptional b)
+    (k : ℕ) (hCommon : ∀ a∈f.side b, G.Adj x a → ((cutNbrs G x∩cutNbrs G a)∩f.side (!b)).card≤k) :
+    triangleCount G x≤(f.linked (!b) x).card+(f.exceptional (!b)).card.choose 2+k+positiveLowCost G x := by
+  classical
+  let S := cutNbrs G x∩f.side (!b)
+  let K := f.exceptional (!b)
+  let R := f.linked (!b) x
+  have h := f.triangle_regular_bound b hx hReg k hCommon
+  have hCharge : (adjacentPairFamily G S).card≤R.card+K.card.choose 2 := by
+    apply adjacentPairFamily_card_le_charge G S K R
+    · intro r hr hR
+      have hDeg := f.regular_internal_le_one (mem_inter.mp hr).2 hR
+      exact (card_le_card (fun _ hu=>mem_inter.mpr ⟨(mem_inter.mp hu).1,
+        (mem_inter.mp (mem_inter.mp hu).2).2⟩)).trans hDeg
+    · intro r hr hR hN
+      obtain ⟨u,hu⟩ := hN
+      exact mem_filter.mpr ⟨hr,hR,⟨u,mem_inter.mpr ⟨(mem_inter.mp hu).1,
+        (mem_inter.mp (mem_inter.mp hu).2).2⟩⟩⟩
+  exact h.trans (Nat.add_le_add_right (Nat.add_le_add_right hCharge _) _)
+
+theorem common_le_fifteen (b : Bool) (x a : V) :
+    ((cutNbrs G x∩cutNbrs G a)∩f.side (!b)).card≤15 :=
+  (card_le_card inter_subset_right).trans_eq (f.side_card (!b))
+
+theorem regular_bound_when_opposite_clean (b : Bool) {x : V} (hx : x∈f.side b)
+    (hReg : x∉f.exceptional b) (hClean : (f.exceptional (!b)).card=0) :
+    triangleCount G x≤23 := by
+  classical
+  let S := cutNbrs G x∩f.side (!b)
+  have hS : S.card≤15 := (card_le_card inter_subset_right).trans_eq (f.side_card (!b))
+  have hP : (adjacentPairFamily G S).card≤7 := by
+    apply (adjacent_pairs_card_le_half G S ?_).trans (by omega)
+    intro v hv
+    have hN : v∉f.exceptional (!b) := by simp [card_eq_zero.mp hClean]
+    have hD := f.regular_internal_le_one (mem_inter.mp hv).2 hN
+    exact (card_le_card (fun _ hh=>mem_inter.mpr ⟨(mem_inter.mp hh).1,
+      (mem_inter.mp (mem_inter.mp hh).2).2⟩)).trans hD
+  have hT := f.triangle_regular_bound b hx hReg 15 (fun a _ _=>f.common_le_fifteen b x a)
+  have hL : positiveLowCost G x≤1 := by unfold positiveLowCost; split <;> omega
+  change triangleCount G x≤(adjacentPairFamily G S).card+15+positiveLowCost G x at hT
+  omega
+
+theorem common_le_fourteen_of_fragile (b : Bool) (hB : (f.fragile (!b)).Nonempty)
+    {x : V} (hx : x∈f.side b) (hReg : x∉f.exceptional b) (a : V) :
+    ((cutNbrs G x∩cutNbrs G a)∩f.side (!b)).card≤14 := by
+  classical
+  obtain ⟨q,hq⟩ := hB
+  have hQ : q∈f.side (!b) := (mem_filter.mp hq).1
+  have hNo : ¬G.Adj q x := fun hh=>hReg (mem_biUnion.mpr
+    ⟨q,hq,mem_inter.mpr ⟨mem_cutNbrs.mpr hh,hx⟩⟩)
+  have hSub : (cutNbrs G x∩cutNbrs G a)∩f.side (!b) ⊆ (f.side (!b)).erase q := by
+    intro u hu
+    obtain ⟨hh,huB⟩ := mem_inter.mp hu
+    exact mem_erase.mpr ⟨fun e=>hNo ((mem_cutNbrs.mp (e ▸ (mem_inter.mp hh).1)).symm),huB⟩
+  have h := card_le_card hSub
+  rw [card_erase_of_mem hQ,f.side_card (!b)] at h
+  exact h
+
+end T31H30Frame
+
+#print axioms T31H30Frame.regular_bound_linked
+#print axioms T31H30Frame.regular_bound_when_opposite_clean
+
+
+namespace T31H30Frame
+variable {G : SimpleGraph V} (f : T31H30Frame G)
+
+omit [DecidableEq V] in
+theorem positiveLowCost_le_one (x : V) : positiveLowCost G x≤1 := by
+  classical
+  unfold positiveLowCost
+  split <;> omega
+
+include f in
+theorem high_cap_outside_exception (E : Finset V) (k : ℕ)
+    (hCap : ∀ w∈highVertices G, w∉E → triangleCount G w≤k) : 30≤k+E.card := by
+  classical
+  let R := (highVertices G).filter (fun w=>triangleCount G w≤k)
+  have hR : R.card≤k := canonical_high31_threshold_card G f.shape
+    (by have := f.h; have := f.n; omega) (by have := f.h; have := f.t; omega) k
+  have hSub : highVertices G⊆R∪E := by
+    intro w hw
+    by_cases he : w∈E
+    · exact mem_union_right _ he
+    · exact mem_union_left _ (mem_filter.mpr ⟨hw,hCap w hw he⟩)
+  have h := (card_le_card hSub).trans (card_union_le _ _)
+  have hH := f.h
+  omega
+
+theorem rowThree_bad_card (b : Bool) (x : V) :
+    ((f.rowThree b x)∩f.exceptional b).card≤(f.exceptional b).card :=
+  card_le_card inter_subset_right
+
+theorem heavy_exception_cap (b : Bool) (k : ℕ) (hk : 10≤k)
+    (hCap : ∀ w∈highVertices G, w∉f.exceptional b∪f.exceptional (!b) → triangleCount G w≤k) (x : V) :
+    ((f.rowThree b x)∩f.exceptional b).card+(30-k) ≤
+      (f.exceptional b).card+(f.exceptional (!b)).card := by
+  classical
+  let E := f.exceptional b∪f.exceptional (!b)
+  let C := f.rowThree b x∩f.exceptional b
+  have hCE : C⊆E := fun _ h=>mem_union_left _ (mem_inter.mp h).2
+  have hH (v : V) (hv : v∈C) : v∈highVertices G := f.side_high
+    (mem_of_mem_erase (mem_filter.mp (mem_inter.mp hv).1).1)
+  have hSmall (v : V) (hv : v∈C) : triangleCount G v≤k := by
+    have hh := f.outside_strict_degree v (hH v hv)
+    have h3 := (mem_filter.mp (mem_inter.mp hv).1).2
+    have h5 : (cutNbrs G v).card≤5 := by omega
+    exact (triangleCount_le_choose_cutNbrs G v).trans ((Nat.choose_le_choose 2 h5).trans
+      ((show (5:ℕ).choose 2=10 by decide) ▸ hk))
+  have hAll (v : V) (hv : v∈highVertices G) (hNot : v∉E\C) : triangleCount G v≤k := by
+    by_cases h : v∈E
+    · exact hSmall _ (by by_contra hN; exact hNot (mem_sdiff.mpr ⟨h,hN⟩))
+    · exact hCap _ hv h
+  have hGone := f.high_cap_outside_exception (E\C) k hAll
+  rw [card_sdiff_of_subset hCE] at hGone
+  have hE := card_union_le (f.exceptional b) (f.exceptional (!b))
+  have hEC := card_le_card hCE
+  change C.card+(30-k)≤_
+  change E.card≤_ at hE
+  omega
+
+theorem linked_small (b : Bool) {x : V} (hx : x∈f.side b)
+    (n lim : ℕ) (hNum : ∀ r : Fin 16, r.val.choose 2 ≤ r.val/2+n → r.val≤lim)
+    (hOff : 12+3*((f.rowThree b x)∩f.exceptional b).card ≤
+      n+3*((f.fragile b).card+(f.fragile (!b)).card)) :
+    (f.linked (!b) x).card≤lim := by
+  classical
+  let R := f.linked (!b) x
+  have hR : R.card≤15 := (card_le_card (fun _ hr=>(f.linked_spec hr).2.1)).trans_eq (f.side_card (!b))
+  have hP : (adjacentPairFamily G R).card≤R.card/2 := by
+    apply adjacent_pairs_card_le_half
+    intro v hv
+    have hD := f.regular_internal_le_one (f.linked_spec hv).2.1 (f.linked_spec hv).2.2.1
+    exact (card_le_card (fun _ h=>mem_inter.mpr ⟨(mem_inter.mp h).1,(f.linked_spec (mem_inter.mp h).2).2.1⟩)).trans hD
+  have hB := f.linked_budget b hx
+  dsimp only at hB
+  change R.card.choose 2+3*((f.fragile b).card+(f.fragile (!b)).card)≤
+    (adjacentPairFamily G R).card+12+3*((f.rowThree b x)∩f.exceptional b).card at hB
+  have hW : R.card.choose 2≤R.card/2+n := by omega
+  exact hNum ⟨R.card,by omega⟩ hW
+
+theorem side_bound_by_r (b : Bool) {x : V} (hx : x∈f.side b) (hReg : x∉f.exceptional b)
+    (r e k : ℕ) (hr : (f.linked (!b) x).card≤r)
+    (he : (f.exceptional (!b)).card.choose 2≤e)
+    (hk : ∀ a∈f.side b,G.Adj x a → ((cutNbrs G x∩cutNbrs G a)∩f.side (!b)).card≤k) :
+    triangleCount G x≤max r 2 + e + k := by
+  classical
+  have hh := f.regular_bound_linked b hx hReg k hk
+  by_cases hs : ∃ l∈lowTwo G,G.Adj x l
+  · have h1 := f.support_linked_card_le_one b hx hs
+    have ha := positiveLowCost_le_one (G:=G) x
+    omega
+  · have ha : positiveLowCost G x=0 := by unfold positiveLowCost; rw [if_neg hs]
+    omega
+
+end T31H30Frame
+
+
+namespace T31H30Frame
+variable {G : SimpleGraph V} (f : T31H30Frame G)
+
+theorem cases_0_to_2 (b : Bool) (h0 : (f.fragile (!b)).card=0)
+    (ha2 : (f.fragile b).card≤2) : False := by
+  classical
+  let E := f.exceptional (!b)
+  have hEa : (f.exceptional b).card=0 := by
+    have h := f.exceptional_card b
+    omega
+  have hEb : E.card≤4 := by
+    change (f.exceptional (!b)).card≤4
+    have h := f.exceptional_card (!b)
+    simp only [Bool.not_not] at h
+    omega
+  have hNoA (v : V) : v∉f.exceptional b := by simp [card_eq_zero.mp hEa]
+  have hCap (v : V) (hv : v∈highVertices G) (hEv : v∉E) : triangleCount G v≤25 := by
+    have hvSides : v∈f.side b∪f.side (!b) := by rw [f.sides_union b]; exact hv
+    rcases mem_union.mp hvSides with hvA|hvB
+    · have hEX := f.rowThree_bad_card b v
+      by_cases h2 : (f.fragile b).card=2
+      · have hR := f.linked_small b hvA 6 4 (by decide +kernel) (by omega)
+        have hEchoose : E.card.choose 2≤6 := (Nat.choose_le_choose 2 hEb).trans_eq (by decide)
+        have hh := f.side_bound_by_r b hvA (hNoA v) 4 6 15 hR hEchoose
+          (fun a _ _=>f.common_le_fifteen b v a)
+        exact hh.trans (by decide)
+      · have hR := f.linked_small b hvA 12 6 (by decide +kernel) (by omega)
+        have hE2 : E.card≤2 := by
+          change (f.exceptional (!b)).card≤2
+          have h := f.exceptional_card (!b)
+          simp only [Bool.not_not] at h
+          omega
+        have hEchoose : E.card.choose 2≤1 := (Nat.choose_le_choose 2 hE2).trans_eq (by decide)
+        have hh := f.side_bound_by_r b hvA (hNoA v) 6 1 15 hR hEchoose
+          (fun a _ _=>f.common_le_fifteen b v a)
+        exact hh.trans (by decide)
+    · have hh := f.regular_bound_when_opposite_clean (!b) hvB hEv
+        (by simpa only [Bool.not_not] using hEa)
+      exact hh.trans (by decide)
+  have h29 := f.high_cap_outside_exception E 25 hCap
+  omega
+
+theorem cases_1_1 (b : Bool) (ha : (f.fragile b).card=1)
+    (hb : (f.fragile (!b)).card=1) : False := by
+  classical
+  let E := f.exceptional b ∪ f.exceptional (!b)
+  have hEA : (f.exceptional b).card≤2 := by
+    have h := f.exceptional_card b
+    omega
+  have hEB : (f.exceptional (!b)).card≤2 := by
+    have h := f.exceptional_card (!b)
+    simp only [Bool.not_not] at h
+    omega
+  have hE : E.card≤4 := (card_union_le _ _).trans (by omega)
+  have hSide (q : Bool) (hq1 : (f.fragile q).card=1) (hq2 : (f.fragile (!q)).card=1)
+      (v : V) (hv : v∈f.side q) (hN : v∉f.exceptional q) : triangleCount G v≤25 := by
+    have hEX := f.rowThree_bad_card q v
+    have hEQ := f.exceptional_card q
+    have hO := f.exceptional_card (!q)
+    simp only [Bool.not_not] at hO
+    have hK : (f.exceptional (!q)).card.choose 2≤1 :=
+      (Nat.choose_le_choose 2 (show (f.exceptional (!q)).card≤2 by omega)).trans_eq (by decide)
+    have hR := f.linked_small q hv 12 6 (by decide +kernel) (by omega)
+    exact (f.side_bound_by_r q hv hN 6 1 15 hR hK
+      (fun a _ _=>f.common_le_fifteen q v a)).trans (by decide)
+  have hCap (v : V) (hv : v∈highVertices G) (hEv : v∉E) : triangleCount G v≤25 := by
+    have hvSides : v∈f.side b∪f.side (!b) := by rw [f.sides_union b]; exact hv
+    rcases mem_union.mp hvSides with hvA|hvB
+    · exact hSide b ha hb v hvA (fun h=>hEv (mem_union_left _ h))
+    · exact hSide (!b) hb (by simpa only [Bool.not_not] using ha) v hvB (fun h=>hEv (mem_union_right _ h))
+  have hh := f.high_cap_outside_exception E 25 hCap
+  omega
+
+theorem cases_2_1 (b : Bool) (ha : (f.fragile b).card=2)
+    (hb : (f.fragile (!b)).card=1) : False := by
+  classical
+  let E := f.exceptional b ∪ f.exceptional (!b)
+  have hyA : (f.fragile b).Nonempty := card_pos.mp (by omega)
+  have hyB : (f.fragile (!b)).Nonempty := card_pos.mp (by omega)
+  have hEA : (f.exceptional b).card≤2 := by
+    have h := f.exceptional_card b
+    omega
+  have hEB : (f.exceptional (!b)).card≤4 := by
+    have h := f.exceptional_card (!b)
+    simp only [Bool.not_not] at h
+    omega
+  have hE : E.card≤6 := (card_union_le _ _).trans (by omega)
+  have hKa : (f.exceptional (!b)).card.choose 2≤6 := (Nat.choose_le_choose 2 hEB).trans_eq (by decide)
+  have hKb : (f.exceptional (!(!b))).card.choose 2≤1 := by
+    simp only [Bool.not_not]
+    exact (Nat.choose_le_choose 2 hEA).trans_eq (by decide)
+  have hCa (v : V) (hv : v∈f.side b) (hEv : v∉E) : triangleCount G v≤25 := by
+    have hB := f.rowThree_bad_card b v
+    have hR := f.linked_small b hv 9 5 (by decide +kernel) (by omega)
+    exact (f.side_bound_by_r b hv (fun h=>hEv (mem_union_left _ h)) 5 6 14 hR hKa
+      (fun a _ _=>f.common_le_fourteen_of_fragile b hyB hv (fun h=>hEv (mem_union_left _ h)) a)).trans (by decide)
+  have hCb (v : V) (hv : v∈f.side (!b)) (hEv : v∉E) : triangleCount G v≤24 := by
+    have hB := f.rowThree_bad_card (!b) v
+    have hR := f.linked_small (!b) hv 15 6 (by decide +kernel) (by simp only [Bool.not_not]; omega)
+    exact (f.side_bound_by_r (!b) hv (fun h=>hEv (mem_union_right _ h)) 6 1 15 hR hKb
+      (fun a _ _=>f.common_le_fifteen (!b) v a)).trans (by decide)
+  have hCap25 (v : V) (hv : v∈highVertices G) (hEv : v∉E) : triangleCount G v≤25 := by
+    have hvSides : v∈f.side b∪f.side (!b) := by rw [f.sides_union b]; exact hv
+    exact (mem_union.mp hvSides).elim (fun h=>hCa v h hEv) (fun h=>(hCb v h hEv).trans (by decide))
+  have hCa24 (v : V) (hv : v∈f.side b) (hEv : v∉E) : triangleCount G v≤24 := by
+    have hB := f.heavy_exception_cap b 25 (by decide) hCap25 v
+    have hR := f.linked_small b hv 6 4 (by decide +kernel) (by omega)
+    exact (f.side_bound_by_r b hv (fun h=>hEv (mem_union_left _ h)) 4 6 14 hR hKa
+      (fun a _ _=>f.common_le_fourteen_of_fragile b hyB hv (fun h=>hEv (mem_union_left _ h)) a)).trans (by decide)
+  have hCap24 (v : V) (hv : v∈highVertices G) (hEv : v∉E) : triangleCount G v≤24 := by
+    have hvSides : v∈f.side b∪f.side (!b) := by rw [f.sides_union b]; exact hv
+    exact (mem_union.mp hvSides).elim (fun h=>hCa24 v h hEv) (fun h=>hCb v h hEv)
+  have hCap23 (v : V) (hv : v∈highVertices G) (hEv : v∉E) : triangleCount G v≤23 := by
+    have hvSides : v∈f.side b∪f.side (!b) := by rw [f.sides_union b]; exact hv
+    rcases mem_union.mp hvSides with hvA|hvB
+    · have hB := f.heavy_exception_cap b 24 (by decide) hCap24 v
+      have hR := f.linked_small b hvA 3 3 (by decide +kernel) (by omega)
+      exact (f.side_bound_by_r b hvA (fun h=>hEv (mem_union_left _ h)) 3 6 14 hR hKa
+        (fun a _ _=>f.common_le_fourteen_of_fragile b hyB hvA (fun h=>hEv (mem_union_left _ h)) a)).trans (by decide)
+    · have hB := f.heavy_exception_cap (!b) 24 (by decide) (by
+        simpa only [Bool.not_not,Finset.union_comm] using hCap24) v
+      simp only [Bool.not_not] at hB
+      have hR := f.linked_small (!b) hvB 3 3 (by decide +kernel) (by simp only [Bool.not_not]; omega)
+      exact (f.side_bound_by_r (!b) hvB (fun h=>hEv (mem_union_right _ h)) 3 1 15 hR hKb
+        (fun a _ _=>f.common_le_fifteen (!b) v a)).trans (by decide)
+  have hh := f.high_cap_outside_exception E 23 hCap23
+  omega
+
+theorem fragile_concentrated : ∃ b, (f.fragile b).card=3 ∧ (f.fragile (!b)).card=0 := by
+  have h := f.fragile_budget false
+  simp only [Bool.not_false] at h
+  let a := (f.fragile false).card
+  let b := (f.fragile true).card
+  change a+b≤3 at h
+  by_cases ha : a=3
+  · exact ⟨false,ha,by change b=0; omega⟩
+  by_cases hb : b=3
+  · exact ⟨true,hb,by change a=0; omega⟩
+  exfalso
+  by_cases ha0 : a=0
+  · exact f.cases_0_to_2 true ha0 (by change b≤2; omega)
+  by_cases hb0 : b=0
+  · exact f.cases_0_to_2 false hb0 (by change a≤2; omega)
+  by_cases ha2 : a=2
+  · exact f.cases_2_1 false ha2 (by change b=1; omega)
+  by_cases hb2 : b=2
+  · exact f.cases_2_1 true hb2 (by change a=1; omega)
+  exact f.cases_1_1 false (by change a=1; omega) (by change b=1; omega)
+
+end T31H30Frame
+
+#print axioms T31H30Frame.fragile_concentrated
+
+
+namespace T31H30Frame
+variable {G : SimpleGraph V} (f : T31H30Frame G)
+
+theorem fragile_internal_card (b : Bool) {q : V} (hq : q∈f.fragile b) :
+    (cutNbrs G q∩f.side b).card=1 := by
+  classical
+  have hAll := (f.fragile_spec hq).2.2
+  have hLow := (f.fragile_spec hq).1
+  have hCross := f.fragile_cross_neighbors_card b hq
+  have hU : (cutNbrs G q∩f.side b)∪(cutNbrs G q∩f.side (!b))=cutNbrs G q := by
+    ext v
+    rw [mem_union,mem_inter,mem_inter]
+    constructor
+    · exact fun h=>h.elim And.left And.left
+    · intro h
+      have hh := hAll h
+      rw [←f.sides_union b,mem_union] at hh
+      exact hh.elim (fun m=>Or.inl ⟨h,m⟩) (fun m=>Or.inr ⟨h,m⟩)
+  have hDis : Disjoint (cutNbrs G q∩f.side b) (cutNbrs G q∩f.side (!b)) :=
+    (f.sides_disjoint b).mono inter_subset_right inter_subset_right
+  have h := congrArg Finset.card hU
+  rw [card_union_of_disjoint hDis,hCross,hLow] at h
+  omega
+
+theorem fragile_cross_sets_disjoint (b : Bool) (hF : (f.fragile b).card=3)
+    (hK : (f.exceptional (!b)).card=6)
+    {q r : V} (hq : q∈f.fragile b) (hr : r∈f.fragile b) (hqr : q≠r) :
+    Disjoint (cutNbrs G q∩f.side (!b)) (cutNbrs G r∩f.side (!b)) := by
+  classical
+  let Q := fun v => cutNbrs G v∩f.side (!b)
+  let F := f.fragile b
+  let E := (F.erase q).biUnion Q
+  have hK' : (F.biUnion Q).card=6 := by
+    simpa only [F,Q,exceptional,Bool.not_not] using hK
+  have he : F.biUnion Q=Q q∪E := by
+    have hq' : q∈F := hq
+    calc
