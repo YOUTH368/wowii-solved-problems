@@ -13,9 +13,9 @@ For a planar measurable region of area **A > 0**, use the disk of radius **√(A
 
 The proof uses strict negative type of distance to compare pair means through the disk's distance potential. A radial potential estimate and the density cap then control the potential term by the competitor's second moment. A lower bound for the disk's mean distance used in the comparison is proved from exact disk moments and a polynomial lower bound, not assumed. Radius changes, disk normalization, and the null circular boundary are handled in Lean.
 
-## Explicit constant (calculation outside Lean)
+## Sharp explicit constant and complete planar statement
 
-The unit disk has pair-distance second moment 1 and mean 128/(45π); the latter is also recorded by [Bonnet, Gusakova, Thäle, and Zaporozhets](https://arxiv.org/pdf/2010.03351#page=3). Thus the sharp coefficient multiplying the area is **c₂ = [1 − (128/(45π))²]/π**. Lean proves sharpness in terms of the variance of the same-area disk; this closed-form evaluation is separate. For infinite second moment, the shifted second moment is infinite for every real shift, which explains the extended convention used in the source.
+The unit disk has pair-distance second moment 1 and mean 128/(45π); the latter is also recorded by [Bonnet, Gusakova, Thäle, and Zaporozhets](https://arxiv.org/pdf/2010.03351#page=3). Thus the sharp coefficient multiplying the area is **c₂ = [1 − (128/(45π))²]/π**. The Lean declaration `DiskMeanProof.planar_area_evariance_sharp_iff` now verifies this explicit coefficient and the if-and-only-if optimizer characterization in a single theorem, using Mathlib’s `evariance`. It assumes only measurability and positive finite area, and permits infinite second moments. To evaluate the disk mean, the proof matches bounded even moments through a binomial identity and then uses uniform polynomial approximation of the square root. For infinite second moment, the shifted second moment is infinite for every real shift, which explains the extended convention used in the source.
 
 ## Reproduce
 
@@ -27,6 +27,6 @@ lake exe cache get
 lake env lean -j1 -DElab.async=false -DwarningAsError=true Steinerberger28Planar.lean
 ```
 
-The result was independently replayed under this strict toolchain. The printed axioms are `propext`, `Classical.choice`, and `Quot.sound` only. Source SHA-256: `863480a1ec274bb2dca8fad983545e0a5888ed2fbb74fce9522ac5d3aa6c13b4`.
+The result was independently replayed under this strict toolchain. The printed axioms are `propext`, `Classical.choice`, and `Quot.sound` only. Source SHA-256: `ec5226ac39698994ede0127884c6b2d95f107c7c397dbec16cfeba2ebc2ec976`.
 
 The work used AI assistance. It makes no priority claim. Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
