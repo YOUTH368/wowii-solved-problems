@@ -1,0 +1,153 @@
+end DistanceVarianceSet
+
+namespace DistanceVarianceSet
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+open scoped ENNReal
+open MeasureTheory Set
+
+theorem prescribed_volume_dim_ge_five_positive_hole_shell_from_capped_existence
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (hd : 5 ≤ Module.finrank ℝ E)
+    (hex : ∃ μ : Measure E, VarianceCut.CenteredCappedLaw v⁻¹ μ ∧
+      ∀ ν : Measure E, VarianceCut.CenteredCappedLaw v⁻¹ ν →
+        VarianceCut.pairDistanceVariance μ ≤ VarianceCut.pairDistanceVariance ν) :
+    (∃ a b : ℝ, 0 < a ∧ a < b ∧ SetCompetitor v (shell (E := E) a b) ∧
+      ∀ S : Set E, SetCompetitor v S →
+        pairVariance (uniformOn v (shell (E := E) a b)) ≤ pairVariance (uniformOn v S)) ∧
+    (∀ S : Set E, SetCompetitor v S →
+      (∀ T : Set E, SetCompetitor v T → pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T)) →
+      ∃ z : E, ∃ a b : ℝ, 0 < a ∧ a < b ∧ S =ᵐ[(volume : Measure E)]
+        (fun x : E => x - z) ⁻¹' shell a b) := by
+  obtain ⟨μ, hμ, hmin⟩ := hex
+  refine global_capped_minimizer_to_sets_positive_hole v hv hvt μ
+    ⟨hμ.probability,hμ.cap,hμ.h₂,hμ.centered⟩ (fun ν hν => ?_) ?_
+  · exact hmin ν ⟨hν.probability,hν.cap,hν.second,hν.centered⟩
+  · intro ν hν hνmin
+    exact VarianceDGeFive.centered_minimizer_shell_positive_hole_dim_ge_five
+      (lt_top_iff_ne_top.mpr (ENNReal.inv_ne_top.mpr hv)) (ENNReal.inv_ne_zero.mpr hvt)
+      ⟨hν.probability,hν.cap,hν.second,hν.centered⟩
+      (fun ξ hξ => hνmin ξ ⟨hξ.probability,hξ.cap,hξ.h₂,hξ.centered⟩) hd
+
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.prescribed_volume_dim_ge_five_positive_hole_shell_from_capped_existence
+
+
+namespace DistanceVarianceSet
+open MeasureTheory Set
+open scoped ENNReal
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem prescribed_volume_dim_ge_five_positive_hole_shell_minimizer_and_all_optima
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (hd : 5 ≤ Module.finrank ℝ E) :
+    (∃ a b : ℝ, 0 < a ∧ a < b ∧ SetCompetitor v (shell (E := E) a b) ∧
+      ∀ S : Set E, SetCompetitor v S →
+        pairVariance (uniformOn v (shell (E := E) a b)) ≤ pairVariance (uniformOn v S)) ∧
+    (∀ S : Set E, SetCompetitor v S →
+      (∀ T : Set E, SetCompetitor v T → pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T)) →
+      ∃ z : E, ∃ a b : ℝ, 0 < a ∧ a < b ∧ S =ᵐ[(volume : Measure E)]
+        (fun x : E => x - z) ⁻¹' shell a b) := by
+  exact prescribed_volume_dim_ge_five_positive_hole_shell_from_capped_existence v hv hvt hd
+    (VarianceCut.exists_centered_capped_minimizer (show 0 < Module.finrank ℝ E from by omega)
+      (lt_top_iff_ne_top.mpr (ENNReal.inv_ne_top.mpr hv)) (ENNReal.inv_ne_zero.mpr hvt))
+
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.prescribed_volume_dim_ge_five_positive_hole_shell_minimizer_and_all_optima
+
+
+
+
+
+namespace DistanceVarianceSet
+open MeasureTheory Set
+open scoped ENNReal
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem optimizer_dim_ge_five_no_convex_representative
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (hd : 5 ≤ Module.finrank ℝ E) {S : Set E} (hS : SetCompetitor v S)
+    (hmin : ∀ T : Set E, SetCompetitor v T →
+      pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T))
+    {K : Set E} (hK : Convex ℝ K) :
+    ¬ (K =ᵐ[(volume : Measure E)] S) := by
+  intro hKS
+  let : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega : 0 < Module.finrank ℝ E)
+  obtain ⟨z,a,b,ha,hab,h⟩ :=
+    (prescribed_volume_dim_ge_five_positive_hole_shell_minimizer_and_all_optima v hv hvt hd).2 S hS hmin
+  let K' : Set E := (fun x : E => x + z) ⁻¹' K
+  have hK' : Convex ℝ K' := by
+    intro x hx y hy p q hp hq hpq
+    change (p • x + q • y) + z ∈ K
+    have hx' : x + z ∈ K := hx
+    have hy' : y + z ∈ K := hy
+    have hh := hK hx' hy' hp hq hpq
+    have heq : p • (x + z) + q • (y + z) = (p • x + q • y) + z := by
+      simp only [smul_add]
+      rw [add_add_add_comm, ← add_smul, hpq, one_smul]
+    rwa [heq] at hh
+  have hp : MeasurePreserving (fun x : E => x + z) volume volume :=
+    measurePreserving_add_right volume z
+  apply VarianceDFive.convex_not_ae_eq_positive_hole_shell ha hab hK'
+  filter_upwards [hp.quasiMeasurePreserving.tendsto_ae.eventually (hKS.trans h)] with x hx
+  change (x + z ∈ K) = (x + z - z ∈ shell a b) at hx
+  change (x + z ∈ K) = (a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b)
+  simpa only [add_sub_cancel_right, shell, mem_ofPred_eq] using hx
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.optimizer_dim_ge_five_no_convex_representative
+
+
+namespace DistanceVarianceSet
+open MeasureTheory Set ProbabilityTheory
+open scoped ENNReal Classical
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem prescribed_volume_dim_ge_five_positive_hole_evariance_minimizer_and_all_optima
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞) (hd : 5 ≤ Module.finrank ℝ E) :
+    (∃ a b : ℝ, 0 < a ∧ a < b ∧ SetCompetitor v (shell (E := E) a b) ∧
+      ∀ S : Set E, MeasurableSet S → (volume : Measure E) S = v →
+        pairEvariance (uniformOn v (shell (E := E) a b)) ≤ pairEvariance (uniformOn v S)) ∧
+    (∀ S : Set E, MeasurableSet S → (volume : Measure E) S = v →
+      (∀ T : Set E, MeasurableSet T → (volume : Measure E) T = v →
+        pairEvariance (uniformOn v S) ≤ pairEvariance (uniformOn v T)) →
+      (∃ z : E, ∃ a b : ℝ, 0 < a ∧ a < b ∧ S =ᵐ[(volume : Measure E)]
+        (fun x : E => x - z) ⁻¹' shell a b) ∧
+      ∀ K : Set E, Convex ℝ K → ¬ (K =ᵐ[(volume : Measure E)] S)) := by
+  obtain ⟨⟨a,b,ha,hab,hB,hmin⟩,hclass⟩ :=
+    prescribed_volume_dim_ge_five_positive_hole_shell_minimizer_and_all_optima (E:=E) v hv hvt hd
+  let B := shell (E:=E) a b
+  have probability (S : Set E) (hvol : (volume : Measure E) S = v) :
+      IsProbabilityMeasure (uniformOn v S) := uniformOn_probability v S hv hvt hvol
+  let _ := probability B hB.2.1
+  have hbeq : pairEvariance (uniformOn v B) = ENNReal.ofReal (pairVariance (uniformOn v B)) := by
+    rw [pairEvariance_eq, if_pos hB.2.2]
+  refine ⟨⟨a,b,ha,hab,hB,?_⟩, ?_⟩
+  · intro S hS hvol
+    let _ := probability S hvol
+    rw [show shell a b = B from rfl, hbeq, pairEvariance_eq]
+    split_ifs with h
+    · exact ENNReal.ofReal_le_ofReal (hmin S ⟨hS,hvol,h⟩)
+    · exact le_top
+  · intro S hS hvol hopt
+    let _ := probability S hvol
+    have hfin : Integrable (fun p : E × E => ‖p.1 - p.2‖^2)
+        ((uniformOn v S).prod (uniformOn v S)) := by
+      by_contra hn
+      have hh := hopt B hB.1 hB.2.1
+      rw [hbeq, pairEvariance_eq, if_neg hn] at hh
+      exact ENNReal.ofReal_ne_top (top_unique hh)
+    have hSC : SetCompetitor v S := ⟨hS,hvol,hfin⟩
+    have hopt' : ∀ T : Set E, SetCompetitor v T →
+        pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T) := by
+      intro T hT
+      let _ := probability T hT.2.1
+      have hh := hopt T hT.1 hT.2.1
+      rw [pairEvariance_eq, pairEvariance_eq, if_pos hfin, if_pos hT.2.2] at hh
+      exact (ENNReal.ofReal_le_ofReal_iff (pairVariance_nonneg _ hT.2.2)).mp hh
+    exact ⟨hclass S hSC hopt', fun _ hK =>
+      optimizer_dim_ge_five_no_convex_representative v hv hvt hd hSC hopt' hK⟩
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.prescribed_volume_dim_ge_five_positive_hole_evariance_minimizer_and_all_optima
