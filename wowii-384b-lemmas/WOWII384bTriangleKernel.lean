@@ -4413,3 +4413,630 @@ end Bound42
 #print axioms exists_catalog_counterexample_le_42
 end Wowii384b.Kernel
 
+
+namespace Wowii384b.Marking
+open Finset
+variable {V : Type*} [DecidableEq V]
+
+def capSafe (N : V → Finset V) (C K : Finset V) (v : V) : Prop :=
+  v ∉ K ∨ v ∈ C ∧ v ∉ omitMarked N K
+
+/-- Any new omission must be marked and outside the center set. Its witnesses
+are unmarked or declared centers that the first pass actually retained. -/
+noncomputable def withCapOmissions (N : V → Finset V) (L C K : Finset V) : Finset V :=
+  open Classical in
+  augmentOmit N L K ∪ K.filter (fun w => w ∉ C ∧
+    ∃ a b, a ∈ N w ∧ b ∈ N w ∧ a ≠ b ∧ capSafe N C K a ∧ capSafe N C K b)
+
+theorem augment_subset_withCapOmissions (N : V → Finset V) (L C K : Finset V) :
+    augmentOmit N L K ⊆ withCapOmissions N L C K := by
+  intro v hv
+  exact mem_union_left _ hv
+
+theorem withCapOmissions_sound (N : V → Finset V) (L C K : Finset V)
+    (hSym : ∀ a b, a ∈ N b → b ∈ N a)
+    (hInd : ∀ a ∈ L, ∀ b ∈ L, a ∉ N b) :
+    ∀ w ∈ withCapOmissions N L C K,
+      ∃ a b, a ∈ N w ∧ b ∈ N w ∧ a ≠ b ∧
+        a ∉ withCapOmissions N L C K ∧ b ∉ withCapOmissions N L C K := by
+  classical
+  have keep {w a : V} (hw : w ∈ K) (ha : a ∈ N w) (hs : capSafe N C K a) :
+      a ∉ withCapOmissions N L C K := by
+    intro hbad
+    rcases mem_union.mp hbad with h | h
+    · rcases mem_union.mp h with h | h
+      · exact hs.elim (fun q => q (omitMarked_subset _ _ h)) (fun q => q.2 h)
+      · exact (Finset.disjoint_left.mp (mem_filter.mp h).2.1) (hSym _ _ ha) hw
+    · exact hs.elim (fun q => q (mem_filter.mp h).1) (fun q => (mem_filter.mp h).2.1 q.1)
+  intro w hw
+  rcases mem_union.mp hw with h | h
+  · rcases mem_union.mp h with h | h
+    · obtain ⟨a,b,ha,hb,hab,haK,hbK⟩ := omitMarked_sound_unmarked N K w h
+      exact ⟨a,b,ha,hb,hab,keep (omitMarked_subset _ _ h) ha (Or.inl haK),
+        keep (omitMarked_subset _ _ h) hb (Or.inl hbK)⟩
+    · obtain ⟨a,b,ha,hb,hab,haO,hbO⟩ := augmentOmit_sound N L K hSym hInd w (mem_union_right _ h)
+      have hkeep {x : V} (hx : x ∈ N w) (hxO : x ∉ augmentOmit N L K) :
+          x ∉ withCapOmissions N L C K := by
+        intro hbad
+        exact (mem_union.mp hbad).elim hxO fun hK =>
+          (Finset.disjoint_left.mp (mem_filter.mp h).2.1) hx (mem_filter.mp hK).1
+      exact ⟨a,b,ha,hb,hab,hkeep ha haO,hkeep hb hbO⟩
+  · obtain ⟨hwK,_,a,b,ha,hb,hab,hsA,hsB⟩ := mem_filter.mp h
+    exact ⟨a,b,ha,hb,hab,keep hwK ha hsA,keep hwK hb hsB⟩
+
+theorem capSafe_of_link (N : V → Finset V) (C K : Finset V) (w c : V)
+    (hw : w ∈ K) (hc : c ∈ C) (hLink : N c ⊆ insert w (N w))
+    (hsmall : (N w \ K).card ≤ 1) :
+    capSafe N C K c := by
+  by_cases hcK : c ∈ K
+  · refine Or.inr ⟨hc,?_⟩
+    intro h
+    have hsub : N c \ K ⊆ N w \ K := by
+      intro x hx
+      obtain ⟨hxN,hxK⟩ := mem_sdiff.mp hx
+      rcases mem_insert.mp (hLink hxN) with rfl | hh
+      · contradiction
+      · exact mem_sdiff.mpr ⟨hh,hxK⟩
+    have hcard := Finset.card_le_card hsub
+    have htwo := (mem_filter.mp h).2
+    omega
+  · exact Or.inl hcK
+
+theorem withCapOmissions_of_one_unmarked (N : V → Finset V) (L C K : Finset V)
+    (w c b : V) (hw : w ∈ K) (hwC : w ∉ C) (hc : c ∈ C)
+    (hcN : c ∈ N w) (hLink : N c ⊆ insert w (N w))
+    (hb : b ∈ N w) (hbK : b ∉ K) (hbc : b ≠ c) :
+    w ∈ withCapOmissions N L C K := by
+  classical
+  by_cases h : 2 ≤ (N w \ K).card
+  · exact mem_union_left _ (mem_union_left _ (mem_filter.mpr ⟨hw,h⟩))
+  · exact mem_union_right _ (mem_filter.mpr
+      ⟨hw,hwC,b,c,hb,hcN,hbc,Or.inl hbK,capSafe_of_link N C K w c hw hc hLink (by omega)⟩)
+
+theorem actual_degree_one_cap_fixed
+    (P L C : Finset V) (N : V → Finset V) (w c : V) (d k : ℕ)
+    (hw : w ∈ P) (hwC : w ∉ C) (hwN : w ∉ N w) (hc : c ∈ C)
+    (hcN : c ∈ N w) (hLink : N c ⊆ insert w (N w))
+    (hd : 1 ≤ d) (hDeg : d ≤ (N w).card) (hCap : d ≤ P.card) :
+    oneFixedNumerator P.card d k ≤ ((P.powersetCard k).filter
+      (fun K => w ∈ withCapOmissions N L C K)).card := by
+  classical
+  have hErase : d-1 ≤ ((N w).erase c).card := by
+    rw [card_erase_of_mem hcN]
+    omega
+  obtain ⟨S,hS,hSc⟩ := exists_subset_card_eq hErase
+  have hwS : w ∉ S := fun h => hwN (erase_subset _ _ (hS h))
+  obtain ⟨Q,hQP,hwQ,hQS,hPad⟩ := exists_nominal_neighbor_slots P S w hw hwS (by omega)
+  have hNum := card_nominal_one_unmarked P Q w k hw hQP hwQ
+  rw [hQS,hSc,show d-1+1 = d by omega] at hNum
+  rw [← hNum]
+  apply Finset.card_le_card
+  intro K hK
+  obtain ⟨hKc,hwK,hQ⟩ := mem_filter.mp hK
+  have hKP := (mem_powersetCard.mp hKc).1
+  have he : 0 < (S \ K).card := (card_pos.mpr hQ).trans_le (hPad K hKP)
+  obtain ⟨b,hb⟩ := card_pos.mp he
+  obtain ⟨hbS,hbK⟩ := mem_sdiff.mp hb
+  have hbN := (mem_erase.mp (hS hbS)).2
+  have hbc := (mem_erase.mp (hS hbS)).1
+  exact mem_filter.mpr ⟨hKc,withCapOmissions_of_one_unmarked
+    N L C K w c b hwK hwC hc hcN hLink hbN hbK hbc⟩
+
+#print axioms withCapOmissions_sound
+#print axioms actual_degree_one_cap_fixed
+end Wowii384b.Marking
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+theorem cutNbrs_sub_insert_of_simplicial (G : SimpleGraph V) (c w : V)
+    (hc : G.IsClique (↑(insert c (cutNbrs G c)) : Set V)) (h : w ∈ cutNbrs G c) :
+    cutNbrs G c ⊆ insert w (cutNbrs G w) := by
+  intro x hx
+  by_cases he : x = w
+  · exact mem_insert.mpr (Or.inl he)
+  · exact mem_insert.mpr (Or.inr (mem_cutNbrs.mpr
+      (hc (mem_insert_of_mem h) (mem_insert_of_mem hx) (Ne.symm he))))
+
+theorem nonadj_simplicial_centers_of_degree_ne (G : SimpleGraph V) (c w : V)
+    (hc : G.IsClique (↑(insert c (cutNbrs G c)) : Set V))
+    (hw : G.IsClique (↑(insert w (cutNbrs G w)) : Set V))
+    (hne : (cutNbrs G c).card ≠ (cutNbrs G w).card) : ¬ G.Adj c w := by
+  intro ha
+  have e : insert c (cutNbrs G c) = insert w (cutNbrs G w) := by
+    apply Subset.antisymm
+    · intro x hx
+      rcases mem_insert.mp hx with rfl | hx
+      · exact mem_insert_of_mem (mem_cutNbrs.2 ha.symm)
+      · exact cutNbrs_sub_insert_of_simplicial G c w hc (mem_cutNbrs.2 ha) hx
+    · intro x hx
+      rcases mem_insert.mp hx with rfl | hx
+      · exact mem_insert_of_mem (mem_cutNbrs.2 ha)
+      · exact cutNbrs_sub_insert_of_simplicial G w c hw (mem_cutNbrs.2 ha.symm) hx
+  have hcard := congrArg Finset.card e
+  rw [card_insert_of_notMem (fun h => G.irrefl (mem_cutNbrs.1 h)),
+    card_insert_of_notMem (fun h => G.irrefl (mem_cutNbrs.1 h))] at hcard
+  exact hne (by omega)
+
+#print axioms cutNbrs_sub_insert_of_simplicial
+#print axioms nonadj_simplicial_centers_of_degree_ne
+end Wowii384b.Kernel
+
+namespace Wowii384b.Marking
+open Finset
+
+def capRankAt (i : ℕ) : Prop :=
+  rankDegree (i+2) ≤ 8 ∧ (rankDegree (i+2)).choose 2 = i+2
+
+instance : DecidablePred capRankAt := fun i => inferInstanceAs (Decidable (rankDegree (i+2) ≤ 8 ∧ (rankDegree (i+2)).choose 2 = i+2))
+
+def capNominalDegree (t center i : ℕ) : ℕ :=
+  if i < t-2 ∧ capRankAt i ∧ center < rankDegree (i+2)
+  then min (t-3) (rankDegree (i+2)+1)
+  else min 9 (profileDegree t i)
+
+def order42K (t h : ℕ) : ℕ :=
+  if t = 35 then h/2+1
+  else if t = 37 then 20 else if t = 39 then 22 else if t = 41 then 24
+  else h/2
+
+def fastCapOne (h d k : ℕ) : ℕ :=
+  fastGuarded (h-1) k 1 - fastGuarded (h-d) k d
+
+theorem fastCapOne_eq (h d k : ℕ) : fastCapOne h d k = oneFixedNumerator h d k := by
+  simp [fastCapOne,oneFixedNumerator,fastGuarded_eq]
+
+def capMinGain (h k : ℕ) : ℕ :=
+  min (fastCapOne h 3 k - fastNominal h 3 k)
+    (min (fastCapOne h 4 k - fastNominal h 4 k)
+      (min (fastCapOne h 5 k - fastNominal h 5 k)
+        (min (fastCapOne h 6 k - fastNominal h 6 k)
+          (min (fastCapOne h 7 k - fastNominal h 7 k)
+            (min (fastCapOne h 8 k - fastNominal h 8 k)
+              (fastCapOne h 9 k - fastNominal h 9 k))))))
+
+theorem capMinGain_le (h k d : ℕ) (h3 : 3 ≤ d) (h9 : d ≤ 9) :
+    capMinGain h k ≤ oneFixedNumerator h d k - nominalNumerator h d k := by
+  have cases : d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 ∨ d = 8 ∨ d = 9 := by omega
+  rcases cases with h'|h'|h'|h'|h'|h'|h' <;> subst d <;>
+    simp [capMinGain,fastCapOne_eq,fastNominal_eq,inf_le_iff]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 16000 in
+theorem capOrder42DegreeAux :
+    ∀ (t i : Fin 42), 7 ≤ t.val → i.val < t.val-2 →
+      3 ≤ rankDegree (i.val+2) ∧ min 9 (rankDegree (i.val+2)) ≤ t.val-3 := by
+  decide +kernel
+
+theorem capOrder42DegreeRange (t h i c : ℕ) (ht7 : 7 ≤ t) (ht42 : t < 42)
+    (hge : t-2 ≤ h) :
+    3 ≤ capNominalDegree t c i ∧ capNominalDegree t c i ≤ min 9 (h-1) := by
+  by_cases hi : i < t-2
+  · have ha := capOrder42DegreeAux ⟨t,ht42⟩ ⟨i,by omega⟩ ht7 hi
+    dsimp only at ha
+    by_cases hc : capRankAt i ∧ c < rankDegree (i+2)
+    · rw [capNominalDegree,if_pos ⟨hi,hc⟩]
+      have h8 : rankDegree (i+2) ≤ 8 := hc.1.1
+      exact ⟨le_min (by omega) (by omega),le_min
+        ((min_le_right _ _).trans (by omega)) ((min_le_left _ _).trans (by omega))⟩
+    · rw [capNominalDegree,if_neg (fun q => hc q.2),profileDegree,if_pos hi]
+      exact ⟨le_min (by decide) ha.1,le_min (min_le_left _ _) (ha.2.trans (by omega))⟩
+  · rw [capNominalDegree,if_neg (fun q => hi q.1),profileDegree,if_neg hi]
+    exact ⟨by decide, (show min 9 3 ≤ 3 by decide).trans (le_min (by decide) (by omega))⟩
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 16000 in
+theorem order42CapFastTable :
+    ∀ (t : Fin 42) (extra : Bool) (c : Fin 9), 7 ≤ t.val → t.val % 2 = 1 →
+      (c.val = 0 ∨ 3 ≤ c.val) →
+      let h := baselineH t.val extra
+      let k := order42K t.val h
+      h-1 ≤ 2*k ∧
+      fastChoose h k * (((t.val+1)/2)-1) <
+        ((List.range h).map (fun i => fastNominal h (capNominalDegree t.val c.val i) k)).sum +
+        (41-h)*fastChoose (h-2) k + c.val*capMinGain h k := by
+  decide +kernel
+
+theorem order42Cap_score (t h c : ℕ)
+    (ht7 : 7 ≤ t) (ht42 : t < 42) (hOdd : t % 2 = 1)
+    (hh : h = t-2 ∨ h = t-1) (hc8 : c < 9) (hc3 : c = 0 ∨ 3 ≤ c) :
+    h-1 ≤ 2*(order42K t h) ∧
+      h.choose (order42K t h)*(((t+1)/2)-1) <
+        (∑ i : Fin h, nominalNumerator h (capNominalDegree t c i.val) (order42K t h)) +
+        (41-h)*(h-2).choose (order42K t h) + c*capMinGain h (order42K t h) := by
+  let k := order42K t h
+  have eqSum :
+    ((List.range h).map (fun i => nominalNumerator h (capNominalDegree t c i) k)).sum =
+      ∑ i : Fin h, nominalNumerator h (capNominalDegree t c i.val) k := by
+    rw [← Finset.sum_range (fun i : ℕ => nominalNumerator h (capNominalDegree t c i) k)]
+    let f := fun i => nominalNumerator h (capNominalDegree t c i) k
+    change ((List.range h).map f).sum = ∑ i ∈ Finset.range h, f i
+    generalize h = n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Finset.sum_range_succ,← ih,List.sum_range_succ]
+  have haux (b : Bool) (he : baselineH t b = h) :
+    h-1 ≤ 2*k ∧ h.choose k*(((t+1)/2)-1) <
+      (∑ i : Fin h, nominalNumerator h (capNominalDegree t c i.val) k) +
+        (41-h)*(h-2).choose k + c*capMinGain h k := by
+    have q := order42CapFastTable ⟨t,ht42⟩ b ⟨c,hc8⟩ ht7 hOdd hc3
+    dsimp only at q
+    simpa only [he,fastChoose_eq,fastNominal_eq,eqSum,k] using q
+  exact hh.elim (fun h => haux false (by simp [baselineH,h]))
+    (fun h => haux true (by unfold baselineH; simp only [if_true]; omega))
+
+#print axioms order42CapFastTable
+end Wowii384b.Marking
+
+namespace Wowii384b.Marking
+open Finset
+variable {V : Type*} [DecidableEq V]
+
+theorem exists_cap_omission_of_profile_score
+    (P L1 L2 C S : Finset V) (N : V → Finset V) (t n k gain : ℕ)
+    (e : Fin P.card ≃ P) (d : ℕ → ℕ)
+    (hh2 : 2 ≤ P.card) (hhalf : P.card-1 ≤ 2*k)
+    (hscore : P.card.choose k * (((t+1)/2)-1) <
+      (∑ i : Fin P.card, nominalNumerator P.card (d i.val) k) +
+        (n-P.card-1)*(P.card-2).choose k + S.card*gain)
+    (hPL : Disjoint P (L1 ∪ L2)) (h12 : Disjoint L1 L2)
+    (hself : ∀ v ∈ P, v ∉ N v)
+    (hDeg : ∀ i : Fin P.card, d i.val ≤ (N (e i).val).card)
+    (hCap : ∀ i : Fin P.card, 1 ≤ d i.val ∧ d i.val ≤ P.card-1)
+    (hGain : ∀ i : Fin P.card, gain ≤
+      oneFixedNumerator P.card (d i.val) k - nominalNumerator P.card (d i.val) k)
+    (hLow : ∀ v ∈ L1 ∪ L2, 2 ≤ (N v).card)
+    (h1 : ∀ v ∈ L1, (P ∩ N v).card ≤ 2)
+    (h2 : ∀ v ∈ L2, (P ∩ N v).card ≤ 1)
+    (hCover : n-P.card-1 ≤ L1.card + 2*L2.card)
+    (hSP : S ⊆ P)
+    (hSponsor : ∀ v ∈ S, v ∉ C ∧ ∃ c ∈ C, c ∈ N v ∧ N c ⊆ insert v (N v)) :
+    ∃ K ∈ P.powersetCard k, (t+1)/2 ≤ (withCapOmissions N (L1∪L2) C K).card := by
+  classical
+  let h := P.card
+  let L := L1 ∪ L2
+  let O := withCapOmissions N L C
+  let deg (v : V) := if hp : v ∈ P then d (e.symm ⟨v,hp⟩).val else 0
+  let r (v : V) := if v ∈ L1 then 2 else 1
+  let X (v : V) := if v ∈ S then gain else 0
+  let B (v : V) := if v ∈ P then nominalNumerator h (deg v) k + X v else (h-r v).choose k
+  have sub (K : Finset V) (hK : K ∈ P.powersetCard k) : O K ⊆ P ∪ L := by
+    have hKP := (mem_powersetCard.mp hK).1
+    intro v hv
+    rcases mem_union.mp hv with ho | ho
+    · rcases mem_union.mp ho with hp | hl
+      · exact mem_union_left _ (hKP (omitMarked_subset _ _ hp))
+      · exact mem_union_right _ (mem_filter.mp hl).1
+    · exact mem_union_left _ (hKP (mem_filter.mp ho).1)
+  have hMarg (v : V) (hv : v ∈ P ∪ L) :
+      B v ≤ ((P.powersetCard k).filter (fun K => v ∈ O K)).card := by
+    have hincl : ∀ K ∈ P.powersetCard k, augmentOmit N L K ⊆ O K :=
+      fun K _ => augment_subset_withCapOmissions N L C K
+    rcases mem_union.mp hv with hp | hl
+    · let i := e.symm ⟨v,hp⟩
+      have hd : d i.val ≤ (N v).card := by simpa only [i,Equiv.apply_symm_apply] using hDeg i
+      have hB : nominalNumerator h (d i.val) k ≤
+          ((P.powersetCard k).filter (fun K => v ∈ O K)).card := by
+        apply (actual_degree_baseline P N v (d i.val) k hp (hself v hp) hd (hCap i).2).trans
+        apply omission_incidence_mono _ _ _ (fun K _ => ?_) v
+        intro _ hO
+        exact augment_subset_withCapOmissions N L C K (mem_union_left _ hO)
+      rw [show B v = nominalNumerator h (d i.val) k + X v by simp [B,deg,hp,i]]
+      by_cases hs : v ∈ S
+      · rw [show X v = gain from if_pos hs]
+        by_cases ha : nominalNumerator h (d i.val) k ≤ oneFixedNumerator h (d i.val) k
+        · obtain ⟨hvc,c,hc,hcn,hlink⟩ := hSponsor v hs
+          have hh : gain ≤ oneFixedNumerator h (d i.val) k - nominalNumerator h (d i.val) k := hGain i
+          exact (show nominalNumerator h (d i.val) k + gain ≤
+            oneFixedNumerator h (d i.val) k by omega).trans
+            (actual_degree_one_cap_fixed P L C N v c (d i.val) k hp hvc (hself v hp)
+              hc hcn hlink (hCap i).1 hd (by have := (hCap i).2; omega))
+        · have hg : gain ≤ oneFixedNumerator h (d i.val) k - nominalNumerator h (d i.val) k := hGain i
+          have he : gain = 0 := by omega
+          simpa [he] using hB
+      · simpa [X,hs] using hB
+    · have hp : v ∉ P := fun q => (Finset.disjoint_left.mp hPL) q hl
+      have hr : (P ∩ N v).card ≤ r v := by
+        by_cases hv1 : v ∈ L1
+        · simpa [r,hv1] using h1 v hv1
+        · simpa [r,hv1] using h2 v ((mem_union.mp hl).resolve_left hv1)
+      rw [show B v = (h-r v).choose k from if_neg hp]
+      exact (low_nominal_lower P L N v k (r v) hl (hLow v hl) hr).trans
+        (omission_incidence_mono _ _ _ hincl v)
+  have hsumHigh : (∑ v ∈ P, B v) =
+      (∑ i : Fin h, nominalNumerator h (d i.val) k) + S.card*gain := by
+    have hBV : (∑ v ∈ P, B v) = ∑ v ∈ P, (nominalNumerator h (deg v) k + X v) :=
+      sum_congr rfl (fun _ hp => if_pos hp)
+    rw [hBV,sum_add_distrib]
+    congr 1
+    · rw [← Finset.sum_coe_sort]
+      exact Fintype.sum_equiv e.symm _ _ (fun v => by simp [deg,v.prop])
+    · change (∑ v ∈ P, if v ∈ S then gain else 0) = S.card*gain
+      rw [← Finset.sum_filter]
+      have hs : P.filter (· ∈ S) = S := by
+        ext x
+        exact ⟨fun hx => (mem_filter.mp hx).2,fun hx => mem_filter.mpr ⟨hSP hx,hx⟩⟩
+      rw [hs]
+      simp
+  have hsumLow : (n-h-1)*(h-2).choose k ≤ ∑ v ∈ L, B v := by
+    have hBL : (∑ v ∈ L, B v) = ∑ v ∈ L, (h-r v).choose k :=
+      sum_congr rfl (fun _ hl => if_neg (fun hp => (Finset.disjoint_left.mp hPL) hp hl))
+    rw [hBL,Finset.sum_union h12]
+    have hL1 : (∑ v ∈ L1, (h-r v).choose k) = L1.card*((h-2).choose k) := by
+      rw [show (∑ v ∈ L1, (h-r v).choose k) = ∑ _v ∈ L1, (h-2).choose k from
+        sum_congr rfl (fun v hv => by simp [r,hv])]
+      simp
+    have hL2 : (∑ v ∈ L2, (h-r v).choose k) = L2.card*((h-1).choose k) := by
+      rw [show (∑ v ∈ L2, (h-r v).choose k) = ∑ _v ∈ L2, (h-1).choose k from
+        sum_congr rfl (fun v hv => by simp [r,show v ∉ L1 from
+          fun h => (Finset.disjoint_left.mp h12) h hv])]
+      simp
+    rw [hL1,hL2]
+    calc
+      _ ≤ (L1.card+2*L2.card)*(h-2).choose k := Nat.mul_le_mul_right _ hCover
+      _ = L1.card*(h-2).choose k + L2.card*(2*(h-2).choose k) := by
+        rw [Nat.add_mul,Nat.mul_assoc,Nat.mul_left_comm 2]
+      _ ≤ _ := Nat.add_le_add_left (Nat.mul_le_mul_left _
+        (pair_bonus_dominates h k hh2 hhalf)) _
+  obtain ⟨K,hK,hgt⟩ := exists_omission_gt_of_lower_bounds (P∪L) (P.powersetCard k)
+    O sub (((t+1)/2)-1) B hMarg (by
+      rw [card_powersetCard,Finset.sum_union hPL,hsumHigh]
+      change h.choose k * ((t+1)/2-1) <
+        ((∑ i : Fin h, nominalNumerator h (d i.val) k) + S.card * gain) + ∑ v ∈ L, B v
+      have ht' : h.choose k * ((t+1)/2-1) <
+        (∑ i : Fin h, nominalNumerator h (d i.val) k) +
+          (n-h-1)*(h-2).choose k + S.card*gain := hscore
+      omega)
+  change ((t+1)/2-1) < (withCapOmissions N (L1∪L2) C K).card at hgt
+  exact ⟨K,hK,by omega⟩
+#print axioms exists_cap_omission_of_profile_score
+end Wowii384b.Marking
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph Wowii384b.Marking
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+theorem exists_rank_profile_with_counts (G : SimpleGraph V) :
+    ∃ e : Fin (highVertices G).card ≃ (highVertices G : Set V),
+      ∀ i : Fin (highVertices G).card, i.val < (countSet G).card-2 →
+        i.val+2 ≤ triangleCount G (e i).val := by
+  classical
+  let P := highVertices G
+  let t := (countSet G).card
+  let h := P.card
+  obtain ⟨r,hr⟩ := exists_ranked_high_embedding G
+  have hth : t-2 ≤ h := highVertices_card_ge_countSet_sub_two G
+  let base : Fin h ≃ (P : Set V) := (Fintype.equivFinOfCardEq (by
+    rw [← Set.toFinset_card, Finset.toFinset_coe])).symm
+  let f : Fin (t-2) ↪ Fin h := Fin.castLEEmb hth
+  let g : Fin (t-2) → Fin h := fun i => base.symm (r i)
+  obtain ⟨perm,hperm⟩ := Equiv.Perm.exists_extending_pair f g f.injective
+    (base.symm.injective.comp r.injective)
+  let e := perm.trans base
+  have he (i : Fin (t-2)) : e (f i) = r i := by
+    change base (perm (f i)) = _
+    rw [hperm]
+    exact base.apply_symm_apply (r i)
+  refine ⟨e,?_⟩
+  intro i hi
+  let j : Fin (t-2) := ⟨i.val,hi⟩
+  have hj : f j = i := Fin.ext rfl
+  rw [← hj,he]
+  exact hr j
+
+theorem exists_ranked_cap_anchor (G : SimpleGraph V)
+    (ht : (countSet G).card < 42) :
+    ∃ (e : Fin (highVertices G).card ≃ (highVertices G : Set V)) (b : ℕ) (C S : Finset V),
+      b < 9 ∧ (b = 0 ∨ 3 ≤ b) ∧ S.card = b ∧ S ⊆ highVertices G ∧
+      (∀ v ∈ S, v ∉ C ∧ ∃ c ∈ C, c ∈ cutNbrs G v ∧
+        cutNbrs G c ⊆ insert v (cutNbrs G v)) ∧
+      (∀ i : Fin (highVertices G).card,
+        capNominalDegree (countSet G).card b i.val ≤ (cutNbrs G (e i).val).card) := by
+  classical
+  let t := (countSet G).card
+  let P := highVertices G
+  let h := P.card
+  let N := cutNbrs G
+  obtain ⟨e,her⟩ := exists_rank_profile_with_counts G
+  let I : Finset (Fin h) := univ.filter (fun i =>
+    i.val < t-2 ∧ capRankAt i.val ∧ (N (e i).val).card = rankDegree (i.val+2))
+  let E := insert 0 (I.image (fun i => rankDegree (i.val+2)))
+  let hE : E.Nonempty := ⟨0,mem_insert_self _ _⟩
+  let b := E.max' hE
+  have hbE : b ∈ E := max'_mem E hE
+  have hBase (i : Fin h) (hi : i.val < t-2) :
+      rankDegree (i.val+2) ≤ (N (e i).val).card := by
+    exact rank_degree_lower _ _ (by omega) (mem_highVertices.mp (e i).prop)
+      ((her i hi).trans (triangleCount_le_choose_cutNbrs G _))
+  have hDeg (i : Fin h) : capNominalDegree t b i.val ≤ (N (e i).val).card := by
+    by_cases hi : i.val < t-2
+    · by_cases he : capRankAt i.val ∧ b < rankDegree (i.val+2)
+      · rw [capNominalDegree,if_pos ⟨hi,he⟩]
+        apply (min_le_right _ _).trans
+        by_contra hh
+        have hEq : (N (e i).val).card = rankDegree (i.val+2) := by
+          have hh' := hBase i hi
+          omega
+        have hiI : i ∈ I := mem_filter.mpr ⟨mem_univ i,hi,he.1,hEq⟩
+        have hb : rankDegree (i.val+2) ≤ b :=
+          le_max' E _ (mem_insert_of_mem (mem_image.mpr ⟨i,hiI,rfl⟩))
+        omega
+      · rw [capNominalDegree,if_neg (fun q => he q.2),profileDegree,if_pos hi]
+        exact (min_le_right _ _).trans (hBase i hi)
+    · rw [capNominalDegree,if_neg (fun q => hi q.1),profileDegree,if_neg hi]
+      exact (min_le_right _ _).trans (mem_highVertices.mp (e i).prop)
+  rcases mem_insert.mp hbE with hzero | hYes
+  · change b = 0 at hzero
+    exact ⟨e,b,∅,∅,by omega,Or.inl hzero,by simp [hzero],empty_subset _,
+      by simp,hDeg⟩
+  · obtain ⟨i,hi,hb⟩ := mem_image.mp hYes
+    obtain ⟨_,hit,hcap,hd⟩ := mem_filter.mp hi
+    let c := (e i).val
+    have hcD : (N c).card = b := hd.trans hb
+    have hb8 : b < 9 := by change rankDegree (i.val+2) = b at hb; rw [← hb]; exact Nat.lt_succ_of_le hcap.1
+    have hb3 : 3 ≤ b := hcD ▸ mem_highVertices.mp (e i).prop
+    have hEq : triangleCount G c = (N c).card.choose 2 := by
+      have hl : i.val+2 ≤ triangleCount G c := her i hit
+      have hu := triangleCount_le_choose_cutNbrs G c
+      change triangleCount G c ≤ (N c).card.choose 2 at hu
+      rw [hd,hcap.2] at hu ⊢
+      omega
+    have hcl := closed_clique_of_triangle_cap G c hEq
+    have hF : (insert c (N c)).card = b+1 := by
+      rw [card_insert_of_notMem (fun hx => G.irrefl (mem_cutNbrs.1 hx)),hcD]
+    refine ⟨e,b,{c},N c,hb8,Or.inr hb3,hcD,?_,?_,hDeg⟩
+    · intro v hv
+      apply two_triangle_count_is_high G
+      have h := clique_triangle_lower G (insert c (N c)) v (mem_insert_of_mem hv) hcl
+      rw [hF,show b+1-1 = b by omega] at h
+      exact (show 2 ≤ (3 : ℕ).choose 2 by decide).trans
+        ((Nat.choose_le_choose 2 hb3).trans h)
+    · intro v hv
+      have hvn := mem_cutNbrs.1 hv
+      exact ⟨by simpa using hvn.ne.symm,
+        c,mem_singleton_self _,mem_cutNbrs.2 hvn.symm,
+        cutNbrs_sub_insert_of_simplicial G c v hcl hv⟩
+
+theorem canonical_omission_order42 (G : SimpleGraph V)
+    (hc : G.Connected) (hshape : CanonicalShape G) (hn : Fintype.card V = 42)
+    (hOdd : Odd (countSet G).card) :
+    ∃ T : Finset V, CanOmit G T ∧ ((countSet G).card+1)/2 ≤ T.card := by
+  classical
+  let P := highVertices G
+  let t := (countSet G).card
+  have hmod : t%2=1 := by
+    obtain ⟨k,hk⟩ := hOdd
+    change t = 2*k+1 at hk
+    omega
+  have htU : t ≤ 42 := by
+    rw [← hn]
+    exact card_image_le.trans (le_of_eq card_univ)
+  have ht : t < 42 := by omega
+  by_cases hBig : t ≤ P.card
+  · exact omission_of_high_enough G hBig
+  have hge : t-2 ≤ P.card := highVertices_card_ge_countSet_sub_two G
+  obtain ⟨L1,L2,hd,hPL,hInd,hLow,hs,hpair,hCover⟩ :=
+    exists_low_cover_of_canonical G hc (by omega) hshape
+  let L := L1 ∪ L2
+  have hSym : ∀ a b, a ∈ cutNbrs G b → b ∈ cutNbrs G a :=
+    fun _ _ h => mem_cutNbrs.2 (mem_cutNbrs.1 h).symm
+  by_cases hSmall : t ≤ 6
+  · have hLc : L.card = L1.card+L2.card := card_union_of_disjoint hd
+    have hL : (t+1)/2 ≤ L.card := by
+      have hp : Fintype.card V - P.card - 1 ≤ L1.card + 2*L2.card := hCover
+      omega
+    have he : augmentOmit (cutNbrs G) L ∅ = L := by
+      ext x
+      simp only [augmentOmit,omitMarked,filter_empty,empty_union,omitLow,mem_filter,
+        disjoint_empty_right,true_and]
+      exact ⟨fun h => h.1,fun hx => ⟨hx,hLow x hx⟩⟩
+    refine ⟨L,?_,hL⟩
+    intro v hv
+    obtain ⟨a,b,ha,hb,hab,haL,hbL⟩ := augmentOmit_sound (cutNbrs G) L ∅
+      hSym hInd v (he.symm ▸ hv)
+    rw [he] at haL hbL
+    exact ⟨a,b,haL,hbL,hab,mem_cutNbrs.1 ha,mem_cutNbrs.1 hb⟩
+  obtain ⟨e,c,C,S,hc8,hc3,hSc,hSP,hSponsor,hDeg⟩ := exists_ranked_cap_anchor G ht
+  let k := order42K t P.card
+  let g := capMinGain P.card k
+  let d := capNominalDegree t c
+  have hh : P.card = t-2 ∨ P.card = t-1 := by omega
+  have hsc := order42Cap_score t P.card c (by omega) ht hmod hh hc8 hc3
+  have hdB (i : Fin P.card) : 3 ≤ d i.val ∧ d i.val ≤ min 9 (P.card-1) :=
+    capOrder42DegreeRange t P.card i.val c (by omega) ht hge
+  have hnSub : Fintype.card V - P.card - 1 = 41 - P.card := by omega
+  obtain ⟨K,_,hK⟩ := exists_cap_omission_of_profile_score P L1 L2 C S (cutNbrs G) t
+    (Fintype.card V) k g e d (by omega) hsc.1
+    (by simpa only [hnSub,hSc,d,g,k] using hsc.2) hPL hd
+    (fun _ _ h => G.irrefl (mem_cutNbrs.1 h)) hDeg
+    (fun i => ⟨by have := (hdB i).1; omega,(hdB i).2.trans (min_le_right _ _)⟩)
+    (fun i => capMinGain_le _ _ _ (hdB i).1 ((hdB i).2.trans (min_le_left _ _)))
+    hLow hs hpair hCover hSP hSponsor
+  refine ⟨withCapOmissions (cutNbrs G) L C K, ?_,hK⟩
+  intro v hv
+  obtain ⟨a,b,ha,hb,hab,haO,hbO⟩ := withCapOmissions_sound (cutNbrs G) L C K hSym hInd v hv
+  exact ⟨a,b,haO,hbO,hab,mem_cutNbrs.1 ha,mem_cutNbrs.1 hb⟩
+
+#print axioms exists_ranked_cap_anchor
+#print axioms canonical_omission_order42
+
+section Bound41
+universe u
+variable {W : Type u} [Fintype W] [DecidableEq W]
+
+theorem exists_canonical_failure_le_41 (G : SimpleGraph W)
+    (hc : G.Connected) (hn : 2 < Fintype.card W) (hfail : Fails G) :
+    ∃ (X : Type u) (fX : Fintype X) (dX : DecidableEq X) (J : SimpleGraph X),
+      2 < @Fintype.card X fX ∧ @Fintype.card X fX ≤ 41 ∧
+      @Fintype.card X fX ≤ Fintype.card W ∧ J.Connected ∧
+      @Fails X fX dX J ∧ @CanonicalShape X fX dX J ∧ Odd (@countSet X fX dX J).card := by
+  obtain ⟨X,fX,dX,J,hX,hBound,hXW,hJC,hJF,hJs,hJo⟩ :=
+    exists_canonical_failure_le_42 G hc hn hfail
+  refine ⟨X,fX,dX,J,hX,?_ ,hXW,hJC,hJF,hJs,hJo⟩
+  by_contra h
+  exact hJF (@canonical_omission_order42 X fX dX J hJC hJs (by omega) hJo)
+
+/-- Order-41 reduction stated directly with the minimum 2-domination
+number. If a counterexample exists, a counterexample of order 3..41 exists.
+No finite search of those orders and no proof of the whole conjecture is
+asserted. -/
+theorem exists_catalog_counterexample_le_41 (G : SimpleGraph W)
+    (hc : G.Connected) (hn : 2 < Fintype.card W)
+    (hfail : catalogUpperBound G < gammaTwo G) :
+    ∃ (X : Type u) (fX : Fintype X) (dX : DecidableEq X) (J : SimpleGraph X),
+      2 < @Fintype.card X fX ∧ @Fintype.card X fX ≤ 41 ∧
+      @Fintype.card X fX ≤ Fintype.card W ∧ J.Connected ∧
+      @catalogUpperBound X fX dX J < gammaTwo J := by
+  obtain ⟨X,fX,dX,J,hX,hMax,hN,hJ,hFail,_,_⟩ :=
+    exists_canonical_failure_le_41 G hc hn ((fails_iff_gammaTwo_gt G).2 hfail)
+  exact ⟨X,fX,dX,J,hX,hMax,hN,hJ,(@fails_iff_gammaTwo_gt X fX dX J).1 hFail⟩
+
+end Bound41
+
+#print axioms exists_canonical_failure_le_41
+#print axioms exists_catalog_counterexample_le_41
+
+end Wowii384b.Kernel
+
+namespace Wowii384b.Marking
+open Finset
+variable {V : Type*} [DecidableEq V]
+
+def capPromise (N : V → Finset V) (P C : Finset V) (w a : V) : Prop :=
+  a ∉ P ∨ a ∈ C ∧ N a ⊆ insert w (N w)
+
+theorem withCapOmissions_of_two_promises (P C L K : Finset V) (N : V → Finset V)
+    (w a b : V) (hKP : K ⊆ P) (hw : w ∈ K) (hwC : w ∉ C)
+    (ha : a ∈ N w) (hb : b ∈ N w) (hab : a ≠ b)
+    (hA : capPromise N P C w a) (hB : capPromise N P C w b) :
+    w ∈ withCapOmissions N L C K := by
+  classical
+  by_cases h : 2 ≤ (N w \ K).card
+  · exact mem_union_left _ (mem_union_left _ (mem_filter.mpr ⟨hw,h⟩))
+  · have hsafe {x : V} (hx : capPromise N P C w x) : capSafe N C K x := by
+      rcases hx with hx | ⟨hx,hLink⟩
+      · exact Or.inl (fun h => hx (hKP h))
+      · exact capSafe_of_link N C K w x hw hx hLink (by omega)
+    exact mem_union_right _ (mem_filter.mpr ⟨hw,hwC,a,b,ha,hb,hab,hsafe hA,hsafe hB⟩)
+
+theorem actual_two_cap_promises_marginal (P C L : Finset V) (N : V → Finset V)
+    (w a b : V) (k : ℕ) (hw : w ∈ P) (hwC : w ∉ C)
+    (ha : a ∈ N w) (hb : b ∈ N w) (hab : a ≠ b)
+    (hA : capPromise N P C w a) (hB : capPromise N P C w b) :
+    guardedChoose (P.card-1) k 1 ≤
+      ((P.powersetCard k).filter (fun K => w ∈ withCapOmissions N L C K)).card := by
+  classical
+  have hMcard : (forced P {w} ∅ k).card = guardedChoose (P.card-1) k 1 := by
+    rw [forced_card _ _ _ _ (singleton_subset_iff.mpr hw) (by simp)]
+    rw [union_empty,card_sdiff_of_subset (singleton_subset_iff.mpr hw),card_singleton]
+  rw [← hMcard]
+  apply Finset.card_le_card
+  intro K hK
+  obtain ⟨hK',hAw,_⟩ := mem_forced.mp hK
+  exact mem_filter.mpr ⟨hK',withCapOmissions_of_two_promises P C L K N w a b
+    (mem_powersetCard.mp hK').1 (hAw (mem_singleton_self _)) hwC ha hb hab hA hB⟩
+
+#print axioms withCapOmissions_of_two_promises
+#print axioms actual_two_cap_promises_marginal
+end Wowii384b.Marking

@@ -5412,3 +5412,80 @@ theorem five_optimizer_no_convex_representative
   simpa only [add_sub_cancel_right, shell, mem_ofPred_eq] using hx
 end DistanceVarianceSet
 #print axioms DistanceVarianceSet.five_optimizer_no_convex_representative
+
+open MeasureTheory Set ProbabilityTheory
+open scoped ENNReal Classical
+namespace DistanceVarianceSet
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+noncomputable def pairEvariance (μ : Measure E) : ℝ≥0∞ :=
+  evariance (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ)
+
+theorem pairEvariance_eq (μ : Measure E) [IsProbabilityMeasure μ] :
+    pairEvariance μ = if Integrable (fun p : E × E => ‖p.1 - p.2‖^2) (μ.prod μ)
+      then ENNReal.ofReal (pairVariance μ) else ∞ := by
+  classical
+  have hM : AEStronglyMeasurable (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ) := by fun_prop
+  have hI := memLp_two_iff_integrable_sq hM
+  unfold pairEvariance
+  split_ifs with h
+  · have hp := hI.mpr h
+    rw [← hp.ofReal_variance_eq, variance_eq_sub hp]
+    rfl
+  · exact evariance_eq_top hM (fun q => h (hI.mp q))
+
+theorem pairVariance_nonneg (μ : Measure E) [IsProbabilityMeasure μ]
+    (h : Integrable (fun p : E × E => ‖p.1 - p.2‖^2) (μ.prod μ)) :
+    0 ≤ pairVariance μ := by
+  have hM : AEStronglyMeasurable (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ) := by fun_prop
+  have hEq := variance_eq_sub ((memLp_two_iff_integrable_sq hM).mpr h)
+  rw [← show variance (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ) = pairVariance μ from hEq]
+  exact variance_nonneg _ _
+
+theorem prescribed_volume_five_positive_hole_evariance_minimizer_and_all_optima
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞) (hd : Module.finrank ℝ E = 5) :
+    (∃ a b : ℝ, 0 < a ∧ a < b ∧ SetCompetitor v (shell (E := E) a b) ∧
+      ∀ S : Set E, MeasurableSet S → (volume : Measure E) S = v →
+        pairEvariance (uniformOn v (shell (E := E) a b)) ≤ pairEvariance (uniformOn v S)) ∧
+    (∀ S : Set E, MeasurableSet S → (volume : Measure E) S = v →
+      (∀ T : Set E, MeasurableSet T → (volume : Measure E) T = v →
+        pairEvariance (uniformOn v S) ≤ pairEvariance (uniformOn v T)) →
+      (∃ z : E, ∃ a b : ℝ, 0 < a ∧ a < b ∧ S =ᵐ[(volume : Measure E)]
+        (fun x : E => x - z) ⁻¹' shell a b) ∧
+      ∀ K : Set E, Convex ℝ K → ¬ (K =ᵐ[(volume : Measure E)] S)) := by
+  obtain ⟨⟨a,b,ha,hab,hB,hmin⟩,hclass⟩ :=
+    prescribed_volume_five_positive_hole_shell_minimizer_and_all_optima (E:=E) v hv hvt hd
+  let B := shell (E:=E) a b
+  have probability (S : Set E) (hvol : (volume : Measure E) S = v) :
+      IsProbabilityMeasure (uniformOn v S) := uniformOn_probability v S hv hvt hvol
+  let _ := probability B hB.2.1
+  have hbeq : pairEvariance (uniformOn v B) = ENNReal.ofReal (pairVariance (uniformOn v B)) := by
+    rw [pairEvariance_eq, if_pos hB.2.2]
+  refine ⟨⟨a,b,ha,hab,hB,?_⟩, ?_⟩
+  · intro S hS hvol
+    let _ := probability S hvol
+    rw [show shell a b = B from rfl, hbeq, pairEvariance_eq]
+    split_ifs with h
+    · exact ENNReal.ofReal_le_ofReal (hmin S ⟨hS,hvol,h⟩)
+    · exact le_top
+  · intro S hS hvol hopt
+    let _ := probability S hvol
+    have hfin : Integrable (fun p : E × E => ‖p.1 - p.2‖^2)
+        ((uniformOn v S).prod (uniformOn v S)) := by
+      by_contra hn
+      have hh := hopt B hB.1 hB.2.1
+      rw [hbeq, pairEvariance_eq, if_neg hn] at hh
+      exact ENNReal.ofReal_ne_top (top_unique hh)
+    have hSC : SetCompetitor v S := ⟨hS,hvol,hfin⟩
+    have hopt' : ∀ T : Set E, SetCompetitor v T →
+        pairVariance (uniformOn v S) ≤ pairVariance (uniformOn v T) := by
+      intro T hT
+      let _ := probability T hT.2.1
+      have hh := hopt T hT.1 hT.2.1
+      rw [pairEvariance_eq, pairEvariance_eq, if_pos hfin, if_pos hT.2.2] at hh
+      exact (ENNReal.ofReal_le_ofReal_iff (pairVariance_nonneg _ hT.2.2)).mp hh
+    exact ⟨hclass S hSC hopt', fun _ hK =>
+      five_optimizer_no_convex_representative v hv hvt hd hSC hopt' hK⟩
+end DistanceVarianceSet
+#print axioms DistanceVarianceSet.prescribed_volume_five_positive_hole_evariance_minimizer_and_all_optima
