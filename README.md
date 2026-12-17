@@ -22,6 +22,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: exact six-dimensional shell](steinerberger-28-dim6/) | Sharp variance coefficient, unique optimal radius ratio, and a classification of all Borel minimizers up to translation and null sets. |
 | [Steinerberger §28: exact seven-dimensional shell](steinerberger-28-dim7/) | Sharp variance coefficient and unique optimal radius ratio, with all minimizers sharing a positive-hole shell up to translation and null sets. |
 | [Steinerberger §28: exact eight-dimensional shell](steinerberger-28-dim8/) | Sharp extended variance and the unique optimal positive-hole shell, with an exact radius-ratio bracket. |
+| [Steinerberger §28: exact nine-dimensional shell](steinerberger-28-dim9/) | Sharp extended variance and the unique optimal shell; a one-sign-change polynomial proves uniqueness throughout the open ratio interval. |
 | [Steinerberger §28: canonical shell in dimension at least 33](steinerberger-28-ge33-canonical/) | At each finite positive volume, every optimum agrees up to translation and null sets with the very same positive-hole shell. |
 | [Steinerberger §61: cusp profiles, global limit and maxima](steinerberger-61-cusp/) | Uniform cusp profile and critical exceptions, global log-sine limit, L¹ convergence, and convergence of centered maximum values. |
 
