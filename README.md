@@ -14,4 +14,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: optimal fixed-volume shells](steinerberger-28-shell/) | In dimension at least four all minimizing regions are translated shells up to null sets; in dimension one the exact minimum is attained only by intervals up to null sets. Both results are Lean-verified. |
 | [Steinerberger §28: the planar disk](steinerberger-28-planar/) | The same-area disk minimizes distance variance, including the extended-variance case; equality for capped laws is characterized up to translation. |
 
+Ongoing research: [#384b formalized supporting lemmas](wowii-384b-lemmas/). The conjecture itself and the graph-order reductions are not proved by these files.
+
 Proof prose is CC BY 4.0. Lean source is MIT.
