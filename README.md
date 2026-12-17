@@ -9,7 +9,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [REGS: hypergraph degree switches, Q1](regs-hypergraph-switches/) | Simple 3-uniform counterexamples for every fixed switch-size budget, verified in Lean. |
 | [#247](wowii-247/) | Lean verification of an earlier public 37-vertex 8-regular counterexample to the total-domination bound. |
 | [REGS: edge-disjoint caterpillar twins, Problem 5](regs-caterpillar-twins/) | Matching Θ(n^(2/3)) bounds for connected edge-disjoint isomorphic subtrees, verified in Lean. |
-| [#232](wowii-232/) | Full lower bound on total domination from radius and eccentricity of the periphery, verified in Lean. |
+| [#232](wowii-232/) | Lean proof of the catalogue bound and its stronger component-sensitive form for each total dominating set. |
 | [Steinerberger §52: row projection complexity](steinerberger-52/) | Strict Lean replay of a matching worst-case projection lower bound; the log-free upper bound is credited to prior work. |
 | [Steinerberger §28: optimal fixed-volume shells](steinerberger-28-shell/) | In dimension at least four all minimizing regions are translated shells up to null sets; in dimension one the exact minimum is attained only by intervals up to null sets. Both results are Lean-verified. |
 

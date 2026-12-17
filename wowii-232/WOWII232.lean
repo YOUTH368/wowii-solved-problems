@@ -248,6 +248,200 @@ private theorem card_insert_upper (U : Finset V) (a : V) :
   · simp [ha]
   · simp [Finset.card_insert_of_notMem ha]
 
+
+omit [Fintype V] in
+private theorem union_attach {G : SimpleGraph V} {U B : Finset V}
+    (hU : (G.induce (↑U : Set V)).Connected)
+    (hB : (G.induce (↑B : Set V)).Connected)
+    {v : V} (hv : v ∈ U) (hvB : v ∈ B) :
+    (G.induce (↑(U ∪ B) : Set V)).Connected := by
+  classical
+  rw [Finset.coe_union]
+  exact G.induce_union_connected hU.preconnected hB.preconnected ⟨v, hv, hvB⟩
+
+omit [Fintype V] in
+/-- Extending a connected envelope to another connected block costs at most two
+    connector vertices in addition to the new block. -/
+theorem attach_block_with_two_connectors {G : SimpleGraph V} {U B : Finset V}
+    (hU : (G.induce (↑U : Set V)).Connected)
+    (hB : (G.induce (↑B : Set V)).Connected)
+    {u a b v : V} (hu : u ∈ U) (hv : v ∈ B)
+    (hua : G.Adj u a) (hab : G.Adj a b) (hbv : G.Adj b v) :
+    ∃ T : Finset V, U ∪ B ⊆ T ∧ (G.induce (↑T : Set V)).Connected ∧
+      T.card ≤ U.card + B.card + 2 := by
+  classical
+  let W := insert b (insert a U)
+  have hW : (G.induce (↑W : Set V)).Connected :=
+    connected_insert_of_adj (connected_insert_of_adj hU hu hua)
+      (Finset.mem_insert_self a U) hab
+  have hvW : (G.induce (↑(insert v W) : Set V)).Connected :=
+    connected_insert_of_adj hW (Finset.mem_insert_self b (insert a U)) hbv
+  have hEq : insert v W ∪ B = W ∪ B := by
+    ext x
+    simp only [Finset.mem_union, Finset.mem_insert]
+    grind
+  have hconn := union_attach hvW hB (Finset.mem_insert_self v W) hv
+  rw [hEq] at hconn
+  have hUW : U ⊆ W := by
+    intro x hx
+    simp [W, hx]
+  refine ⟨W ∪ B, Finset.union_subset_union hUW (Finset.Subset.refl _), hconn, ?_⟩
+  have hcard := Finset.card_union_le W B
+  have ha := card_insert_upper U a
+  have hb := card_insert_upper (insert a U) b
+  dsimp [W]
+  dsimp [W] at hcard
+  omega
+
+/-- A family of nonempty connected blocks that covers a total dominating set
+    has a connected envelope at a cost of at most two vertices per merge. -/
+theorem connected_block_envelope {G : SimpleGraph V} (hG : G.Connected)
+    (K : Finset (Finset V))
+    (hK : ∀ B ∈ K, (G.induce (↑B : Set V)).Connected)
+    (hS : ∀ v, ∃ B ∈ K, ∃ w ∈ B, G.Adj v w) :
+    ∃ U : Finset V, (∀ B ∈ K, B ⊆ U) ∧ (G.induce (↑U : Set V)).Connected ∧
+      U.card + 2 ≤ K.sum (fun B => B.card + 2) := by
+  classical
+  let Good := (Finset.univ : Finset (Finset (Finset V) × Finset V)).filter
+    (fun (I,U) => I ⊆ K ∧ I.Nonempty ∧ (∀ B ∈ I, B ⊆ U) ∧
+      (G.induce (↑U : Set V)).Connected ∧ U.card + 2 ≤ I.sum (fun B => B.card + 2))
+  obtain ⟨B₀, hB₀, _, _, _⟩ := hS (Classical.choice hG.nonempty)
+  have hne : Good.Nonempty := by
+    refine ⟨({B₀}, B₀), Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
+    simp [hB₀, hK B₀ hB₀]
+  obtain ⟨⟨I,U⟩, hm, hmax⟩ := Finset.exists_max_image Good (fun W => W.1.card) hne
+  obtain ⟨hIK, hIn, hIU, hUc, hcard⟩ := (Finset.mem_filter.mp hm).2
+  by_cases hKI : K ⊆ I
+  · have hEq : I = K := Finset.Subset.antisymm hIK hKI
+    exact ⟨U, fun B hB => hIU B (hKI hB), hUc, hEq ▸ hcard⟩
+  have hrem : ∃ B ∈ K, B ∉ I := by
+    by_contra! h
+    exact hKI (fun D hD => h D hD)
+  obtain ⟨B, hBK, hBI⟩ := hrem
+  let A : V → Prop := fun x => ∃ D ∈ I, ∃ y ∈ D, x = y ∨ G.Adj y x
+  have hbn : (↑B : Set V).Nonempty := by
+    obtain ⟨v⟩ := (hK B hBK).nonempty
+    exact ⟨v, v.property⟩
+  obtain ⟨v, hv⟩ := hbn
+  have hnext : ∃ D ∈ K, D ∉ I ∧ ∃ T : Finset V, U ∪ D ⊆ T ∧
+      (G.induce (↑T : Set V)).Connected ∧ T.card ≤ U.card + D.card + 2 := by
+    by_cases hAv : A v
+    · obtain ⟨D,hDI,y,hyD,h⟩ := hAv
+      have hyU := hIU D hDI hyD
+      have hconn : (G.induce (↑(insert v U) : Set V)).Connected := by
+        rcases h with heq | hadj
+        · exact connected_insert_of_mem hUc (heq.symm ▸ hyU)
+        · exact connected_insert_of_adj hUc hyU hadj
+      refine ⟨B,hBK,hBI, insert v U ∪ B, ?_, union_attach hconn (hK B hBK)
+        (Finset.mem_insert_self v U) hv, ?_⟩
+      · exact Finset.union_subset_union (Finset.subset_insert _ _) (Finset.Subset.refl _)
+      · have h1 := Finset.card_union_le (insert v U) B
+        have h2 := card_insert_upper U v
+        omega
+    · obtain ⟨D,hDI⟩ := hIn
+      obtain ⟨u⟩ := (hK D (hIK hDI)).nonempty
+      obtain ⟨p⟩ := hG.preconnected u.val v
+      obtain ⟨a,b,ha,hb,hab⟩ := cut_walk p A ⟨D,hDI,u,u.property,Or.inl rfl⟩ hAv
+      obtain ⟨E,hEK,w,hwE,hbw⟩ := hS b
+      have hEI : E ∉ I := fun h => hb ⟨E,h,w,hwE,Or.inr hbw.symm⟩
+      obtain ⟨F,hFI,y,hyF,h⟩ := ha
+      have hyU := hIU F hFI hyF
+      refine ⟨E,hEK,hEI,?_⟩
+      rcases h with rfl | hadj
+      · have hconn := connected_insert_of_adj (connected_insert_of_adj hUc hyU hab)
+          (Finset.mem_insert_self b U) hbw
+        have heq : insert w (insert b U) ∪ E = insert b U ∪ E := by
+          ext x
+          simp only [Finset.mem_union, Finset.mem_insert]
+          grind
+        have hnew := union_attach hconn (hK E hEK) (Finset.mem_insert_self w _) hwE
+        rw [heq] at hnew
+        refine ⟨insert b U ∪ E, Finset.union_subset_union (Finset.subset_insert _ _)
+          (Finset.Subset.refl _), hnew, ?_⟩
+        have h1 := Finset.card_union_le (insert b U) E
+        have h2 := card_insert_upper U b
+        omega
+      · exact attach_block_with_two_connectors hUc (hK E hEK) hyU hwE hadj hab hbw
+  obtain ⟨D,hDK,hDI,T,hUT,hTc,hTcard⟩ := hnext
+  have hd : (insert D I, T) ∈ Good := by
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.insert_subset hDK hIK,
+      ⟨D, Finset.mem_insert_self _ _⟩, ?_, hTc, ?_⟩
+    · intro E hE x hx
+      rcases Finset.mem_insert.mp hE with rfl | hEI
+      · exact hUT (Finset.mem_union_right _ hx)
+      · exact hUT (Finset.mem_union_left _ (hIU E hEI hx))
+    · rw [Finset.sum_insert hDI]
+      omega
+  have hh := hmax _ hd
+  change (insert D I).card ≤ I.card at hh
+  rw [Finset.card_insert_of_notMem hDI] at hh
+  omega
+
+/-- Specialization to the actual connected components of the induced graph on S. -/
+theorem connected_envelope_by_components {G : SimpleGraph V} (hG : G.Connected) (S : Finset V)
+    (hS : ∀ v, ∃ w ∈ S, G.Adj v w) :
+    ∃ U : Finset V, S ⊆ U ∧ (G.induce (↑U : Set V)).Connected ∧
+      U.card + 2 ≤ S.card + 2 * Nat.card (G.induce (↑S : Set V)).ConnectedComponent := by
+  classical
+  let H := G.induce (↑S : Set V)
+  let : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  let D (c : H.ConnectedComponent) : Finset (↑S : Set V) :=
+    Finset.univ.filter (fun w => H.connectedComponentMk w = c)
+  let B (c : H.ConnectedComponent) : Finset V := (D c).image Subtype.val
+  have hmem (c : H.ConnectedComponent) (x : V) :
+      x ∈ B c ↔ ∃ w : (↑S : Set V), H.connectedComponentMk w = c ∧ w.val = x := by
+    simp [B, D]
+  have hBij : Function.Injective B := by
+    intro c d h
+    obtain ⟨w, hw⟩ := c.exists_rep
+    have hwB := (hmem c w.val).mpr ⟨w, hw, rfl⟩
+    rw [h] at hwB
+    obtain ⟨x, hx, hxw⟩ := (hmem d w.val).mp hwB
+    have heq : x = w := Subtype.ext hxw
+    exact hw.symm.trans (heq ▸ hx)
+  have hconn (c : H.ConnectedComponent) : (G.induce (↑(B c) : Set V)).Connected := by
+    let f : c.toSimpleGraph →g G.induce (↑(B c) : Set V) :=
+      ⟨fun w => ⟨w.val.val, (hmem c w.val.val).mpr ⟨w.val, w.property, rfl⟩⟩,
+        fun h => h⟩
+    have hf : Function.Surjective f := by
+      intro x
+      obtain ⟨w, hw, hval⟩ := (hmem c x.val).mp x.property
+      exact ⟨⟨w, hw⟩, Subtype.ext hval⟩
+    exact c.connected_toSimpleGraph.map f hf
+  let K := Finset.univ.image B
+  have hcover (w : V) (hw : w ∈ S) :
+      ∃ A ∈ K, w ∈ A := by
+    let x : (↑S : Set V) := ⟨w, hw⟩
+    let c := H.connectedComponentMk x
+    exact ⟨B c, Finset.mem_image_of_mem B (Finset.mem_univ c), (hmem c w).mpr ⟨x,rfl,rfl⟩⟩
+  have hK : ∀ A ∈ K, (G.induce (↑A : Set V)).Connected := by
+    intro A hA
+    obtain ⟨c, _, rfl⟩ := Finset.mem_image.mp hA
+    exact hconn c
+  have hDom (v : V) : ∃ A ∈ K, ∃ w ∈ A, G.Adj v w := by
+    obtain ⟨w,hw,hvw⟩ := hS v
+    obtain ⟨A,hAK,hwA⟩ := hcover w hw
+    exact ⟨A,hAK,w,hwA,hvw⟩
+  obtain ⟨U,hU,hUc,hCard⟩ := connected_block_envelope hG K hK hDom
+  refine ⟨U, ?_, hUc, ?_⟩
+  · intro w hw
+    obtain ⟨A,hAK,hwA⟩ := hcover w hw
+    exact hU A hAK hwA
+  have hsum : Finset.univ.sum (fun c : H.ConnectedComponent => (D c).card) = S.card := by
+    have he := Finset.card_eq_sum_card_fiberwise
+      (f := H.connectedComponentMk) (s := Finset.univ) (t := Finset.univ)
+      (fun _ _ => Finset.mem_univ _)
+    rw [Finset.card_univ, ← Set.toFinset_card (↑S : Set V), Finset.toFinset_coe] at he
+    exact he.symm
+  have hsumB : Finset.univ.sum (fun c : H.ConnectedComponent => (B c).card) = S.card := by
+    simpa only [B, Finset.card_image_of_injective _ Subtype.val_injective] using hsum
+  have hcost : K.sum (fun A => A.card + 2) =
+      S.card + 2 * Nat.card H.ConnectedComponent := by
+    change (Finset.univ.image B).sum (fun A => A.card + 2) = _
+    rw [Finset.sum_image (fun x _ y _ h => hBij h), Finset.sum_add_distrib, hsumB,
+      Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
+    simp [Nat.mul_comm]
+  exact hCard.trans_eq hcost
 /-- Connected induced envelope of a total dominating set using at most twice its size minus two vertices. -/
 theorem connected_envelope {G : SimpleGraph V} (hG : G.Connected) (S : Finset V)
     (hS : ∀ v, ∃ w ∈ S, G.Adj v w) :
@@ -346,14 +540,16 @@ open SimpleGraph
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-theorem radius_add_le_of_triple
+omit [Fintype V] [DecidableEq V] in
+private theorem radius_add_le_of_triple_envelope
     {G : SimpleGraph V} (hG : G.Connected) (S : Finset V)
     (hS : ∀ v, ∃ w ∈ S, G.Adj v w)
+    (U : Finset V) (hSU : S ⊆ U)
+    (hU : (G.induce (↑U : Set V)).Connected)
     {a b c : V} {e : ℕ} (hab : e ≤ G.dist a b) (hac : e ≤ G.dist a c)
     (hbc : e ≤ G.dist b c) :
-    G.radius.toNat + e ≤ 2*S.card := by
+    G.radius.toNat + e ≤ U.card + 2 := by
   classical
-  obtain ⟨U, hSU, hU, hcard⟩ := connected_envelope hG S hS
   obtain ⟨T, hTle, hT⟩ := hU.exists_isTree_le
   let f : T →g G := (Embedding.induce (G := G) (↑U : Set V)).toHom.comp (Hom.ofLE hTle)
   have hf (u v : (↑U : Set V)) : G.dist u.val v.val ≤ T.dist u v := by
@@ -389,6 +585,16 @@ theorem radius_add_le_of_triple
     exact ENat.toNat_le_toNat (G.radius_le_eccent.trans hecc) (by simp)
   have := hq' a
   omega
+
+theorem radius_add_le_of_triple
+    {G : SimpleGraph V} (hG : G.Connected) (S : Finset V)
+    (hS : ∀ v, ∃ w ∈ S, G.Adj v w)
+    {a b c : V} {e : ℕ} (hab : e ≤ G.dist a b) (hac : e ≤ G.dist a c)
+    (hbc : e ≤ G.dist b c) :
+    G.radius.toNat + e ≤ 2*S.card := by
+  classical
+  obtain ⟨U, hSU, hU, hcard⟩ := connected_envelope hG S hS
+  exact (radius_add_le_of_triple_envelope hG S hS U hSU hU hab hac hbc).trans hcard
 
 /-- The minimum size of a set giving a neighbor to every vertex. -/
 noncomputable def totalDominationNumber (G : SimpleGraph V) : ℕ :=
@@ -439,6 +645,38 @@ theorem conjecture232 {G : SimpleGraph V} [Nontrivial V] (hG : G.Connected) :
   have hr := hbound a
   omega
 
+theorem radius_add_peripheralEcc_le_by_components {G : SimpleGraph V} (hG : G.Connected)
+    (S : Finset V) (hS : ∀ v, ∃ w ∈ S, G.Adj v w) :
+    G.radius.toNat + peripheralEcc G ≤ S.card + 2 * Nat.card (G.induce (↑S : Set V)).ConnectedComponent := by
+  classical
+  let : Nonempty V := hG.nonempty
+  obtain ⟨U,hSU,hU,hCard⟩ := connected_envelope_by_components hG S hS
+  obtain ⟨a,b,hab⟩ := G.exists_edist_eq_ediam_of_finite
+  have ha : a ∈ periphery G := by
+    change G.eccent a = G.ediam
+    exact le_antisymm eccent_le_ediam (hab ▸ le_iSup (G.edist a) b)
+  have hb : b ∈ periphery G := by
+    change G.eccent b = G.ediam
+    exact le_antisymm eccent_le_ediam (hab ▸ edist_comm ▸ le_iSup (G.edist b) a)
+  have hbound (x : V) : G.radius.toNat + distanceToPeriphery G x ≤ (U.card + 2) := by
+    have hxa : distanceToPeriphery G x ≤ G.dist x a := csInf_le' ⟨a,ha,rfl⟩
+    have hxb : distanceToPeriphery G x ≤ G.dist x b := csInf_le' ⟨b,hb,rfl⟩
+    have hxab : distanceToPeriphery G x ≤ G.dist a b := by
+      have hdiam : G.dist a b = G.diam := congrArg ENat.toNat hab
+      exact hxa.trans (hdiam.symm ▸ G.dist_le_diam (G.connected_iff_ediam_ne_top.mp hG))
+    rw [dist_comm] at hxa hxb
+    exact radius_add_le_of_triple_envelope hG S hS U hSU hU hxab hxa hxb
+  have hsup : peripheralEcc G ≤ (U.card + 2) - G.radius.toNat := by
+    apply Finset.sup_le
+    intro x _
+    have := hbound x
+    omega
+  have hr := hbound a
+  omega
+
+#print axioms connected_block_envelope
+#print axioms connected_envelope_by_components
+#print axioms radius_add_peripheralEcc_le_by_components
 #print axioms conjecture232
 #print axioms radius_add_le_of_triple
 #print axioms connected_envelope
