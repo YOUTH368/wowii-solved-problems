@@ -17,6 +17,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: the four-dimensional ball](steinerberger-28-dim4/) | Unit-normalized ball uniquely minimizes distance variance over centered capped laws in dimension four. |
 | [Steinerberger §28: a hole in dimension five](steinerberger-28-dim5/) | A positive-hole shell attains the minimum extended variance in dimension five, and no optimizing region has a convex representative up to null sets. |
 
-Ongoing research: [#384b formalized 39-vertex reduction](wowii-384b-order39/). If there is a counterexample, there is a connected one with at most 39 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
+Ongoing research: [#384b formalized 37-vertex reduction](wowii-384b-order37/). If there is a counterexample, there is a connected one with at most 37 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
 
 Proof prose is CC BY 4.0. Lean source is MIT.
