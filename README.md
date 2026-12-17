@@ -12,5 +12,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [#232](wowii-232/) | Lean proof of the catalogue bound and its stronger component-sensitive form for each total dominating set. |
 | [Steinerberger §52: row projection complexity](steinerberger-52/) | Strict Lean replay of a matching worst-case projection lower bound; the log-free upper bound is credited to prior work. |
 | [Steinerberger §28: optimal fixed-volume shells](steinerberger-28-shell/) | In dimension at least four all minimizing regions are translated shells up to null sets; in dimension one the exact minimum is attained only by intervals up to null sets. Both results are Lean-verified. |
+| [Steinerberger §28: the planar disk](steinerberger-28-planar/) | The same-area disk minimizes distance variance, including the extended-variance case; equality for capped laws is characterized up to translation. |
 
 Proof prose is CC BY 4.0. Lean source is MIT.
