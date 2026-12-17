@@ -1,0 +1,511 @@
+  simp only [intervalIntegral.integral_const,smul_eq_mul] at hlo hhi
+  apply abs_le.mpr
+  constructor
+  · nlinarith
+  · exact hhi
+
+theorem meshQuot_rect_grid (a x d η : ℝ) (hd : 0 ≤ d)
+    (hη : η ∈ Set.Icc (0:ℝ) 1) (m : ℕ) (hm : (m:ℝ)*d ≤ 1)
+    (hdm : 1 ≤ ((m:ℝ)+1)*d) :
+    |d * (∑ j ∈ Finset.range m, meshQuot a x (((j:ℝ)+η)*d)) -
+      ∫ t in 0..1, meshQuot a x t| ≤
+      d*(3*Real.pi*|x|+(Real.pi*x)^2) := by
+  let c := (Real.pi*x)^2/2
+  let g := meshSlope a x
+  let v (t : ℝ) := c*t
+  let H := Real.pi*|x|
+  let z := (m:ℝ)*d
+  have hc : 0 ≤ c := by positivity
+  have hv : Monotone v := fun s t hst => mul_le_mul_of_nonneg_left hst hc
+  have hg : Monotone g := meshSlope_mono a x
+  have hz : z ∈ Set.Icc (0:ℝ) 1 := ⟨by positivity,hm⟩
+  have hgg := mono_rect_grid g hg d η hd hη m
+  have hvv := mono_rect_grid v hv d η hd hη m
+  have hgs : g z - g 0 ≤ 2*H+c := by
+    have hbound := (meshSlope_bounds a x z hz).2
+    have hzero : g 0 = -H := by simp [g,H,meshSlope]
+    rw [hzero]
+    dsimp only [g,H,c] at *
+    linarith
+  have hvz : v z-v 0 ≤ c := by simpa [v] using mul_le_mul_of_nonneg_left hm hc
+  have hrect :
+      |d * (∑ j ∈ Finset.range m, meshQuot a x (((j:ℝ)+η)*d)) -
+        ∫ t in 0..z, meshQuot a x t| ≤ d*(2*H+2*c) := by
+    have heq : (fun t => meshQuot a x t) = fun t => g t - v t := rfl
+    simp_rw [heq, Finset.sum_sub_distrib]
+    rw [integral_sub hg.intervalIntegrable hv.intervalIntegrable]
+    rw [show d*((∑ j ∈ Finset.range m, g (((j:ℝ)+η)*d)) -
+          (∑ j ∈ Finset.range m, v (((j:ℝ)+η)*d))) -
+          ((∫ t in 0..z,g t) - (∫ t in 0..z,v t)) =
+        (d*(∑ j ∈ Finset.range m,g (((j:ℝ)+η)*d)) - ∫ t in 0..z,g t) -
+        (d*(∑ j ∈ Finset.range m,v (((j:ℝ)+η)*d)) - ∫ t in 0..z,v t) by ring]
+    refine (abs_sub _ _).trans ((add_le_add hgg hvv).trans ?_)
+    change d*(g z-g 0)+d*(v z-v 0) ≤ _
+    nlinarith [mul_le_mul_of_nonneg_left hgs hd,mul_le_mul_of_nonneg_left hvz hd]
+  have htail := meshQuot_integral_abs a x z 1 hz.1 hz.2
+  have htail' : |∫ t in z..1, meshQuot a x t| ≤ d*H := by
+    exact htail.trans (mul_le_mul_of_nonneg_right (by dsimp [z]; nlinarith) (by positivity))
+  have hsplit : (∫ t in 0..1,meshQuot a x t) =
+      (∫ t in 0..z,meshQuot a x t)+(∫ t in z..1,meshQuot a x t) :=
+    (integral_add_adjacent_intervals (meshQuot_intervalIntegrable a x 0 z)
+      (meshQuot_intervalIntegrable a x z 1)).symm
+  rw [hsplit,← sub_sub]
+  refine (abs_sub _ _).trans ((add_le_add hrect htail').trans ?_)
+  dsimp [H,c]
+  ring_nf
+  rfl
+
+
+theorem absoluteSine_rat_shift_mod (p q k : ℕ) (hq : 0 < q) (v : ℝ) :
+    absoluteSine (((k:ℝ)*p)/q+v) =
+      absoluteSine ((↑((k*p)%q):ℝ)/q+v) := by
+  have hqr : (0:ℝ) < q := by exact_mod_cast hq
+  let r := (k*p)%q
+  let w := (k*p)/q
+  have hcast : (r:ℝ)+(q:ℝ)*(w:ℝ) = (k:ℝ)*(p:ℝ) := by exact_mod_cast Nat.mod_add_div (k*p) q
+  have hbase : ((k:ℝ)*p)/q = (r:ℝ)/q + (w:ℝ) := by
+    apply (div_eq_iff hqr.ne').2
+    rw [← hcast]
+    field_simp
+  rw [hbase, add_right_comm]
+  simpa using (absoluteSine_periodic.nat_mul (w:ℕ)) ((r:ℝ)/q+v)
+
+theorem sum_range_blocks_real (m q : ℕ) (F : ℕ → ℝ) :
+    (∑ k ∈ Finset.range (m*q), F (k+1)) =
+      ∑ j ∈ Finset.range q, ∑ i ∈ Finset.range m, F (i*q+j+1) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.succ_mul,Finset.sum_range_add,ih]
+    simp_rw [Finset.sum_range_succ,Finset.sum_add_distrib]
+
+noncomputable def residueSineQuot (p q k : ℕ) (u t : ℝ) : ℝ :=
+  meshQuot ((↑((k*p)%q):ℝ)/q) (u/q) t
+
+noncomputable def meshProfile (q : ℕ) (u : ℝ) : ℝ :=
+  (1/(q:ℝ)) *
+    ∑ j ∈ Finset.range q, ∫ t in 0..1, meshQuot ((j:ℝ)/q) (u/q) t
+
+theorem amusing_difference_residue (p q n : ℕ) (hq : 0 < q) (hn : 0 < n) (u : ℝ) :
+    amusing n ((p:ℝ)/q+u/((n:ℝ)*q)) - amusing n ((p:ℝ)/q) =
+      (1/(n:ℝ)) * ∑ k ∈ Finset.range n,
+        residueSineQuot p q (k+1) u (((k+1:ℕ):ℝ)/(n:ℝ)) := by
+  have hnR : (0:ℝ) < n := by exact_mod_cast hn
+  have hqR : (0:ℝ) < q := by exact_mod_cast hq
+  simp only [amusing,← Finset.sum_sub_distrib,Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  let K : ℝ := ↑(k+1:ℕ)
+  have hK : 0 < K := by dsimp [K]; positivity
+  change absoluteSine (K*((p:ℝ)/q+u/((n:ℝ)*q)))/K -
+      absoluteSine (K*((p:ℝ)/q))/K =
+    1/(n:ℝ)*residueSineQuot p q (k+1) u (K/(n:ℝ))
+  have h₁ : K*((p:ℝ)/q+u/((n:ℝ)*q)) = K*p/q + (u/q)*(K/n) := by field_simp
+  have h₂ : K*((p:ℝ)/q) = K*p/q := by ring
+  rw [h₁,h₂,absoluteSine_rat_shift_mod p q (k+1) hq,
+    absoluteSine_rat_mod p q (k+1) hq, residueSineQuot,
+    meshQuot_pos_eq _ _ _ (div_pos hK hnR), div_sub_div_same]
+  field_simp
+
+theorem profile_mesh_approx (p q n : ℕ) (hq : 0 < q) (hn : 0 < n)
+    (hp : p.Coprime q) (u : ℝ) :
+    |amusing n ((p:ℝ)/q+u/((n:ℝ)*q))-amusing n ((p:ℝ)/q)-meshProfile q u| ≤
+       (4*Real.pi*|u| + (Real.pi*u)^2/(q:ℝ))/(n:ℝ) := by
+  let d := (q:ℝ)/(n:ℝ)
+  let m := n/q
+  let r := n%q
+  let x := u/(q:ℝ)
+  let H := Real.pi*|x|
+  let C := 3*H+(Real.pi*x)^2
+  have hqR : (0:ℝ) < q := by exact_mod_cast hq
+  have hnR : (0:ℝ) < n := by exact_mod_cast hn
+  have hd : 0 ≤ d := by positivity
+  have hqmul : m*q+r=n := by dsimp [m,r]; rw [Nat.mul_comm, Nat.add_comm, Nat.mod_add_div]
+  have hr : r < q := Nat.mod_lt _ hq
+  have hm : (m:ℝ)*d ≤ 1 := by
+    have hmq : m*q ≤ n := by omega
+    have hmqR : (m:ℝ)*(q:ℝ) ≤ n := by exact_mod_cast hmq
+    dsimp [d]
+    rw [← mul_div_assoc]
+    apply (div_le_iff₀ hnR).2
+    linarith
+  have hm' : 1 ≤ ((m:ℝ)+1)*d := by
+    have hmq : n ≤ (m+1)*q := by
+      rw [Nat.succ_mul]
+      omega
+    have hmqR : (n:ℝ) ≤ ((m:ℝ)+1)*(q:ℝ) := by exact_mod_cast hmq
+    dsimp [d]
+    rw [← mul_div_assoc]
+    apply (le_div_iff₀ hnR).2
+    linarith
+  let F (k : ℕ) := residueSineQuot p q k u ((k:ℝ)/n)
+  let A (j : ℕ) := (↑(((j+1)*p)%q):ℝ)/q
+  let E (j : ℕ) : ℝ := (j+1:ℕ)/(q:ℝ)
+  let Q (j : ℕ) := d * ∑ i ∈ Finset.range m,
+    meshQuot (A j) x (((i:ℝ)+E j)*d)
+  let I (j : ℕ) := ∫ t in 0..1, meshQuot (A j) x t
+  have he (j : ℕ) (hj : j ∈ Finset.range q) : E j ∈ Set.Icc (0:ℝ) 1 := by
+    refine ⟨by positivity,?_⟩
+    apply (div_le_iff₀ hqR).2
+    rw [one_mul]
+    exact_mod_cast Nat.succ_le_of_lt (Finset.mem_range.mp hj)
+  have heach (j : ℕ) (hj : j ∈ Finset.range q) : |Q j-I j| ≤ d*C := by
+    have hC : C = 3*Real.pi*|x|+(Real.pi*x)^2 := by dsimp [C,H]; ring
+    rw [hC]
+    exact meshQuot_rect_grid (A j) x d (E j) hd (he j hj) m hm hm'
+  have hfull : (1/(n:ℝ))*(∑ k ∈ Finset.range (m*q), F (k+1)) =
+        (1/(q:ℝ))*(∑ j ∈ Finset.range q, Q j) := by
+    rw [sum_range_blocks_real,Finset.mul_sum,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    have hj : (∑ i ∈ Finset.range m,F (i*q+j+1)) =
+        ∑ i ∈ Finset.range m,meshQuot (A j) x (((i:ℝ)+E j)*d) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      dsimp [F,residueSineQuot,A,E,d,x]
+      rw [show ((i*q+j+1)*p)%q = ((j+1)*p)%q by
+        rw [show (i*q+j+1)*p = ((j+1)*p)+q*(i*p) by ring,
+          Nat.add_mul_mod_self_left]]
+      congr 1
+      push_cast
+      field_simp
+      ring
+    rw [hj]
+    have hCoeff : 1/(n:ℝ) = (1/(q:ℝ))*d := by dsimp [d]; field_simp
+    rw [hCoeff, mul_assoc]
+  have hI : meshProfile q u = (1/(q:ℝ))*(∑ j ∈ Finset.range q,I j) := by
+    let T (k : ℕ) := ∫ t in 0..1, meshQuot ((↑((k*p)%q):ℝ)/q) x t
+    have hT : Function.Periodic T q := by
+      intro k
+      dsimp [T]
+      rw [phase_mod_add_period]
+    change _ = (1/(q:ℝ))*(∑ j ∈ Finset.range q,T (j+1))
+    rw [phase_sum_shift _ _ hT]
+    dsimp only [T]
+    rw [sum_mod_mul_perm p q hq hp (fun j : ℕ => ∫ t in 0..1, meshQuot ((j:ℝ)/q) x t)]
+    rfl
+  have hA : |(1/(q:ℝ))*(∑ j ∈ Finset.range q,Q j) - meshProfile q u| ≤ d*C := by
+    rw [hI,←mul_sub,←Finset.sum_sub_distrib,abs_mul,abs_of_nonneg (by positivity : 0 ≤ 1/(q:ℝ))]
+    calc
+      _ ≤ (1/(q:ℝ))*(∑ j ∈ Finset.range q, |Q j-I j|) :=
+        mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+      _ ≤ (1/(q:ℝ))*(∑ _j ∈ Finset.range q,d*C) :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum heach) (by positivity)
+      _ = _ := by simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]; field_simp
+  have hR : |(1/(n:ℝ))*∑ k ∈ Finset.range r, F (m*q+k+1)| ≤ d*H := by
+    rw [abs_mul,abs_of_nonneg (by positivity : 0 ≤ 1/(n:ℝ))]
+    have hF (k : ℕ) : |F k| ≤ H := meshQuot_abs _ _ _ (by positivity)
+    calc
+      _ ≤ (1/(n:ℝ))*(∑ k ∈ Finset.range r, |F (m*q+k+1)|) :=
+        mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+      _ ≤ (1/(n:ℝ))*(∑ _k ∈ Finset.range r,H) :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ => hF _) (by positivity)
+      _ ≤ _ := by
+        simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]
+        dsimp only [d]
+        have hrR : (r:ℝ) ≤ q := by exact_mod_cast hr.le
+        have hH : 0 ≤ H := by positivity
+        have hm := mul_le_mul_of_nonneg_right hrR hH
+        simpa only [div_eq_mul_inv,one_mul,mul_assoc,mul_right_comm,mul_left_comm] using
+          mul_le_mul_of_nonneg_left hm (inv_nonneg.mpr hnR.le)
+  rw [amusing_difference_residue p q n hq hn u]
+  change |(1/(n:ℝ)) * (∑ k ∈ Finset.range n,F (k+1)) - meshProfile q u| ≤ _
+  have hsplit : (∑ k ∈ Finset.range n,F (k+1)) =
+      (∑ k ∈ Finset.range (m*q),F (k+1))+(∑ k ∈ Finset.range r,F (m*q+k+1)) := by
+    simpa only [hqmul] using Finset.sum_range_add (fun k : ℕ => F (k+1)) (m*q) r
+  rw [hsplit,mul_add,hfull,add_sub_right_comm]
+  refine (abs_add_le _ _).trans ((add_le_add hA hR).trans ?_)
+  dsimp only [d,C,H,x]
+  rw [abs_div,abs_of_nonneg hqR.le]
+  field_simp
+  ring_nf
+  rfl
+
+
+noncomputable def fracKernel (z : ℝ) : ℝ := Int.fract z*(1-Int.fract z)
+
+theorem fracKernel_nonneg (z : ℝ) : 0 ≤ fracKernel z :=
+  mul_nonneg (Int.fract_nonneg _) (sub_nonneg.mpr (Int.fract_lt_one _).le)
+
+theorem fracKernel_le_abs (z : ℝ) : fracKernel z ≤ |z| := by
+  have hEven (y : ℝ) : fracKernel (-y) = fracKernel y := by
+    by_cases hy : Int.fract y = 0
+    · have hz := Int.fract_neg_eq_zero.mpr hy
+      simp [fracKernel,hy,hz]
+    · unfold fracKernel
+      rw [Int.fract_neg hy]
+      ring
+  have hh (y : ℝ) (hy : 0 ≤ y) : fracKernel y ≤ y := by
+    by_cases h1 : y < 1
+    · rw [fracKernel,Int.fract_eq_self.mpr ⟨hy,h1⟩]
+      nlinarith [sq_nonneg y]
+    · have hf0 := Int.fract_nonneg y
+      have hf1 := (Int.fract_lt_one y).le
+      have h := (mul_le_of_le_one_right hf0 (by linarith : 1-Int.fract y ≤ 1)).trans hf1
+      exact h.trans (le_of_not_gt h1)
+  by_cases hz : 0 ≤ z
+  · simpa only [abs_of_nonneg hz] using hh z hz
+  · rw [abs_of_nonpos (le_of_not_ge hz),← hEven]
+    exact hh (-z) (by linarith)
+
+theorem sinc_sub_one_abs (t : ℝ) : |Real.sinc t-1| ≤ |t|^2/6 := by
+  by_cases ht : t = 0
+  · simp [ht]
+  · rw [Real.sinc_of_ne_zero ht,show Real.sin t/t-1=(Real.sin t-t)/t by field_simp,
+      abs_div]
+    apply (div_le_iff₀ (abs_pos.mpr ht)).2
+    have h := Real.abs_sub_sin_le t
+    rw [abs_sub_comm] at h
+    exact h.trans_eq (by ring)
+
+theorem gridSine_rescaled_error (q : ℕ) (hq : 0 < q) (z : ℝ) :
+    |(q:ℝ)^2 * (gridSine q z-gridSine q 0)-Real.pi*fracKernel z| ≤
+       Real.pi^4/(16*(q:ℝ)^2)*|z| := by
+  let s := Int.fract z
+  let h := Real.pi/(2*(q:ℝ))
+  have hqr : (0:ℝ) < q := by exact_mod_cast hq
+  have hq1 : (1:ℝ) ≤ q := by exact_mod_cast Nat.succ_le_of_lt hq
+  have hh : 0 < h := by positivity
+  have hh2 : h ≤ Real.pi/2 := by
+    dsimp [h]
+    apply (div_le_iff₀ (by positivity : (0:ℝ) < 2*q)).2
+    nlinarith [Real.pi_pos]
+  have hs0 : 0 ≤ s := Int.fract_nonneg _
+  have hs1 : s ≤ 1 := (Int.fract_lt_one _).le
+  have hhs : (h*s)^2 ≤ h^2 := by
+    have hle : h*s ≤ h := by
+      simpa using mul_le_mul_of_nonneg_left hs1 hh.le
+    exact pow_le_pow_left₀ (mul_nonneg hh.le hs0) hle 2
+  have hhns : (h*(1-s))^2 ≤ h^2 := by
+    have hle : h*(1-s) ≤ h := by
+      simpa using mul_le_mul_of_nonneg_left (show 1-s ≤ 1 by linarith) hh.le
+    exact pow_le_pow_left₀ (mul_nonneg hh.le (by linarith)) hle 2
+  have hsinc : 2/Real.pi ≤ Real.sinc h := by
+    rw [Real.sinc_of_ne_zero hh.ne']
+    exact (le_div_iff₀ hh).2 (Real.mul_le_sin hh.le hh2)
+  have hsincPos : 0 < Real.sinc h := lt_of_lt_of_le (by positivity) hsinc
+  have er1 : |Real.sinc (h*s)-1| ≤ h^2/6 := by
+    have hd := sinc_sub_one_abs (h*s)
+    rw [sq_abs] at hd
+    linarith
+  have er2 : |Real.sinc (h*(1-s))-1| ≤ h^2/6 := by
+    have hd := sinc_sub_one_abs (h*(1-s))
+    rw [sq_abs] at hd
+    linarith
+  have er0 : |Real.sinc h-1| ≤ h^2/6 := by
+    simpa only [sq_abs] using sinc_sub_one_abs h
+  have herr : |Real.sinc (h*s)*Real.sinc (h*(1-s))-Real.sinc h| ≤ h^2/2 := by
+    rw [show Real.sinc (h*s)*Real.sinc (h*(1-s))-Real.sinc h =
+      ((Real.sinc (h*s)-1)*Real.sinc (h*(1-s))+(Real.sinc (h*(1-s))-1)) -
+       (Real.sinc h-1) by ring]
+    let P := (Real.sinc (h*s)-1)*Real.sinc (h*(1-s))
+    let Q := Real.sinc (h*(1-s))-1
+    let R := Real.sinc h-1
+    change |P+Q-R| ≤ h^2/2
+    have hP : |P| ≤ h^2/6 := by
+      dsimp [P]
+      rw [abs_mul]
+      exact (mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sinc_le_one _)).trans er1
+    calc
+      _ ≤ (|P|+|Q|)+|R| := (abs_sub _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
+      _ ≤ (h^2/6+h^2/6)+h^2/6 := add_le_add (add_le_add hP er2) er0
+      _ = _ := by ring
+  have hratio : |Real.sinc (h*s)*Real.sinc (h*(1-s))/Real.sinc h - 1| ≤ Real.pi*h^2/4 := by
+    rw [show Real.sinc (h*s)*Real.sinc (h*(1-s))/Real.sinc h - 1 =
+      (Real.sinc (h*s)*Real.sinc (h*(1-s))-Real.sinc h)/Real.sinc h by field_simp,
+      abs_div,abs_of_nonneg hsincPos.le]
+    apply (div_le_iff₀ hsincPos).2
+    refine herr.trans ?_
+    have hb := mul_le_mul_of_nonneg_left hsinc (show 0 ≤ Real.pi*h^2/4 by positivity)
+    have hcancel : Real.pi*h^2/4*(2/Real.pi)=h^2/2 := by field_simp; ring
+    rwa [hcancel] at hb
+  rw [gridSine_sinc_factor q hq]
+  have hsa : Real.pi*s/(2*(q:ℝ)) = h*s := by dsimp [h]; ring
+  have hsb : Real.pi*(1-s)/(2*(q:ℝ)) = h*(1-s) := by dsimp [h]; ring
+  change |(Real.pi*s*(1-s))*(Real.sinc (Real.pi*s/(2*(q:ℝ))) *
+       Real.sinc (Real.pi*(1-s)/(2*(q:ℝ)))/Real.sinc h) - Real.pi*(s*(1-s))| ≤ _
+  rw [hsa,hsb, show Real.pi*s*(1-s)*(Real.sinc (h*s)*Real.sinc (h*(1-s))/Real.sinc h) -
+      Real.pi*(s*(1-s)) = (Real.pi*fracKernel z)*
+        (Real.sinc (h*s)*Real.sinc (h*(1-s))/Real.sinc h-1) by dsimp [fracKernel,s]; ring,
+    abs_mul,abs_of_nonneg (mul_nonneg Real.pi_pos.le (fracKernel_nonneg _))]
+  calc
+    _ ≤ (Real.pi*fracKernel z)*(Real.pi*h^2/4) :=
+      mul_le_mul_of_nonneg_left hratio (mul_nonneg Real.pi_pos.le (fracKernel_nonneg _))
+    _ ≤ (Real.pi*|z|)*(Real.pi*h^2/4) := by gcongr; exact fracKernel_le_abs _
+    _ = _ := by dsimp only [h]; field_simp; ring
+
+
+noncomputable def cuspProfile (u : ℝ) : ℝ :=
+  ∫ t in (0:ℝ)..1, Real.pi*fracKernel (u*t)/t
+
+theorem meshProfile_grid_integral (q : ℕ) (hq : 0 < q) (u : ℝ) :
+    meshProfile q u =
+      ∫ t in (0:ℝ)..1, (gridSine q (u*t)-gridSine q 0)/t := by
+  have hqR : (0:ℝ) < q := by exact_mod_cast hq
+  unfold meshProfile
+  rw [← intervalIntegral.integral_finsetSum (fun j _ => meshQuot_intervalIntegrable _ _ 0 1),
+    ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
+  intro t ht
+  have hpos : 0 < t := ht.1
+  simp_rw [meshQuot_pos_eq _ _ _ hpos]
+  have hShift (j : ℕ) : absoluteSine ((j:ℝ)/q+u/q*t) =
+      |Real.sin (Real.pi*(u*t+(j:ℝ))/q)| := by
+    unfold absoluteSine
+    congr 2
+    ring
+  have hBase (j : ℕ) : absoluteSine ((j:ℝ)/q) =
+      |Real.sin (Real.pi*(0+(j:ℝ))/q)| := by
+    unfold absoluteSine
+    congr 2
+    ring
+  simp_rw [hShift,hBase, div_eq_mul_inv,← Finset.sum_mul,Finset.sum_sub_distrib,gridSine]
+  ring
+
+theorem gridQuot_integrable (q : ℕ) (_hq : 0 < q) (u : ℝ) :
+    IntervalIntegrable (fun t => (gridSine q (u*t)-gridSine q 0)/t) volume 0 1 := by
+  have aux : IntervalIntegrable (fun t => (1/(q:ℝ))*
+      ∑ j ∈ Finset.range q, meshQuot ((j:ℝ)/q) (u/q) t) volume 0 1 :=
+    by
+      have h := IntervalIntegrable.sum (Finset.range q)
+        (f:=fun j => meshQuot ((j:ℝ)/q) (u/q))
+        (fun j _ => meshQuot_intervalIntegrable ((j:ℝ)/q) (u/q) 0 1)
+      simpa only [Finset.sum_apply] using h.const_mul (1/(q:ℝ))
+  apply aux.congr_uIoo
+  rw [uIoo_of_le zero_le_one]
+  intro t ht
+  have hpos : 0 < t := ht.1
+  simp_rw [meshQuot_pos_eq _ _ _ hpos]
+  have hShift (j : ℕ) : absoluteSine ((j:ℝ)/q+u/q*t) =
+      |Real.sin (Real.pi*(u*t+(j:ℝ))/q)| := by
+    unfold absoluteSine
+    congr 2
+    ring
+  have hBase (j : ℕ) : absoluteSine ((j:ℝ)/q) =
+      |Real.sin (Real.pi*(0+(j:ℝ))/q)| := by
+    unfold absoluteSine
+    congr 2
+    ring
+  simp_rw [hShift,hBase, div_eq_mul_inv,← Finset.sum_mul,Finset.sum_sub_distrib,gridSine]
+  ring
+
+theorem cuspProfile_integrable (u : ℝ) :
+    IntervalIntegrable (fun t => Real.pi*fracKernel (u*t)/t) volume 0 1 := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
+  have hM : Measurable (fun t : ℝ => Real.pi*fracKernel (u*t)/t) := by
+    unfold fracKernel
+    fun_prop
+  refine IntegrableOn.of_bound measure_Ioc_lt_top hM.aestronglyMeasurable (Real.pi*|u|) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+  have ht0 : 0 < t := ht.1
+  rw [Real.norm_eq_abs,abs_div,abs_of_nonneg ht0.le,abs_of_nonneg (mul_nonneg
+    Real.pi_pos.le (fracKernel_nonneg _))]
+  apply (div_le_iff₀ ht0).2
+  have h := mul_le_mul_of_nonneg_left (fracKernel_le_abs (u*t)) Real.pi_pos.le
+  rwa [abs_mul,abs_of_nonneg ht0.le,← mul_assoc] at h
+
+theorem meshProfile_cuspProfile_error (q : ℕ) (hq : 0 < q) (u : ℝ) :
+    |(q:ℝ)^2*meshProfile q u-cuspProfile u| ≤ Real.pi^4/(16*(q:ℝ)^2)*|u| := by
+  let f (t : ℝ) := (q:ℝ)^2*((gridSine q (u*t)-gridSine q 0)/t)-Real.pi*fracKernel (u*t)/t
+  let C := Real.pi^4/(16*(q:ℝ)^2)*|u|
+  have hf : IntervalIntegrable f volume 0 1 :=
+    ((gridQuot_integrable q hq u).const_mul _).sub (cuspProfile_integrable u)
+  have hpoint (t : ℝ) (ht : t ∈ Set.Ioo 0 1) : |f t| ≤ C := by
+    have ht0 : 0 < t := ht.1
+    have h := gridSine_rescaled_error q hq (u*t)
+    dsimp only [f,C]
+    rw [← mul_div_assoc,div_sub_div_same,abs_div,abs_of_nonneg ht0.le]
+    apply (div_le_iff₀ ht0).2
+    rwa [abs_mul,abs_of_nonneg ht0.le,← mul_assoc] at h
+  have hlo := integral_mono_on_of_le_Ioo (μ:=volume) zero_le_one intervalIntegrable_const hf
+    (fun t ht => (abs_le.mp (hpoint t ht)).1 :
+      ∀ t ∈ Set.Ioo 0 1,(fun _ : ℝ => -C) t ≤ f t)
+  have hhi := integral_mono_on_of_le_Ioo (μ:=volume) zero_le_one hf intervalIntegrable_const
+    (fun t ht => (abs_le.mp (hpoint t ht)).2 :
+      ∀ t ∈ Set.Ioo 0 1, f t ≤ (fun _ : ℝ => C) t)
+  simp only [intervalIntegral.integral_const,sub_zero,smul_eq_mul,one_mul] at hlo hhi
+  rw [meshProfile_grid_integral q hq, cuspProfile,← intervalIntegral.integral_const_mul,
+    ← integral_sub ((gridQuot_integrable q hq u).const_mul _) (cuspProfile_integrable u)]
+  exact abs_le.mpr ⟨hlo,hhi⟩
+
+
+theorem nearCusp_global_window_quantitative (p q n : ℕ) (hq : 0 < q) (hn : 0 < n)
+    (hp : p.Coprime q) (u : ℝ) :
+    |nearCusp p q n u-cuspProfile u| ≤
+      ((q:ℝ)^2/(n:ℝ))*(4*Real.pi*|u|+(Real.pi*u)^2/(q:ℝ)) +
+      Real.pi^4/(16*(q:ℝ)^2)*|u| := by
+  have h := profile_mesh_approx p q n hq hn hp u
+  have h2 := meshProfile_cuspProfile_error q hq u
+  let D := amusing n ((p:ℝ)/q+u/((n:ℝ)*q))-amusing n ((p:ℝ)/q)
+  let P := meshProfile q u
+  have he : nearCusp p q n u-cuspProfile u =
+      (q:ℝ)^2*(D-P)+((q:ℝ)^2*P-cuspProfile u) := by
+    unfold nearCusp
+    dsimp [D,P]
+    ring
+  rw [he]
+  refine (abs_add_le _ _).trans (add_le_add ?_ h2)
+  rw [abs_mul,abs_of_nonneg (sq_nonneg (q:ℝ))]
+  exact (mul_le_mul_of_nonneg_left h (sq_nonneg (q:ℝ))).trans_eq (by ring)
+
+theorem nearCusp_all_bounded_windows (p q n : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hn : ∀ i, 0 < n i) (hp : ∀ i, (p i).Coprime (q i))
+    (hqTop : Tendsto q atTop atTop)
+    (hscale : Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 0))
+    (u : ℕ → ℝ) (M : ℝ) (hu : ∀ i, |u i| ≤ M) :
+    Tendsto (fun i => nearCusp (p i) (q i) (n i) (u i)-cuspProfile (u i)) atTop (𝓝 0) := by
+  have qi : Tendsto (fun i => (q i:ℝ)⁻¹) atTop (𝓝 0) :=
+    (tendsto_inv_atTop_nhds_zero_nat (𝕜:=ℝ)).comp hqTop
+  let C := 4*Real.pi*M+(Real.pi*M)^2
+  let B := Real.pi^4*M/16
+  have hC : Tendsto (fun i => ((q i:ℝ)^2/(n i:ℝ))*C) atTop (𝓝 0) := by
+    simpa using hscale.mul_const C
+  have hB : Tendsto (fun i => B*(q i:ℝ)⁻¹^2) atTop (𝓝 0) := by
+    simpa using (qi.pow 2).const_mul B
+  apply tendsto_iff_norm_sub_tendsto_zero.2
+  simp only [Real.norm_eq_abs,sub_zero]
+  refine squeeze_zero (g:=fun i => ((q i:ℝ)^2/(n i:ℝ))*C+B*(q i:ℝ)⁻¹^2)
+    (fun _ => abs_nonneg _) (fun i => ?_) (by simpa using hC.add hB)
+  refine (nearCusp_global_window_quantitative (p i) (q i) (n i) (hq i) (hn i) (hp i) (u i)).trans ?_
+  dsimp [C,B]
+  have hq1 : (1:ℝ) ≤ q i := by exact_mod_cast Nat.succ_le_of_lt (hq i)
+  have hqu : (Real.pi*u i)^2/(q i:ℝ) ≤ (Real.pi*M)^2 := by
+    calc
+      _ ≤ (Real.pi*u i)^2 := div_le_self (sq_nonneg _) hq1
+      _ = (Real.pi*|u i|)^2 := by rw [mul_pow,mul_pow,sq_abs]
+      _ ≤ _ := by gcongr; exact hu i
+  have hcoeff : 4*Real.pi*|u i|+(Real.pi*u i)^2/(q i:ℝ) ≤
+      4*Real.pi*M+(Real.pi*M)^2 := by
+    exact add_le_add (mul_le_mul_of_nonneg_left (hu i) (by positivity)) hqu
+  apply add_le_add (mul_le_mul_of_nonneg_left hcoeff (by positivity))
+  calc
+    _ ≤ Real.pi^4/(16*(q i:ℝ)^2)*M := mul_le_mul_of_nonneg_left (hu i) (by positivity)
+    _ = _ := by field_simp
+
+#print axioms nearCusp_all_bounded_windows
+#print axioms nearCusp_global_window_quantitative
+#print axioms meshProfile_cuspProfile_error
+#print axioms gridSine_rescaled_error
+#print axioms profile_mesh_approx
+#print axioms meshQuot_rect_grid
+#print axioms mono_rect_grid
+#print axioms meshSlope_bounds
+#print axioms nearCusp_parabolic_uniform_error
+#print axioms nearCusp_critical_distinct_windows
+#print axioms nearCusp_one_critical_limit
+#print axioms nearCusp_weighted_approx
+#print axioms prefixCos_normalized_limit
+#print axioms cosine_prefix_closed
+#print axioms phase_one_sum
+#print axioms nearCusp_parabolic_limit
+#print axioms nearCusp_quantitative
+#print axioms phase_linear_unweighted
+#print axioms phase_amplitude_weighted
+#print axioms sum_mod_mul_perm
+#print axioms period_weighted_bound
+#print axioms amusing_taylor_near_rational
+#print axioms gridSine_exact
+#print axioms gridSine_rescaled_limit
+#print axioms absoluteSine_rat_add
+#print axioms absoluteSine_rat_taylor
+end Stein61
