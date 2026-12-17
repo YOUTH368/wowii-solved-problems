@@ -1,0 +1,773 @@
+import REGSBase
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+
+
+namespace REGS.ExtensionRatio
+open Finset
+
+noncomputable def edgeSet {n : ℕ} (A : ArcRel (Fin n)) : Finset (Fin n × Fin n) := by
+  classical exact univ.filter (fun e => A e.1 e.2)
+
+noncomputable def absent {n : ℕ} (D A : ArcRel (Fin n)) : Finset (Fin n × Fin n) :=
+  edgeSet D \ edgeSet A
+
+theorem mem_edgeSet {n : ℕ} {A : ArcRel (Fin n)} {e : Fin n × Fin n} :
+    e ∈ edgeSet A ↔ A e.1 e.2 := by classical simp [edgeSet]
+
+theorem mem_absent {n : ℕ} {D A : ArcRel (Fin n)} {e : Fin n × Fin n} :
+    e ∈ absent D A ↔ D e.1 e.2 ∧ ¬ A e.1 e.2 := by
+  simp only [absent,mem_sdiff,mem_edgeSet]
+
+def MaximumAcyclic {n : ℕ} (D A : ArcRel (Fin n)) : Prop :=
+  Acyclic A ∧ (∀ ⦃x y⦄, A x y → D x y) ∧
+    ∀ C : ArcRel (Fin n), Acyclic C → (∀ ⦃x y⦄, C x y → D x y) →
+      (edgeSet C).card ≤ (edgeSet A).card
+
+theorem maximum_of_absent_le {n : ℕ} {D A : ArcRel (Fin n)}
+    (ha : Acyclic A) (hasub : ∀ ⦃x y⦄, A x y → D x y)
+    (hsmall : ∀ C : ArcRel (Fin n), Acyclic C → (absent D A).card ≤ (absent D C).card) :
+    MaximumAcyclic D A := by
+  refine ⟨ha,hasub,?_⟩
+  intro C hc hcsub
+  have ha' : edgeSet A ⊆ edgeSet D := fun _ he => mem_edgeSet.mpr (hasub (mem_edgeSet.mp he))
+  have hc' : edgeSet C ⊆ edgeSet D := fun _ he => mem_edgeSet.mpr (hcsub (mem_edgeSet.mp he))
+  have h1 := card_sdiff_add_card_eq_card ha'
+  have h2 := card_sdiff_add_card_eq_card hc'
+  have h3 := hsmall C hc
+  unfold absent at h3
+  omega
+
+theorem absent_many_iff {n : ℕ} (e : Fin n × Fin n) :
+    e ∈ absent ambient many ↔ pathArc e.1 e.2 ∧ layer e.1 = 2 ∧ layer e.2 = 0 := by
+  rw [mem_absent]
+  constructor
+  · rintro ⟨h,hN⟩
+    have hf : ¬ layer e.1 < layer e.2 := fun hl => hN ⟨h,hl⟩
+    have hp : pathArc e.1 e.2 :=
+      h.resolve_left (fun hh => hf (hub_increases_layer hh))
+    exact ⟨hp,(path_layer_cases hp).resolve_left hf⟩
+  · rintro ⟨hp,hx,hy⟩
+    exact ⟨.inr hp,fun hm => by have := hm.2; omega⟩
+
+theorem absent_one_iff {n : ℕ} (e : Fin n × Fin n) :
+    e ∈ absent ambient one ↔ layer e.1 = 0 ∧ 1 < e.1.val ∧ e.2.val = 1 := by
+  rw [mem_absent]
+  constructor
+  · rintro ⟨h,hn⟩
+    have hf : ¬ e.1.val < e.2.val := fun hl => hn ⟨h,hl⟩
+    have hh : hubArcs e.1 e.2 := h.resolve_right (fun hp => by
+      unfold pathArc at hp
+      omega)
+    rcases hh with hh|hh
+    · have hz := (layer_eq_one_iff _).mp hh.2
+      refine ⟨hh.1,?_,hz⟩
+      have hne : e.1.val ≠ e.2.val := by
+        intro he
+        have he' : e.1 = e.2 := Fin.ext he
+        exact ambient_oriented h (by simpa only [he'] using h)
+      omega
+    · have hz := (layer_eq_one_iff _).mp hh.1
+      have hq : e.2.val ≤ 1 := by omega
+      have h0 : e.2.val = 0 ∨ e.2.val = 1 := by omega
+      rcases h0 with h0|h0 <;> simp [layer,h0] at hh
+  · rintro ⟨hx,hn,hy⟩
+    have hc : layer e.2 = 1 := (layer_eq_one_iff _).mpr hy
+    exact ⟨.inl (.inl ⟨hx,hc⟩), fun h => by have h' : e.1.val < e.2.val := h.2; omega⟩
+
+theorem bottom_after_center_odd {n : ℕ} {v : Fin n} (hv : layer v = 0)
+    (hgt : 1 < v.val) : v.val % 2 = 1 := by
+  by_contra h
+  have h1 : v.val ≠ 1 := by omega
+  have h0 : v.val ≠ 0 := by omega
+  simp [layer,h1,h0,h] at hv
+
+theorem top_value_even {n : ℕ} {u : Fin n} (hu : layer u = 2) :
+    1 < u.val ∧ u.val % 2 = 0 := by
+  by_cases h1 : u.val = 1
+  · simp [layer,h1] at hu
+  by_cases h0 : u.val = 0
+  · simp [layer,h0] at hu
+  by_cases hm : u.val % 2 = 1
+  · simp [layer,h1,hm] at hu
+  omega
+
+theorem absent_one_le_absent_many {n : ℕ} :
+    (absent (@ambient n) one).card ≤ (absent (@ambient n) many).card := by
+  classical
+  let f (e : {e // e ∈ absent (@ambient n) one}) :
+      {e // e ∈ absent (@ambient n) many} := by
+    have h := (absent_one_iff e.val).mp e.property
+    have h₁ := h.1
+    have h₂ := h.2.1
+    let u : Fin n := ⟨e.val.1.val-1,by have := e.val.1.isLt; omega⟩
+    have hpath : pathArc u e.val.1 := by unfold pathArc u; simp; omega
+    have hu : layer u = 2 := by
+      have hmo := bottom_after_center_odd h₁ h₂
+      have h1 : u.val ≠ 1 := by dsimp [u]; omega
+      have h0 : u.val ≠ 0 := by dsimp [u]; omega
+      have hm : u.val % 2 ≠ 1 := by dsimp [u]; omega
+      simp [layer,h1,h0,hm]
+    exact ⟨(u,e.val.1),(absent_many_iff _).mpr ⟨hpath,hu,h₁⟩⟩
+  apply card_le_card_of_injective (f := f)
+  intro a b h
+  have hf : a.val.1 = b.val.1 := congrArg (fun e => e.val.2) h
+  have h₁ := (absent_one_iff a.val).mp a.property
+  have h₂ := (absent_one_iff b.val).mp b.property
+  exact Subtype.ext (Prod.ext hf (Fin.ext (h₁.2.2.trans h₂.2.2.symm)))
+
+theorem absent_many_le_all {n : ℕ} (hn : 2 ≤ n) (C : ArcRel (Fin n))
+    (hC : Acyclic C) : (absent (@ambient n) many).card ≤ (absent (@ambient n) C).card := by
+  classical
+  let c : Fin n := ⟨1,by omega⟩
+  have hc : layer c = 1 := layer_center hn
+  let f (e : {e // e ∈ absent (@ambient n) many}) :
+      {e // e ∈ absent (@ambient n) C} := by
+    have h := (absent_many_iff e.val).mp e.property
+    have hp := h.1
+    have hx := h.2.1
+    have hy := h.2.2
+    by_cases hxy : C e.val.1 e.val.2
+    · by_cases hyc : C e.val.2 c
+      · have hcx : ¬ C c e.val.1 := fun hcx =>
+          hC e.val.1 (.tail (.tail (.single hxy) hyc) hcx)
+        exact ⟨(c,e.val.1),mem_absent.mpr ⟨.inl (.inr ⟨hc,hx⟩),hcx⟩⟩
+      · exact ⟨(e.val.2,c),mem_absent.mpr ⟨.inl (.inl ⟨hy,hc⟩),hyc⟩⟩
+    · exact ⟨e.val,mem_absent.mpr ⟨.inr hp,hxy⟩⟩
+  have hf (e : {e // e ∈ absent (@ambient n) many}) :
+      (f e).val = (c,e.val.1) ∨ (f e).val = (e.val.2,c) ∨ (f e).val = e.val := by
+    unfold f
+    split
+    · split <;> simp
+    · exact Or.inr (Or.inr rfl)
+  apply card_le_card_of_injective (f := f)
+  intro a b h
+  have hv : (f a).val = (f b).val := congrArg Subtype.val h
+  have ha := (absent_many_iff a.val).mp a.property
+  have hb := (absent_many_iff b.val).mp b.property
+  unfold pathArc at ha hb
+  apply Subtype.ext
+  have first (he : a.val.1 = b.val.1) : a.val = b.val := by
+    apply Prod.ext he
+    exact Fin.ext (by have hval := congrArg Fin.val he; omega)
+  have second (he : a.val.2 = b.val.2) : a.val = b.val := by
+    apply Prod.ext ?_ he
+    exact Fin.ext (by have hval := congrArg Fin.val he; omega)
+  rcases hf a with ha'|ha'|ha' <;> rcases hf b with hb'|hb'|hb' <;>
+    rw [ha',hb'] at hv
+  · exact first (congrArg Prod.snd hv)
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer c = layer b.val.2 at h
+    omega
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer c = layer b.val.1 at h
+    omega
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer a.val.2 = layer c at h
+    omega
+  · exact second (congrArg Prod.fst hv)
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer a.val.2 = layer b.val.1 at h
+    omega
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer a.val.1 = layer c at h
+    omega
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer a.val.1 = layer b.val.2 at h
+    omega
+  · exact hv
+
+theorem odd_family_exact_maximum {k : ℕ} (hk : 0 < k) :
+    ∃ (D A B : ArcRel (Fin (2*k+1))), Oriented D ∧ MaximumAcyclic D A ∧
+      MaximumAcyclic D B ∧ extCount (2*k+1) A = Nat.factorial k * Nat.factorial k ∧
+      extCount (2*k+1) B = 1 := by
+  have hn : 2 ≤ 2*k+1 := by omega
+  have hm := many_maximal hn
+  have ho := @one_maximal (2*k+1)
+  refine ⟨ambient,many,one,ambient_oriented,?_,?_,many_extCount_exact hk,one_extCount _⟩
+  · exact maximum_of_absent_le hm.1 hm.2.1 (absent_many_le_all hn)
+  · exact maximum_of_absent_le ho.1 ho.2.1
+      (fun C hC => absent_one_le_absent_many.trans (absent_many_le_all hn C hC))
+
+end REGS.ExtensionRatio
+#print axioms REGS.ExtensionRatio.odd_family_exact_maximum
+
+namespace REGS.TriangleChain
+open REGS.ExtensionRatio
+open Finset
+
+abbrev V (b : Nat) := Fin (3*b)
+
+def head {b : Nat} (i : Fin b) : V b := ⟨3*i.val,by have := i.isLt; omega⟩
+def middle {b : Nat} (i : Fin b) : V b := ⟨3*i.val+1,by have := i.isLt; omega⟩
+def tail {b : Nat} (i : Fin b) : V b := ⟨3*i.val+2,by have := i.isLt; omega⟩
+
+def forward {b : Nat} (x y : V b) : Prop := y.val = x.val+1
+def back {b : Nat} (x y : V b) : Prop := x.val%3=2 ∧ y.val+2=x.val
+def chainD {b : Nat} (x y : V b) : Prop := forward x y ∨ back x y
+def chainA {b : Nat} (x y : V b) : Prop := back x y ∨ (forward x y ∧ x.val%3≠1)
+def chainB {b : Nat} (x y : V b) : Prop := forward x y
+
+theorem D_oriented (b : Nat) : Oriented (@chainD b) := by
+  intro x y h h'
+  rcases h with h|h <;> rcases h' with h'|h' <;> simp only [forward,back] at * <;> omega
+
+theorem A_sub {b : Nat} {x y : V b} (h : chainA x y) : chainD x y :=
+  h.elim Or.inr (fun hh => Or.inl hh.1)
+
+theorem B_sub {b : Nat} {x y : V b} (h : chainB x y) : chainD x y := Or.inl h
+
+def chainRank {b : Nat} (x : V b) : Nat := 3*(x.val/3)+(x.val%3+1)%3
+
+theorem A_acyclic (b : Nat) : Acyclic (@chainA b) := by
+  apply acyclic_of_rank (r := chainRank)
+  intro x y h
+  unfold chainRank
+  rcases h with h|⟨h,hh⟩
+  · unfold back at h; omega
+  · unfold forward at h; omega
+
+theorem B_acyclic (b : Nat) : Acyclic (@chainB b) :=
+  acyclic_of_rank (r := Fin.val) (fun {_ _} h => by unfold chainB forward at h; omega)
+
+theorem head_to_mid {b : Nat} (i : Fin b) : chainD (head i) (middle i) := by
+  left
+  unfold forward head middle
+  rfl
+
+theorem mid_to_tail {b : Nat} (i : Fin b) : chainD (middle i) (tail i) := by
+  left
+  unfold forward middle tail
+  change 3*i.val+2=3*i.val+1+1
+  omega
+
+theorem tail_to_head {b : Nat} (i : Fin b) : chainD (tail i) (head i) := by
+  right
+  unfold back tail head
+  change (3*i.val+2)%3=2 ∧ 3*i.val+2=3*i.val+2
+  omega
+
+theorem A_missing_iff {b : Nat} (e : V b × V b) :
+    e ∈ absent chainD chainA ↔ forward e.1 e.2 ∧ e.1.val%3=1 := by
+  rw [mem_absent]
+  constructor
+  · rintro ⟨h,hn⟩
+    have hf : forward e.1 e.2 := h.resolve_right (fun hb => hn (.inl hb))
+    exact ⟨hf,by by_contra hn'; exact hn (.inr ⟨hf,hn'⟩)⟩
+  · rintro ⟨hf,hm⟩
+    refine ⟨.inl hf,?_⟩
+    intro hA
+    rcases hA with hA|hA
+    · unfold forward at hf
+      unfold back at hA
+      omega
+    · exact hA.2 hm
+
+theorem B_missing_iff {b : Nat} (e : V b × V b) :
+    e ∈ absent chainD chainB ↔ back e.1 e.2 := by
+  rw [mem_absent]
+  constructor
+  · rintro ⟨h,hn⟩
+    exact h.resolve_left hn
+  · intro h
+    refine ⟨.inr h,?_⟩
+    intro hn
+    unfold chainB forward at hn
+    unfold back at h
+    omega
+
+theorem missing_A_le {b : Nat} : (absent (@chainD b) chainA).card ≤ b := by
+  classical
+  let f (e : {e // e ∈ absent (@chainD b) chainA}) : Fin b :=
+    ⟨e.val.1.val/3,by have := e.val.1.isLt; omega⟩
+  have hinj : Function.Injective f := by
+    intro e g h
+    have hv : e.val.1.val/3 = g.val.1.val/3 := congrArg Fin.val h
+    have he := (A_missing_iff e.val).mp e.property
+    have hg := (A_missing_iff g.val).mp g.property
+    unfold forward at he hg
+    apply Subtype.ext
+    apply Prod.ext <;> apply Fin.ext <;> omega
+  have h := Fintype.card_le_of_injective f hinj
+  simpa using h
+
+theorem missing_B_le {b : Nat} : (absent (@chainD b) chainB).card ≤ b := by
+  classical
+  let f (e : {e // e ∈ absent (@chainD b) chainB}) : Fin b :=
+    ⟨e.val.1.val/3,by have := e.val.1.isLt; omega⟩
+  have hinj : Function.Injective f := by
+    intro e g h
+    have hv : e.val.1.val/3 = g.val.1.val/3 := congrArg Fin.val h
+    have he := (B_missing_iff e.val).mp e.property
+    have hg := (B_missing_iff g.val).mp g.property
+    unfold back at he hg
+    apply Subtype.ext
+    apply Prod.ext <;> apply Fin.ext <;> omega
+  have h := Fintype.card_le_of_injective f hinj
+  simpa using h
+
+theorem missing_all_ge {b : Nat} (C : ArcRel (V b)) (hC : Acyclic C) :
+    b ≤ (absent (@chainD b) C).card := by
+  classical
+  let f (i : Fin b) : {e // e ∈ absent (@chainD b) C} :=
+    if hh : C (head i) (middle i) then
+      if hm : C (middle i) (tail i) then
+        ⟨(tail i,head i),mem_absent.mpr ⟨tail_to_head i,fun ht =>
+          hC (head i) (.tail (.tail (.single hh) hm) ht)⟩⟩
+      else ⟨(middle i,tail i),mem_absent.mpr ⟨mid_to_tail i,hm⟩⟩
+    else ⟨(head i,middle i),mem_absent.mpr ⟨head_to_mid i,hh⟩⟩
+  have hf (i : Fin b) : (f i).val.1.val/3=i.val := by
+    unfold f
+    split
+    · split
+      · change (3*i.val+2)/3=i.val; omega
+      · change (3*i.val+1)/3=i.val; omega
+    · change (3*i.val)/3=i.val; omega
+  have hinj : Function.Injective f := by
+    intro i j h
+    apply Fin.ext
+    rw [← hf i,← hf j,h]
+  have h := Fintype.card_le_of_injective f hinj
+  simpa using h
+
+theorem chain_A_maximum (b : Nat) : MaximumAcyclic (@chainD b) chainA :=
+  maximum_of_absent_le (A_acyclic b) (fun {_ _} h => A_sub h)
+    (fun C hC => missing_A_le.trans (missing_all_ge C hC))
+
+theorem chain_B_maximum (b : Nat) : MaximumAcyclic (@chainD b) chainB :=
+  maximum_of_absent_le (B_acyclic b) (fun {_ _} h => B_sub h)
+    (fun C hC => missing_B_le.trans (missing_all_ge C hC))
+
+theorem forward_pairs_all {n : Nat} {p : Equiv.Perm (Fin n)}
+    (hp : ∀ x y : Fin n, y.val=x.val+1 → p x < p y) :
+    StrictMono p := by
+  intro a b hab
+  let P (k : Nat) := ∀ (x : Fin n), x.val = k → a < x → p a < p x
+  have hP (k : Nat) : P k := by
+    induction k with
+    | zero => intro x hx h; have h' : a.val < x.val := h; omega
+    | succ k ih =>
+      intro x hx hax
+      have ha' : a.val < x.val := hax
+      let pred : Fin n := ⟨k,by have := x.isLt; omega⟩
+      have he : p pred < p x := hp _ _ (by exact hx)
+      by_cases heq : a.val = k
+      · exact (Fin.ext heq : a = pred) ▸ he
+      · exact (ih pred rfl (by change a.val<k; omega)).trans he
+  exact hP b.val b rfl hab
+
+theorem chain_B_extCount (b : Nat) : extCount (3*b) chainB = 1 := by
+  classical
+  apply Fintype.card_eq_one_iff.mpr
+  refine ⟨⟨Equiv.refl _,?_⟩,?_⟩
+  · intro x y h
+    change x.val < y.val
+    unfold chainB forward at h
+    omega
+  · intro p
+    apply Subtype.ext
+    have hm : StrictMono p.val :=
+      forward_pairs_all (fun _ _ h => p.property h)
+    exact Equiv.ext (congrFun hm.eq_id)
+
+theorem chain_maximum_and_one (b : Nat) :
+    Oriented (@chainD b) ∧ MaximumAcyclic (@chainD b) chainA ∧
+      MaximumAcyclic (@chainD b) chainB ∧ extCount (3*b) chainB = 1 :=
+  ⟨D_oriented b,chain_A_maximum b,chain_B_maximum b,chain_B_extCount b⟩
+
+end REGS.TriangleChain
+#print axioms REGS.TriangleChain.chain_maximum_and_one
+
+namespace REGS.TriangleChain
+open REGS.ExtensionRatio
+
+theorem A_topOrder_iff {b : Nat} (p : Equiv.Perm (V b)) :
+    TopOrder chainA p ↔
+      (∀ i : Fin b, p (tail i) < p (head i) ∧ p (head i) < p (middle i)) ∧
+      (∀ i j : Fin b, j.val = i.val+1 → p (tail i) < p (head j)) := by
+  constructor
+  · intro hp
+    refine ⟨?_,?_⟩
+    · intro i
+      have hback : back (tail i) (head i) := by
+        change (3*i.val+2)%3=2 ∧ 3*i.val+2=3*i.val+2
+        omega
+      have hforward : forward (head i) (middle i) := rfl
+      have hn : (head i).val%3≠1 := by
+        change (3*i.val)%3≠1
+        omega
+      exact ⟨hp (.inl hback),hp (.inr ⟨hforward,hn⟩)⟩
+    · intro i j h
+      refine hp (.inr ⟨?_,?_⟩)
+      · simp only [forward,tail,head]; omega
+      · simp only [tail]; omega
+  · rintro ⟨hin,hcross⟩ x y h
+    let i : Fin b := ⟨x.val/3,by have := x.isLt; omega⟩
+    rcases h with hb|⟨hf,hm⟩
+    · unfold back at hb
+      have hx : x = tail i := Fin.ext (by simp only [i,tail]; omega)
+      have hy : y = head i := Fin.ext (by simp only [i,head]; omega)
+      simpa only [hx,hy] using (hin i).1
+    · unfold forward at hf
+      by_cases hs : x.val%3=0
+      · have hx : x = head i := Fin.ext (by simp only [i,head]; omega)
+        have hy : y = middle i := Fin.ext (by simp only [i,middle]; omega)
+        simpa only [hx,hy] using (hin i).2
+      · let j : Fin b := ⟨y.val/3,by have := y.isLt; omega⟩
+        have hx : x = tail i := Fin.ext (by simp only [i,tail]; omega)
+        have hy : y = head j := Fin.ext (by simp only [j,head]; omega)
+        have hij : j.val = i.val+1 := by simp only [j,i]; omega
+        simpa only [hx,hy] using hcross i j hij
+
+end REGS.TriangleChain
+#print axioms REGS.TriangleChain.A_topOrder_iff
+
+
+
+
+
+
+
+namespace REGS.RankVolume
+open MeasureTheory Set
+open scoped ENNReal BigOperators
+
+abbrev X (n : Nat) := Fin n → ℝ
+
+def cube (n : Nat) : Set (X n) := pi univ (fun _ => Icc (0:ℝ) 1)
+
+def cell {n : Nat} (p : Equiv.Perm (Fin n)) : Set (X n) :=
+  cube n ∩ {x | ∀ ⦃i j⦄, p i < p j → x i < x j}
+
+theorem cube_mem {n : Nat} {x : X n} : x ∈ cube n ↔ ∀ i, x i ∈ Icc (0:ℝ) 1 := by
+  rw [cube,Set.mem_pi]
+  simp only [Set.mem_univ,true_implies]
+
+theorem cube_meas (n : Nat) : MeasurableSet (cube n) := by
+  exact MeasurableSet.pi Set.countable_univ (fun _ _ => measurableSet_Icc)
+
+theorem cube_volume (n : Nat) : volume (cube n) = 1 := by
+  rw [cube,volume_pi_pi]
+  simp
+
+theorem cell_meas {n : Nat} (p : Equiv.Perm (Fin n)) : MeasurableSet (cell p) := by
+  classical
+  have hS : {x : X n | ∀ ⦃i j⦄, p i < p j → x i < x j} =
+      ⋂ i : Fin n, ⋂ j : Fin n, if p i < p j then {x : X n | x i < x j} else univ := by
+    ext x
+    simp only [mem_ofPred_eq,mem_iInter]
+    constructor
+    · intro h i j
+      split
+      · exact h ‹_›
+      · trivial
+    · intro h i j hij
+      simpa [hij] using h i j
+  rw [cell,hS]
+  refine (cube_meas n).inter (MeasurableSet.iInter fun i => MeasurableSet.iInter fun j => ?_)
+  split
+  · exact measurableSet_lt (measurable_pi_apply i) (measurable_pi_apply j)
+  · exact MeasurableSet.univ
+
+theorem cells_pairwise {n : Nat} : Pairwise (fun p q : Equiv.Perm (Fin n) =>
+    Disjoint (cell p) (cell q)) := by
+  intro p q hpq
+  apply Set.disjoint_left.mpr
+  intro x hx hy
+  have hh (i j : Fin n) (hij : p i < p j) : q i < q j := by
+    by_contra hn
+    have hne : q i ≠ q j := fun h => hij.ne (congrArg p (q.injective h))
+    exact (hx.2 hij).not_gt (hy.2 (lt_of_le_of_ne (le_of_not_gt hn) (Ne.symm hne)))
+  have hm : StrictMono (p.symm.trans q) := by
+    intro i j h
+    exact hh _ _ (by simpa using h)
+  have hid := hm.eq_id
+  apply hpq
+  apply Equiv.ext
+  intro i
+  have h := congrFun hid (p i)
+  simpa using h.symm
+
+theorem equal_cell_volume {n : Nat} (p : Equiv.Perm (Fin n)) :
+    volume (cell p) = volume (cell (Equiv.refl (Fin n))) := by
+  let e := MeasurableEquiv.piCongrLeft (fun _ : Fin n => ℝ) p
+  have mp : MeasurePreserving e volume volume :=
+    volume_measurePreserving_piCongrLeft (fun _ : Fin n => ℝ) p
+  have eForm (x : X n) (i : Fin n) : e x i = x (p.symm i) := by
+    simpa only [e,p.apply_symm_apply] using
+      (MeasurableEquiv.piCongrLeft_apply_apply (β := fun _ : Fin n => ℝ) p x (p.symm i))
+  have hpre : e ⁻¹' (cell (Equiv.refl (Fin n))) = cell p := by
+    ext x
+    change e x ∈ cell (Equiv.refl (Fin n)) ↔ x ∈ cell p
+    constructor
+    · intro hx
+      refine ⟨cube_mem.mpr ?_,?_⟩
+      · intro i
+        have h := (cube_mem.mp hx.1) (p i)
+        simpa only [eForm,p.symm_apply_apply] using h
+      · intro i j h
+        have hh := hx.2 (i:=p i) (j:=p j) h
+        simpa only [eForm,p.symm_apply_apply] using hh
+    · intro hx
+      refine ⟨cube_mem.mpr ?_,?_⟩
+      · intro i
+        rw [eForm]
+        exact (cube_mem.mp hx.1) _
+      · intro i j h
+        rw [eForm,eForm]
+        exact hx.2 (by simpa using h)
+  rw [← hpre,mp.measure_preimage (cell_meas _).nullMeasurableSet]
+
+theorem volume_pair_tie {n : Nat} {i j : Fin n} (hij : i ≠ j) :
+    volume {x : X n | x i = x j} = 0 := by
+  cases n with
+  | zero => exact Fin.elim0 i
+  | succ n =>
+    have hj : j ≠ i := Ne.symm hij
+    obtain ⟨k,hk⟩ := Fin.exists_succAbove_eq hj
+    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n+1) => ℝ) i
+    have mp := measurePreserving_piFinSuccAbove (fun _ : Fin (n+1) => (volume : Measure ℝ)) i
+    let S : Set (ℝ × X n) := {z | z.1 = z.2 k}
+    have hm : MeasurableSet S := measurableSet_eq_fun measurable_fst
+      ((measurable_pi_apply k).comp measurable_snd)
+    have hp : e ⁻¹' S = {x : X (n+1) | x i = x j} := by
+      ext x
+      change x i = x (i.succAbove k) ↔ x i = x j
+      rw [hk]
+    have he : volume {x : X (n+1) | x i = x j} =
+        ((volume : Measure ℝ).prod (volume : Measure (X n))) S := by
+      rw [← hp,volume_pi]
+      exact mp.measure_preimage hm.nullMeasurableSet
+    rw [he,Measure.prod_apply_symm hm]
+    apply lintegral_eq_zero_of_ae_eq_zero
+    apply Filter.Eventually.of_forall
+    intro z
+    have hs : (fun y : ℝ => (y,z)) ⁻¹' S = {z k} := rfl
+    change volume ((fun y : ℝ => (y,z)) ⁻¹' S) = 0
+    rw [hs,measure_singleton]
+
+theorem ae_coord_injective (n : Nat) :
+    ∀ᵐ x : X n ∂(volume : Measure (X n)), Function.Injective x := by
+  classical
+  have h (i j : Fin n) :
+      ∀ᵐ x : X n ∂(volume : Measure (X n)), x i = x j → i = j := by
+    by_cases h : i=j
+    · exact Filter.Eventually.of_forall (fun _ _ => h)
+    · have H : ∀ᵐ x : X n ∂(volume : Measure (X n)), x i ≠ x j := by
+        rw [ae_iff]
+        simpa using volume_pair_tie h
+      exact H.mono (fun _ hn he => (hn he).elim)
+  have h' : ∀ᵐ x : X n ∂(volume : Measure (X n)), ∀ i j, x i = x j → i = j := by
+    simpa only [ae_all_iff] using h
+  exact h'.mono (fun _ x => @x)
+
+def SortIndex (n : Nat) := Fin n
+
+theorem exists_cell_of_inj {n : Nat} {x : X n} (hx : x ∈ cube n)
+    (hinj : Function.Injective x) : ∃ p : Equiv.Perm (Fin n), x ∈ cell p := by
+  classical
+  let _ : LinearOrder (SortIndex n) := LinearOrder.lift' x hinj
+  let _ : Fintype (SortIndex n) := inferInstanceAs (Fintype (Fin n))
+  have hc : Fintype.card (SortIndex n) = n := Fintype.card_fin n
+  let e := (Fintype.orderIsoFinOfCardEq (SortIndex n) hc).symm
+  refine ⟨e.toEquiv,hx,?_⟩
+  intro i j h
+  exact e.lt_iff_lt.mp h
+
+end REGS.RankVolume
+#print axioms REGS.RankVolume.exists_cell_of_inj
+#print axioms REGS.RankVolume.ae_coord_injective
+#print axioms REGS.RankVolume.equal_cell_volume
+
+namespace REGS.RankVolume
+open MeasureTheory Set
+open REGS.ExtensionRatio
+open scoped ENNReal BigOperators
+
+theorem all_cells_ae (n : Nat) :
+    (⋃ p : Equiv.Perm (Fin n), cell p) =ᵐ[(volume : Measure (X n))] cube n := by
+  filter_upwards [ae_coord_injective n] with x hx
+  apply propext
+  change x ∈ (⋃ p : Equiv.Perm (Fin n), cell p) ↔ x ∈ cube n
+  simp only [mem_iUnion]
+  exact ⟨fun ⟨_,hp⟩ => hp.1,fun h => exists_cell_of_inj h hx⟩
+
+theorem cell_normalized {n : Nat} (p : Equiv.Perm (Fin n)) :
+    (n.factorial : ℝ≥0∞) * volume (cell p) = 1 := by
+  classical
+  have hh := measure_congr (all_cells_ae n)
+  rw [measure_iUnion cells_pairwise cell_meas,cube_volume,tsum_fintype] at hh
+  simp_rw [equal_cell_volume] at hh
+  rw [equal_cell_volume p]
+  simpa only [Finset.sum_const,Finset.card_univ,Fintype.card_perm,Fintype.card_fin,nsmul_eq_mul]
+    using hh
+
+def graphEvent {n : Nat} (A : ArcRel (Fin n)) : Set (X n) :=
+  cube n ∩ {x | ∀ ⦃i j⦄, A i j → x i < x j}
+
+theorem graph_cells_ae {n : Nat} (A : ArcRel (Fin n)) :
+    (⋃ p : {p : Equiv.Perm (Fin n) // TopOrder A p}, cell p.val) =ᵐ[(volume : Measure (X n))]
+      graphEvent A := by
+  filter_upwards [ae_coord_injective n] with x hx
+  apply propext
+  change x ∈ (⋃ p : {p : Equiv.Perm (Fin n) // TopOrder A p}, cell p.val) ↔
+    x ∈ graphEvent A
+  simp only [mem_iUnion]
+  constructor
+  · rintro ⟨p,hp⟩
+    exact ⟨hp.1,fun _ _ h => hp.2 (p.property h)⟩
+  · intro h
+    obtain ⟨p,hp⟩ := exists_cell_of_inj h.1 hx
+    have hh : TopOrder A p := by
+      intro i j hij
+      by_contra hn
+      have he : p i ≠ p j := fun h' => (h.2 hij).ne (congrArg x (p.injective h'))
+      have hlt : p j < p i := lt_of_le_of_ne (le_of_not_gt hn) (Ne.symm he)
+      exact (h.2 hij).not_gt (hp.2 hlt)
+    exact ⟨⟨p,hh⟩,hp⟩
+
+theorem graph_volume_count {n : Nat} (A : ArcRel (Fin n)) :
+    (n.factorial : ℝ≥0∞) * volume (graphEvent A) = (extCount n A : ℝ≥0∞) := by
+  classical
+  rw [← measure_congr (graph_cells_ae A)]
+  have pairS : Pairwise (fun p q : {p : Equiv.Perm (Fin n) // TopOrder A p} =>
+      Disjoint (cell p.val) (cell q.val)) := by
+    intro p q h
+    exact cells_pairwise (fun he => h (Subtype.ext he))
+  rw [measure_iUnion pairS (fun p => cell_meas p.val),tsum_fintype,Finset.mul_sum]
+  simp only [cell_normalized,Finset.sum_const,Finset.card_univ,extCount,nsmul_eq_mul,mul_one]
+
+theorem graph_volume_count_real {n : Nat} (A : ArcRel (Fin n)) :
+    (n.factorial : ℝ) * (volume (graphEvent A)).toReal = (extCount n A : ℝ) := by
+  simpa only [ENNReal.toReal_mul,ENNReal.toReal_natCast] using
+    congrArg ENNReal.toReal (graph_volume_count A)
+
+end REGS.RankVolume
+#print axioms REGS.RankVolume.graph_volume_count_real
+
+
+
+
+
+namespace REGS.TriangleChain
+open MeasureTheory intervalIntegral Set
+open scoped BigOperators
+
+noncomputable def transfer (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+  ∫ z in x..1, 6 * (1 - z) * (∫ y in 0..z, f y)
+
+noncomputable def onMonomial (i : Nat) (x : ℝ) : ℝ :=
+  6 * (1 - x^(i+2)) / ((i+1:Nat)*(i+2:Nat) : ℕ) -
+    6 * (1 - x^(i+3)) / ((i+1:Nat)*(i+3:Nat) : ℕ)
+
+noncomputable def evalCoeffs {N : Nat} (a : Fin N → ℝ) (x : ℝ) : ℝ :=
+  ∑ i : Fin N, a i * x^i.val
+
+theorem inner_polynomial {N : Nat} (a : Fin N → ℝ) (z : ℝ) :
+    (∫ y in 0..z, evalCoeffs a y) =
+      ∑ i : Fin N, a i * (z^(i.val+1)/(i.val+1:Nat)) := by
+  unfold evalCoeffs
+  rw [intervalIntegral.integral_finsetSum (fun i _ => by
+    exact (continuous_const.mul (continuous_pow i.val)).intervalIntegrable _ _)]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [intervalIntegral.integral_const_mul,integral_pow]
+  norm_num
+
+theorem transfer_polynomial {N : Nat} (a : Fin N → ℝ) (x : ℝ) :
+    transfer (evalCoeffs a) x = ∑ i : Fin N, a i * onMonomial i.val x := by
+  unfold transfer
+  simp_rw [inner_polynomial, Finset.mul_sum]
+  rw [intervalIntegral.integral_finsetSum (fun i _ => by
+    have hc : Continuous (fun z : ℝ => 6 * (1 - z) *
+        (a i * (z^(i.val+1)/(i.val+1:Nat)))) := by fun_prop
+    exact hc.intervalIntegrable _ _)]
+  apply Finset.sum_congr rfl
+  intro i _
+  have hi : (fun z : ℝ => 6 * (1-z) *
+        (a i * (z^(i.val+1)/(i.val+1:Nat)))) =
+      fun z => (6*a i/(i.val+1:Nat))*z^(i.val+1)
+        - (6*a i/(i.val+1:Nat))*z^(i.val+2) := by
+    funext z
+    rw [show z^(i.val+2) = z^(i.val+1)*z by rw [pow_succ]]
+    ring
+  have h1 : IntervalIntegrable (fun z : ℝ => (6*a i/(i.val+1:Nat))*z^(i.val+1)) volume x 1 :=
+    (continuous_const.mul (continuous_pow _)).intervalIntegrable _ _
+  have h2 : IntervalIntegrable (fun z : ℝ => (6*a i/(i.val+1:Nat))*z^(i.val+2)) volume x 1 :=
+    (continuous_const.mul (continuous_pow _)).intervalIntegrable _ _
+  rw [hi,intervalIntegral.integral_sub h1 h2,
+    intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul,
+    integral_pow,integral_pow]
+  norm_num [onMonomial, Nat.cast_mul, Nat.cast_add]
+  field_simp
+  ring
+
+noncomputable def coeff0 : Fin 1 → ℝ := ![1]
+noncomputable def coeff1 : Fin 4 → ℝ := ![1,0,-3,2]
+noncomputable def coeff2 : Fin 7 → ℝ := ![4/5,0,-3,2,3/2,-9/5,1/2]
+noncomputable def coeff3 : Fin 10 → ℝ := ![37/60,0,-12/5,8/5,3/2,-9/5,1/5,18/35,-39/140,1/21]
+noncomputable def coeff4 : Fin 13 → ℝ :=
+  ![3119/6600,0,-37/20,37/30,6/5,-36/25,1/10,18/35,-69/280,-1/42,2/35,-3/154,1/420]
+
+theorem transfer0 (x : ℝ) : transfer (evalCoeffs coeff0) x = evalCoeffs coeff1 x := by
+  rw [transfer_polynomial]
+  norm_num [evalCoeffs,onMonomial,coeff0,coeff1,Fin.sum_univ_succ]
+  ring
+
+theorem transfer1 (x : ℝ) : transfer (evalCoeffs coeff1) x = evalCoeffs coeff2 x := by
+  rw [transfer_polynomial]
+  norm_num [evalCoeffs,onMonomial,coeff1,coeff2,Fin.sum_univ_succ]
+  ring
+
+theorem transfer2 (x : ℝ) : transfer (evalCoeffs coeff2) x = evalCoeffs coeff3 x := by
+  rw [transfer_polynomial]
+  norm_num [evalCoeffs,onMonomial,coeff2,coeff3,Fin.sum_univ_succ]
+  ring
+
+theorem transfer3 (x : ℝ) : transfer (evalCoeffs coeff3) x = evalCoeffs coeff4 x := by
+  rw [transfer_polynomial]
+  norm_num [evalCoeffs,onMonomial,coeff3,coeff4,Fin.sum_univ_succ]
+  ring
+
+noncomputable def positiveCertificate (u : ℝ) : ℝ :=
+  (43/11000:ℝ)+(129/2750)*u+(29/125)*u^2+(463/750)*u^3+
+  (981/1000)*u^4+(126/125)*u^5+(183/250)*u^6+(339/875)*u^7+
+  (99/700)*u^8+(11/350)*u^9+(11/3500)*u^10
+
+theorem positiveCertificate_nonneg {u : ℝ} (hu : 0 ≤ u) :
+    0 ≤ positiveCertificate u := by unfold positiveCertificate; positivity
+
+theorem mobius_certificate {u : ℝ} (hu : 0 ≤ u) :
+    (1+u)^12 * (evalCoeffs coeff4 (u/(1+u)) - (19/25)*evalCoeffs coeff3 (u/(1+u))) =
+      positiveCertificate u := by
+  have hn : (1+u : ℝ) ≠ 0 := by positivity
+  norm_num [evalCoeffs,coeff3,coeff4,positiveCertificate,Fin.sum_univ_succ]
+  field_simp
+  ring
+
+theorem subeigen_certificate {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    (19/25)*evalCoeffs coeff3 x ≤ transfer (evalCoeffs coeff3) x := by
+  rw [transfer3]
+  rcases eq_or_lt_of_le hx.2 with rfl|h
+  · norm_num [evalCoeffs,coeff3,coeff4,Fin.sum_univ_succ]
+  · let u := x/(1-x)
+    have hu : 0 ≤ u := div_nonneg hx.1 (sub_nonneg.mpr hx.2)
+    have h1 : 1-x ≠ 0 := by linarith
+    have hu1 : 1+u ≠ 0 := by positivity
+    have hux : u/(1+u) = x := by
+      dsimp [u]
+      field_simp
+      ring
+    have hh := mobius_certificate hu
+    rw [hux] at hh
+    have hpos : 0 < (1+u)^12 := by positivity
+    have hh2 : 0 ≤ (1+u)^12 * (evalCoeffs coeff4 x - (19/25)*evalCoeffs coeff3 x) :=
+      hh.symm ▸ positiveCertificate_nonneg hu
+    exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hh2 hpos)
+
+end REGS.TriangleChain
+#print axioms REGS.TriangleChain.subeigen_certificate

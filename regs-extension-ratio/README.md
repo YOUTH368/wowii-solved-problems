@@ -7,6 +7,14 @@ For every odd order **n = 2k+1 ≥ 3**, one oriented graph has two acyclic spann
 
 The first witness orders all bottom vertices before a single hub and all top vertices after it. The bottom and top permutations are independent, giving the factorial count. The second witness contains a directed Hamiltonian path, giving a unique ordering. Arc-disjoint directed triangles certify the minimum number of deletions; each witness meets that bound.
 
+## A stronger exponential-scale lower bound along multiples of three
+
+For n=3b, `REGS.TriangleChain.chained_triangles_max_exponential` constructs two maximum-cardinality acyclic spanning subdigraphs of one oriented graph with e(B)=1 and
+```text
+e(A) ≥ (3b)! · (37/60) · (19/150)^b.
+```
+The base `(19/150)^(1/3)` is strictly greater than 1/2. The construction joins b directed triangles by one oriented edge between consecutive blocks. The triangles are edge-disjoint, and both witnesses omit exactly one edge per triangle, certifying maximum cardinality. A sorted-cell proof turns e(A)/(3b)! into the probability of the corresponding order inequalities on independent uniform variables. The resulting iterated integral has an explicit positive transfer operator; the factor 19/25 for each additional step is verified by a rational polynomial certificate. This is stronger along an infinite subsequence, not an all-orders exact optimum.
+
 ## The Euler zigzag upper bound
 
 The stronger exact Lean theorem `REGS.ExtensionRatio.euler_upper` proves, for all n and all inclusion-maximal acyclic spanning subdigraphs A and B of the same oriented graph,
@@ -31,6 +39,6 @@ The exact Lean endpoints are `REGS.ExtensionRatio.odd_family_exact` (inclusion-m
 
 ## Replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then run `sh replay.sh` for the lower bound, `sh replay-upper.sh` for the elementary upper bound and compatibility criterion, or `sh replay-euler.sh` for the stronger Euler upper and its dependencies.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then run `sh replay.sh` for the lower bound, `sh replay-upper.sh` for the elementary upper bound and compatibility criterion, `sh replay-euler.sh` for the stronger Euler upper and its dependencies, and `sh replay-triangle.sh` for the strengthened triangle-chain lower bound.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).

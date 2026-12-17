@@ -1,0 +1,654 @@
+
+namespace REGS.TriangleChain
+open MeasureTheory intervalIntegral Set
+
+theorem transfer_continuous {f : ℝ → ℝ} (hf : Continuous f) :
+    Continuous (transfer f) := by
+  have hin : Continuous (fun z : ℝ => ∫ y in 0..z, f y) :=
+    intervalIntegral.continuous_primitive (fun a b => hf.intervalIntegrable a b) 0
+  have hg : Continuous (fun z : ℝ => 6*(1-z)*(∫ y in 0..z, f y)) := by fun_prop
+  unfold transfer
+  simp_rw [intervalIntegral.integral_symm 1]
+  exact (intervalIntegral.continuous_primitive (fun a b => hg.intervalIntegrable a b) 1).neg
+
+theorem transfer_mono {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
+    (hfg : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ g x) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    transfer f x ≤ transfer g x := by
+  have hin : Continuous (fun z : ℝ => ∫ y in 0..z, f y) :=
+    intervalIntegral.continuous_primitive (fun a b => hf.intervalIntegrable a b) 0
+  have hin' : Continuous (fun z : ℝ => ∫ y in 0..z, g y) :=
+    intervalIntegral.continuous_primitive (fun a b => hg.intervalIntegrable a b) 0
+  have houter : Continuous (fun z : ℝ => 6*(1-z)*(∫ y in 0..z, f y)) := by fun_prop
+  have houter' : Continuous (fun z : ℝ => 6*(1-z)*(∫ y in 0..z, g y)) := by fun_prop
+  unfold transfer
+  apply intervalIntegral.integral_mono_on hx.2
+    (houter.intervalIntegrable _ _) (houter'.intervalIntegrable _ _)
+  intro z hz
+  apply mul_le_mul_of_nonneg_left _ (by have := hz.2; positivity)
+  have hz0 : 0 ≤ z := hx.1.trans hz.1
+  apply intervalIntegral.integral_mono_on hz0
+    (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _)
+  intro y hy
+  exact hfg y ⟨hy.1,hy.2.trans hz.2⟩
+
+theorem transfer_scale (k : ℝ) (f : ℝ → ℝ) (x : ℝ) :
+    transfer (fun y => k*f y) x = k * transfer f x := by
+  unfold transfer
+  simp_rw [intervalIntegral.integral_const_mul]
+  have h : (fun z : ℝ => 6*(1-z)*(k*(∫ y in 0..z, f y))) =
+      fun z => k*(6*(1-z)*(∫ y in 0..z, f y)) := by funext z; ring
+  rw [h,intervalIntegral.integral_const_mul]
+
+theorem transfer_one_le {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    transfer (fun _ => 1) x ≤ 1 := by
+  have h0 : evalCoeffs coeff0 = fun _ => 1 := by
+    funext x
+    norm_num [evalCoeffs,coeff0,Fin.sum_univ_succ]
+  rw [← h0,transfer0]
+  norm_num [evalCoeffs,coeff1,Fin.sum_univ_succ]
+  have hx0 : 0 ≤ x := hx.1
+  have hx1 : x ≤ 1 := hx.2
+  have hprod : 0 ≤ x^2*(3-2*x) := mul_nonneg (sq_nonneg _) (by linarith)
+  linarith
+
+noncomputable def survival : Nat → ℝ → ℝ
+  | 0 => fun _ => 1
+  | k+1 => transfer (survival k)
+
+theorem survival_continuous (b : Nat) : Continuous (survival b) := by
+  induction b with
+  | zero => exact continuous_const
+  | succ b ih => exact transfer_continuous ih
+
+theorem survival_le_one (b : Nat) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    survival b x ≤ 1 := by
+  induction b generalizing x with
+  | zero => exact le_rfl
+  | succ b ih =>
+    exact (transfer_mono (survival_continuous b) continuous_const
+      (fun _ hz => ih hz) hx).trans (transfer_one_le hx)
+
+theorem survival_three : survival 3 = evalCoeffs coeff3 := by
+  have h0 : survival 0 = evalCoeffs coeff0 := by
+    funext x
+    norm_num [survival,evalCoeffs,coeff0,Fin.sum_univ_succ]
+  have h1 : survival 1 = evalCoeffs coeff1 := by
+    funext x
+    change transfer (survival 0) x = _
+    rw [h0,transfer0]
+  have h2 : survival 2 = evalCoeffs coeff2 := by
+    funext x
+    change transfer (survival 1) x = _
+    rw [h1,transfer1]
+  funext x
+  change transfer (survival 2) x = _
+  rw [h2,transfer2]
+
+theorem survival_lower (b : Nat) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    (19/25:ℝ)^b * evalCoeffs coeff3 x ≤ survival b x := by
+  induction b generalizing x with
+  | zero =>
+    simpa only [pow_zero,one_mul,← survival_three,survival] using survival_le_one 3 hx
+  | succ b ih =>
+    let c : ℝ := (19/25)^b
+    have hc : 0 ≤ c := by positivity
+    have hg : Continuous (evalCoeffs coeff3) := by rw [← survival_three]; exact survival_continuous 3
+    have hstep := transfer_mono (continuous_const.mul hg) (survival_continuous b)
+      (fun _ hz => ih hz) hx
+    change transfer (fun y => c * evalCoeffs coeff3 y) x ≤ transfer (survival b) x at hstep
+    rw [transfer_scale] at hstep
+    change c * transfer (evalCoeffs coeff3) x ≤ survival (b+1) x at hstep
+    calc
+      (19/25:ℝ)^(b+1) * evalCoeffs coeff3 x =
+          c * ((19/25) * evalCoeffs coeff3 x) := by rw [pow_succ,mul_assoc]
+      _ ≤ c * transfer (evalCoeffs coeff3) x :=
+        mul_le_mul_of_nonneg_left (subeigen_certificate hx) hc
+      _ ≤ survival (b+1) x := hstep
+
+theorem unnormalized_survival_exponential (b : Nat) :
+    (37/60:ℝ)*(19/150)^b ≤ (1/6:ℝ)^b * survival b 0 := by
+  have h := survival_lower b (x := 0) (by simp)
+  have heval : evalCoeffs coeff3 0 = 37/60 := by
+    norm_num [evalCoeffs,coeff3,Fin.sum_univ_succ]
+  rw [heval] at h
+  have hm := mul_le_mul_of_nonneg_left h (show 0 ≤ (1/6:ℝ)^b by positivity)
+  calc
+    (37/60:ℝ)*(19/150)^b = (1/6:ℝ)^b*((19/25:ℝ)^b*(37/60)) := by
+      rw [← mul_assoc,← mul_pow]
+      ring_nf
+    _ ≤ (1/6:ℝ)^b * survival b 0 := hm
+
+end REGS.TriangleChain
+#print axioms REGS.TriangleChain.unnormalized_survival_exponential
+
+namespace REGS.TriangleChain
+open MeasureTheory intervalIntegral Set
+open scoped ENNReal
+
+theorem survival_nonneg (b : Nat) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    0 ≤ survival b x := by
+  induction b generalizing x with
+  | zero => exact zero_le_one
+  | succ b ih =>
+    have h := transfer_mono (f := fun _ => 0) continuous_const (survival_continuous b)
+      (fun _ hy => ih hy) hx
+    simpa [transfer,survival] using h
+
+noncomputable def massAnalytic (b : Nat) (x : ℝ) : ℝ :=
+  (1/6:ℝ)^b * survival b x
+
+theorem massAnalytic_continuous (b : Nat) : Continuous (massAnalytic b) :=
+  continuous_const.mul (survival_continuous b)
+
+theorem massAnalytic_nonneg (b : Nat) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    0 ≤ massAnalytic b x := mul_nonneg (by positivity) (survival_nonneg b hx)
+
+theorem massAnalytic_step (b : Nat) (x : ℝ) :
+    massAnalytic (b+1) x = transfer (massAnalytic b) x / 6 := by
+  calc
+    massAnalytic (b+1) x = (1/6:ℝ)^b * transfer (survival b) x / 6 := by
+      unfold massAnalytic
+      rw [survival,pow_succ]
+      ring
+    _ = transfer (massAnalytic b) x / 6 := by
+      unfold massAnalytic
+      rw [transfer_scale]
+
+theorem interval_lintegral_ofReal {f : ℝ → ℝ} (hf : Continuous f) {a b : ℝ} (hab : a ≤ b)
+    (hn : ∀ x ∈ Icc a b, 0 ≤ f x) :
+    (∫⁻ y in Ioo a b, ENNReal.ofReal (f y)) = ENNReal.ofReal (∫ y in a..b, f y) := by
+  have hi : IntervalIntegrable f (volume : Measure ℝ) a b := hf.intervalIntegrable a b
+  have hnn : 0 ≤ᵐ[volume.restrict (Ioc a b)] f :=
+    (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun y hy => hn y (Ioc_subset_Icc_self hy))
+  rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc,intervalIntegral.integral_of_le hab,
+    ofReal_integral_eq_lintegral_ofReal hi.1 hnn]
+
+theorem transfer_div_eq_nested {f : ℝ → ℝ} (hf : Continuous f) {x : ℝ}
+    (hx : x ∈ Icc (0:ℝ) 1) (hn : ∀ y ∈ Icc (0:ℝ) 1, 0 ≤ f y) :
+    (∫⁻ z in Ioo x 1, ∫⁻ y in Ioo 0 z, ∫⁻ _w in Ioo z 1, ENNReal.ofReal (f y)) =
+      ENNReal.ofReal (transfer f x / 6) := by
+  have h_outer : Continuous (fun z : ℝ => (1-z)*(∫ y in 0..z, f y)) :=
+    (continuous_const.sub continuous_id).mul
+      (intervalIntegral.continuous_primitive (fun a b => hf.intervalIntegrable a b) 0)
+  have hnouter (z : ℝ) (hz : z ∈ Icc x 1) : 0 ≤ (1-z)*(∫ y in 0..z, f y) := by
+    have hz0 : 0 ≤ z := hx.1.trans hz.1
+    apply mul_nonneg (sub_nonneg.mpr hz.2) (intervalIntegral.integral_nonneg hz0 _)
+    intro y hy
+    exact hn y ⟨hy.1,hy.2.trans hz.2⟩
+  have hscale : transfer f x / 6 = ∫ z in x..1, (1-z)*(∫ y in 0..z, f y) := by
+    unfold transfer
+    have hfunc : (fun z : ℝ => 6*(1-z)*(∫ y in 0..z, f y)) =
+        fun z => 6*((1-z)*(∫ y in 0..z, f y)) := by
+      funext z
+      ring
+    rw [hfunc,intervalIntegral.integral_const_mul]
+    ring
+  rw [hscale,← interval_lintegral_ofReal h_outer hx.2 hnouter]
+  apply lintegral_congr_ae
+  apply (ae_restrict_iff' measurableSet_Ioo).mpr
+  apply ae_of_all
+  intro z hz
+  have hz0 : 0 ≤ z := hx.1.trans hz.1.le
+  have he (y : ℝ) : (∫⁻ _w in Ioo z 1, ENNReal.ofReal (f y)) =
+      ENNReal.ofReal (f y) * ENNReal.ofReal (1-z) := by
+    rw [lintegral_const,Measure.restrict_apply_univ,Real.volume_Ioo]
+  simp_rw [he]
+  have hm : Measurable (fun y => ENNReal.ofReal (f y)) :=
+    ENNReal.measurable_ofReal.comp hf.measurable
+  rw [lintegral_mul_const _ hm,
+    interval_lintegral_ofReal hf hz0 (fun y hy => hn y ⟨hy.1,hy.2.trans hz.2.le⟩)]
+  rw [ENNReal.ofReal_mul (sub_nonneg.mpr hz.2.le),mul_comm]
+
+theorem massAnalytic_step_as_nested (b : Nat) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    (∫⁻ z in Ioo x 1, ∫⁻ y in Ioo 0 z, ∫⁻ _w in Ioo z 1, ENNReal.ofReal (massAnalytic b y)) =
+      ENNReal.ofReal (massAnalytic (b+1) x) := by
+  rw [transfer_div_eq_nested (massAnalytic_continuous b) hx
+    (fun _ hy => massAnalytic_nonneg b hy),massAnalytic_step]
+
+end REGS.TriangleChain
+#print axioms REGS.TriangleChain.massAnalytic_step_as_nested
+
+
+
+
+
+
+namespace REGS.TriangleChain
+open MeasureTheory Set
+open scoped ENNReal
+
+abbrev Block := ℝ × (ℝ × ℝ)
+abbrev Blocks (b : Nat) := Fin b → Block
+
+def triangle (x : ℝ) : Set Block :=
+  {v | x < v.1 ∧ 0 < v.2.1 ∧ v.2.1 < v.1 ∧ v.1 < v.2.2 ∧ v.2.2 < 1}
+
+theorem triangle_meas (x : ℝ) : MeasurableSet (triangle x) := by
+  unfold triangle
+  measurability
+
+theorem triangle_family_meas : MeasurableSet {v : ℝ × Block | v.2 ∈ triangle v.1} := by
+  unfold triangle
+  measurability
+
+theorem triangle_section (x z y : ℝ) :
+    (fun w : ℝ => (z,(y,w))) ⁻¹' triangle x =
+      if z ∈ Ioo x 1 ∧ y ∈ Ioo 0 z then Ioo z 1 else ∅ := by
+  ext w
+  by_cases h : z ∈ Ioo x 1 ∧ y ∈ Ioo 0 z
+  · rw [if_pos h]
+    change x < z ∧ 0 < y ∧ y < z ∧ z < w ∧ w < 1 ↔ z < w ∧ w < 1
+    exact ⟨fun h => h.2.2.2,fun h' => ⟨h.1.1,h.2.1,h.2.2,h'⟩⟩
+  · rw [if_neg h]
+    constructor
+    · intro hm
+      have h' : x < z ∧ 0 < y ∧ y < z ∧ z < w ∧ w < 1 := hm
+      exact (h ⟨⟨h'.1,h'.2.2.2.1.trans h'.2.2.2.2⟩,⟨h'.2.1,h'.2.2.1⟩⟩).elim
+    · exact False.elim
+
+theorem triangle_lintegral (x : ℝ) {F : ℝ → ℝ≥0∞} (hF : Measurable F) :
+    (∫⁻ v in triangle x, F v.2.1) =
+      ∫⁻ z in Ioo x 1, ∫⁻ y in Ioo 0 z, ∫⁻ _w in Ioo z 1, F y := by
+  let J : Block → ℝ≥0∞ := (triangle x).indicator (fun v => F v.2.1)
+  have hm : Measurable J := (hF.comp (measurable_fst.comp measurable_snd)).indicator
+    (triangle_meas x)
+  rw [← lintegral_indicator (triangle_meas x)]
+  change (∫⁻ v, J v) = _
+  change (∫⁻ v, J v ∂((volume : Measure ℝ).prod (volume : Measure (ℝ × ℝ)))) = _
+  rw [lintegral_prod _ hm.aemeasurable]
+  have hFubini (z : ℝ) : (∫⁻ yz, J (z,yz)) = ∫⁻ y, ∫⁻ w, J (z,y,w) := by
+    change (∫⁻ yz, J (z,yz) ∂((volume : Measure ℝ).prod (volume : Measure ℝ))) = _
+    rw [lintegral_prod]
+    exact (hm.comp (measurable_const.prodMk measurable_id)).aemeasurable
+  simp_rw [hFubini]
+  have hinner (z y : ℝ) : (∫⁻ w, J (z,y,w)) =
+      if z ∈ Ioo x 1 ∧ y ∈ Ioo 0 z then ∫⁻ _w in Ioo z 1, F y else 0 := by
+    have h : (fun w => J (z,y,w)) =
+      ((fun w : ℝ => (z,y,w)) ⁻¹' triangle x).indicator (fun _ => F y) := by
+      funext w
+      rfl
+    rw [h,triangle_section]
+    split
+    · exact lintegral_indicator measurableSet_Ioo _
+    · simp
+  simp_rw [hinner]
+  have H (z : ℝ) :
+      (∫⁻ y : ℝ, if z ∈ Ioo x 1 ∧ y ∈ Ioo 0 z then ∫⁻ _w in Ioo z 1, F y else 0) =
+        (Ioo x 1).indicator (fun z => ∫⁻ y in Ioo 0 z, ∫⁻ _w in Ioo z 1, F y) z := by
+    by_cases hz : z ∈ Ioo x 1
+    · rw [Set.indicator_of_mem hz,← lintegral_indicator measurableSet_Ioo]
+      simp only [hz,true_and,Set.indicator]
+    · simp [hz]
+  simp_rw [H]
+  rw [lintegral_indicator measurableSet_Ioo]
+
+def blockEvent : (b : Nat) → ℝ → Set (Blocks b)
+  | 0, _ => univ
+  | b+1, x => {v | v 0 ∈ triangle x ∧ (fun i : Fin b => v i.succ) ∈ blockEvent b (v 0).2.1}
+
+theorem measurable_block_family (b : Nat) : MeasurableSet {z : ℝ × Blocks b | z.2 ∈ blockEvent b z.1} := by
+  induction b with
+  | zero => simp [blockEvent]
+  | succ b ih =>
+    change MeasurableSet {z : ℝ × Blocks (b+1) |
+      z.2 0 ∈ triangle z.1 ∧ (fun i : Fin b => z.2 i.succ) ∈ blockEvent b (z.2 0).2.1}
+    have h₁ : Measurable (fun z : ℝ × Blocks (b+1) => (z.1,z.2 0)) :=
+      measurable_fst.prodMk ((measurable_pi_apply 0).comp measurable_snd)
+    have h₂ : Measurable (fun z : ℝ × Blocks (b+1) =>
+        ((z.2 0).2.1,fun i : Fin b => z.2 i.succ)) :=
+      (measurable_fst.comp (measurable_snd.comp ((measurable_pi_apply 0).comp measurable_snd))).prodMk
+        (measurable_pi_lambda _ fun i => (measurable_pi_apply i.succ).comp measurable_snd)
+    exact (triangle_family_meas.preimage h₁).inter (ih.preimage h₂)
+
+theorem blockEvent_meas (b : Nat) (x : ℝ) : MeasurableSet (blockEvent b x) :=
+  (measurable_block_family b).preimage (measurable_const.prodMk measurable_id)
+
+theorem blockEvent_succ_volume (b : Nat) (x : ℝ) :
+    volume (blockEvent (b+1) x) =
+      ∫⁻ v in triangle x, volume (blockEvent b v.2.1) := by
+  let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (b+1) => Block) 0
+  have mp := measurePreserving_piFinSuccAbove (fun _ : Fin (b+1) => (volume : Measure Block)) 0
+  let S : Set (Block × Blocks b) := {z | z.1 ∈ triangle x ∧ z.2 ∈ blockEvent b z.1.2.1}
+  have h₁ : Measurable (fun z : Block × Blocks b => z.1) := measurable_fst
+  have h₂ : Measurable (fun z : Block × Blocks b => (z.1.2.1,z.2)) := by fun_prop
+  have hm : MeasurableSet S := (triangle_meas x).preimage h₁ |>.inter
+    ((measurable_block_family b).preimage h₂)
+  have hp : e ⁻¹' S = blockEvent (b+1) x := by
+    ext v
+    change v 0 ∈ triangle x ∧ (fun i : Fin b => v ((0 : Fin (b+1)).succAbove i)) ∈
+      blockEvent b (v 0).2.1 ↔ v ∈ blockEvent (b+1) x
+    simp [blockEvent]
+  have he : volume (blockEvent (b+1) x) =
+      ((volume : Measure Block).prod (volume : Measure (Blocks b))) S := by
+    rw [← hp,volume_pi]
+    exact mp.measure_preimage hm.nullMeasurableSet
+  rw [he,Measure.prod_apply hm,← lintegral_indicator (triangle_meas x)]
+  apply lintegral_congr
+  intro v
+  by_cases hv : v ∈ triangle x
+  · rw [Set.indicator_of_mem hv]
+    have hpre : Prod.mk v ⁻¹' S = blockEvent b v.2.1 := by ext z; simp [S,hv]
+    rw [hpre]
+  · rw [Set.indicator_of_notMem hv]
+    have hpre : Prod.mk v ⁻¹' S = ∅ := by ext z; simp [S,hv]
+    rw [hpre,measure_empty]
+
+end REGS.TriangleChain
+#print axioms REGS.TriangleChain.blockEvent_succ_volume
+#print axioms REGS.TriangleChain.triangle_lintegral
+
+
+namespace REGS.TriangleChain
+open MeasureTheory Set
+open scoped ENNReal BigOperators
+
+def regroup {b : Nat} (p : Fin (3*b) → ℝ) : Blocks b :=
+  fun i => (p (head i),p (tail i),p (middle i))
+
+def flatten {b : Nat} (v : Blocks b) (x : V b) : ℝ :=
+  let i : Fin b := ⟨x.val/3,by have := x.isLt; omega⟩
+  if x.val%3=0 then (v i).1
+  else if x.val%3=1 then (v i).2.2
+  else (v i).2.1
+
+@[simp] theorem flatten_head {b : Nat} (v : Blocks b) (i : Fin b) :
+    flatten v (head i) = (v i).1 := by
+  have hi : (⟨(head i).val/3,by have := (head i).isLt; omega⟩ : Fin b) = i :=
+    Fin.ext (by change (3*i.val)/3=i.val; omega)
+  have hd : (head i).val%3=0 := by change (3*i.val)%3=0; omega
+  unfold flatten
+  rw [hi,if_pos hd]
+
+@[simp] theorem flatten_middle {b : Nat} (v : Blocks b) (i : Fin b) :
+    flatten v (middle i) = (v i).2.2 := by
+  have hi : (⟨(middle i).val/3,by have := (middle i).isLt; omega⟩ : Fin b) = i :=
+    Fin.ext (by change (3*i.val+1)/3=i.val; omega)
+  have hd : (middle i).val%3=1 := by change (3*i.val+1)%3=1; omega
+  have hd' : (middle i).val%3≠0 := by omega
+  unfold flatten
+  rw [hi,if_neg hd',if_pos hd]
+
+@[simp] theorem flatten_tail {b : Nat} (v : Blocks b) (i : Fin b) :
+    flatten v (tail i) = (v i).2.1 := by
+  have hi : (⟨(tail i).val/3,by have := (tail i).isLt; omega⟩ : Fin b) = i :=
+    Fin.ext (by change (3*i.val+2)/3=i.val; omega)
+  have hd : (tail i).val%3=2 := by change (3*i.val+2)%3=2; omega
+  have hd' : (tail i).val%3≠0 := by omega
+  have hd'' : (tail i).val%3≠1 := by omega
+  unfold flatten
+  rw [hi,if_neg hd',if_neg hd'']
+
+theorem blocks_cover {b : Nat} (x : V b) :
+    ∃ i : Fin b, x=head i ∨ x=middle i ∨ x=tail i := by
+  let i : Fin b := ⟨x.val/3,by have := x.isLt; omega⟩
+  refine ⟨i,?_⟩
+  by_cases h0 : x.val%3=0
+  · exact .inl (Fin.ext (by simp only [head,i]; omega))
+  by_cases h1 : x.val%3=1
+  · exact .inr (.inl (Fin.ext (by simp only [middle,i]; omega)))
+  exact .inr (.inr (Fin.ext (by simp only [tail,i]; omega)))
+
+def blockEquiv (b : Nat) : (Fin (3*b) → ℝ) ≃ᵐ Blocks b where
+  toFun := regroup
+  invFun := flatten
+  left_inv p := by
+    funext x
+    obtain ⟨i,h|h|h⟩ := blocks_cover x <;> simp [h,regroup]
+  right_inv v := by
+    funext i
+    simp [regroup]
+  measurable_toFun := measurable_pi_lambda _ fun i =>
+    (measurable_pi_apply (head i)).prodMk
+      ((measurable_pi_apply (tail i)).prodMk (measurable_pi_apply (middle i)))
+  measurable_invFun := measurable_pi_lambda _ fun x => by
+    change Measurable (fun v : Blocks b => flatten v x)
+    obtain ⟨i,h|h|h⟩ := blocks_cover x
+    · simp only [h,flatten_head]; fun_prop
+    · simp only [h,flatten_middle]; fun_prop
+    · simp only [h,flatten_tail]; fun_prop
+
+def coordEquiv (b : Nat) : (Fin b × Fin 3) ≃ Fin (3*b) :=
+  finProdFinEquiv.trans (finCongr (Nat.mul_comm b 3))
+
+theorem coord_product {b : Nat} (f : V b → ℝ≥0∞) :
+    (∏ x : V b, f x) = ∏ i : Fin b, f (head i)*(f (tail i)*f (middle i)) := by
+  rw [← Fintype.prod_equiv (coordEquiv b) (fun z => f (coordEquiv b z)) f (fun _ => rfl),
+    Fintype.prod_prod_type]
+  apply Finset.prod_congr rfl
+  intro i _
+  simp only [Fin.prod_univ_succ,Fin.prod_univ_zero,mul_one]
+  have h0 : coordEquiv b (i,0) = head i := Fin.ext (by change 0+3*i.val=3*i.val; omega)
+  have h1 : coordEquiv b (i,Fin.succ 0) = middle i := Fin.ext (by change 1+3*i.val=3*i.val+1; omega)
+  have h2 : coordEquiv b (i,Fin.succ (Fin.succ 0)) = tail i :=
+    Fin.ext (by change 2+3*i.val=3*i.val+2; omega)
+  rw [h0,h1,h2,mul_comm (f (middle i))]
+
+
+theorem blockEquiv_preserving (b : Nat) :
+    MeasurePreserving (blockEquiv b) volume volume := by
+  classical
+  suffices hh : MeasurePreserving (blockEquiv b).symm volume volume by
+    simpa only [MeasurableEquiv.symm_symm] using hh.symm
+  refine ⟨(blockEquiv b).symm.measurable,?_⟩
+  rw [show (volume : Measure (V b → ℝ)) = Measure.pi (fun _ => volume) from volume_pi]
+  symm
+  apply Measure.pi_eq
+  intro s hs
+  rw [Measure.map_apply (blockEquiv b).symm.measurable
+    (MeasurableSet.pi Set.countable_univ (fun i _ => hs i))]
+  have hpre : (blockEquiv b).symm ⁻¹' pi univ s =
+      pi univ (fun i => s (head i) ×ˢ (s (tail i) ×ˢ s (middle i))) := by
+    ext v
+    change flatten v ∈ pi univ s ↔ v ∈ pi univ (fun i =>
+      s (head i) ×ˢ (s (tail i) ×ˢ s (middle i)))
+    simp only [Set.mem_pi,Set.mem_univ,true_implies,Set.mem_prod]
+    constructor
+    · intro h i
+      exact ⟨by simpa only [flatten_head] using h (head i),
+        by simpa only [flatten_tail] using h (tail i),
+        by simpa only [flatten_middle] using h (middle i)⟩
+    · intro h x
+      obtain ⟨i,h'|h'|h'⟩ := blocks_cover x
+      · subst x
+        simpa only [flatten_head] using (h i).1
+      · subst x
+        simpa only [flatten_middle] using (h i).2.2
+      · subst x
+        simpa only [flatten_tail] using (h i).2.1
+  rw [hpre,volume_pi_pi]
+  have hv : (volume : Measure Block) = (volume : Measure ℝ).prod
+      ((volume : Measure ℝ).prod (volume : Measure ℝ)) := rfl
+  simp only [hv,Measure.prod_prod]
+  exact (coord_product (fun x => volume (s x))).symm
+
+end REGS.TriangleChain
+
+
+namespace REGS.TriangleChain
+open MeasureTheory Set
+open REGS.ExtensionRatio
+open scoped ENNReal
+
+def internal (v : Block) : Prop :=
+  0 < v.2.1 ∧ v.2.1 < v.1 ∧ v.1 < v.2.2 ∧ v.2.2 < 1
+
+theorem blockEvent_iff (b : Nat) (x : ℝ) (v : Blocks b) :
+    v ∈ blockEvent b x ↔
+      (∀ i, internal (v i)) ∧
+      (∀ (i j : Fin b), j.val = i.val+1 → (v i).2.1 < (v j).1) ∧
+      (∀ i : Fin b, i.val = 0 → x < (v i).1) := by
+  induction b generalizing x with
+  | zero =>
+    exact iff_of_true (by simp [blockEvent]) ⟨fun i => Fin.elim0 i,fun i => Fin.elim0 i,fun i => Fin.elim0 i⟩
+  | succ b ih =>
+    change (v 0 ∈ triangle x ∧ (fun i : Fin b => v i.succ) ∈ blockEvent b (v 0).2.1) ↔ _
+    rw [ih]
+    constructor
+    · rintro ⟨h0,hI,hcross,hfirst⟩
+      have hh : x < (v 0).1 ∧ internal (v 0) := h0
+      refine ⟨?_,?_,?_⟩
+      · intro i
+        induction i using Fin.cases with
+        | zero => exact hh.2
+        | succ i => exact hI i
+      · intro i j hij
+        induction i using Fin.cases with
+        | zero =>
+          induction j using Fin.cases with
+          | zero => change 0 = 0+1 at hij; omega
+          | succ j =>
+            exact hfirst j (by change j.val+1=0+1 at hij; omega)
+        | succ i =>
+          induction j using Fin.cases with
+          | zero => change 0 = i.val+1+1 at hij; omega
+          | succ j =>
+            exact hcross i j (by change j.val+1=i.val+1+1 at hij; omega)
+      · intro i hi
+        have h : i=0 := Fin.ext hi
+        simpa only [h] using hh.1
+    · rintro ⟨hI,hcross,hfirst⟩
+      refine ⟨?_,?_,?_,?_⟩
+      · exact ⟨hfirst 0 rfl,hI 0⟩
+      · exact fun i => hI i.succ
+      · intro i j hij
+        exact hcross i.succ j.succ (by change j.val+1=i.val+1+1; omega)
+      · intro i hi
+        exact hcross 0 i.succ (by change i.val+1=0+1; omega)
+
+theorem A_values_iff {b : Nat} {L : Type*} [LT L] (p : V b → L) :
+    (∀ ⦃i j⦄, chainA i j → p i < p j) ↔
+      (∀ i : Fin b, p (tail i) < p (head i) ∧ p (head i) < p (middle i)) ∧
+      (∀ i j : Fin b, j.val = i.val+1 → p (tail i) < p (head j)) := by
+  constructor
+  · intro hp
+    refine ⟨?_,?_⟩
+    · intro i
+      have hback : back (tail i) (head i) := by
+        change (3*i.val+2)%3=2 ∧ 3*i.val+2=3*i.val+2
+        omega
+      have hforward : forward (head i) (middle i) := rfl
+      have hn : (head i).val%3≠1 := by
+        change (3*i.val)%3≠1
+        omega
+      exact ⟨hp (.inl hback),hp (.inr ⟨hforward,hn⟩)⟩
+    · intro i j h
+      refine hp (.inr ⟨?_,?_⟩)
+      · simp only [forward,tail,head]; omega
+      · simp only [tail]; omega
+  · rintro ⟨hin,hcross⟩ x y h
+    let i : Fin b := ⟨x.val/3,by have := x.isLt; omega⟩
+    rcases h with hb|⟨hf,hm⟩
+    · unfold back at hb
+      have hx : x = tail i := Fin.ext (by simp only [i,tail]; omega)
+      have hy : y = head i := Fin.ext (by simp only [i,head]; omega)
+      simpa only [hx,hy] using (hin i).1
+    · unfold forward at hf
+      by_cases hs : x.val%3=0
+      · have hx : x = head i := Fin.ext (by simp only [i,head]; omega)
+        have hy : y = middle i := Fin.ext (by simp only [i,middle]; omega)
+        simpa only [hx,hy] using (hin i).2
+      · let j : Fin b := ⟨y.val/3,by have := y.isLt; omega⟩
+        have hx : x = tail i := Fin.ext (by simp only [i,tail]; omega)
+        have hy : y = head j := Fin.ext (by simp only [j,head]; omega)
+        have hij : j.val = i.val+1 := by simp only [j,i]; omega
+        simpa only [hx,hy] using hcross i j hij
+
+theorem blockEvent_zero_preimage (b : Nat) :
+    blockEquiv b ⁻¹' blockEvent b 0 =
+      pi univ (fun _ => Ioo (0:ℝ) 1) ∩ {p | ∀ ⦃i j⦄, chainA i j → p i < p j} := by
+  ext p
+  change regroup p ∈ blockEvent b 0 ↔ _
+  rw [blockEvent_iff]
+  simp only [Set.mem_inter_iff,Set.mem_ofPred_eq,Set.mem_pi,Set.mem_univ,true_implies]
+  rw [A_values_iff]
+  constructor
+  · rintro ⟨hI,hcross,_⟩
+    refine ⟨?_,?_,hcross⟩
+    · intro z
+      obtain ⟨i,h|h|h⟩ := blocks_cover z
+      · have h' := hI i
+        change 0 < p (tail i) ∧ p (tail i) < p (head i) ∧
+          p (head i) < p (middle i) ∧ p (middle i) < 1 at h'
+        rw [h]
+        exact ⟨h'.1.trans h'.2.1,h'.2.2.1.trans h'.2.2.2⟩
+      · have h' := hI i
+        change 0 < p (tail i) ∧ p (tail i) < p (head i) ∧
+          p (head i) < p (middle i) ∧ p (middle i) < 1 at h'
+        rw [h]
+        exact ⟨h'.1.trans (h'.2.1.trans h'.2.2.1),h'.2.2.2⟩
+      · have h' := hI i
+        change 0 < p (tail i) ∧ p (tail i) < p (head i) ∧
+          p (head i) < p (middle i) ∧ p (middle i) < 1 at h'
+        rw [h]
+        exact ⟨h'.1,h'.2.1.trans (h'.2.2.1.trans h'.2.2.2)⟩
+    · exact fun i => ⟨(hI i).2.1,(hI i).2.2.1⟩
+  · rintro ⟨hb,hI,hcross⟩
+    exact ⟨fun i => ⟨(hb _).1,(hI i).1,(hI i).2,(hb _).2⟩,hcross,fun i _ => (hb _).1⟩
+
+theorem graphEvent_volume_eq_blockEvent (b : Nat) :
+    volume (REGS.RankVolume.graphEvent (@chainA b)) = volume (blockEvent b 0) := by
+  have hAE : (pi univ (fun _ : V b => Ioo (0:ℝ) 1)) =ᵐ[(volume : Measure (V b → ℝ))]
+      REGS.RankVolume.cube (3*b) := by
+    rw [volume_pi]
+    exact Measure.pi_Ioo_ae_eq_pi_Icc
+  have hset : blockEquiv b ⁻¹' blockEvent b 0 =ᵐ[(volume : Measure (V b → ℝ))]
+      REGS.RankVolume.graphEvent (@chainA b) := by
+    rw [blockEvent_zero_preimage,REGS.RankVolume.graphEvent]
+    filter_upwards [hAE] with p h
+    apply propext
+    change (p ∈ pi univ (fun _ : V b => Ioo (0:ℝ) 1) ∧ _) ↔
+      (p ∈ REGS.RankVolume.cube (3*b) ∧ _)
+    exact and_congr (iff_of_eq h) Iff.rfl
+  rw [← measure_congr hset,(blockEquiv_preserving b).measure_preimage
+    (blockEvent_meas b 0).nullMeasurableSet]
+
+end REGS.TriangleChain
+#print axioms REGS.TriangleChain.graphEvent_volume_eq_blockEvent
+
+
+namespace REGS.TriangleChain
+open MeasureTheory Set
+open REGS.ExtensionRatio
+open scoped ENNReal
+
+theorem blockEvent_volume (b : Nat) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    volume (blockEvent b x) = ENNReal.ofReal (massAnalytic b x) := by
+  induction b generalizing x with
+  | zero =>
+    change volume (univ : Set (Blocks 0)) = ENNReal.ofReal ((1/6:ℝ)^0 * 1)
+    rw [volume_pi,Measure.pi_empty_univ]
+    simp
+  | succ b ih =>
+    rw [blockEvent_succ_volume]
+    have hae : ∀ᵐ v ∂(volume.restrict (triangle x)), volume (blockEvent b v.2.1) =
+        ENNReal.ofReal (massAnalytic b v.2.1) := by
+      apply (ae_restrict_iff' (triangle_meas x)).mpr
+      apply ae_of_all
+      intro v hv
+      have hv' : x<v.1 ∧ 0<v.2.1 ∧ v.2.1<v.1 ∧ v.1<v.2.2 ∧ v.2.2<1 := hv
+      exact ih ⟨hv'.2.1.le,(hv'.2.2.1.trans (hv'.2.2.2.1.trans hv'.2.2.2.2)).le⟩
+    rw [lintegral_congr_ae hae]
+    have hm : Measurable (fun y => ENNReal.ofReal (massAnalytic b y)) :=
+      ENNReal.measurable_ofReal.comp (massAnalytic_continuous b).measurable
+    rw [triangle_lintegral x hm,massAnalytic_step_as_nested b hx]
+
+theorem triangle_chain_exponential (b : Nat) :
+    ((3*b).factorial : ℝ) * ((37/60:ℝ)*(19/150)^b) ≤ (extCount (3*b) chainA : ℝ) := by
+  have h := REGS.RankVolume.graph_volume_count_real (@chainA b)
+  have hx : (0:ℝ) ∈ Icc 0 1 := by simp
+  rw [graphEvent_volume_eq_blockEvent b,blockEvent_volume b hx,ENNReal.toReal_ofReal
+    (massAnalytic_nonneg b hx)] at h
+  have hl : (37/60:ℝ)*(19/150)^b ≤ massAnalytic b 0 := unnormalized_survival_exponential b
+  exact (mul_le_mul_of_nonneg_left hl (by positivity)).trans_eq h
+
+theorem chained_triangles_max_exponential (b : Nat) :
+    ∃ D A B : ArcRel (Fin (3*b)), Oriented D ∧ MaximumAcyclic D A ∧ MaximumAcyclic D B ∧
+      extCount (3*b) B = 1 ∧
+      ((3*b).factorial : ℝ) * ((37/60:ℝ)*(19/150)^b) ≤ (extCount (3*b) A : ℝ) :=
+  ⟨chainD,chainA,chainB,D_oriented b,chain_A_maximum b,chain_B_maximum b,
+    chain_B_extCount b,triangle_chain_exponential b⟩
+
+theorem rate_stronger_than_half : (1/2:ℝ)^3 < (19/150:ℝ) := by norm_num
+
+end REGS.TriangleChain
+#print axioms REGS.TriangleChain.chained_triangles_max_exponential
