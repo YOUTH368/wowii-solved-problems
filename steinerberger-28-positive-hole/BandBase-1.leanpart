@@ -1,0 +1,784 @@
+import Mathlib
+
+open MeasureTheory Set Filter
+open scoped RealInnerProductSpace Laplacian Topology ENNReal
+
+namespace VarianceRadialCalculus
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E]
+
+omit [FiniteDimensional ℝ E] in
+theorem squared_radius_second_direction (φ : ℝ → ℝ) (hφ : ∀ s : ℝ, 0 ≤ s → ContDiffAt ℝ 2 φ s)
+    (x v : E) :
+    iteratedFDeriv ℝ 2 (fun z : E => φ (‖z‖^2)) x ![v,v] =
+      iteratedDeriv 2 φ (‖x‖^2) * (2 * ⟪x,v⟫)^2 +
+        deriv φ (‖x‖^2) * (2 * ‖v‖^2) := by
+  let f (z : E) := φ (‖z‖^2)
+  let F (z : E) := f (z+x)
+  let L := (1 : ℝ →L[ℝ] ℝ).smulRight v
+  let q (t : ℝ) := ‖x‖^2 + 2*t*⟪x,v⟫ + t^2*‖v‖^2
+  have hf : ContDiff ℝ 2 f := contDiff_iff_contDiffAt.2 fun z =>
+    (hφ _ (sq_nonneg ‖z‖)).comp z (contDiff_norm_sq ℝ).contDiffAt
+  have hF : ContDiff ℝ 2 F := hf.comp (contDiff_id.add contDiff_const)
+  have hq : ContDiff ℝ 2 q := by unfold q; fun_prop
+  have hEq : φ ∘ q = F ∘ L := by
+    funext t
+    change φ (q t) = φ (‖L t+x‖^2)
+    congr 1
+    rw [add_comm (L t) x, norm_add_sq_real]
+    simp [L, q, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, real_inner_smul_right]
+    ring
+  have hline : iteratedDeriv 2 (φ ∘ q) 0 = iteratedFDeriv ℝ 2 f x ![v,v] := by
+    rw [hEq, iteratedDeriv_eq_iteratedFDeriv, L.iteratedFDeriv_comp_right hF 0 le_rfl]
+    simp only [map_zero, ContinuousMultilinearMap.compContinuousLinearMap_apply]
+    change iteratedFDeriv ℝ 2 (fun z : E => f (z+x)) 0 (fun _ => L 1) = _
+    rw [iteratedFDeriv_comp_add_right 2 x 0, zero_add]
+    have he : (fun _ : Fin 2 => L 1) = ![v,v] := by
+      ext i
+      fin_cases i <;> simp [L]
+    rw [he]
+  have hqDer (t : ℝ) : HasDerivAt q (2*⟪x,v⟫ + 2*t*‖v‖^2) t := by
+    unfold q
+    convert ((hasDerivAt_const t (‖x‖^2)).add
+      (((hasDerivAt_id t).const_mul 2).mul_const ⟪x,v⟫)).add
+      (((hasDerivAt_id t).pow 2).mul_const (‖v‖^2)) using 1
+    all_goals first | rfl | (simp only [id_eq]; ring)
+  have h'q : deriv q = fun t => 2*⟪x,v⟫ + 2*t*‖v‖^2 :=
+    funext fun t => (hqDer t).deriv
+  have h''q : iteratedDeriv 2 q 0 = 2*‖v‖^2 := by
+    rw [show (2:ℕ) = 1+1 by decide, iteratedDeriv_succ, iteratedDeriv_one, h'q]
+    rw [deriv_const_add, deriv_mul_const_field, deriv_const_mul_id]
+  rw [← hline, iteratedDeriv_comp_two (hφ _ (by simp [q])) hq.contDiffAt, h'q, h''q]
+  simp [q]
+
+theorem laplacian_squared_radius (φ : ℝ → ℝ) (hφ : ∀ s : ℝ, 0 ≤ s → ContDiffAt ℝ 2 φ s) (x : E) :
+    (Δ (fun z : E => φ (‖z‖^2))) x =
+      4 * ‖x‖^2 * iteratedDeriv 2 φ (‖x‖^2) +
+        2 * (Module.finrank ℝ E : ℝ) * deriv φ (‖x‖^2) := by
+  let b := stdOrthonormalBasis ℝ E
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _ b]
+  change (∑ i, iteratedFDeriv ℝ 2 (fun z : E => φ (‖z‖^2)) x ![b i,b i]) = _
+  simp_rw [squared_radius_second_direction φ hφ, b.orthonormal.norm_eq_one]
+  calc
+    _ = ∑ i, ((4 * iteratedDeriv 2 φ (‖x‖^2)) * ⟪x, b i⟫^2 +
+        2 * deriv φ (‖x‖^2)) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      ring
+    _ = _ := by
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, b.sum_sq_inner_left x]
+      simp
+      ring
+
+
+section Scalar
+open Set
+
+noncomputable def radialOp (d : ℝ) (f : ℝ → ℝ) (s : ℝ) : ℝ :=
+  4*s*deriv (deriv f) s + 2*d*deriv f s
+
+theorem rpow_sub_one_mul_of_pos (s k : ℝ) (hs : 0 < s) :
+    s^(k-1)*s = s^k := by
+  calc
+    _ = s^(k-1)*s^(1:ℝ) := by rw [Real.rpow_one]
+    _ = s^(k-1+1) := (Real.rpow_add hs _ _).symm
+    _ = _ := by congr 1; ring
+
+theorem scalar_nonpos_of_weighted_deriv {T k : ℝ} (hk : 0 < k) (f : ℝ → ℝ)
+    (hC : ContinuousOn f (Icc 0 T))
+    (hW : ∀ s : ℝ, 0 < s → s < T →
+      ∃ m ≤ 0, HasDerivAt (fun t => t^k * f t) m s) :
+    ∀ s : ℝ, 0 < s → s ≤ T → f s ≤ 0 := by
+  let w (t : ℝ) := t^k*f t
+  have hwC : ContinuousOn w (Icc 0 T) := (Real.continuous_rpow_const hk.le).continuousOn.mul hC
+  have hwA : AntitoneOn w (Icc 0 T) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc _ _) hwC
+    · intro s hs
+      rw [interior_Icc] at hs
+      obtain ⟨m,_,hm⟩ := hW s hs.1 hs.2
+      exact hm.differentiableAt.differentiableWithinAt
+    · intro s hs
+      rw [interior_Icc] at hs
+      obtain ⟨m,hm₁,hm₂⟩ := hW s hs.1 hs.2
+      rwa [hm₂.deriv]
+  intro s hs hsT
+  have h := hwA ⟨le_rfl, hs.le.trans hsT⟩ ⟨hs.le,hsT⟩ hs.le
+  change s^k*f s ≤ (0:ℝ)^k*f 0 at h
+  rw [Real.zero_rpow hk.ne', zero_mul] at h
+  by_contra! hpos
+  exact (not_le_of_gt (mul_pos (Real.rpow_pos_of_pos hs _) hpos)) h
+
+theorem deriv_nonpos_of_radialOp {d T : ℝ} (hd : 0 < d) (f : ℝ → ℝ)
+    (hc : ContinuousOn (deriv f) (Icc 0 T))
+    (hD : ∀ s : ℝ, 0 < s → s < T → DifferentiableAt ℝ (deriv f) s)
+    (hop : ∀ s : ℝ, 0 < s → s < T → radialOp d f s ≤ 0) :
+    ∀ s : ℝ, 0 < s → s ≤ T → deriv f s ≤ 0 := by
+  apply scalar_nonpos_of_weighted_deriv (k := d/2) (by positivity) (deriv f) hc
+  intro s hs hsT
+  let k := d/2
+  let a := s^(k-1)/4
+  have hp : HasDerivAt (fun t : ℝ => t^k) (k*s^(k-1)) s := by
+    simpa only [one_mul, id_eq] using
+      ((hasDerivAt_id s).rpow_const (p := k) (Or.inl (show s ≠ 0 from hs.ne')))
+  refine ⟨a*radialOp d f s, mul_nonpos_of_nonneg_of_nonpos (by
+    unfold a; positivity) (hop s hs hsT), ?_⟩
+  have hCoeff : a * radialOp d f s = k*s^(k-1)*deriv f s + s^k * deriv (deriv f) s := by
+    have hs' := rpow_sub_one_mul_of_pos s k hs
+    unfold a radialOp
+    rw [← hs']
+    unfold k
+    ring
+  rw [hCoeff]
+  exact hp.mul (hD s hs hsT).hasDerivAt
+
+theorem concave_of_twice_radialOp_nonpos {d T : ℝ} (hd : 0 < d) (f : ℝ → ℝ)
+    (hc : ContinuousOn f (Icc 0 T))
+    (hD : ∀ s : ℝ, 0 < s → s < T → DifferentiableAt ℝ f s)
+    (hcD : ContinuousOn (deriv f) (Icc 0 T))
+    (hDD : ∀ s : ℝ, 0 < s → s < T → DifferentiableAt ℝ (deriv f) s)
+    (hgC : ContinuousOn (radialOp d f) (Icc 0 T))
+    (hgD : ∀ s : ℝ, 0 < s → s < T → DifferentiableAt ℝ (radialOp d f) s)
+    (hgCD : ContinuousOn (deriv (radialOp d f)) (Icc 0 T))
+    (hgDD : ∀ s : ℝ, 0 < s → s < T → DifferentiableAt ℝ (deriv (radialOp d f)) s)
+    (hneg : ∀ s : ℝ, 0 < s → s < T → radialOp d (radialOp d f) s ≤ 0) :
+    ConcaveOn ℝ (Icc 0 T) f := by
+  let k := d/2
+  let g := radialOp d f
+  let H (s : ℝ) := g s - 2*d*deriv f s
+  have hH (s : ℝ) : H s = 4*s*deriv (deriv f) s := by
+    unfold H g radialOp
+    ring
+  have hgneg := deriv_nonpos_of_radialOp hd g hgCD hgDD hneg
+  have hHn : ∀ s : ℝ, 0 < s → s ≤ T → H s ≤ 0 := by
+    apply scalar_nonpos_of_weighted_deriv (k := k) (by unfold k; positivity)
+      H (hgC.sub (continuousOn_const.mul hcD))
+    intro s hs hsT
+    have hp : HasDerivAt (fun t : ℝ => t^k) (k*s^(k-1)) s := by
+      simpa only [one_mul, id_eq] using
+        ((hasDerivAt_id s).rpow_const (p := k) (Or.inl (show s ≠ 0 from hs.ne')))
+    have hH' := (hgD s hs hsT).hasDerivAt.sub ((hDD s hs hsT).hasDerivAt.const_mul (2*d))
+    refine ⟨s^k*deriv g s, mul_nonpos_of_nonneg_of_nonpos
+      (Real.rpow_nonneg hs.le _) (hgneg s hs hsT.le), ?_⟩
+    have hCoeff : s^k*deriv g s =
+        k*s^(k-1)*H s + s^k*(deriv g s - 2*d*deriv (deriv f) s) := by
+      rw [hH, ← rpow_sub_one_mul_of_pos s k hs]
+      unfold k
+      ring
+    rw [hCoeff]
+    exact hp.mul hH'
+  apply concaveOn_of_deriv2_nonpos (convex_Icc _ _) hc
+  · intro s hs
+    rw [interior_Icc] at hs
+    exact (hD s hs.1 hs.2).differentiableWithinAt
+  · intro s hs
+    rw [interior_Icc] at hs
+    exact (hDD s hs.1 hs.2).differentiableWithinAt
+  · intro s hs
+    rw [interior_Icc] at hs
+    have hn := hHn s hs.1 hs.2.le
+    rw [hH] at hn
+    change deriv (deriv f) s ≤ 0
+    by_contra! hh
+    exact not_lt_of_ge hn (mul_pos (mul_pos (by norm_num : (0:ℝ)<4) hs.1) hh)
+
+end Scalar
+
+
+section SmoothKernel
+
+open scoped Topology
+open Set Filter
+
+noncomputable def radialPower (ε p : ℝ) (x : E) : ℝ :=
+  (‖x‖^2 + ε)^p
+
+theorem shifted_power_deriv (ε p s : ℝ) (hs : 0 < s+ε) :
+    HasDerivAt (fun t : ℝ => (t+ε)^p) (p*(s+ε)^(p-1)) s := by
+  simpa only [id_eq, one_mul] using
+    (((hasDerivAt_id s).add_const ε).rpow_const (p := p) (Or.inl (show s+ε ≠ 0 from hs.ne')))
+
+theorem shifted_power_second (ε p s : ℝ) (hs : 0 < s+ε) :
+    iteratedDeriv 2 (fun t : ℝ => (t+ε)^p) s = p*(p-1)*(s+ε)^(p-2) := by
+  rw [show (2:ℕ) = 1+1 by decide, iteratedDeriv_succ, iteratedDeriv_one]
+  have hEq : deriv (fun t : ℝ => (t+ε)^p) =ᶠ[𝓝 s] fun t => p*(t+ε)^(p-1) := by
+    filter_upwards [Ioi_mem_nhds (show -ε < s by linarith)] with t ht
+    exact (shifted_power_deriv ε p t (by linarith [mem_Ioi.mp ht])).deriv
+  have h' := (shifted_power_deriv ε (p-1) s hs).const_mul p
+  rw [show p-1-1 = p-2 by ring] at h'
+  rw [← mul_assoc] at h'
+  exact (h'.congr_of_eventuallyEq hEq).deriv
+
+omit [FiniteDimensional ℝ E] in
+theorem radialPower_smooth (ε p : ℝ) (he : 0 < ε) : ContDiff ℝ 2 (radialPower (E := E) ε p) := by
+  apply contDiff_iff_contDiffAt.2
+  intro x
+  exact (contDiff_norm_sq ℝ |>.contDiffAt.add contDiffAt_const).rpow_const_of_ne
+    (by positivity)
+
+theorem laplacian_radialPower (ε p : ℝ) (he : 0 < ε) :
+    Δ (radialPower (E := E) ε p) =
+      (2*p*((Module.finrank ℝ E : ℝ)+2*p-2)) • radialPower ε (p-1) -
+        (4*p*(p-1)*ε) • radialPower ε (p-2) := by
+  funext x
+  let s := ‖x‖^2
+  have hs : 0 < s+ε := by unfold s; positivity
+  change (Δ (fun y : E => (‖y‖^2 + ε)^p)) x =
+      (2*p*((Module.finrank ℝ E : ℝ)+2*p-2))*(s+ε)^(p-1) -
+        (4*p*(p-1)*ε)*(s+ε)^(p-2)
+  rw [laplacian_squared_radius (fun t : ℝ => (t+ε)^p) (by
+    intro t ht
+    exact (contDiffAt_id.add contDiffAt_const).rpow_const_of_ne (by positivity))]
+  change 4*s*iteratedDeriv 2 (fun t : ℝ => (t+ε)^p) s +
+    2*(Module.finrank ℝ E : ℝ)*deriv (fun t : ℝ => (t+ε)^p) s = _
+  rw [shifted_power_second ε p s hs, (shifted_power_deriv ε p s hs).deriv]
+  have hpow : (s+ε)^(p-2)*(s+ε) = (s+ε)^(p-1) := by
+    convert rpow_sub_one_mul_of_pos (s+ε) (p-1) hs using 2
+    ring
+  rw [← hpow]
+  ring
+
+theorem laplacian_regularized_norm (ε : ℝ) (he : 0 < ε) :
+    Δ (radialPower (E := E) ε (1/2)) =
+      ((Module.finrank ℝ E : ℝ)-1) • radialPower ε (-1/2) + ε • radialPower ε (-3/2) := by
+  rw [laplacian_radialPower _ _ he]
+  norm_num
+  -- All remaining differences are ring identities in the two scalar coefficients.
+  funext x
+  simp only [Pi.smul_apply, smul_eq_mul]
+  congr 1
+  all_goals try ring
+
+theorem laplacian_squared_regularized_norm_exact (ε : ℝ) (he : 0 < ε) (x : E) :
+    (Δ (Δ (radialPower (E := E) ε (1/2)))) x =
+      -((Module.finrank ℝ E : ℝ)-1)*((Module.finrank ℝ E : ℝ)-3) *
+        (‖x‖^2+ε)^(-3/2:ℝ) -
+      6*((Module.finrank ℝ E : ℝ)-3)*ε * (‖x‖^2+ε)^(-5/2:ℝ) -
+      15*ε^2*(‖x‖^2+ε)^(-7/2:ℝ) := by
+  rw [laplacian_regularized_norm ε he]
+  let a := (Module.finrank ℝ E : ℝ)-1
+  let U := radialPower (E := E) ε (-1/2)
+  let W := radialPower (E := E) ε (-3/2)
+  have hu : ContDiffAt ℝ 2 U x := (radialPower_smooth ε (-1/2) he).contDiffAt
+  have hw : ContDiffAt ℝ 2 W x := (radialPower_smooth ε (-3/2) he).contDiffAt
+  have h₁ : ContDiffAt ℝ 2 (a • U) x := hu.const_smul a
+  have h₂ : ContDiffAt ℝ 2 (ε • W) x := hw.const_smul ε
+  change Δ (a • U + ε • W) x = _
+  rw [h₁.laplacian_add h₂, InnerProductSpace.laplacian_smul a hu,
+    InnerProductSpace.laplacian_smul ε hw]
+  unfold U W a
+  rw [laplacian_radialPower _ _ he, laplacian_radialPower _ _ he]
+  simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, radialPower]
+  norm_num
+  ring
+
+theorem laplacian_squared_regularized_norm_nonpos (ε : ℝ) (he : 0 < ε)
+    (hd : 3 ≤ Module.finrank ℝ E) (x : E) :
+    (Δ (Δ (radialPower (E := E) ε (1/2)))) x ≤ 0 := by
+  rw [laplacian_squared_regularized_norm_exact ε he x]
+  have hd' : (3:ℝ) ≤ (Module.finrank ℝ E : ℝ) := by exact_mod_cast hd
+  have h₀ : 0 ≤ ((Module.finrank ℝ E : ℝ)-1) := by linarith
+  have h₁ : 0 ≤ ((Module.finrank ℝ E : ℝ)-3) := by linarith
+  have hp (q : ℝ) : 0 ≤ (‖x‖^2 + ε)^q := Real.rpow_nonneg (by positivity) _
+  nlinarith only [mul_nonneg (mul_nonneg h₀ h₁) (hp (-3/2)),
+    mul_nonneg (mul_nonneg h₁ he.le) (hp (-5/2)),
+    mul_nonneg (sq_nonneg ε) (hp (-7/2))]
+
+
+theorem laplacian_squared_regularized_norm_uniform_negative (ε : ℝ) (he : 0 < ε)
+    (he₁ : ε ≤ 1) (hd : 4 ≤ Module.finrank ℝ E) (R : ℝ) (x : E)
+    (hx : ‖x‖ ≤ R) :
+    (Δ (Δ (radialPower (E := E) ε (1/2)))) x ≤
+      -((Module.finrank ℝ E : ℝ)-1)*((Module.finrank ℝ E : ℝ)-3) *
+        (R^2+1)^(-3/2:ℝ) := by
+  rw [laplacian_squared_regularized_norm_exact ε he x]
+  have hd' : (4:ℝ) ≤ (Module.finrank ℝ E : ℝ) := by exact_mod_cast hd
+  have h₀ : 0 ≤ ((Module.finrank ℝ E : ℝ)-1) := by linarith
+  have h₁ : 0 ≤ ((Module.finrank ℝ E : ℝ)-3) := by linarith
+  have hr : ‖x‖^2 + ε ≤ R^2 + 1 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hx) (show 0 ≤ R+‖x‖ by
+      linarith [norm_nonneg x])]
+  have hp := Real.rpow_le_rpow_of_nonpos (show 0 < ‖x‖^2+ε by positivity) hr
+    (show (-3/2:ℝ) ≤ 0 by norm_num)
+  have hpa := mul_le_mul_of_nonneg_left hp (mul_nonneg h₀ h₁)
+  have hpb := mul_nonneg (mul_nonneg h₁ he.le)
+    (Real.rpow_nonneg (show 0 ≤ ‖x‖^2+ε by positivity) (-5/2))
+  have hpc := mul_nonneg (sq_nonneg ε)
+    (Real.rpow_nonneg (show 0 ≤ ‖x‖^2+ε by positivity) (-7/2))
+  nlinarith only [hpa,hpb,hpc]
+
+open MeasureTheory in
+omit [FiniteDimensional ℝ E] in
+theorem integrable_negative_radial_translate [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
+    [IsFiniteMeasure μ] (ε : ℝ) (he : 0 < ε) (p : ℝ) (hp : p ≤ 0) (x : E) :
+    Integrable (fun y => radialPower ε p (x-y)) μ := by
+  apply (integrable_const (ε^p)).mono'
+    (((radialPower_smooth ε p he).continuous.comp
+      (continuous_const.sub continuous_id)).aestronglyMeasurable)
+  exact Filter.Eventually.of_forall (by
+    intro y
+    change ‖(‖x-y‖^2+ε)^p‖ ≤ ε^p
+    rw [Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _)]
+    exact Real.rpow_le_rpow_of_nonpos he (by linarith [sq_nonneg ‖x-y‖]) hp)
+
+open MeasureTheory in
+theorem integrated_regularized_bilaplacian_negative [MeasurableSpace E]
+    [BorelSpace E] {μ : Measure E} [IsFiniteMeasure μ] (ε : ℝ) (he : 0 < ε) (he₁ : ε ≤ 1)
+    (hd : 4 ≤ Module.finrank ℝ E) (x : E) (R S : ℝ) (hx : ‖x‖ ≤ R)
+    (hMass : 0 < μ (Metric.closedBall 0 S)) :
+    (∫ y, (Δ (Δ (radialPower (E := E) ε (1/2)))) (x-y) ∂μ) < 0 := by
+  let C := ((Module.finrank ℝ E : ℝ)-1)*((Module.finrank ℝ E : ℝ)-3) *
+    ((R+S)^2+1)^(-3/2:ℝ)
+  let B := Metric.closedBall (0:E) S
+  have hd' : (4:ℝ) ≤ (Module.finrank ℝ E : ℝ) := by exact_mod_cast hd
+  have hC : 0 < C := by
+    unfold C
+    exact mul_pos (mul_pos (by linarith) (by linarith)) (Real.rpow_pos_of_pos (by positivity) _)
+  have hIntegrable : Integrable (fun y => (Δ (Δ
+      (radialPower (E := E) ε (1/2)))) (x-y)) μ := by
+    simp_rw [laplacian_squared_regularized_norm_exact ε he]
+    exact (((integrable_negative_radial_translate ε he (-3/2) (by norm_num) x).const_mul
+      (-((Module.finrank ℝ E : ℝ)-1)*((Module.finrank ℝ E : ℝ)-3))).sub
+      ((integrable_negative_radial_translate ε he (-5/2) (by norm_num) x).const_mul
+        (6*((Module.finrank ℝ E : ℝ)-3)*ε))).sub
+      ((integrable_negative_radial_translate ε he (-7/2) (by norm_num) x).const_mul (15*ε^2))
+  have hl : ∀ y : E, (Δ (Δ (radialPower (E := E) ε (1/2)))) (x-y) ≤
+      B.indicator (fun _ => -C) y := by
+    intro y
+    by_cases hy : y ∈ B
+    · rw [indicator_of_mem hy]
+      have hy' : ‖y‖ ≤ S := by
+        change dist y 0 ≤ S at hy
+        rwa [dist_zero_right] at hy
+      have hz : ‖x-y‖ ≤ R+S := (norm_sub_le x y).trans (add_le_add hx hy')
+      convert laplacian_squared_regularized_norm_uniform_negative ε he he₁ hd (R+S) (x-y) hz using 1
+      unfold C
+      ring
+    · rw [indicator_of_notMem hy]
+      exact laplacian_squared_regularized_norm_nonpos ε he (by omega) _
+  have hI := integral_mono hIntegrable ((integrable_const (-C)).indicator measurableSet_closedBall) hl
+  rw [integral_indicator measurableSet_closedBall, setIntegral_const] at hI
+  have hPositive : 0 < μ.real B := ENNReal.toReal_pos hMass.ne' (measure_ne_top μ _)
+  exact hI.trans_lt (by
+    change μ.real B * -C < 0
+    exact mul_neg_of_pos_of_neg hPositive (neg_neg_of_pos hC))
+
+theorem integrated_regularized_bilaplacian_uniform_bound [MeasurableSpace E]
+    [BorelSpace E] {μ : Measure E} [IsFiniteMeasure μ] (ε : ℝ) (he : 0 < ε) (he₁ : ε ≤ 1)
+    (hd : 4 ≤ Module.finrank ℝ E) (x : E) (R S : ℝ) (hx : ‖x‖ ≤ R) :
+    (∫ y, (Δ (Δ (radialPower (E := E) ε (1/2)))) (x-y) ∂μ) ≤ μ.real (Metric.closedBall (0:E) S) *
+      (-(((Module.finrank ℝ E : ℝ)-1)*((Module.finrank ℝ E : ℝ)-3) *
+      ((R+S)^2+1)^(-3/2:ℝ))) := by
+  let C := ((Module.finrank ℝ E : ℝ)-1)*((Module.finrank ℝ E : ℝ)-3) *
+    ((R+S)^2+1)^(-3/2:ℝ)
+  let B := Metric.closedBall (0:E) S
+  have hIntegrable : Integrable (fun y => (Δ (Δ
+      (radialPower (E := E) ε (1/2)))) (x-y)) μ := by
+    simp_rw [laplacian_squared_regularized_norm_exact ε he]
+    exact (((integrable_negative_radial_translate ε he (-3/2) (by norm_num) x).const_mul
+      (-((Module.finrank ℝ E : ℝ)-1)*((Module.finrank ℝ E : ℝ)-3))).sub
+      ((integrable_negative_radial_translate ε he (-5/2) (by norm_num) x).const_mul
+        (6*((Module.finrank ℝ E : ℝ)-3)*ε))).sub
+      ((integrable_negative_radial_translate ε he (-7/2) (by norm_num) x).const_mul (15*ε^2))
+  have hl : ∀ y : E, (Δ (Δ (radialPower (E := E) ε (1/2)))) (x-y) ≤
+      B.indicator (fun _ => -C) y := by
+    intro y
+    by_cases hy : y ∈ B
+    · rw [indicator_of_mem hy]
+      have hy' : ‖y‖ ≤ S := by
+        change dist y 0 ≤ S at hy
+        rwa [dist_zero_right] at hy
+      have hz : ‖x-y‖ ≤ R+S := (norm_sub_le x y).trans (add_le_add hx hy')
+      convert laplacian_squared_regularized_norm_uniform_negative ε he he₁ hd (R+S) (x-y) hz using 1
+      unfold C
+      ring
+    · rw [indicator_of_notMem hy]
+      exact laplacian_squared_regularized_norm_nonpos ε he (by omega) _
+  have hI := integral_mono hIntegrable ((integrable_const (-C)).indicator measurableSet_closedBall) hl
+  rw [integral_indicator measurableSet_closedBall, setIntegral_const] at hI
+  exact hI
+
+end SmoothKernel
+
+
+section UniformDerivatives
+
+open scoped RealInnerProductSpace
+
+noncomputable def realInnerCLM : E →L[ℝ] (E →L[ℝ] ℝ) :=
+  LinearMap.mkContinuous
+    { toFun := fun x => innerSL ℝ x
+      map_add' := fun x y => map_add (innerSL ℝ) x y
+      map_smul' := by
+        intro a x
+        simp } 1
+    (fun x => by simp)
+
+omit [FiniteDimensional ℝ E] in
+theorem norm_realInnerCLM_le : ‖(realInnerCLM (E := E))‖ ≤ 1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro x
+  change ‖innerSL ℝ x‖ ≤ 1*‖x‖
+  simp
+
+omit [FiniteDimensional ℝ E] in
+theorem realInnerCLM_apply (x : E) : realInnerCLM x = innerSL ℝ x := rfl
+
+noncomputable def grad (ε p : ℝ) (x : E) : E →L[ℝ] ℝ :=
+  (2*p*(‖x‖^2+ε)^(p-1)) • innerSL ℝ x
+
+noncomputable def gradDer (ε p : ℝ) (x : E) : E →L[ℝ] (E →L[ℝ] ℝ) :=
+  (2*p*(‖x‖^2+ε)^(p-1)) • realInnerCLM +
+    ((4*p*(p-1)*(‖x‖^2+ε)^(p-2)) • innerSL ℝ x).smulRight (innerSL ℝ x)
+
+omit [FiniteDimensional ℝ E] in
+theorem radialPower_hasFDerivAt (ε p : ℝ) (he : 0 < ε) (x : E) :
+    HasFDerivAt (radialPower ε p) (grad ε p x) x := by
+  have h := ((hasStrictFDerivAt_norm_sq x).hasFDerivAt.add_const ε).rpow_const
+    (p := p) (Or.inl (show ‖x‖^2+ε ≠ 0 by positivity))
+  unfold grad radialPower
+  have hc : 2*p*(‖x‖^2+ε)^(p-1) = (p*(‖x‖^2+ε)^(p-1))*2 := by ring
+  rw [hc, ← smul_smul]
+  rw [← Nat.cast_smul_eq_nsmul ℝ] at h
+  simpa only [Nat.cast_ofNat] using h
+
+omit [FiniteDimensional ℝ E] in
+theorem radialPower_grad_hasFDerivAt (ε p : ℝ) (he : 0 < ε) (x : E) :
+    HasFDerivAt (grad ε p) (gradDer ε p x) x := by
+  have hx := ((hasStrictFDerivAt_norm_sq x).hasFDerivAt.add_const ε).rpow_const
+    (p := p-1) (Or.inl (show ‖x‖^2+ε ≠ 0 by positivity))
+  have hh := hx.const_smul (2*p)
+  have heq : p-1-1=p-2 := by ring
+  rw [← Nat.cast_smul_eq_nsmul ℝ] at hh
+  simp only [heq, Nat.cast_ofNat, smul_smul] at hh
+  have ec :
+      2*p * ((p-1)*(‖x‖^2+ε)^(p-2)*2) = 4*p*(p-1)*(‖x‖^2+ε)^(p-2) := by ring
+  rw [ec] at hh
+  exact hh.smul ((realInnerCLM (E := E)).hasFDerivAt)
+
+omit [FiniteDimensional ℝ E] in
+theorem radialPower_grad_uniform (ε p : ℝ) (he : 0 < ε) (hp : p ≤ 1/2) (x : E) :
+    ‖grad ε p x‖ ≤ |2*p| * ε^(p-1/2) := by
+  let q := ‖x‖^2+ε
+  have hq : 0 < q := by unfold q; positivity
+  have hle : ε ≤ q := by unfold q; linarith [sq_nonneg ‖x‖]
+  have hr : ‖x‖ ≤ q^(1/2:ℝ) := by
+    rw [← Real.sqrt_eq_rpow]
+    exact Real.le_sqrt_of_sq_le (by unfold q; linarith)
+  unfold grad
+  rw [norm_smul, innerSL_apply_norm, Real.norm_eq_abs, abs_mul,
+    abs_of_nonneg (Real.rpow_nonneg hq.le _)]
+  change |2*p| *q^(p-1)*‖x‖ ≤ _
+  calc
+    _ ≤ |2*p| *q^(p-1)*q^(1/2:ℝ) :=
+      mul_le_mul_of_nonneg_left hr (mul_nonneg (abs_nonneg _) (Real.rpow_nonneg hq.le _))
+    _ = |2*p| *q^(p-1/2) := by
+      rw [mul_assoc, ← Real.rpow_add hq]
+      rw [show p-1+(1/2)=p-1/2 by ring]
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_nonpos he hle (by linarith)) (abs_nonneg _)
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 200000 in
+omit [FiniteDimensional ℝ E] in
+theorem radialPower_gradDer_pointwise (ε p : ℝ) (he : 0 < ε) (hp : p ≤ 1/2) (x v : E) :
+    ‖gradDer ε p x v‖ ≤ ((|2*p|+|4*p*(p-1)|)*ε^(p-1))*‖v‖ := by
+  let q := ‖x‖^2+ε
+  have hq : 0 < q := by unfold q; positivity
+  have hle : ε ≤ q := by unfold q; linarith [sq_nonneg ‖x‖]
+  have hqpow := Real.rpow_le_rpow_of_nonpos he hle (show p-1 ≤ 0 by linarith)
+  have hxx : ‖x‖*‖x‖ ≤ q := by unfold q; nlinarith
+  have hs : q^(p-2)*q = q^(p-1) := by
+    convert rpow_sub_one_mul_of_pos q (p-1) hq using 2
+    ring
+  unfold gradDer
+  simp only [add_apply, smul_apply,
+    ContinuousLinearMap.smulRight_apply, realInnerCLM_apply, innerSL_apply_apply, smul_eq_mul]
+  calc
+    _ ≤ ‖(2*p*(‖x‖^2+ε)^(p-1)) • innerSL ℝ v‖ +
+        ‖((4*p*(p-1)*(‖x‖^2+ε)^(p-2)) * inner ℝ x v) • innerSL ℝ x‖ := norm_add_le _ _
+    _ = (|2*p| *q^(p-1))*‖v‖ + (|4*p*(p-1)| *q^(p-2))*|inner ℝ x v| *‖x‖ := by
+      simp only [q, norm_smul, innerSL_apply_norm, Real.norm_eq_abs, abs_mul,
+        abs_of_nonneg (Real.rpow_nonneg hq.le (p-1)),
+        abs_of_nonneg (Real.rpow_nonneg hq.le (p-2))]
+    _ ≤ (|2*p| *q^(p-1))*‖v‖ + (|4*p*(p-1)| *q^(p-2))*(‖x‖*‖v‖)*‖x‖ := by
+      exact add_le_add le_rfl (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (abs_real_inner_le_norm x v)
+          (mul_nonneg (abs_nonneg _) (Real.rpow_nonneg hq.le _))) (norm_nonneg _))
+    _ = ((|2*p| *q^(p-1))+(|4*p*(p-1)| *q^(p-2))*(‖x‖*‖x‖))*‖v‖ := by ring
+    _ ≤ ((|2*p| *q^(p-1))+(|4*p*(p-1)| *q^(p-2))*q)*‖v‖ :=
+      mul_le_mul_of_nonneg_right
+        (add_le_add le_rfl (mul_le_mul_of_nonneg_left hxx
+          (mul_nonneg (abs_nonneg _) (Real.rpow_nonneg hq.le _)))) (norm_nonneg _)
+    _ = (|2*p|+|4*p*(p-1)|)*q^(p-1)*‖v‖ := by
+      rw [mul_assoc (|4*p*(p-1)|), hs]
+      ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hqpow (add_nonneg (abs_nonneg _) (abs_nonneg _))) (norm_nonneg _)
+
+omit [FiniteDimensional ℝ E] in
+theorem radialPower_gradDer_uniform (ε p : ℝ) (he : 0 < ε) (hp : p ≤ 1/2) (x : E) :
+    ‖gradDer ε p x‖ ≤ (|2*p|+|4*p*(p-1)|)*ε^(p-1) := by
+  exact ContinuousLinearMap.opNorm_le_bound (gradDer ε p x) (by positivity)
+    (radialPower_gradDer_pointwise ε p he hp x)
+
+end UniformDerivatives
+
+
+omit [FiniteDimensional ℝ E] in
+theorem squared_radius_second_direction_at (f : E → ℝ) (hf : ContDiff ℝ 2 f) (φ : ℝ → ℝ)
+    (hEq : ∀ z, f z = φ (‖z‖^2)) (x v : E) (hφ : ContDiffAt ℝ 2 φ (‖x‖^2)) :
+    iteratedFDeriv ℝ 2 f x ![v,v] =
+      iteratedDeriv 2 φ (‖x‖^2) * (2 * ⟪x,v⟫)^2 +
+        deriv φ (‖x‖^2) * (2 * ‖v‖^2) := by
+  let F (z : E) := f (z+x)
+  let L := (1 : ℝ →L[ℝ] ℝ).smulRight v
+  let q (t : ℝ) := ‖x‖^2 + 2*t*⟪x,v⟫ + t^2*‖v‖^2
+  have hF : ContDiff ℝ 2 F := hf.comp (contDiff_id.add contDiff_const)
+  have hq : ContDiff ℝ 2 q := by unfold q; fun_prop
+  have hEq : φ ∘ q = F ∘ L := by
+    funext t
+    change φ (q t) = f (L t+x)
+    rw [hEq]
+    congr 1
+    rw [add_comm (L t) x, norm_add_sq_real]
+    simp [L, q, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, real_inner_smul_right]
+    ring
+  have hline : iteratedDeriv 2 (φ ∘ q) 0 = iteratedFDeriv ℝ 2 f x ![v,v] := by
+    rw [hEq, iteratedDeriv_eq_iteratedFDeriv, L.iteratedFDeriv_comp_right hF 0 le_rfl]
+    simp only [map_zero, ContinuousMultilinearMap.compContinuousLinearMap_apply]
+    change iteratedFDeriv ℝ 2 (fun z : E => f (z+x)) 0 (fun _ => L 1) = _
+    rw [iteratedFDeriv_comp_add_right 2 x 0, zero_add]
+    have he : (fun _ : Fin 2 => L 1) = ![v,v] := by
+      ext i
+      fin_cases i <;> simp [L]
+    rw [he]
+  have hqDer (t : ℝ) : HasDerivAt q (2*⟪x,v⟫ + 2*t*‖v‖^2) t := by
+    unfold q
+    convert ((hasDerivAt_const t (‖x‖^2)).add
+      (((hasDerivAt_id t).const_mul 2).mul_const ⟪x,v⟫)).add
+      (((hasDerivAt_id t).pow 2).mul_const (‖v‖^2)) using 1
+    all_goals first | rfl | (simp only [id_eq]; ring)
+  have h'q : deriv q = fun t => 2*⟪x,v⟫ + 2*t*‖v‖^2 :=
+    funext fun t => (hqDer t).deriv
+  have h''q : iteratedDeriv 2 q 0 = 2*‖v‖^2 := by
+    rw [show (2:ℕ) = 1+1 by decide, iteratedDeriv_succ, iteratedDeriv_one, h'q]
+    rw [deriv_const_add, deriv_mul_const_field, deriv_const_mul_id]
+  rw [← hline, iteratedDeriv_comp_two (by simpa [q] using hφ) hq.contDiffAt, h'q, h''q]
+  simp [q]
+
+theorem laplacian_squared_radius_at (f : E → ℝ) (hf : ContDiff ℝ 2 f) (φ : ℝ → ℝ)
+    (hEq : ∀ z, f z = φ (‖z‖^2)) (x : E) (hφ : ContDiffAt ℝ 2 φ (‖x‖^2)) :
+    (Δ f) x =
+      4 * ‖x‖^2 * iteratedDeriv 2 φ (‖x‖^2) +
+        2 * (Module.finrank ℝ E : ℝ) * deriv φ (‖x‖^2) := by
+  let b := stdOrthonormalBasis ℝ E
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _ b]
+  change (∑ i, iteratedFDeriv ℝ 2 f x ![b i,b i]) = _
+  simp_rw [squared_radius_second_direction_at f hf φ hEq x _ hφ, b.orthonormal.norm_eq_one]
+  calc
+    _ = ∑ i, ((4 * iteratedDeriv 2 φ (‖x‖^2)) * ⟪x, b i⟫^2 +
+        2 * deriv φ (‖x‖^2)) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      ring
+    _ = _ := by
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, b.sum_sq_inner_left x]
+      simp
+      ring
+
+open Set
+theorem laplacian_radial_restriction (f : E → ℝ) (hf : ContDiff ℝ 2 f)
+    (e : E) (he : ‖e‖ = 1) (hrd : ∀ x : E, f x = f (‖x‖ • e))
+    (r : ℝ) (hr : 0 < r) :
+    (Δ f) (r • e) = deriv (deriv (fun t : ℝ => f (t • e))) r +
+      ((Module.finrank ℝ E : ℝ)-1)/r*deriv (fun t : ℝ => f (t • e)) r := by
+  let F (t : ℝ) := f (t • e)
+  let φ (s : ℝ) := F (Real.sqrt s)
+  have hF : ContDiff ℝ 2 F := hf.comp (contDiff_id.smul contDiff_const)
+  have hnorm : ‖r • e‖ = r := by simp [norm_smul, he, abs_of_pos hr]
+  have hEq (x : E) : f x = φ (‖x‖^2) := by
+    rw [hrd x]
+    simp [φ, F, Real.sqrt_sq (norm_nonneg x)]
+  have hφ : ContDiffAt ℝ 2 φ (r^2) :=
+    (hF.contDiffAt).comp _ (Real.contDiffAt_sqrt (by positivity : r^2 ≠ 0))
+  have hΔ := laplacian_squared_radius_at f hf φ hEq (r • e) (by simpa [hnorm] using hφ)
+  rw [hnorm] at hΔ
+  have hSq : ContDiffAt ℝ 2 (fun t : ℝ => t^2) r := (contDiff_id.pow 2).contDiffAt
+  have hEq' : F =ᶠ[𝓝 r] φ ∘ (fun t : ℝ => t^2) := by
+    filter_upwards [Ioi_mem_nhds hr] with t ht
+    simp [φ, Real.sqrt_sq (le_of_lt (mem_Ioi.mp ht))]
+  have hD1t (t : ℝ) : HasDerivAt (fun x : ℝ => x^2) (2*t) t := by
+    have h := (hasDerivAt_id t).mul (hasDerivAt_id t)
+    change HasDerivAt (fun x : ℝ => x*x) (1*t+t*1) t at h
+    simpa only [pow_two, one_mul, mul_one, two_mul] using h
+  have hD1s := hφ.differentiableAt (by norm_num)
+  have hD1 : deriv F r = deriv φ (r^2)*(2*r) := by
+    have h := hD1s.hasDerivAt.comp (h := fun t : ℝ => t^2) r (hD1t r)
+    exact (h.congr_of_eventuallyEq hEq').deriv
+  have hD2 : deriv (deriv F) r =
+      iteratedDeriv 2 φ (r^2)*(2*r)^2 + deriv φ (r^2)*2 := by
+    have h := iteratedDeriv_comp_two (f := fun t : ℝ => t^2) hφ hSq
+    have hd : deriv (fun t : ℝ => t^2) r = 2*r := by
+      exact (hD1t r).deriv
+    have hd' : iteratedDeriv 2 (fun t : ℝ => t^2) r = 2 := by
+      rw [show (2:ℕ) = 1+1 by decide, iteratedDeriv_succ, iteratedDeriv_one]
+      have hdall : deriv (fun t : ℝ => t^2) = fun t => 2*t := by
+        funext t
+        exact (hD1t t).deriv
+      rw [hdall, deriv_const_mul_id]
+    rw [hd,hd'] at h
+    rwa [← Filter.EventuallyEq.iteratedDeriv_eq 2 hEq', show iteratedDeriv 2 F r = deriv (deriv F) r by
+      rw [show (2:ℕ) = 1+1 by decide, iteratedDeriv_succ, iteratedDeriv_one]] at h
+  change _ = deriv (deriv F) r + _ * deriv F r
+  rw [hD1,hD2,hΔ]
+  field_simp
+  ring
+
+section Radius
+open Set
+
+theorem concave_sqrt_composition_of_radial_equations {d T : ℝ} (hd : 1 < d)
+    (f g : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
+    (hEq : ∀ r : ℝ, 0 < r → r < Real.sqrt T →
+      g r = deriv (deriv f) r + (d-1)/r * deriv f r)
+    (hNeg : ∀ r : ℝ, 0 < r → r < Real.sqrt T →
+      deriv (deriv g) r + (d-1)/r * deriv g r ≤ 0) :
+    ConcaveOn ℝ (Icc 0 T) (fun s => f (Real.sqrt s)) := by
+  let S := Real.sqrt T
+  have hDf : Differentiable ℝ f := hf.differentiable (by norm_num)
+  have hDDf : Differentiable ℝ (deriv f) := (hf.deriv' (n := 1)).differentiable (by norm_num)
+  have hDg : Differentiable ℝ g := hg.differentiable (by norm_num)
+  have hDDg : Differentiable ℝ (deriv g) := (hg.deriv' (n := 1)).differentiable (by norm_num)
+  have hPow (k r : ℝ) (hr : 0 < r) : HasDerivAt (fun t : ℝ => t^k) (k*r^(k-1)) r := by
+    simpa only [id_eq, one_mul] using (hasDerivAt_id r).rpow_const (p:=k) (Or.inl hr.ne')
+  have hG : ∀ r : ℝ, 0 < r → r ≤ S → deriv g r ≤ 0 := by
+    apply scalar_nonpos_of_weighted_deriv (k := d-1) (by linarith) (deriv g)
+      (hDDg.continuous.continuousOn)
+    intro r hr hrS
+    have h := (hPow (d-1) r hr).mul (hDDg r).hasDerivAt
+    refine ⟨r^(d-1)*(deriv (deriv g) r + (d-1)/r*deriv g r),
+      mul_nonpos_of_nonneg_of_nonpos (Real.rpow_nonneg hr.le _) (hNeg r hr hrS), ?_⟩
+    have heq : r^(d-1)*(deriv (deriv g) r + (d-1)/r*deriv g r) =
+        (d-1)*r^(d-1-1)*deriv g r + r^(d-1)*deriv (deriv g) r := by
+      have hp := rpow_sub_one_mul_of_pos r (d-1) hr
+      rw [← hp]
+      field_simp
+      ring
+    rw [heq]
+    exact h
+  let w (r : ℝ) := r^d*g r - d*(r^(d-1)*deriv f r)
+  have hWC : Continuous w := ((Real.continuous_rpow_const (by linarith : 0 ≤ d)).mul
+    hg.continuous).sub (continuous_const.mul
+      ((Real.continuous_rpow_const (by linarith : 0 ≤ d-1)).mul hDDf.continuous))
+  have hWd (r : ℝ) (hr : 0 < r) (hrS : r < S) :
+      HasDerivAt w (r^d*deriv g r) r := by
+    have h := ((hPow d r hr).mul (hDg r).hasDerivAt).sub
+      (((hPow (d-1) r hr).mul (hDDf r).hasDerivAt).const_mul d)
+    have heq : r^d*deriv g r = d*r^(d-1)*g r + r^d*deriv g r -
+        d*((d-1)*r^(d-1-1)*deriv f r + r^(d-1)*deriv (deriv f) r) := by
+      rw [hEq r hr hrS]
+      have hp := rpow_sub_one_mul_of_pos r (d-1) hr
+      rw [← hp]
+      field_simp
+      ring
+    rw [heq]
+    exact h
+  have hWA : AntitoneOn w (Icc 0 S) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc _ _) hWC.continuousOn
+    · intro r hr
+      rw [interior_Icc] at hr
+      exact (hWd r hr.1 hr.2).differentiableAt.differentiableWithinAt
+    · intro r hr
+      rw [interior_Icc] at hr
+      rw [(hWd r hr.1 hr.2).deriv]
+      exact mul_nonpos_of_nonneg_of_nonpos (Real.rpow_nonneg hr.1.le _) (hG r hr.1 hr.2.le)
+  have hz : w 0 = 0 := by
+    dsimp [w]
+    rw [Real.zero_rpow (by linarith : d ≠ 0),
+      Real.zero_rpow (by linarith : d-1 ≠ 0)]
+    ring
+  have hSign (r : ℝ) (hr : 0 < r) (hrS : r < S) :
+      r*deriv (deriv f) r - deriv f r ≤ 0 := by
+    have hn := hWA ⟨le_rfl, hr.le.trans hrS.le⟩ ⟨hr.le,hrS.le⟩ hr.le
+    rw [hz] at hn
+    have he : w r = r^(d-1)*(r*deriv (deriv f) r - deriv f r) := by
+      unfold w
+      rw [← rpow_sub_one_mul_of_pos r d hr, hEq r hr hrS]
+      field_simp
+      ring
+    have hp := Real.rpow_pos_of_pos hr (d-1)
+    rw [he] at hn
+    exact nonpos_of_mul_nonpos_right hn hp
+  let F (s : ℝ) := f (Real.sqrt s)
+  have hF (s : ℝ) (hs : 0 < s) :
+      HasDerivAt F (deriv f (Real.sqrt s)/(2*Real.sqrt s)) s := by
+    have h := (hDf (Real.sqrt s)).hasDerivAt.comp s (Real.hasDerivAt_sqrt hs.ne')
+    rw [div_eq_mul_inv]
+    simpa [F, Function.comp_def, one_div, div_eq_mul_inv] using h
+  have hF' (s : ℝ) (hs : 0 < s) : HasDerivAt (deriv F)
+      ((Real.sqrt s * deriv (deriv f) (Real.sqrt s) - deriv f (Real.sqrt s)) /
+        (4*(Real.sqrt s)^3)) s := by
+    have hE : deriv F =ᶠ[𝓝 s] (fun t => deriv f (Real.sqrt t)/(2*Real.sqrt t)) := by
+      filter_upwards [Ioi_mem_nhds hs] with t ht
+      exact (hF t ht).deriv
+    have ht := Real.hasDerivAt_sqrt hs.ne'
+    have hp : 0 < Real.sqrt s := Real.sqrt_pos.2 hs
+    have h := ((hDDf (Real.sqrt s)).hasDerivAt.comp s ht).div (ht.const_mul 2)
+      (show 2*Real.sqrt s ≠ 0 by positivity)
+    refine HasDerivAt.congr_of_eventuallyEq ?_ hE
+    have heq : (Real.sqrt s * deriv (deriv f) (Real.sqrt s) - deriv f (Real.sqrt s)) /
+        (4*(Real.sqrt s)^3) =
+      (deriv (deriv f) (Real.sqrt s)*(1/(2*Real.sqrt s))*(2*Real.sqrt s) -
+          deriv f (Real.sqrt s)*(2*(1/(2*Real.sqrt s))))/(2*Real.sqrt s)^2 := by
+      field_simp
+      ring
+    rw [heq]
+    exact h
+  apply concaveOn_of_deriv2_nonpos (convex_Icc _ _)
+    (hf.continuous.comp Real.continuous_sqrt).continuousOn
+  · intro s hs
+    rw [interior_Icc] at hs
+    exact (hF s hs.1).differentiableAt.differentiableWithinAt
+  · intro s hs
+    rw [interior_Icc] at hs
+    exact (hF' s hs.1).differentiableAt.differentiableWithinAt
+  · intro s hs
+    rw [interior_Icc] at hs
+    change deriv (deriv F) s ≤ 0
+    rw [(hF' s hs.1).deriv]
+    have rpos : 0 < Real.sqrt s := Real.sqrt_pos.2 hs.1
+    have rlt : Real.sqrt s < S := Real.sqrt_lt_sqrt hs.1.le hs.2
+    exact div_nonpos_of_nonpos_of_nonneg (hSign _ rpos rlt) (by positivity)
+
+theorem concave_with_quadratic_correction {d T c : ℝ} (hd : 1 < d)
+    (f g : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
+    (hEq : ∀ r : ℝ, 0 < r → r < Real.sqrt T →
+      g r = deriv (deriv f) r + (d-1)/r * deriv f r)
+    (hNeg : ∀ r : ℝ, 0 < r → r < Real.sqrt T →
+      deriv (deriv g) r + (d-1)/r * deriv g r ≤ -8*d*(d+2)*c) :
+    ConcaveOn ℝ (Icc 0 T) (fun s => f (Real.sqrt s) + c*s^2) := by
+  let F (r : ℝ) := f r+c*r^4
+  let G (r : ℝ) := g r+(4*c*(d+2))*r^2
+  have hF : ContDiff ℝ 2 F := hf.add (contDiff_const.mul (contDiff_id.pow 4))
+  have hG : ContDiff ℝ 2 G := hg.add (contDiff_const.mul (contDiff_id.pow 2))
+  have hdF : deriv F = fun r => deriv f r + 4*c*r^3 := by
+    funext r
+    convert (((hf.differentiable (by norm_num) r).hasDerivAt).add
+      (((hasDerivAt_id r).pow 4).const_mul c)).deriv using 1
+    all_goals first | rfl | (norm_num [F, G, id_eq, Pi.add_apply]; try ring)
+  have hddF : deriv (deriv F) = fun r => deriv (deriv f) r + 12*c*r^2 := by
+    rw [hdF]
+    funext r
+    convert ((((hf.deriv' (n := 1)).differentiable (by norm_num) r).hasDerivAt).add
+      (((hasDerivAt_id r).pow 3).const_mul (4*c))).deriv using 1
+    all_goals first | rfl | (norm_num [F, G, id_eq, Pi.add_apply]; try ring)
+  have hdG : deriv G = fun r => deriv g r + 8*c*(d+2)*r := by
+    funext r
+    convert (((hg.differentiable (by norm_num) r).hasDerivAt).add
+      (((hasDerivAt_id r).pow 2).const_mul (4*c*(d+2)))).deriv using 1
+    all_goals first | rfl | (norm_num [F, G, id_eq, Pi.add_apply]; try ring)
+  have hddG : deriv (deriv G) = fun r => deriv (deriv g) r + 8*c*(d+2) := by
+    rw [hdG]
+    funext r
+    convert ((((hg.deriv' (n := 1)).differentiable (by
