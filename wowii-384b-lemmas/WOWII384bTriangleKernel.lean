@@ -5040,3 +5040,940 @@ theorem actual_two_cap_promises_marginal (P C L : Finset V) (N : V → Finset V)
 #print axioms withCapOmissions_of_two_promises
 #print axioms actual_two_cap_promises_marginal
 end Wowii384b.Marking
+
+namespace Wowii384b.Kernel
+
+open Finset SimpleGraph
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- A set can be omitted whenever each member has at least two neighbors
+outside the set, expressed as a finite-set cardinality. -/
+theorem canOmit_of_two_le_sdiff (G : SimpleGraph V) (S : Finset V)
+    (h : ∀ v ∈ S, 2 ≤ ((cutNbrs G v) \ S).card) : CanOmit G S := by
+  intro v hv
+  obtain ⟨a,ha,b,hb,hab⟩ := Finset.one_lt_card_iff_nontrivial.mp (h v hv)
+  exact ⟨a,b,(mem_sdiff.mp ha).2,(mem_sdiff.mp hb).2,hab,
+    mem_cutNbrs.mp (mem_sdiff.mp ha).1,mem_cutNbrs.mp (mem_sdiff.mp hb).1⟩
+
+theorem canOmit_singleton_of_two_le (G : SimpleGraph V) (v : V)
+    (h : 2 ≤ (cutNbrs G v).card) : CanOmit G {v} := by
+  apply canOmit_of_two_le_sdiff
+  intro w hw
+  have he : w = v := mem_singleton.mp hw
+  subst w
+  have hh : v ∉ cutNbrs G v := fun e => G.irrefl (mem_cutNbrs.mp e)
+  simpa [sdiff_singleton_eq_erase, erase_eq_of_notMem hh] using h
+
+theorem canOmit_pair_of_degree (G : SimpleGraph V) {u v : V} (hne : u ≠ v)
+    (hu : 2 ≤ (cutNbrs G u).card) (hv : 2 ≤ (cutNbrs G v).card)
+    (h : ¬ G.Adj u v ∨ (3 ≤ (cutNbrs G u).card ∧ 3 ≤ (cutNbrs G v).card)) :
+    CanOmit G {u,v} := by
+  apply canOmit_of_two_le_sdiff
+  have aux (x y : V) (hxy : x ≠ y) (hx : 2 ≤ (cutNbrs G x).card)
+      (hc : ¬ G.Adj x y ∨ 3 ≤ (cutNbrs G x).card) :
+      2 ≤ ((cutNbrs G x) \ {x,y}).card := by
+    have hx' : x ∉ cutNbrs G x := fun e => G.irrefl (mem_cutNbrs.mp e)
+    have he : (cutNbrs G x) \ {x,y} = (cutNbrs G x).erase y := by
+      ext z
+      simp only [mem_sdiff, mem_insert, mem_singleton, mem_erase]
+      constructor
+      · exact fun w => ⟨fun hz => w.2 (Or.inr hz), w.1⟩
+      · exact fun w => ⟨w.2,fun hz => hz.elim (fun e => hx' (e ▸ w.2)) w.1⟩
+    rw [he]
+    rcases hc with h | h
+    · simpa [erase_eq_of_notMem (mt mem_cutNbrs.mp h)] using hx
+    · have hc' := Finset.card_erase_le (s := cutNbrs G x) (a := y)
+      by_cases hy : y ∈ cutNbrs G x
+      · rw [Finset.card_erase_of_mem hy]
+        omega
+      · simpa [erase_eq_of_notMem hy] using hx
+  intro w hw
+  by_cases he : w = u
+  · subst w
+    exact aux u v hne hu (h.imp id And.left)
+  · have he' : w = v := mem_singleton.mp ((mem_insert.mp hw).resolve_left he)
+    subst w
+    rw [Finset.pair_comm]
+    exact aux v u hne.symm hv (h.imp (fun hh e => hh e.symm) And.right)
+
+private noncomputable def smallCore (G : SimpleGraph V) : Finset V :=
+  Finset.univ.filter fun v => 2 ≤ (cutNbrs G v).card
+
+omit [DecidableEq V] in
+private theorem mem_smallCore (G : SimpleGraph V) (v : V) :
+    v ∈ smallCore G ↔ 2 ≤ (cutNbrs G v).card := by simp [smallCore]
+
+theorem omission_of_small_diversity_le_four (G : SimpleGraph V)
+    (hc : G.Connected) (hn : 2 < Fintype.card V) (ht : (countSet G).card ≤ 4) :
+    ∃ S : Finset V, CanOmit G S ∧ ((countSet G).card + 1) / 2 ≤ S.card := by
+  classical
+  obtain ⟨w,a,b,hwa,hwb,hab⟩ := connected_two_neighbors G hc hn
+  have htwo : 2 ≤ (cutNbrs G w).card :=
+    Finset.one_lt_card_iff_nontrivial.mpr ⟨a,mem_cutNbrs.mpr hwa,b,mem_cutNbrs.mpr hwb,hab⟩
+  by_cases hsmall : (countSet G).card ≤ 2
+  · exact ⟨{w}, canOmit_singleton_of_two_le G w htwo, by simp; omega⟩
+  by_contra hex
+  let C := smallCore G
+  have pair (u v : V) (hu : u ∈ C) (hv : v ∈ C) (hne : u ≠ v) :
+      G.Adj u v ∧ ¬ (3 ≤ (cutNbrs G u).card ∧ 3 ≤ (cutNbrs G v).card) := by
+    have bad (h : ¬ G.Adj u v ∨ (3 ≤ (cutNbrs G u).card ∧ 3 ≤ (cutNbrs G v).card)) :
+        False := hex ⟨{u,v},canOmit_pair_of_degree G hne
+          ((mem_smallCore G u).mp hu) ((mem_smallCore G v).mp hv) h, by simp [hne]; omega⟩
+    exact ⟨Classical.byContradiction (fun h => bad (Or.inl h)),fun h => bad (Or.inr h)⟩
+  have deg_of_core (u : V) (hu : u ∈ C) : C.card - 1 ≤ (cutNbrs G u).card := by
+    have hsub : C.erase u ⊆ cutNbrs G u := by
+      intro v hv
+      exact mem_cutNbrs.mpr (pair u v hu (mem_erase.mp hv).2 (mem_erase.mp hv).1.symm).1
+    simpa [card_erase_of_mem hu] using Finset.card_le_card hsub
+  have hc3 : C.card ≤ 3 := by
+    by_contra hh
+    have hh' : 1 < C.card := by omega
+    obtain ⟨u,hu,v,hv,huv⟩ := Finset.one_lt_card_iff_nontrivial.mp hh'
+    have hdu := deg_of_core u hu
+    have hdv := deg_of_core v hv
+    exact (pair u v hu hv huv).2 ⟨by omega, by omega⟩
+  have isTriangle_subset (S : Finset V) (hS : G.IsNClique 3 S) : S ⊆ C := by
+    intro x hx
+    apply (mem_smallCore G x).mpr
+    have hSub : S.erase x ⊆ cutNbrs G x := by
+      intro y hy
+      exact mem_cutNbrs.mpr (hS.isClique hx (mem_erase.mp hy).2 (mem_erase.mp hy).1.symm)
+    have hh := Finset.card_le_card hSub
+    rw [card_erase_of_mem hx,hS.card_eq] at hh
+    exact hh
+  have count_le (v : V) : triangleCount G v ≤ 1 := by
+    unfold triangleCount
+    apply Finset.card_le_one.mpr
+    intro S hS T hT
+    simp only [mem_filter, mem_cliqueFinset_iff] at hS hT
+    have eqC (A : Finset V) (hA : G.IsNClique 3 A) : A = C :=
+      Finset.eq_of_subset_of_card_le (isTriangle_subset A hA) (by rw [hA.card_eq]; exact hc3)
+    exact (eqC S hS.1).trans (eqC T hT.1).symm
+  have hs : countSet G ⊆ ({0,1} : Finset ℕ) := by
+    intro k hk
+    obtain ⟨v,_,rfl⟩ := mem_image.mp hk
+    have hs := count_le v
+    simp only [mem_insert,mem_singleton]
+    omega
+  apply hsmall
+  simpa using Finset.card_le_card hs
+
+#print axioms omission_of_small_diversity_le_four
+
+end Wowii384b.Kernel
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+theorem canOmit_of_four_le (G : SimpleGraph V) (S : Finset V) (hS : S.card ≤ 3)
+    (hdeg : ∀ v ∈ S, 4 ≤ (cutNbrs G v).card) : CanOmit G S := by
+  apply canOmit_of_two_le_sdiff
+  intro v hv
+  rw [Finset.card_sdiff, inter_comm]
+  have hsub : cutNbrs G v ∩ S ⊆ S.erase v := by
+    intro a ha
+    obtain ⟨ha1,ha2⟩ := mem_inter.mp ha
+    exact mem_erase.mpr ⟨(mem_cutNbrs.mp ha1).ne.symm, ha2⟩
+  have hcard := Finset.card_le_card hsub
+  rw [Finset.card_erase_of_mem hv] at hcard
+  have hd := hdeg v hv
+  omega
+
+theorem omission_three_of_four_clique (G : SimpleGraph V) (S : Finset V)
+    (hS : G.IsNClique 4 S) (ht : 2 < (countSet G).card) :
+    ∃ R : Finset V, CanOmit G R ∧ R.card = 3 := by
+  classical
+  by_cases hh : ∃ v : V, v ∉ S ∧ 2 ≤ (cutNbrs G v).card
+  · obtain ⟨v,hv,hv2⟩ := hh
+    obtain ⟨a,ha,b,hb,hab⟩ := Finset.one_lt_card_iff_nontrivial.mp hv2
+    have hcd : 1 < (S \ {a,b}).card := by
+      rw [Finset.card_sdiff,hS.card_eq,inter_comm]
+      have hh' : (S ∩ {a,b}).card ≤ 2 := (card_le_card inter_subset_right).trans (by simp [hab])
+      omega
+    obtain ⟨u,hu,w,hw,huw⟩ := Finset.one_lt_card_iff_nontrivial.mp hcd
+    have huS := (mem_sdiff.mp hu).1
+    have hwS := (mem_sdiff.mp hw).1
+    have huv : u ≠ v := fun h => hv (h ▸ huS)
+    have hwv : w ≠ v := fun h => hv (h ▸ hwS)
+    have hrc : ({u,w} : Finset V).card = 2 := by simp [huw]
+    have h2 : 1 < (S \ {u,w}).card := by
+      rw [Finset.card_sdiff,hS.card_eq,inter_comm]
+      have hh' : (S ∩ {u,w}).card ≤ 2 := (card_le_card inter_subset_right).trans_eq hrc
+      omega
+    obtain ⟨c,hc,d,hd,hcd'⟩ := Finset.one_lt_card_iff_nontrivial.mp h2
+    have hcS := (mem_sdiff.mp hc).1
+    have hdS := (mem_sdiff.mp hd).1
+    have hcR : c ∉ ({v,u,w} : Finset V) := by
+      intro he
+      rcases mem_insert.mp he with he | he
+      · exact hv (he ▸ hcS)
+      · exact (mem_sdiff.mp hc).2 he
+    have hdR : d ∉ ({v,u,w} : Finset V) := by
+      intro he
+      rcases mem_insert.mp he with he | he
+      · exact hv (he ▸ hdS)
+      · exact (mem_sdiff.mp hd).2 he
+    refine ⟨{v,u,w},?_,by simp [huw,huv.symm,hwv.symm]⟩
+    intro z hz
+    by_cases ez : z = v
+    · subst z
+      have haR : a ∉ ({v,u,w} : Finset V) := by
+        simp only [mem_insert,mem_singleton,not_or]
+        exact ⟨(mem_cutNbrs.mp ha).ne.symm,
+          fun h => (mem_sdiff.mp hu).2 (h ▸ mem_insert_self _ _),
+          fun h => (mem_sdiff.mp hw).2 (h ▸ mem_insert_self _ _)⟩
+      have hbR : b ∉ ({v,u,w} : Finset V) := by
+        simp only [mem_insert,mem_singleton,not_or]
+        exact ⟨(mem_cutNbrs.mp hb).ne.symm,
+          fun h => (mem_sdiff.mp hu).2 (h ▸ mem_insert_of_mem (mem_singleton_self _)),
+          fun h => (mem_sdiff.mp hw).2 (h ▸ mem_insert_of_mem (mem_singleton_self _))⟩
+      exact ⟨a,b,haR,hbR,hab,mem_cutNbrs.mp ha,mem_cutNbrs.mp hb⟩
+    · have hz := (mem_insert.mp hz).resolve_left ez
+      have hzS : z ∈ S := (insert_subset huS (singleton_subset_iff.mpr hwS)) hz
+      have hzne_c : z ≠ c := fun h => (mem_sdiff.mp hc).2 (h ▸ hz)
+      have hzne_d : z ≠ d := fun h => (mem_sdiff.mp hd).2 (h ▸ hz)
+      exact ⟨c,d,hcR,hdR,hcd',hS.isClique hzS hcS hzne_c,hS.isClique hzS hdS hzne_d⟩
+  · have hg (v : V) (hv : v ∉ S) : (cutNbrs G v).card ≤ 1 := by
+      by_contra h
+      exact hh ⟨v,hv,by omega⟩
+    have hzero (v : V) (hv : v ∉ S) : triangleCount G v = 0 := by
+      have h := triangleCount_le_choose_cutNbrs G v
+      have hh' := Nat.choose_le_choose 2 (hg v hv)
+      simp at hh'
+      omega
+    have hthree (v : V) (hv : v ∈ S) : triangleCount G v = 3 := by
+      have hLo := clique_triangle_lower G S v hv hS.isClique
+      rw [hS.card_eq] at hLo
+      change 3 ≤ triangleCount G v at hLo
+      have hTri (T : Finset V) (hT : T ∈ triangleFamily G v) : T.erase v ⊆ S.erase v := by
+        intro w hw
+        obtain ⟨hne,hwm⟩ := mem_erase.mp hw
+        refine mem_erase.mpr ⟨hne,?_⟩
+        by_contra wn
+        obtain ⟨hh',_⟩ := mem_triangleFamily.mp hT
+        have hp : 0 < triangleCount G w :=
+          (triangleCount_pos_iff G w).mpr ⟨T,hh',hwm⟩
+        rw [hzero w wn] at hp
+        exact (Nat.lt_irrefl 0) hp
+      have hBound : (triangleFamily G v).card ≤ ((S.erase v).powersetCard 2).card := by
+        apply card_le_card_of_injOn (fun T : Finset V => T.erase v)
+        · intro T hT
+          obtain ⟨hTc,hTv⟩ := mem_triangleFamily.mp hT
+          exact mem_powersetCard.mpr ⟨hTri T hT, by rw [card_erase_of_mem hTv,hTc.card_eq]⟩
+        · intro T hT U hU he
+          have ht' := insert_erase (mem_triangleFamily.mp hT).2
+          have hu' := insert_erase (mem_triangleFamily.mp hU).2
+          exact ht'.symm.trans ((congrArg (insert v) he).trans hu')
+      rw [triangleFamily_card,card_powersetCard,card_erase_of_mem hv,hS.card_eq] at hBound
+      change triangleCount G v ≤ 3 at hBound
+      omega
+    have hsub : countSet G ⊆ ({0,3} : Finset ℕ) := by
+      intro k hk
+      obtain ⟨v,_,rfl⟩ := mem_image.mp hk
+      by_cases hv : v ∈ S
+      · simp [hthree v hv]
+      · simp [hzero v hv]
+    have hs := card_le_card hsub
+    simp at hs
+    omega
+
+theorem four_le_degree_of_triangleCount_ge_three (G : SimpleGraph V)
+    (hK4 : ¬ ∃ S : Finset V, G.IsNClique 4 S) (v : V) (h : 3 ≤ triangleCount G v) :
+    4 ≤ (cutNbrs G v).card := by
+  classical
+  by_contra hn
+  let n := (cutNbrs G v).card
+  have hn3 : n ≤ 3 := by omega
+  have hu := triangleCount_le_choose_cutNbrs G v
+  change triangleCount G v ≤ n.choose 2 at hu
+  have hEq : n = 3 := by
+    by_contra he
+    have h2 : n ≤ 2 := by omega
+    have hh' := Nat.choose_le_choose 2 h2
+    change n.choose 2 ≤ 1 at hh'
+    omega
+  have hc : triangleCount G v = n.choose 2 := by
+    rw [hEq] at hu ⊢
+    change triangleCount G v ≤ 3 at hu
+    change triangleCount G v = 3
+    omega
+  have hCl := closed_clique_of_triangle_cap G v hc
+  have hv : v ∉ cutNbrs G v := fun e => G.irrefl (mem_cutNbrs.mp e)
+  exact hK4 ⟨insert v (cutNbrs G v), ⟨hCl,by rw [card_insert_of_notMem hv]; change n+1 = 4; omega⟩⟩
+
+theorem omission_three_of_six_counts (G : SimpleGraph V)
+    (ht : 6 ≤ (countSet G).card) :
+    ∃ S : Finset V, CanOmit G S ∧ S.card = 3 := by
+  classical
+  by_cases hK4 : ∃ S : Finset V, G.IsNClique 4 S
+  · obtain ⟨S,hS⟩ := hK4
+    exact omission_three_of_four_clique G S hS (by omega)
+  let H := Finset.univ.filter fun v => 4 ≤ (cutNbrs G v).card
+  have hs : countSet G ⊆ ({0,1,2} : Finset ℕ) ∪ H.image (triangleCount G) := by
+    intro k hk
+    obtain ⟨v,_,rfl⟩ := mem_image.mp hk
+    apply mem_union.mpr
+    by_cases hh : 3 ≤ triangleCount G v
+    · exact Or.inr (mem_image.mpr ⟨v,mem_filter.mpr ⟨mem_univ _,four_le_degree_of_triangleCount_ge_three G hK4 v hh⟩,rfl⟩)
+    · left
+      simp only [mem_insert,mem_singleton]
+      omega
+  have hM := (card_le_card hs).trans (card_union_le _ _)
+  have hN := card_image_le (s := H) (f := triangleCount G)
+  have hL : ({0,1,2} : Finset ℕ).card = 3 := by decide
+  rw [hL] at hM
+  obtain ⟨a,b,c,ha,hb,hc,hab,hac,hbc⟩ := Finset.two_lt_card_iff.mp (show 2 < H.card by omega)
+  have hC : ({a,b,c} : Finset V).card = 3 := by simp [hab,hac,hbc]
+  refine ⟨{a,b,c},canOmit_of_four_le G _ (by omega) ?_,hC⟩
+  intro v hv
+  have hh : ({a,b,c} : Finset V) ⊆ H := insert_subset ha (insert_subset hb (singleton_subset_iff.mpr hc))
+  exact (mem_filter.mp (hh hv)).2
+
+#print axioms omission_three_of_four_clique
+#print axioms omission_three_of_six_counts
+
+end Wowii384b.Kernel
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+private theorem two_le_sdiff_of_forbidden (G : SimpleGraph V) (v : V)
+    (S Q : Finset V) (hQ : Q ⊆ S) (hd : ∀ q ∈ Q, ¬ G.Adj v q)
+    (hn : S.card + 2 ≤ Q.card + (cutNbrs G v).card) :
+    2 ≤ ((cutNbrs G v) \ S).card := by
+  rw [Finset.card_sdiff,inter_comm]
+  have hsub : cutNbrs G v ∩ S ⊆ S \ Q := by
+    intro q hq
+    have hp := mem_inter.mp hq
+    exact mem_sdiff.mpr ⟨hp.2,fun h => hd q h (mem_cutNbrs.mp hp.1)⟩
+  have h := card_le_card hsub
+  rw [card_sdiff_of_subset hQ] at h
+  have hlt := card_le_card hQ
+  omega
+
+theorem canOmit_three_of_two_high (G : SimpleGraph V) {a b c : V}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (ha : 4 ≤ (cutNbrs G a).card) (hb : 4 ≤ (cutNbrs G b).card)
+    (hc : 3 ≤ (cutNbrs G c).card) (h : ¬ G.Adj c a ∨ ¬ G.Adj c b) :
+    CanOmit G {a,b,c} := by
+  classical
+  let S : Finset V := {a,b,c}
+  have hS : S.card = 3 := by simp [S,hab,hac,hbc]
+  change CanOmit G S
+  apply canOmit_of_two_le_sdiff
+  intro v hv
+  have hg (w : V) (hw : w ∈ S) (hh : 4 ≤ (cutNbrs G w).card) :=
+    two_le_sdiff_of_forbidden G w S {w} (singleton_subset_iff.mpr hw)
+      (by intro q hq; rw [mem_singleton.mp hq]; exact G.irrefl)
+      (by simp [hS]; omega)
+  by_cases hva : v = a
+  · subst v
+    exact hg a hv ha
+  by_cases hvb : v = b
+  · subst v
+    exact hg b hv hb
+  have hv' : v = c := by
+    change v ∈ ({a,b,c} : Finset V) at hv
+    exact mem_singleton.mp ((mem_insert.mp ((mem_insert.mp hv).resolve_left hva)).resolve_left hvb)
+  subst v
+  have aux (w : V) (hw : w ∈ S) (hne : c ≠ w) (had : ¬ G.Adj c w) :=
+    two_le_sdiff_of_forbidden G c S {c,w} (insert_subset hv (singleton_subset_iff.mpr hw))
+      (by
+        intro q hq
+        rcases mem_insert.mp hq with e | e
+        · rw [e]; exact G.irrefl
+        · rw [mem_singleton.mp e]; exact had)
+      (by simp [hS,hne]; omega)
+  exact h.elim (aux a (by simp [S]) hac.symm) (aux b (by simp [S]) hbc.symm)
+
+/-- If there are exactly five incidence counts and no omittable triple,
+there are exactly two high-degree hubs and a degree-three count-two
+vertex adjacent to both. Every other degree-three-or-higher vertex is
+also a common neighbor, and there are at most two such other vertices. -/
+theorem five_counts_residual (G : SimpleGraph V) (ht : (countSet G).card = 5)
+    (hno : ¬ ∃ S : Finset V, CanOmit G S ∧ S.card = 3) :
+    ∃ a b c : V, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
+      4 ≤ (cutNbrs G a).card ∧ 4 ≤ (cutNbrs G b).card ∧
+      (cutNbrs G c).card = 3 ∧ triangleCount G c = 2 ∧
+      3 ≤ triangleCount G a ∧ 3 ≤ triangleCount G b ∧
+      (∀ v : V, 4 ≤ (cutNbrs G v).card ↔ v = a ∨ v = b) ∧
+      (∀ v : V, 3 ≤ (cutNbrs G v).card → v ≠ a → v ≠ b →
+        G.Adj v a ∧ G.Adj v b) ∧
+      (cutNbrs G a ∩ cutNbrs G b).card ≤ 2 := by
+  classical
+  have hK4 : ¬ ∃ S : Finset V, G.IsNClique 4 S := by
+    rintro ⟨T,hT⟩
+    exact hno (omission_three_of_four_clique G T hT (by omega))
+  let H := Finset.univ.filter fun v => 4 ≤ (cutNbrs G v).card
+  have hH (v : V) : v ∈ H ↔ 4 ≤ (cutNbrs G v).card := by simp [H]
+  have hcount2 : countSet G ⊆ ({0,1,2} : Finset ℕ) ∪ H.image (triangleCount G) := by
+    intro k hk
+    obtain ⟨v,_,rfl⟩ := mem_image.mp hk
+    apply mem_union.mpr
+    by_cases hh : 3 ≤ triangleCount G v
+    · exact Or.inr (mem_image.mpr ⟨v,(hH v).mpr (four_le_degree_of_triangleCount_ge_three G hK4 v hh),rfl⟩)
+    · left
+      simp only [mem_insert,mem_singleton]
+      omega
+  have hM := (card_le_card hcount2).trans (card_union_le _ _)
+  have hN := card_image_le (s := H) (f := triangleCount G)
+  have hL : ({0,1,2} : Finset ℕ).card = 3 := by decide
+  rw [hL,ht] at hM
+  have hH2 : H.card = 2 := by
+    by_contra hc
+    have hbig : 2 < H.card := by omega
+    obtain ⟨a,b,c,ha,hb,hc,hab,hac,hbc⟩ := Finset.two_lt_card_iff.mp hbig
+    have hs : ({a,b,c} : Finset V).card = 3 := by simp [hab,hac,hbc]
+    refine hno ⟨_,canOmit_of_four_le G {a,b,c} (by omega) ?_,hs⟩
+    intro v hv
+    exact (hH v).mp ((insert_subset ha (insert_subset hb (singleton_subset_iff.mpr hc))) hv)
+  obtain ⟨a,ha,b,hb,hab⟩ := Finset.one_lt_card_iff_nontrivial.mp (show 1 < H.card by omega)
+  have hAB : ({a,b} : Finset V) = H :=
+    Finset.eq_of_subset_of_card_le (insert_subset ha (singleton_subset_iff.mpr hb)) (by simp [hab,hH2])
+  have hC : ∃ c : V, c ∉ H ∧ triangleCount G c = 2 := by
+    by_contra hnot
+    have hsub : countSet G ⊆ ({0,1} : Finset ℕ) ∪ H.image (triangleCount G) := by
+      intro k hk
+      obtain ⟨v,_,rfl⟩ := mem_image.mp hk
+      by_cases hv : v ∈ H
+      · exact mem_union.mpr (Or.inr (mem_image.mpr ⟨v,hv,rfl⟩))
+      · have he : triangleCount G v ≠ 2 := fun e => hnot ⟨v,hv,e⟩
+        have hlt : triangleCount G v < 3 := by
+          by_contra hc
+          exact hv ((hH v).mpr (four_le_degree_of_triangleCount_ge_three G hK4 v (by omega)))
+        apply mem_union.mpr
+        left
+        simp only [mem_insert, mem_singleton]
+        omega
+    have hs := (card_le_card hsub).trans (card_union_le _ _)
+    have hL' : ({0,1} : Finset ℕ).card = 2 := by decide
+    rw [hL',ht] at hs
+    omega
+  obtain ⟨c,hc,hc2⟩ := hC
+  have hac : a ≠ c := fun h => hc (h ▸ ha)
+  have hbc : b ≠ c := fun h => hc (h ▸ hb)
+  have hc3 : (cutNbrs G c).card = 3 := by
+    have hlow : ¬4 ≤ (cutNbrs G c).card := mt (hH c).mpr hc
+    have hhigh := triangleCount_le_choose_cutNbrs G c
+    by_contra hh
+    have hs : (cutNbrs G c).card ≤ 2 := by omega
+    have hh' := Nat.choose_le_choose 2 hs
+    change (cutNbrs G c).card.choose 2 ≤ 1 at hh'
+    omega
+  have count_ge_three (u z : V) (huz : ({u,z} : Finset V) = H) : 3 ≤ triangleCount G u := by
+    by_contra hu
+    have hs : countSet G ⊆ ({0,1,2} : Finset ℕ) ∪ {triangleCount G z} := by
+      intro k hk
+      obtain ⟨v,_,rfl⟩ := mem_image.mp hk
+      by_cases he : v = z
+      · exact mem_union.mpr (Or.inr (mem_singleton.mpr (congrArg (triangleCount G) he)))
+      · apply mem_union.mpr
+        left
+        have hv : triangleCount G v < 3 := by
+          by_contra hv'
+          have hm : v ∈ H := (hH v).mpr (four_le_degree_of_triangleCount_ge_three G hK4 v (by omega))
+          rw [← huz] at hm
+          have e : v = u := (mem_insert.mp hm).resolve_right (fun hh => he (mem_singleton.mp hh))
+          subst v
+          omega
+        simp only [mem_insert,mem_singleton]
+        omega
+    have hCard := (card_le_card hs).trans (card_union_le _ _)
+    rw [ht,hL,card_singleton] at hCard
+    omega
+  refine ⟨a,b,c,hab,hac,hbc,(hH a).mp ha,(hH b).mp hb,hc3,hc2,
+    count_ge_three a b hAB,count_ge_three b a ((Finset.pair_comm b a).trans hAB),?_,?_,?_⟩
+  · intro v
+    rw [← hH,← hAB]
+    simp
+  · intro v hv hva hvb
+    by_contra had
+    have hneg : ¬ G.Adj v a ∨ ¬ G.Adj v b := by tauto
+    have hs : ({a,b,v} : Finset V).card = 3 := by simp [hab,hva.symm,hvb.symm]
+    exact hno ⟨_,canOmit_three_of_two_high G hab hva.symm hvb.symm ((hH a).mp ha) ((hH b).mp hb) hv hneg,hs⟩
+  · by_contra hn
+    have hcard : 2 < (cutNbrs G a ∩ cutNbrs G b).card := by omega
+    obtain ⟨x,y,z,hx,hy,hz,hxy,hxz,hyz⟩ := Finset.two_lt_card_iff.mp hcard
+    have hS : ({x,y,z} : Finset V).card = 3 := by simp [hxy,hxz,hyz]
+    refine hno ⟨{x,y,z},?_,hS⟩
+    have sub : ({x,y,z} : Finset V) ⊆ cutNbrs G a ∩ cutNbrs G b :=
+      insert_subset hx (insert_subset hy (singleton_subset_iff.mpr hz))
+    intro v hv
+    have hha : a ∉ ({x,y,z} : Finset V) := fun h => G.irrefl (mem_cutNbrs.mp (mem_inter.mp (sub h)).1)
+    have hhb : b ∉ ({x,y,z} : Finset V) := fun h => G.irrefl (mem_cutNbrs.mp (mem_inter.mp (sub h)).2)
+    exact ⟨a,b,hha,hhb,hab,(mem_cutNbrs.mp (mem_inter.mp (sub hv)).1).symm,
+      (mem_cutNbrs.mp (mem_inter.mp (sub hv)).2).symm⟩
+
+#print axioms five_counts_residual
+
+end Wowii384b.Kernel
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+private theorem neighborFinset_subset_of_tri (G : SimpleGraph V) {v : V}
+    {T : Finset V} (hT : T ∈ triangleFamily G v) :
+    T.erase v ⊆ cutNbrs G v := by
+  intro w hw
+  obtain ⟨hc,hv⟩ := mem_triangleFamily.mp hT
+  exact mem_cutNbrs.mpr (hc.isClique hv (mem_erase.mp hw).2 (mem_erase.mp hw).1.symm)
+
+private theorem triangle_subset_closed (G : SimpleGraph V) {v : V}
+    {T : Finset V} (hT : T ∈ triangleFamily G v) :
+    T ⊆ insert v (cutNbrs G v) := by
+  intro w hw
+  by_cases he : w = v
+  · exact mem_insert.mpr (Or.inl he)
+  · exact mem_insert.mpr (Or.inr (neighborFinset_subset_of_tri G hT (mem_erase.mpr ⟨he,hw⟩)))
+
+private theorem triangleCount_le_one_when_in (G : SimpleGraph V) (v : V) (S : Finset V)
+    (hs : S.card ≤ 3) (hinside : ∀ T ∈ triangleFamily G v, T ⊆ S) :
+    triangleCount G v ≤ 1 := by
+  rw [← triangleFamily_card]
+  apply Finset.card_le_one.mpr
+  intro T hT U hU
+  have hEq (P : Finset V) (hP : P ∈ triangleFamily G v) : P = S := by
+    apply Finset.eq_of_subset_of_card_le (hinside P hP)
+    rw [(mem_triangleFamily.mp hP).1.card_eq]
+    exact hs
+  exact (hEq T hT).trans (hEq U hU).symm
+
+private theorem three_degree_neighbor_has_partner (G : SimpleGraph V) (v : V)
+    (hd : (cutNbrs G v).card = 3) (hc : 2 ≤ triangleCount G v)
+    (u : V) (hu : G.Adj v u) :
+    ∃ w, G.Adj v w ∧ G.Adj u w := by
+  classical
+  by_contra hh
+  have hv : v ∉ cutNbrs G v := fun h => G.irrefl (mem_cutNbrs.mp h)
+  let S := (insert v (cutNbrs G v)).erase u
+  have huS : u ∈ insert v (cutNbrs G v) := mem_insert_of_mem (mem_cutNbrs.mpr hu)
+  have hSc : S.card ≤ 3 := by
+    change ((insert v (cutNbrs G v)).erase u).card ≤ 3
+    rw [card_erase_of_mem huS,card_insert_of_notMem hv,hd]
+  have h1 := triangleCount_le_one_when_in G v S hSc (by
+    intro T hT
+    have hTv := (mem_triangleFamily.mp hT).2
+    have hTc := (mem_triangleFamily.mp hT).1
+    have hsub := triangle_subset_closed G hT
+    have hnon : u ∉ T := by
+      intro huT
+      have hp : 0 < (T \ {v,u}).card := by
+        have ss : ({v,u} : Finset V) ⊆ T := insert_subset hTv (singleton_subset_iff.mpr huT)
+        rw [card_sdiff_of_subset ss,hTc.card_eq]
+        simp [hu.ne]
+      obtain ⟨w,hw⟩ := Finset.card_pos.mp hp
+      obtain ⟨hwT,hwn⟩ := mem_sdiff.mp hw
+      simp only [mem_insert,mem_singleton,not_or] at hwn
+      exact hh ⟨w,hTc.isClique hTv hwT (Ne.symm hwn.1),(hTc.isClique huT hwT (Ne.symm hwn.2))⟩
+    intro z hz
+    exact mem_erase.mpr ⟨fun e => hnon (e ▸ hz),hsub hz⟩)
+  omega
+
+private theorem triangleCount_le_common_of_always_through (G : SimpleGraph V)
+    {a b : V} (hne : a ≠ b) (h : ∀ T ∈ triangleFamily G b, a ∈ T) :
+    triangleCount G b ≤ (cutNbrs G a ∩ cutNbrs G b).card := by
+  classical
+  let U := cutNbrs G a ∩ cutNbrs G b
+  rw [← triangleFamily_card, ← Nat.choose_one_right U.card, ← card_powersetCard]
+  apply card_le_card_of_injOn (fun T : Finset V => (T.erase b).erase a)
+  · intro T hT
+    have hTb := (mem_triangleFamily.mp hT).2
+    have hTc := (mem_triangleFamily.mp hT).1
+    have hTa := h T hT
+    have hae : a ∈ T.erase b := mem_erase.mpr ⟨hne,hTa⟩
+    apply mem_powersetCard.mpr
+    refine ⟨?_,by rw [card_erase_of_mem hae,card_erase_of_mem hTb,hTc.card_eq]⟩
+    intro z hz
+    have hp := mem_erase.mp hz
+    have hq := mem_erase.mp hp.2
+    exact mem_inter.mpr ⟨mem_cutNbrs.mpr (hTc.isClique hTa hq.2 hp.1.symm),
+      mem_cutNbrs.mpr (hTc.isClique hTb hq.2 hq.1.symm)⟩
+  · intro T hT S hS e
+    have hTa : a ∈ T.erase b := mem_erase.mpr ⟨hne,h T hT⟩
+    have hSa : a ∈ S.erase b := mem_erase.mpr ⟨hne,h S hS⟩
+    have eq' := congrArg (insert a) e
+    rw [insert_erase hTa,insert_erase hSa] at eq'
+    have eq'' := congrArg (insert b) eq'
+    rw [insert_erase (mem_triangleFamily.mp hT).2,insert_erase (mem_triangleFamily.mp hS).2] at eq''
+    exact eq''
+
+private theorem neighbors_eq_pair (G : SimpleGraph V) {u a b : V}
+    (hdeg : (cutNbrs G u).card ≤ 2) (ha : G.Adj u a) (hb : G.Adj u b) (hne : a ≠ b) :
+    cutNbrs G u = {a,b} := by
+  symm
+  exact Finset.eq_of_subset_of_card_le
+    (insert_subset (mem_cutNbrs.mpr ha) (singleton_subset_iff.mpr (mem_cutNbrs.mpr hb)))
+    (by simp [hne]; omega)
+
+private theorem low_pair_degree_restriction (G : SimpleGraph V) {u a b : V}
+    (hdeg : (cutNbrs G u).card ≤ 2) (ha : G.Adj u a) (hb : G.Adj u b)
+    (hne : a ≠ b) {w : V} (hw : G.Adj u w) : w = a ∨ w = b := by
+  have hp := mem_cutNbrs.mpr hw
+  rw [neighbors_eq_pair G hdeg ha hb hne] at hp
+  simpa using hp
+
+private theorem triangle_away_from (G : SimpleGraph V) {a b : V} (hne : a ≠ b)
+    (hC : (cutNbrs G a ∩ cutNbrs G b).card ≤ 2)
+    (h : 3 ≤ triangleCount G b) :
+    ∃ T ∈ triangleFamily G b, a ∉ T := by
+  classical
+  by_contra hn
+  have hs := triangleCount_le_common_of_always_through G hne
+    (fun T hT => Classical.byContradiction (fun hh => hn ⟨T,hT,hh⟩))
+  omega
+
+private theorem triangle_members_away (G : SimpleGraph V) {b : V} {T : Finset V}
+    (hT : T ∈ triangleFamily G b) :
+    ∃ u v : V, u ≠ v ∧ u ≠ b ∧ v ≠ b ∧ u ∈ T ∧ v ∈ T ∧
+      G.Adj b u ∧ G.Adj b v ∧ G.Adj u v := by
+  classical
+  obtain ⟨hc,hb⟩ := mem_triangleFamily.mp hT
+  have hs : 1 < (T.erase b).card := by rw [card_erase_of_mem hb,hc.card_eq]; decide
+  obtain ⟨u,hu,v,hv,huv⟩ := Finset.one_lt_card_iff_nontrivial.mp hs
+  obtain ⟨hub,huT⟩ := mem_erase.mp hu
+  obtain ⟨hvb,hvT⟩ := mem_erase.mp hv
+  exact ⟨u,v,huv,hub,hvb,huT,hvT,hc.isClique hb huT hub.symm,
+    hc.isClique hb hvT hvb.symm,hc.isClique huT hvT huv⟩
+
+end Wowii384b.Kernel
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+private theorem canOmit_three_separate_low (G : SimpleGraph V) {a b c : V}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (ha : 2 ≤ (cutNbrs G a).card) (hb : 4 ≤ (cutNbrs G b).card)
+    (hc : 3 ≤ (cutNbrs G c).card)
+    (hAB : ¬ G.Adj a b) (hAC : ¬ G.Adj a c) : CanOmit G {a,b,c} := by
+  classical
+  let S : Finset V := {a,b,c}
+  have hS : S.card = 3 := by simp [S,hab,hac,hbc]
+  change CanOmit G S
+  apply canOmit_of_two_le_sdiff
+  intro x hx
+  have hx' : x = a ∨ x = b ∨ x = c := by simpa [S] using hx
+  rcases hx' with e | e | e
+  · subst x
+    exact two_le_sdiff_of_forbidden G a S S Subset.rfl
+      (by
+        intro q hq
+        have h : q = a ∨ q = b ∨ q = c := by simpa [S] using hq
+        rcases h with rfl | rfl | rfl
+        · exact G.irrefl
+        · exact hAB
+        · exact hAC)
+      (by omega)
+  · subst x
+    exact two_le_sdiff_of_forbidden G b S {b} (singleton_subset_iff.mpr hx)
+      (by intro q hq; rw [mem_singleton.mp hq]; exact G.irrefl)
+      (by simp [hS]; omega)
+  · subst x
+    exact two_le_sdiff_of_forbidden G c S {c,a}
+      (insert_subset hx (singleton_subset_iff.mpr (by simp [S])))
+      (by
+        intro q hq
+        rcases mem_insert.mp hq with e | e
+        · rw [e]; exact G.irrefl
+        · rw [mem_singleton.mp e]; exact fun e => hAC e.symm)
+      (by simp [hS,hac.symm]; omega)
+
+private theorem five_count_adjacent_branch (G : SimpleGraph V) {a b c x : V}
+    (hab : a ≠ b) (hac : a ≠ c) (_hbc : b ≠ c)
+    (hxa : x ≠ a) (hxb : x ≠ b) (_hxc : x ≠ c)
+    (ha4 : 4 ≤ (cutNbrs G a).card) (hb4 : 4 ≤ (cutNbrs G b).card)
+    (hc3 : (cutNbrs G c).card = 3)
+    (_hcb : G.Adj c b) (hcx : G.Adj c x)
+    (hN : cutNbrs G c = {a,b,x}) (hxa' : G.Adj x a) (hxb' : ¬ G.Adj x b)
+    (hBt : 3 ≤ triangleCount G b)
+    (hHigh : ∀ v : V, 3 ≤ (cutNbrs G v).card → v ≠ a → v ≠ b → G.Adj v a ∧ G.Adj v b)
+    (hCommon : (cutNbrs G a ∩ cutNbrs G b).card ≤ 2) :
+    ∃ S : Finset V, CanOmit G S ∧ S.card = 3 := by
+  classical
+  by_contra hno
+  have hxlo : (cutNbrs G x).card ≤ 2 := by
+    by_contra hh
+    exact hxb' (hHigh x (by omega) hxa hxb).2
+  have hnx : cutNbrs G x = {a,c} := neighbors_eq_pair G hxlo hxa' hcx.symm hac
+  have hx2 : 2 ≤ (cutNbrs G x).card := by simp [hnx,hac]
+  have otherLow (v : V) (hva : v ≠ a) (hvb : v ≠ b) (hvc : v ≠ c) (hvx : v ≠ x) :
+      (cutNbrs G v).card ≤ 2 := by
+    by_contra hh
+    have hxn : ¬ G.Adj x v := by
+      intro had
+      have hh' := mem_cutNbrs.mpr had
+      rw [hnx] at hh'
+      simp [hva,hvc] at hh'
+    have hs : ({x,b,v} : Finset V).card = 3 := by simp [hxb,hvx.symm,hvb.symm]
+    exact hno ⟨_,canOmit_three_separate_low G hxb hvx.symm hvb.symm hx2 hb4
+      (by omega) hxb' hxn,hs⟩
+  obtain ⟨T,hT,hTa⟩ := triangle_away_from G hab hCommon hBt
+  obtain ⟨u,v,huv,hub,hvb,huT,hvT,hbu,hbv,huv'⟩ := triangle_members_away G hT
+  have hua : u ≠ a := fun e => hTa (e ▸ huT)
+  have hva : v ≠ a := fun e => hTa (e ▸ hvT)
+  have hux : u ≠ x := fun e => hxb' (e ▸ hbu.symm)
+  have hvx : v ≠ x := fun e => hxb' (e ▸ hbv.symm)
+  have no_c (z : V) (za : z ≠ a) (zb : z ≠ b) (zx : z ≠ x) : ¬ G.Adj c z := by
+    intro he
+    have hz := mem_cutNbrs.mpr he
+    rw [hN] at hz
+    simp [za,zb,zx] at hz
+  have huc : u ≠ c := fun e => no_c v hva hvb hvx (e ▸ huv')
+  have hvc : v ≠ c := fun e => no_c u hua hub hux (e ▸ huv'.symm)
+  have huDeg := otherLow u hua hub huc hux
+  have hNu := neighbors_eq_pair G huDeg hbu.symm huv' hvb.symm
+  have hu2 : 2 ≤ (cutNbrs G u).card := by simp [hNu,hvb.symm]
+  have hua' : ¬ G.Adj u a := by
+    intro e
+    have he := mem_cutNbrs.mpr e
+    rw [hNu] at he
+    simp [hab,hva.symm] at he
+  have huc' : ¬ G.Adj u c := fun e => no_c u hua hub hux e.symm
+  have hS : ({u,a,c} : Finset V).card = 3 := by simp [hua,huc,hac]
+  exact hno ⟨_,canOmit_three_separate_low G hua huc hac hu2 ha4 (by omega) hua' huc',hS⟩
+
+end Wowii384b.Kernel
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+private theorem split_private_pair (G : SimpleGraph V) {a b c x : V}
+    (hab : a ≠ b) (_hac : a ≠ c) (_hax : a ≠ x) (hnab : ¬ G.Adj a b)
+    (hNc : cutNbrs G c = {a,b,x}) (hNx : cutNbrs G x = {a,b,c})
+    (hAt : 3 ≤ triangleCount G a)
+    (hLow : ∀ u : V, u ≠ a → u ≠ b → u ≠ c → u ≠ x → (cutNbrs G u).card ≤ 2) :
+    ∃ u z : V, u ≠ z ∧ u ≠ a ∧ u ≠ b ∧ u ≠ c ∧ u ≠ x ∧
+      z ≠ a ∧ z ≠ b ∧ z ≠ c ∧ z ≠ x ∧
+      G.Adj u a ∧ G.Adj z a ∧ G.Adj u z ∧ cutNbrs G u = {a,z} ∧ cutNbrs G z = {a,u} := by
+  classical
+  have hTs : ∃ T ∈ triangleFamily G a, T ≠ {a,c,x} := by
+    by_contra hh
+    have h1 := triangleCount_le_one_when_in G a {a,c,x} (by
+      calc
+        ({a,c,x} : Finset V).card ≤ ({c,x} : Finset V).card + 1 := card_insert_le _ _
+        _ ≤ 3 := by
+          have h2 := card_insert_le c ({x} : Finset V)
+          simp at h2
+          omega) (by
+        intro T ht
+        have he : T = ({a,c,x} : Finset V) :=
+          Classical.byContradiction (fun e => hh ⟨T,ht,e⟩)
+        exact he ▸ Subset.rfl)
+    omega
+  obtain ⟨T,hT,hTne⟩ := hTs
+  obtain ⟨hTc,hTa⟩ := mem_triangleFamily.mp hT
+  have hTb : b ∉ T := fun e => hnab (hTc.isClique hTa e hab)
+  have hTsize : T.card = 3 := hTc.card_eq
+  have eq_of (w z : V) (hw : w ∈ T) (hnw : cutNbrs G w = {a,b,z})
+      (hw' : w = c ∨ w = x) (hz' : z = c ∨ z = x) : T = {a,c,x} := by
+    have hsub : T ⊆ {a,c,x} := by
+      intro y hy
+      have hs := triangle_subset_closed G (mem_triangleFamily.mpr ⟨hTc,hw⟩) hy
+      rw [hnw] at hs
+      have hh : y = w ∨ y = a ∨ y = b ∨ y = z := by simpa using hs
+      have hny : y ≠ b := fun e => hTb (e ▸ hy)
+      simp only [mem_insert,mem_singleton]
+      rcases hh with e | e | e | e
+      · exact hw'.elim (fun h => Or.inr (Or.inl (e.trans h))) (fun h => Or.inr (Or.inr (e.trans h)))
+      · exact Or.inl e
+      · exact (hny e).elim
+      · exact hz'.elim (fun h => Or.inr (Or.inl (e.trans h))) (fun h => Or.inr (Or.inr (e.trans h)))
+    apply Finset.eq_of_subset_of_card_le hsub
+    have h1 := card_insert_le a ({c,x} : Finset V)
+    have h2 := card_insert_le c ({x} : Finset V)
+    simp at h2
+    omega
+  have hnc : c ∉ T := fun h => hTne (eq_of c x h hNc (Or.inl rfl) (Or.inr rfl))
+  have hnx : x ∉ T := fun h => hTne (eq_of x c h hNx (Or.inr rfl) (Or.inl rfl))
+  obtain ⟨u,z,huz,hua,hza,huT,hzT,hau,haz,huz'⟩ := triangle_members_away G hT
+  have hub : u ≠ b := fun e => hTb (e ▸ huT)
+  have huzc : u ≠ c := fun e => hnc (e ▸ huT)
+  have hux : u ≠ x := fun e => hnx (e ▸ huT)
+  have hzb : z ≠ b := fun e => hTb (e ▸ hzT)
+  have hzc : z ≠ c := fun e => hnc (e ▸ hzT)
+  have hzx : z ≠ x := fun e => hnx (e ▸ hzT)
+  exact ⟨u,z,huz,hua,hub,huzc,hux,hza,hzb,hzc,hzx,hau.symm,haz.symm,huz',
+    neighbors_eq_pair G (hLow u hua hub huzc hux) hau.symm huz' hza.symm,
+    neighbors_eq_pair G (hLow z hza hzb hzc hzx) haz.symm huz'.symm hua.symm⟩
+
+private theorem five_count_nonadjacent_branch (G : SimpleGraph V) {a b c x : V}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hxa : x ≠ a) (hxb : x ≠ b) (hxc : x ≠ c)
+    (hnab : ¬ G.Adj a b) (hcx : G.Adj c x)
+    (hca : G.Adj c a) (hcb : G.Adj c b) (hxa' : G.Adj x a) (hxb' : G.Adj x b)
+    (hNc : cutNbrs G c = {a,b,x})
+    (hAT : 3 ≤ triangleCount G a) (hBT : 3 ≤ triangleCount G b)
+    (hHigh : ∀ v : V, 3 ≤ (cutNbrs G v).card → v ≠ a → v ≠ b → G.Adj v a ∧ G.Adj v b)
+    (hBig : ∀ v : V, 4 ≤ (cutNbrs G v).card ↔ v = a ∨ v = b)
+    (hCommon : (cutNbrs G a ∩ cutNbrs G b).card ≤ 2) :
+    ∃ S : Finset V, CanOmit G S ∧ S.card = 3 := by
+  classical
+  have hNx : cutNbrs G x = {a,b,c} := by
+    symm
+    apply Finset.eq_of_subset_of_card_le
+    · exact insert_subset (mem_cutNbrs.mpr hxa')
+        (insert_subset (mem_cutNbrs.mpr hxb') (singleton_subset_iff.mpr (mem_cutNbrs.mpr hcx.symm)))
+    · have hh : ¬ 4 ≤ (cutNbrs G x).card := by simp [hBig,hxa,hxb]
+      simp [hab,hac,hbc]
+      omega
+  have hCommon' : cutNbrs G a ∩ cutNbrs G b = {c,x} := by
+    symm
+    apply Finset.eq_of_subset_of_card_le
+    · exact insert_subset (mem_inter.mpr ⟨mem_cutNbrs.mpr hca.symm,mem_cutNbrs.mpr hcb.symm⟩)
+        (singleton_subset_iff.mpr (mem_inter.mpr ⟨mem_cutNbrs.mpr hxa'.symm,mem_cutNbrs.mpr hxb'.symm⟩))
+    · simpa [hxc.symm] using hCommon
+  have hLow (v : V) (hva : v ≠ a) (hvb : v ≠ b) (hvc : v ≠ c) (hvx : v ≠ x) :
+      (cutNbrs G v).card ≤ 2 := by
+    by_contra hh
+    obtain ⟨ha,hb⟩ := hHigh v (by omega) hva hvb
+    have he : v ∈ cutNbrs G a ∩ cutNbrs G b :=
+      mem_inter.mpr ⟨mem_cutNbrs.mpr ha.symm,mem_cutNbrs.mpr hb.symm⟩
+    rw [hCommon'] at he
+    simp [hvc,hvx] at he
+  obtain ⟨u,z,huz,hua,hub,huc,hux,hza,hzb,hzc,hzx,hua',hza',huz',hNu,hNz⟩ :=
+    split_private_pair G hab hac hxa.symm hnab hNc hNx hAT hLow
+  have hbNA : ¬ G.Adj b a := fun e => hnab e.symm
+  have hNc' : cutNbrs G c = {b,a,x} := by
+    rw [hNc,Finset.insert_comm]
+  have hNx' : cutNbrs G x = {b,a,c} := by
+    rw [hNx,Finset.insert_comm]
+  obtain ⟨v,w,hvw,hvb,hva,hvc,hvx,hwb,hwa,hwc,hwx,hvb',hwb',hvw',hNv,hNw⟩ :=
+    split_private_pair G hab.symm hbc hxb.symm hbNA hNc' hNx' hBT (fun v hvb hva => hLow v hva hvb)
+  have noUb : ¬ G.Adj u b := by
+    intro e
+    have he := mem_cutNbrs.mpr e
+    rw [hNu] at he
+    simp [hab.symm,hzb.symm] at he
+  have noZb : ¬ G.Adj z b := by
+    intro e
+    have he := mem_cutNbrs.mpr e
+    rw [hNz] at he
+    simp [hab.symm,hub.symm] at he
+  have huv : u ≠ v := fun h => noUb (h.symm ▸ hvb')
+  have hzv : z ≠ v := fun h => noZb (h.symm ▸ hvb')
+  have huw : u ≠ w := fun h => noUb (h.symm ▸ hwb')
+  refine ⟨{c,u,v},?_,by simp [huc.symm,hvc.symm,huv]⟩
+  intro y hy
+  have hyr : y = c ∨ y = u ∨ y = v := by simpa using hy
+  have haR : a ∉ ({c,u,v} : Finset V) := by simp [hac,hua.symm,hva.symm]
+  have hbR : b ∉ ({c,u,v} : Finset V) := by simp [hbc,hub.symm,hvb.symm]
+  have hzR : z ∉ ({c,u,v} : Finset V) := by simp [hzc,huz.symm,hzv]
+  have hwR : w ∉ ({c,u,v} : Finset V) := by simp [hwc,huw.symm,hvw.symm]
+  rcases hyr with rfl | rfl | rfl
+  · exact ⟨a,b,haR,hbR,hab,hca,hcb⟩
+  · exact ⟨a,z,haR,hzR,hza.symm,hua',huz'⟩
+  · exact ⟨b,w,hbR,hwR,hwb.symm,hvb',hvw'⟩
+
+end Wowii384b.Kernel
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+theorem omission_three_of_five_counts (G : SimpleGraph V) (ht : (countSet G).card = 5) :
+    ∃ S : Finset V, CanOmit G S ∧ S.card = 3 := by
+  classical
+  by_contra hno
+  have hK4 : ¬ ∃ S : Finset V, G.IsNClique 4 S := by
+    rintro ⟨S,hS⟩
+    exact hno (omission_three_of_four_clique G S hS (by omega))
+  obtain ⟨a,b,c,hab,hac,hbc,ha4,hb4,hc3,hct,hAT,hBT,hBig,hHigh,hCommon⟩ :=
+    five_counts_residual G ht hno
+  obtain ⟨hca,hcb⟩ := hHigh c (by omega) hac.symm hbc.symm
+  have hsub : ({a,b} : Finset V) ⊆ cutNbrs G c :=
+    insert_subset (mem_cutNbrs.mpr hca) (singleton_subset_iff.mpr (mem_cutNbrs.mpr hcb))
+  have hcSmall : ({a,b} : Finset V).card < (cutNbrs G c).card := by simp [hc3,hab]
+  obtain ⟨x,hx,hx'⟩ := Finset.exists_mem_notMem_of_card_lt_card hcSmall
+  simp only [mem_insert,mem_singleton,not_or] at hx'
+  obtain ⟨hxa,hxb⟩ := hx'
+  have hcx := mem_cutNbrs.mp hx
+  have hxc := hcx.ne.symm
+  have hN : cutNbrs G c = {a,b,x} := by
+    symm
+    exact Finset.eq_of_subset_of_card_le
+      (insert_subset (mem_cutNbrs.mpr hca) (insert_subset (mem_cutNbrs.mpr hcb) (singleton_subset_iff.mpr hx)))
+      (by simp [hc3,hab,(Ne.symm hxa),(Ne.symm hxb)])
+  have memN (w : V) (hw : G.Adj c w) : w = a ∨ w = b ∨ w = x := by
+    have hh := mem_cutNbrs.mpr hw
+    rw [hN] at hh
+    simpa using hh
+  by_cases had : G.Adj a b
+  · have someAdj : G.Adj x a ∨ G.Adj x b := by
+      obtain ⟨w,hw,hxw⟩ := three_degree_neighbor_has_partner G c hc3 (by omega) x hcx
+      rcases memN w hw with rfl | rfl | rfl
+      · exact Or.inl hxw
+      · exact Or.inr hxw
+      · exact (G.irrefl hxw).elim
+    have notBoth : ¬ (G.Adj x a ∧ G.Adj x b) := by
+      rintro ⟨hxa',hxb'⟩
+      apply hK4
+      refine ⟨{a,b,c,x},⟨?_, by simp [hab,hac,hbc,(Ne.symm hxa),(Ne.symm hxb),hxc.symm]⟩⟩
+      intro u hu v hv huv
+      have hu' : u = a ∨ u = b ∨ u = c ∨ u = x := by simpa using hu
+      have hv' : v = a ∨ v = b ∨ v = c ∨ v = x := by simpa using hv
+      rcases hu' with rfl | rfl | rfl | rfl <;>
+        rcases hv' with rfl | rfl | rfl | rfl <;>
+        first | exact False.elim (huv rfl) | exact had | exact had.symm |
+          exact hca | exact hca.symm | exact hcb | exact hcb.symm |
+          exact hcx | exact hcx.symm | exact hxa' | exact hxa'.symm |
+          exact hxb' | exact hxb'.symm
+    rcases someAdj with hxa' | hxb'
+    · exact hno (five_count_adjacent_branch G hab hac hbc hxa hxb hxc ha4 hb4 hc3
+        hcb hcx hN hxa' (fun h => notBoth ⟨hxa',h⟩) hBT hHigh hCommon)
+    · have hN' : cutNbrs G c = {b,a,x} := by rw [hN,Finset.insert_comm]
+      have hHigh' (y : V) (hy : 3 ≤ (cutNbrs G y).card) (h1 : y ≠ b) (h2 : y ≠ a) :
+          G.Adj y b ∧ G.Adj y a := (hHigh y hy h2 h1).symm
+      have hCommon' : (cutNbrs G b ∩ cutNbrs G a).card ≤ 2 := by rwa [inter_comm]
+      exact hno (five_count_adjacent_branch G hab.symm hbc hac hxb hxa hxc hb4 ha4 hc3
+        hca hcx hN' hxb' (fun h => notBoth ⟨h,hxb'⟩) hAT hHigh' hCommon')
+  · have hxa' : G.Adj x a := by
+      obtain ⟨w,hw,haw⟩ := three_degree_neighbor_has_partner G c hc3 (by omega) a hca
+      rcases memN w hw with rfl | rfl | rfl
+      · exact (G.irrefl haw).elim
+      · exact (had haw).elim
+      · exact haw.symm
+    have hxb' : G.Adj x b := by
+      obtain ⟨w,hw,hbw⟩ := three_degree_neighbor_has_partner G c hc3 (by omega) b hcb
+      rcases memN w hw with rfl | rfl | rfl
+      · exact (had hbw.symm).elim
+      · exact (G.irrefl hbw).elim
+      · exact hbw.symm
+    exact hno (five_count_nonadjacent_branch G hab hac hbc hxa hxb hxc had hcx
+      hca hcb hxa' hxb' hN hAT hBT hHigh hBig hCommon)
+
+/-- The catalog omission threshold holds at every graph order when at most
+six different incident triangle counts occur. -/
+theorem omission_of_small_diversity_le_six (G : SimpleGraph V)
+    (hc : G.Connected) (hn : 2 < Fintype.card V) (ht : (countSet G).card ≤ 6) :
+    ∃ S : Finset V, CanOmit G S ∧ ((countSet G).card + 1) / 2 ≤ S.card := by
+  by_cases h4 : (countSet G).card ≤ 4
+  · exact omission_of_small_diversity_le_four G hc hn h4
+  have h : ∃ S : Finset V, CanOmit G S ∧ S.card = 3 := by
+    by_cases h5 : (countSet G).card = 5
+    · exact omission_three_of_five_counts G h5
+    · exact omission_three_of_six_counts G (by omega)
+  obtain ⟨S,hS,hcard⟩ := h
+  exact ⟨S,hS,by omega⟩
+
+#print axioms omission_three_of_five_counts
+#print axioms omission_of_small_diversity_le_six
+
+end Wowii384b.Kernel
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+theorem catalog_inequality_of_small_diversity_le_six (G : SimpleGraph V)
+    (hc : G.Connected) (hn : 2 < Fintype.card V) (ht : (countSet G).card ≤ 6) :
+    gammaTwo G ≤ catalogUpperBound G :=
+  (gammaTwo_le_iff_omission G).mpr (omission_of_small_diversity_le_six G hc hn ht)
+
+#print axioms catalog_inequality_of_small_diversity_le_six
+
+end Wowii384b.Kernel
