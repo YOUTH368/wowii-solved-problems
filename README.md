@@ -1,4 +1,4 @@
-# Verified combinatorics results
+# Verified mathematics results
 
 Public staging for results with a complete mathematical argument, strict Lean checking, and independent replay. Each result has a standalone project and an explanation of the exact statement checked. Inclusion here is not a claim of historical priority.
 
@@ -10,5 +10,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [#247](wowii-247/) | A 37-vertex 8-regular counterexample to the total-domination bound by path cover number. |
 | [REGS: edge-disjoint caterpillar twins, Problem 5](regs-caterpillar-twins/) | Matching Θ(n^(2/3)) bounds for connected edge-disjoint isomorphic subtrees, verified in Lean. |
 | [#232](wowii-232/) | Full lower bound on total domination from radius and eccentricity of the periphery, verified in Lean. |
+| [Steinerberger §52: row projection complexity](steinerberger-52/) | Strict Lean replay of a matching worst-case projection lower bound; the log-free upper bound is credited to prior work. |
 
 Proof prose is CC BY 4.0. Lean source is MIT.
