@@ -7,7 +7,17 @@ For every odd order **n = 2k+1 ≥ 3**, one oriented graph has two acyclic spann
 
 The first witness orders all bottom vertices before a single hub and all top vertices after it. The bottom and top permutations are independent, giving the factorial count. The second witness contains a directed Hamiltonian path, giving a unique ordering. Arc-disjoint directed triangles certify the minimum number of deletions; each witness meets that bound.
 
-## A universal upper bound
+## The Euler zigzag upper bound
+
+The stronger exact Lean theorem `REGS.ExtensionRatio.euler_upper` proves, for all n and all inclusion-maximal acyclic spanning subdigraphs A and B of the same oriented graph,
+```text
+e(A) ≤ E_n · e(B),
+```
+where Eₙ is the number of alternating (down-up) permutations on n letters, with E₀=1. The result also applies if both subdigraphs are required to have maximum cardinality. It gives an upper bound, not the exact extremal ratio.
+
+A longest directed path of B on k vertices supplies a rank-layer lower bound of 2^(n−k) on e(B). Each edge on that path forces a comparison in A by inclusion-maximality, so the restricted A-orders share one up/down signature. A finite relabeling injection and the classical alternating-signature maximum give k!·e(A)≤n!·E_k. The growth inequality (k+1)E_k≤2E_(k+1) links these two bounds. The full argument, including the alternating-signature theorem of Niven and de Bruijn (see [Ehrenborg and Mahajan](https://www.ms.uky.edu/~jrge/Papers/Maximizing.pdf)), is checked in the package.
+
+## An elementary upper bound and a cover criterion
 
 For all n and any two inclusion-maximal acyclic spanning subdigraphs A and B of one oriented graph, the exact theorem `REGS.ExtensionRatio.pair_upper` gives
 ```text
@@ -21,6 +31,6 @@ The exact Lean endpoints are `REGS.ExtensionRatio.odd_family_exact` (inclusion-m
 
 ## Replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then run `sh replay.sh` for the lower bound and `sh replay-upper.sh` for the upper bound and compatibility criterion.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then run `sh replay.sh` for the lower bound, `sh replay-upper.sh` for the elementary upper bound and compatibility criterion, or `sh replay-euler.sh` for the stronger Euler upper and its dependencies.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
