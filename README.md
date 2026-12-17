@@ -11,5 +11,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [REGS: edge-disjoint caterpillar twins, Problem 5](regs-caterpillar-twins/) | Matching Θ(n^(2/3)) bounds for connected edge-disjoint isomorphic subtrees, verified in Lean. |
 | [#232](wowii-232/) | Full lower bound on total domination from radius and eccentricity of the periphery, verified in Lean. |
 | [Steinerberger §52: row projection complexity](steinerberger-52/) | Strict Lean replay of a matching worst-case projection lower bound; the log-free upper bound is credited to prior work. |
+| [Steinerberger §28: shell structure](steinerberger-28-shell/) | In dimension at least four, every existing minimizer in the relaxed capped-law class is supported on a concentric shell; strict Lean theorem. |
 
 Proof prose is CC BY 4.0. Lean source is MIT.
