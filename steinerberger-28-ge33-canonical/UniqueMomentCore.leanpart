@@ -1,0 +1,569 @@
+
+import BandBase
+
+set_option maxHeartbeats 80000
+
+open MeasureTheory Set Filter
+open scoped RealInnerProductSpace Laplacian ENNReal Topology
+
+namespace VarianceQuantitativeConcavity
+
+open VarianceRadialCalculus VarianceKernelAverage VarianceRegularizedAverage VarianceCut
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem convex_inverse_rpow_on {ε p : ℝ} (he : 0 < ε) (hp : p ≤ 0) :
+    ConvexOn ℝ (Ici ε) (fun x : ℝ => x^p) := by
+  apply convexOn_of_deriv2_nonneg (convex_Ici ε)
+  · intro x hx
+    exact (Real.continuousAt_rpow_const x p (Or.inl (he.trans_le hx).ne')).continuousWithinAt
+  · intro x hx
+    rw [interior_Ici] at hx
+    exact ((Real.differentiableAt_rpow_const_of_ne p (he.trans hx).ne')).differentiableWithinAt
+  · intro x hx
+    rw [interior_Ici] at hx
+    rw [Real.deriv_rpow_const' p]
+    exact ((Real.differentiableAt_rpow_const_of_ne (p-1) (he.trans hx).ne').const_mul p).differentiableWithinAt
+  · intro x hx
+    rw [interior_Ici] at hx
+    have ha : 0 < x := he.trans hx
+    simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
+    rw [Real.deriv_rpow_const' p, deriv_const_mul_field, Real.deriv_rpow_const]
+    exact mul_nonneg_of_nonpos_of_nonpos hp
+      (mul_nonpos_of_nonpos_of_nonneg (by linarith) (Real.rpow_nonneg ha.le _))
+
+theorem centered_distanceSquared_integrable_and_mean {c : ℝ≥0∞} {μ : Measure E}
+    (hμ : CenteredCappedLaw c μ) (x : E) (ε : ℝ) :
+    Integrable (fun y : E => ‖x-y‖^2+ε) μ ∧
+    (∫ y : E, (‖x-y‖^2+ε) ∂μ) = ‖x‖^2+(∫ y : E, ‖y‖^2 ∂μ)+ε := by
+  let _ := hμ.probability
+  have hi : Integrable (fun y : E => y) μ :=
+    (integrable_norm_iff continuous_id.aestronglyMeasurable).mp hμ.firstMoment
+  have hinner : Integrable (fun y : E => (@inner ℝ E _ x y)) μ := (innerSL ℝ x).integrable_comp hi
+  have hint : (∫ y : E, (@inner ℝ E _ x y) ∂μ) = 0 := by
+    rw [show (∫ y : E, (@inner ℝ E _ x y) ∂μ) = (innerSL ℝ x) (∫ y : E, y ∂μ) from
+      (innerSL ℝ x).integral_comp_comm hi, hμ.centered, map_zero]
+  simp_rw [norm_sub_sq_real]
+  refine ⟨(((integrable_const _).sub (hinner.const_mul 2)).add hμ.h₂).add (integrable_const _),?_⟩
+  have h₀ : Integrable (fun _ : E => ‖x‖^2) μ := integrable_const _
+  have hε : Integrable (fun _ : E => ε) μ := integrable_const _
+  have he₁ := integral_add ((h₀.sub (hinner.const_mul 2)).add hμ.h₂) hε
+  have he₂ := integral_add (h₀.sub (hinner.const_mul 2)) hμ.h₂
+  have he₃ := integral_sub h₀ (hinner.const_mul 2)
+  simp only [Pi.add_apply, Pi.sub_apply] at he₁ he₂ he₃
+  rw [he₁, he₂, he₃, MeasureTheory.integral_const_mul, hint]
+  simp
+
+/-- The regularized bi-Laplacian bound controlled by the second moment,
+using Jensen instead of the larger bound from the diameter of the support. -/
+theorem centered_bilaplace_bound {c : ℝ≥0∞} {μ : Measure E}
+    (hμ : CenteredCappedLaw c μ) (ε : ℝ) (he : 0 < ε)
+    (hd : 4 ≤ Module.finrank ℝ E) (x : E) :
+    (∫ y, (Δ (Δ (radialPower (E := E) ε (1/2)))) (x-y) ∂μ) ≤
+    -((Module.finrank ℝ E : ℝ)-1)*((Module.finrank ℝ E : ℝ)-3) *
+        (‖x‖^2+(∫ y : E, ‖y‖^2 ∂μ)+ε)^(-3/2:ℝ) := by
+  let _ := hμ.probability
+  let d : ℝ := Module.finrank ℝ E
+  let f (y : E) := ‖x-y‖^2 + ε
+  have hd' : 4 ≤ d := by unfold d; exact_mod_cast hd
+  have hdf : 0 ≤ (d-1)*(d-3) := mul_nonneg (by linarith) (by linarith)
+  have i₀ := centered_distanceSquared_integrable_and_mean hμ x ε
+  have im (p : ℝ) (hp : p ≤ 0) : Integrable (fun y : E => f y ^ p) μ :=
+    integrable_negative_radial_translate ε he p hp x
+  have hJ := (convex_inverse_rpow_on he (p := (-3/2:ℝ)) (by norm_num)).map_integral_le
+    (fun s hs => (Real.continuousAt_rpow_const s (-3/2) (Or.inl (he.trans_le hs).ne')).continuousWithinAt) isClosed_Ici
+    (Filter.Eventually.of_forall (fun y : E => show f y ∈ Ici ε from by unfold f; simp))
+    i₀.1 (im _ (by norm_num))
+  change (∫ y : E, f y ∂μ)^(-3/2:ℝ) ≤ (∫ y : E, f y ^ (-3/2:ℝ) ∂μ) at hJ
+  rw [show (∫ y : E, f y ∂μ) = _ from i₀.2] at hJ
+  have hJ' := mul_le_mul_of_nonneg_left hJ hdf
+  simp_rw [laplacian_squared_regularized_norm_exact ε he]
+  change (∫ y : E, (-(d-1)*(d-3)*f y^(-3/2:ℝ) -
+    6*(d-3)*ε*f y^(-5/2:ℝ) - 15*ε^2*f y^(-7/2:ℝ)) ∂μ) ≤ _
+  have h1 : Integrable (fun y => -(d-1)*(d-3)*f y^(-3/2:ℝ)) μ := (im _ (by norm_num)).const_mul _
+  have h2 : Integrable (fun y => 6*(d-3)*ε*f y^(-5/2:ℝ)) μ := (im _ (by norm_num)).const_mul _
+  have h3 : Integrable (fun y => 15*ε^2*f y^(-7/2:ℝ)) μ := (im _ (by norm_num)).const_mul _
+  have he₁ := integral_sub (h1.sub h2) h3
+  have he₂ := integral_sub h1 h2
+  simp only [Pi.sub_apply] at he₁ he₂
+  rw [he₁, he₂]
+  simp only [MeasureTheory.integral_const_mul]
+  have h5 : 0 ≤ (∫ y, f y^(-5/2:ℝ) ∂μ) := integral_nonneg (fun y => by unfold f; positivity)
+  have h7 : 0 ≤ (∫ y, f y^(-7/2:ℝ) ∂μ) := integral_nonneg (fun y => by unfold f; positivity)
+  have hC : 0 ≤ 6*(d-3)*ε := mul_nonneg (mul_nonneg (by norm_num) (by linarith)) he.le
+  change _ ≤ -(d-1)*(d-3)*(‖x‖^2+(∫ y : E, ‖y‖^2 ∂μ)+ε)^(-3/2:ℝ)
+  nlinarith only [hJ', mul_nonneg hC h5,
+    mul_nonneg (by positivity : 0 ≤ 15*ε^2) h7]
+
+#print axioms centered_bilaplace_bound
+end VarianceQuantitativeConcavity
+
+namespace VarianceQuantitativeConcavity
+open VarianceRadialCalculus VarianceKernelAverage VarianceRegularizedAverage VarianceCut
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+/-- Quantitative concavity in squared radius. The Jensen moment bound is
+retained all the way to the nonsmoothed norm, with its explicit coefficient. -/
+theorem centered_quadratic_concavity {c₀ : ℝ≥0∞} {μ : Measure E}
+    (hLaw : CenteredCappedLaw c₀ μ) (hd : 4 ≤ Module.finrank ℝ E)
+    (hμ : ∀ L : E ≃ₗᵢ[ℝ] E, μ.map L = μ) (e : E) (he : ‖e‖ = 1)
+    {T : ℝ} (hT : 0 < T) :
+    let d : ℝ := Module.finrank ℝ E
+    let Q := ∫ y : E, ‖y‖^2 ∂μ
+    ConcaveOn ℝ (Icc 0 T)
+      (fun s => kernelAverage μ (fun w : E => ‖w‖) (Real.sqrt s • e) +
+        ((d-1)*(d-3)*(T+Q)^(-3/2:ℝ)/(8*d*(d+2)))*s^2) := by
+  let _ := hLaw.probability
+  have hm := hLaw.firstMoment
+  intro d Q
+  let P (s : ℝ) := kernelAverage μ (fun w : E => ‖w‖) (Real.sqrt s • e)
+  let ε (n : ℕ) := 1/((n:ℝ)+1)
+  let F (n : ℕ) (s : ℝ) := kernelAverage μ (radialPower (ε n) (1/2)) (Real.sqrt s • e)
+  let K (n : ℕ) := (d-1)*(d-3)*(T+Q+ε n)^(-3/2:ℝ)
+  let c (n : ℕ) := K n / (8*d*(d+2))
+  let L := (d-1)*(d-3)*(T+Q)^(-3/2:ℝ)/(8*d*(d+2))
+  have hd' : 4 ≤ d := by unfold d; exact_mod_cast hd
+  have hd0 : 0 < d := by linarith
+  have hQ : 0 ≤ Q := integral_nonneg (fun y => sq_nonneg ‖y‖)
+  have hε (n : ℕ) : 0 < ε n := by unfold ε; positivity
+  have hεlim : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hP (s : ℝ) : Tendsto (fun n => F n s) atTop (𝓝 (P s)) := by
+    have hs0 : Tendsto (fun n => Real.sqrt (ε n)) atTop (𝓝 0) := by
+      change Tendsto (Real.sqrt ∘ ε) atTop (𝓝 0)
+      simpa only [Real.sqrt_zero] using (Real.continuous_sqrt.continuousAt.tendsto.comp hεlim)
+    have hu := (tendsto_const_nhds (x := P s)).add hs0
+    rw [add_zero] at hu
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hu ?_ ?_
+    · intro n
+      exact (regularized_norm_kernel_average_bound μ (ε n) (hε n) hm _).1
+    · intro n
+      unfold F P
+      simpa only [Measure.real, measure_univ, ENNReal.toReal_one, one_mul] using
+        (regularized_norm_kernel_average_bound μ (ε n) (hε n) hm (Real.sqrt s • e)).2
+  have hc (n : ℕ) : ConcaveOn ℝ (Icc 0 T) (fun s => F n s + c n*s^2) := by
+    let U := kernelAverage μ (radialPower (ε n) (1/2))
+    let V := Δ U
+    have hU : ContDiff ℝ 2 U := (laplacian_radialPower_average μ (ε n) (1/2)
+      (hε n) le_rfl (regularized_norm_translate_integrable μ _ (hε n) hm)).1
+    have hV' : V = kernelAverage μ
+      ((d-1) • radialPower (ε n) (-1/2) + ε n • radialPower (ε n) (-3/2)) := by
+      unfold V U
+      rw [(laplacian_radialPower_average μ (ε n) (1/2)
+        (hε n) le_rfl (regularized_norm_translate_integrable μ _ (hε n) hm)).2,
+        laplacian_regularized_norm _ (hε n)]
+    have hV : ContDiff ℝ 2 V := by
+      rw [hV']
+      exact (smul_pair_laplacian_average μ (ε n) (-1/2) (-3/2) (d-1) (ε n)
+        (hε n) (by norm_num) (by norm_num)).1
+    have hnorm (x : E) : ‖x‖ = ‖‖x‖ • e‖ := by simp [norm_smul, he]
+    have hUr (x : E) : U x = U (‖x‖ • e) := by
+      apply kernelAverage_radial μ _ (radialPower_smooth _ _ (hε n)).continuous
+        (by intro x y h; simp only [radialPower,h]) hμ (hnorm x)
+    have hVr (x : E) : V x = V (‖x‖ • e) := by
+      rw [hV']
+      apply kernelAverage_radial μ _ _
+        (by intro x y h; simp only [Pi.add_apply, Pi.smul_apply,radialPower,h]) hμ (hnorm x)
+      exact (((radialPower_smooth _ _ (hε n)).const_smul (d-1)).add
+        ((radialPower_smooth _ _ (hε n)).const_smul (ε n))).continuous
+    let f (r : ℝ) := U (r • e)
+    let g (r : ℝ) := V (r • e)
+    apply concave_with_quadratic_correction (d := d) (by linarith) f g
+      (hU.comp (contDiff_id.smul contDiff_const)) (hV.comp (contDiff_id.smul contDiff_const))
+    · intro r hr _
+      exact laplacian_radial_restriction U hU e he hUr r hr
+    · intro r hr hrT
+      rw [← laplacian_radial_restriction V hV e he hVr r hr]
+      change (Δ (Δ U)) (r • e) ≤ _
+      rw [bilaplacian_regularized_norm_average μ (ε n) (hε n) hm]
+      have hBound : ‖r • e‖ ≤ Real.sqrt T := by
+        simpa [norm_smul, he, abs_of_pos hr] using hrT.le
+      have hh := centered_bilaplace_bound hLaw (ε n) (hε n) hd (r • e)
+      change (∫ y, (Δ (Δ (radialPower (E := E) (ε n) (1/2)))) (r • e-y) ∂μ) ≤ -8*d*(d+2)*c n
+      have hcancel : -8*d*(d+2)*c n = -K n := by
+        unfold c
+        field_simp
+      rw [hcancel]
+      have hq : ‖r • e‖^2+Q+ε n ≤ T+Q+ε n := by
+        have hs := pow_le_pow_left₀ (norm_nonneg _) hBound 2
+        rw [Real.sq_sqrt hT.le] at hs
+        linarith
+      have hpow := Real.rpow_le_rpow_of_nonpos
+        (show 0 < ‖r • e‖^2+Q+ε n by positivity) hq
+        (show (-3/2:ℝ) ≤ 0 by norm_num)
+      have hneg : -(d-1)*(d-3) ≤ 0 := by
+        exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
+      have hhh := mul_le_mul_of_nonpos_left hpow hneg
+      have heq : -(d-1)*(d-3)*(T+Q+ε n)^(-3/2:ℝ) = -K n := by unfold K; ring
+      exact hh.trans (hhh.trans_eq heq)
+  have hc_lim : Tendsto c atTop (𝓝 L) := by
+    have ht : Tendsto (fun n => T+Q+ε n) atTop (𝓝 (T+Q)) := by
+      simpa only [add_zero] using (tendsto_const_nhds (x := T+Q)).add hεlim
+    have hp := (Real.continuousAt_rpow_const (T+Q) (-3/2)
+      (Or.inl (add_pos_of_pos_of_nonneg hT hQ).ne')).tendsto.comp ht
+    exact ((tendsto_const_nhds (x := (d-1)*(d-3))).mul hp).div_const _
+  let G (s : ℝ) := P s+L*s^2
+  let Gₙ (n : ℕ) (s : ℝ) := F n s+c n*s^2
+  have hG (s : ℝ) : Tendsto (fun n => Gₙ n s) atTop (𝓝 (G s)) :=
+    (hP s).add (hc_lim.mul_const _)
+  change ConcaveOn ℝ (Icc 0 T) G
+  refine ⟨convex_Icc _ _,?_⟩
+  intro x hx y hy a b ha hb hab
+  exact le_of_tendsto_of_tendsto
+    (((hG x).const_mul a).add ((hG y).const_mul b))
+    (hG (a • x+b • y))
+    (Filter.Eventually.of_forall fun n => (hc n).2 hx hy ha hb hab)
+
+#print axioms centered_quadratic_concavity
+end VarianceQuantitativeConcavity
+
+namespace VarianceQuantitativeConcavity
+
+/-- A rational global bound on the exponential ratio used in coercivity at
+stationary points; proved by the tangent inequality and a Taylor lower bound. -/
+theorem linear_exp_bound (x : ℝ) : (179/50 : ℝ)*x ≤ 1 + Real.exp x := by
+  let k : ℝ := 179/50
+  have hk : 0 < k := by norm_num [k]
+  have ht := Real.sum_le_exp_of_nonneg (x := 1+1/k) (by positivity) 6
+  have hp : k < ∑ i ∈ Finset.range 6, (1+1/k)^i / (i.factorial : ℝ) := by
+    norm_num [k, Finset.sum_range_succ, Nat.factorial]
+  have he := hp.trans_le ht
+  have hl : Real.log k < 1+1/k := by
+    nth_rw 1 [← Real.exp_log hk] at he
+    exact Real.exp_lt_exp.mp he
+  have hh := Real.add_one_le_exp (x-Real.log k)
+  rw [Real.exp_sub, Real.exp_log hk] at hh
+  have hh' := (le_div_iff₀ hk).mp hh
+  change k*x ≤ 1+Real.exp x
+  have hb := mul_lt_mul_of_pos_right hl hk
+  rw [add_mul, one_mul, div_mul_cancel₀ _ hk.ne'] at hb
+  linarith [hh', hb]
+
+theorem lower_33 (d : ℕ) (hd : 33 ≤ d) :
+    (13675:ℚ)/10000 < Steinerberger28.lower d := by
+  induction d using Nat.strong_induction_on with
+  | h d ih =>
+    by_cases h : d ≤ 34
+    · interval_cases d <;> norm_num [Steinerberger28.lower, Steinerberger28.meanRatio]
+    · have hdecomp : d-2+2 = d := by omega
+      have hp := ih (d-2) (by omega) (by omega)
+      have hL : 0 < Steinerberger28.lower (d-2) := by linarith
+      have hR := Steinerberger28.meanRatio_gt_one (d-2 : ℕ)
+        (by exact_mod_cast (show 0 < d-2 by omega))
+      rw [← hdecomp, Steinerberger28.lower_step _ (by omega)]
+      exact hp.trans (lt_mul_of_one_lt_left hL hR)
+
+theorem gammaMean_33 (d : ℕ) (hd : 33 ≤ d) :
+    (13675:ℝ)/10000 < Steinerberger28.gammaMean d := by
+  have h2 : (448:ℝ)/495 ≤ Steinerberger28.gammaMean 2 := by
+    rw [Steinerberger28.gammaMean_two, le_div_iff₀ (by positivity)]
+    linarith [Real.pi_lt_d4]
+  have hh := Rat.cast_lt (K := ℝ).2 (lower_33 d hd)
+  norm_num at hh ⊢
+  exact hh.trans_le (Steinerberger28.lower_of_recurrence Steinerberger28.gammaMean
+    Steinerberger28.gammaMean_one.ge h2 Steinerberger28.gammaMean_step d (by omega))
+
+/-- Rational certificate for the scalar factor in the d≥33 paper proof.
+This lemma does not itself identify the derivative of the shell objective. -/
+theorem high_dim_curvature_factor (d : ℕ) (hd : 33 ≤ d) :
+    1 < (Steinerberger28.gammaMean d)^3 *
+      ((179/50:ℝ)*((d:ℝ)-1)*((d:ℝ)-2)*((d:ℝ)-3) /
+        (8*Real.sqrt 2*(d:ℝ)^2*((d:ℝ)+2)) + (2-Real.sqrt 2)/4) := by
+  let m₀ : ℝ := 13675/10000
+  let s₀ : ℝ := 1415/1000
+  let s := Real.sqrt 2
+  let x : ℝ := d
+  have hx : 33 ≤ x := by unfold x; exact_mod_cast hd
+  have hs : 0 < s := by unfold s; positivity
+  have hs₀ : 0 < s₀ := by norm_num [s₀]
+  have hs' : s ≤ s₀ := by
+    have hq : s^2 = 2 := Real.sq_sqrt (by norm_num)
+    by_contra! ht
+    have hh := pow_lt_pow_left₀ ht hs₀.le (by decide : (2:ℕ) ≠ 0)
+    unfold s₀ at hh
+    norm_num at hh
+    linarith
+  let F (x : ℝ) := (1-1/x)*(1-2/x)*(1-5/(x+2))
+  have hm₀ : 0 < m₀ := by norm_num [m₀]
+  have hM : m₀ ≤ Steinerberger28.gammaMean d := (gammaMean_33 d hd).le
+  have hM3 := pow_le_pow_left₀ hm₀.le hM 3
+  have hF : F 33 ≤ F x := by
+    have h1 := div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 1) (by norm_num : (0:ℝ) < 33) hx
+    have h2 := div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 2) (by norm_num : (0:ℝ) < 33) hx
+    have h3 := div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 5) (by norm_num : (0:ℝ) < 33+2)
+      (show (33:ℝ)+2 ≤ x+2 by linarith)
+    have hA : 1-1/(33:ℝ) ≤ 1-1/x := by linarith
+    have hB : 1-2/(33:ℝ) ≤ 1-2/x := by linarith
+    have hC : 1-5/((33:ℝ)+2) ≤ 1-5/(x+2) := by linarith
+    exact mul_le_mul (mul_le_mul hA hB (by norm_num) (by linarith))
+      hC (by norm_num) (mul_nonneg (by linarith) (by linarith))
+  have hF₀ : 0 ≤ F 33 := by norm_num [F]
+  have hW : ((179/50:ℝ)*F 33)/(8*s₀)+(2-s₀)/4 ≤
+      ((179/50:ℝ)*F x)/(8*s)+(2-s)/4 := by
+    have u := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hF (by norm_num : (0:ℝ) ≤ 179/50))
+      (by positivity : 0 ≤ 8*s₀)
+    have v := div_le_div_of_nonneg_left
+      (mul_nonneg (by norm_num : (0:ℝ) ≤ 179/50) (hF₀.trans hF))
+      (by positivity : 0 < 8*s) (show 8*s ≤ 8*s₀ by linarith)
+    exact add_le_add (u.trans v)
+      (div_le_div_of_nonneg_right (sub_le_sub_left hs' 2) (by norm_num))
+  have h0 : 1 < m₀^3 * (((179/50:ℝ)*F 33)/(8*s₀)+(2-s₀)/4) := by
+    norm_num [m₀,s₀,F]
+  have hN : 0 ≤ ((179/50:ℝ)*F 33)/(8*s₀)+(2-s₀)/4 := by norm_num [s₀,F]
+  have hP : 0 ≤ (Steinerberger28.gammaMean d)^3 := pow_nonneg (hm₀.le.trans hM) _
+  have hh := h0.trans_le (mul_le_mul hM3 hW hN hP)
+  change 1 < (Steinerberger28.gammaMean d)^3 *
+    ((179/50:ℝ)*(x-1)*(x-2)*(x-3)/(8*s*x^2*(x+2))+(2-s)/4)
+  have hx0 : 0 < x := by linarith
+  have heq : ((179/50:ℝ)*F x)/(8*s) =
+      (179/50:ℝ)*(x-1)*(x-2)*(x-3)/(8*s*x^2*(x+2)) := by
+    unfold F
+    field_simp
+    ring
+  rwa [← heq]
+
+#print axioms linear_exp_bound
+#print axioms high_dim_curvature_factor
+
+end VarianceQuantitativeConcavity
+
+namespace VarianceQuantitativeConcavity
+
+/-- For a convex scalar cost with equal endpoint values, the affine chord
+lies above the cost inside and below the cost outside its endpoints. This
+form isolates the quadratic correction used in the moving-shell proof. -/
+theorem convex_quadratic_chord {D : Set ℝ} {f : ℝ → ℝ} {k a b : ℝ}
+    (hf : ConvexOn ℝ D (fun x => f x-k*x^2))
+    (ha : a ∈ D) (hb : b ∈ D) (hab : a < b) (heq : f a = f b) :
+    (∀ x ∈ Icc a b, f x ≤ f a + k*(x-a)*(x-b)) ∧
+    (∀ x ∈ D, (x ≤ a ∨ b ≤ x) → f a + k*(x-a)*(x-b) ≤ f x) := by
+  let w (x : ℝ) := f x - f a - k*(x-a)*(x-b)
+  have hw : ConvexOn ℝ D w := by
+    refine ⟨hf.1, ?_⟩
+    intro x hx y hy p q hp hq hpq
+    have h := hf.2 hx hy hp hq hpq
+    simp only [smul_eq_mul] at h ⊢
+    let l (s : ℝ) := k*(a+b)*s-k*a*b-f a
+    have hw' (s : ℝ) : w s = (f s-k*s^2)+l s := by unfold w l; ring
+    have hl : l (p*x+q*y) = p*l x+q*l y := by
+      unfold l
+      linear_combination (k*a*b+f a)*hpq
+    rw [hw', hw' x, hw' y, hl]
+    linarith
+  have hwa : w a = 0 := by simp [w]
+  have hwb : w b = 0 := by simp [w, ← heq]
+  constructor
+  · intro x hx
+    let p := (b-x)/(b-a)
+    let q := (x-a)/(b-a)
+    have hp : 0 ≤ p := div_nonneg (sub_nonneg.mpr hx.2) (sub_nonneg.mpr hab.le)
+    have hq : 0 ≤ q := div_nonneg (sub_nonneg.mpr hx.1) (sub_nonneg.mpr hab.le)
+    have hd : b-a ≠ 0 := (sub_pos.mpr hab).ne'
+    have hpq : p+q=1 := by unfold p q; rw [← add_div, show b-x+(x-a)=b-a by ring, div_self hd]
+    have he : p • a+q • b=x := by
+      simp only [smul_eq_mul]
+      unfold p q
+      field_simp [hd]
+      ring
+    have h := hw.2 ha hb hp hq hpq
+    rw [he,hwa,hwb,smul_zero,smul_zero,add_zero] at h
+    unfold w at h
+    linarith
+  · intro x hx he
+    have hh : 0 ≤ w x := by
+      rcases he with hxL | hxR
+      · let p := (b-a)/(b-x)
+        let q := (a-x)/(b-x)
+        have hd : 0 < b-x := by linarith
+        have hp : 0 < p := div_pos (sub_pos.mpr hab) hd
+        have hq : 0 ≤ q := div_nonneg (sub_nonneg.mpr hxL) hd.le
+        have hpq : p+q=1 := by unfold p q; rw [← add_div, show b-a+(a-x)=b-x by ring, div_self hd.ne']
+        have he : p • x+q • b=a := by simp only [smul_eq_mul]; unfold p q; field_simp; ring
+        have h := hw.2 hx hb hp.le hq hpq
+        rw [he,hwa,hwb,smul_zero,add_zero,smul_eq_mul] at h
+        exact nonneg_of_mul_nonneg_right h hp
+      · let p := (x-b)/(x-a)
+        let q := (b-a)/(x-a)
+        have hd : 0 < x-a := by linarith
+        have hp : 0 ≤ p := div_nonneg (sub_nonneg.mpr hxR) hd.le
+        have hq : 0 < q := div_pos (sub_pos.mpr hab) hd
+        have hpq : p+q=1 := by unfold p q; rw [← add_div, show x-b+(b-a)=x-a by ring, div_self hd.ne']
+        have he : p • a+q • x=b := by simp only [smul_eq_mul]; unfold p q; field_simp; ring
+        have h := hw.2 ha hx hp hq.le hpq
+        rw [he,hwa,hwb,smul_zero,zero_add,smul_eq_mul] at h
+        exact nonneg_of_mul_nonneg_right h hq
+    unfold w at hh
+    linarith
+
+#print axioms convex_quadratic_chord
+end VarianceQuantitativeConcavity
+
+namespace VarianceQuantitativeConcavity
+open VarianceCut
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+theorem integral_sub_replacement {f : E → ℝ} {μ ν ι σ τ : Measure E}
+    (hμ : μ=ι+τ) (hν : ν=ι+σ) (hfi : Integrable f μ) (hfj : Integrable f ν) :
+    (∫ x, f x ∂ν) - (∫ x, f x ∂μ) = (∫ x, f x ∂σ) - (∫ x, f x ∂τ) := by
+  have hι : ι ≤ μ := hμ ▸ Measure.le_add_right le_rfl
+  have hτ : τ ≤ μ := hμ ▸ Measure.le_add_left le_rfl
+  have hσ : σ ≤ ν := hν ▸ Measure.le_add_left le_rfl
+  rw [hμ, hν, integral_add_measure (hfi.mono_measure hι) (hfi.mono_measure hτ),
+    integral_add_measure (hfi.mono_measure hι) (hfj.mono_measure hσ)]
+  ring
+
+/-- Exact second-order variance algebra for replacement, without using signed
+measures and without differentiating the distance kernel. -/
+theorem centered_variance_replacement_exact {c c' : ℝ≥0∞} {μ ν ι σ τ : Measure E}
+    (hμ : CenteredCappedLaw c μ) (hν : CenteredCappedLaw c' ν)
+    (hu : μ=ι+τ) (hv : ν=ι+σ) :
+    let m := innerSpaceMean μ μ
+    let m' := innerSpaceMean ν ν
+    let J := 2*innerSpaceMean ν μ-m-m'
+    let f (x : E) := ‖x‖^2-2*m*distancePotential μ x
+    pairDistanceVariance ν-pairDistanceVariance μ =
+      2*((∫ x, f x ∂σ)-(∫ x, f x ∂τ)) + 2*m*J - (m'-m)^2 := by
+  intro m m' J f
+  let _ := hμ.probability
+  let _ := hν.probability
+  have hI := integrable_distancePotential μ μ hμ.firstMoment hμ.firstMoment
+  have hI' := integrable_distancePotential ν μ hν.firstMoment hμ.firstMoment
+  have hfI : Integrable f μ := hμ.h₂.sub (hI.const_mul _)
+  have hfI' : Integrable f ν := hν.h₂.sub (hI'.const_mul _)
+  have h := integral_sub_replacement hu hv hfI hfI'
+  have hm1 := potential_integral μ μ hμ.firstMoment hμ.firstMoment
+  have hm2 := potential_integral ν μ hν.firstMoment hμ.firstMoment
+  change (∫ x, ‖x‖^2-2*m*distancePotential μ x ∂ν) -
+      (∫ x, ‖x‖^2-2*m*distancePotential μ x ∂μ) = _ at h
+  rw [integral_sub hν.h₂ (hI'.const_mul _), integral_sub hμ.h₂ (hI.const_mul _),
+     MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul, hm1, hm2] at h
+  rw [← hμ.objective_eq, ← hν.objective_eq]
+  change 2*(∫ y, ‖y‖^2 ∂ν)-m'^2-(2*(∫ y, ‖y‖^2 ∂μ)-m^2) = _
+  unfold J
+  linear_combination 2*h
+
+#print axioms centered_variance_replacement_exact
+end VarianceQuantitativeConcavity
+
+open MeasureTheory Set Metric Filter
+open scoped ENNReal
+
+namespace DistanceVariancePolar
+
+abbrev PositiveReal := ↥(Ioi (0:ℝ))
+
+def radialPowerCoordinate (d : ℕ) (x : PositiveReal) : PositiveReal :=
+  ⟨(x.1 : ℝ)^d, Set.mem_Ioi.mpr (pow_pos (Set.mem_Ioi.mp x.2) _)⟩
+
+noncomputable def radialRootCoordinate (d : ℕ) (x : PositiveReal) : PositiveReal :=
+  ⟨x.1^((d:ℝ)⁻¹), Set.mem_Ioi.mpr (Real.rpow_pos_of_pos (Set.mem_Ioi.mp x.2) _)⟩
+
+theorem powerCoordinate_root (d : ℕ) (hd : d ≠ 0) (x : PositiveReal) :
+    radialPowerCoordinate d (radialRootCoordinate d x) = x := by
+  apply Subtype.ext
+  exact Real.rpow_inv_natCast_pow (Set.mem_Ioi.mp x.2).le hd
+
+theorem preimage_Iio_radialPowerCoordinate (d : ℕ) (hd : d ≠ 0) (x : PositiveReal) :
+    radialPowerCoordinate d ⁻¹' Iio x = Iio (radialRootCoordinate d x) := by
+  ext y
+  have hr := congrArg Subtype.val (powerCoordinate_root d hd x)
+  change ((y : ℝ)^d < (x : ℝ)) ↔ (y : ℝ) < (radialRootCoordinate d x : ℝ)
+  rw [← hr]
+  change (y : ℝ)^d < (radialRootCoordinate d x : ℝ)^d ↔ _
+  exact pow_lt_pow_iff_left₀ y.2.le (radialRootCoordinate d x).2.le hd
+
+/-- Passing from radius to radius-to-the-d uses ordinary Lebesgue measure
+in the volume coordinate. This is the radial part of shell transport. -/
+theorem map_radialPowerCoordinate (d : ℕ) (hd : 0 < d) :
+    (Measure.volumeIoiPow (d-1)).map (radialPowerCoordinate d) =
+      (d : ℝ≥0∞)⁻¹ • ((volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ)) := by
+  let funP := radialPowerCoordinate d
+  have hg : Measurable funP := by
+    have h : Measurable (fun x : PositiveReal => (x:ℝ)^d) := by fun_prop
+    exact h.subtype_mk
+  have hI (x : PositiveReal) :
+      ((Measure.volumeIoiPow (d-1)).map funP) (Iio x) =
+        ((d : ℝ≥0∞)⁻¹ • ((volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ))) (Iio x) := by
+    rw [Measure.map_apply hg measurableSet_Iio, preimage_Iio_radialPowerCoordinate d hd.ne',
+      Measure.volumeIoiPow_apply_Iio, show d-1+1=d by omega]
+    have hroot : (radialRootCoordinate d x : ℝ)^d = x.1 := Real.rpow_inv_natCast_pow x.2.le hd.ne'
+    have hdcast : (↑(d-1):ℝ)+1 = d := by rw [Nat.cast_sub (by omega : 1 ≤ d)]; ring
+    rw [hroot, hdcast, Measure.smul_apply, smul_eq_mul,
+      (MeasurableEmbedding.subtype_coe measurableSet_Ioi).comap_apply,
+      image_subtype_val_Ioi_Iio, Real.volume_Ioo, sub_zero,
+      ENNReal.ofReal_div_of_pos (show (0:ℝ) < d by exact_mod_cast hd)]
+    simp [div_eq_mul_inv, mul_comm]
+  let B (n : ℕ) : Set PositiveReal := Iio ⟨n+1, Set.mem_Ioi.mpr (Nat.cast_add_one_pos n)⟩
+  apply Measure.ext_of_generateFrom_of_iUnion (range Iio) B
+    (BorelSpace.measurable_eq.trans (borel_eq_generateFrom_Iio _))
+    isPiSystem_Iio
+  · exact iUnion_eq_univ_iff.2 fun x => ⟨⌊x.1⌋₊, Nat.lt_floor_add_one x.1⟩
+  · intro n
+    exact mem_range_self _
+  · intro n
+    rw [Measure.map_apply hg measurableSet_Iio, preimage_Iio_radialPowerCoordinate d hd.ne',
+      Measure.volumeIoiPow_apply_Iio]
+    exact ENNReal.ofReal_ne_top
+  · rintro s ⟨x,rfl⟩
+    exact hI x
+
+#print axioms map_radialPowerCoordinate
+end DistanceVariancePolar
+
+namespace VarianceQuantitativeConcavity
+
+/-- Every stationary point being a strict local minimizer implies that there
+is at most one stationary point on the open interval. This avoids a global
+monotonicity premise for the stationarity quotient. -/
+theorem stationary_unique_of_strict_local_min
+    (f : ℝ → ℝ)
+    (hd : ∀ x > 0, DifferentiableAt ℝ f x)
+    (hm : ∀ x > 0, deriv f x = 0 →
+      ∃ ε > 0, ∀ y : ℝ, |y-x| < ε → y ≠ x → f x < f y) :
+    (Ioi (0:ℝ) ∩ {x | deriv f x = 0}).Subsingleton := by
+  intro a ha b hb
+  have prove (a b : ℝ) (ha : 0 < a) (hb : 0 < b)
+      (hda : deriv f a = 0) (hdb : deriv f b = 0) (hab : a < b) : False := by
+    have hc : ContinuousOn f (Icc a b) := by
+      intro x hx
+      exact (hd x (ha.trans_le hx.1)).continuousAt.continuousWithinAt
+    obtain ⟨z,hz,hmax⟩ := isCompact_Icc.exists_isMaxOn ⟨a,⟨le_rfl,hab.le⟩⟩ hc
+    have hzmid : z ∈ Ioo a b := by
+      refine ⟨lt_of_le_of_ne hz.1 ?_, lt_of_le_of_ne hz.2 ?_⟩
+      · intro h
+        subst z
+        obtain ⟨ε,hε,hstrict⟩ := hm a ha hda
+        let q := min (ε/2) ((b-a)/2)
+        have hq : 0 < q := lt_min (by positivity) (by linarith)
+        have hqε : q < ε := (min_le_left _ _).trans_lt (by linarith)
+        have hqb : a+q ≤ b := by have := min_le_right (ε/2) ((b-a)/2); linarith
+        have hlt := hstrict (a+q) (by rw [add_sub_cancel_left, abs_of_pos hq]; exact hqε) (by linarith)
+        exact (not_lt_of_ge (hmax (show a+q ∈ Icc a b from ⟨by linarith,hqb⟩))) hlt
+      · intro h
+        subst z
+        obtain ⟨ε,hε,hstrict⟩ := hm b hb hdb
+        let q := min (ε/2) ((b-a)/2)
+        have hq : 0 < q := lt_min (by positivity) (by linarith)
+        have hqε : q < ε := (min_le_left _ _).trans_lt (by linarith)
+        have hqa : a ≤ b-q := by have := min_le_right (ε/2) ((b-a)/2); linarith
+        have hlt := hstrict (b-q) (by rw [sub_sub_cancel_left, abs_neg, abs_of_pos hq]; exact hqε) (by linarith)
+        exact (not_lt_of_ge (hmax (show b-q ∈ Icc a b from ⟨hqa,by linarith⟩))) hlt
+    have hlocal : IsLocalMax f z := hmax.isLocalMax (Icc_mem_nhds hzmid.1 hzmid.2)
+    obtain ⟨ε,hε,hstrict⟩ := hm z (ha.trans hzmid.1) hlocal.deriv_eq_zero
+    let q := min (ε/2) ((b-z)/2)
+    have hq : 0 < q := lt_min (by positivity) (by linarith [hzmid.2])
+    have hqε : q < ε := (min_le_left _ _).trans_lt (by linarith)
+    have hqb : z+q ≤ b := by have := min_le_right (ε/2) ((b-z)/2); linarith [hzmid.2]
+    have hlt := hstrict (z+q) (by rw [add_sub_cancel_left, abs_of_pos hq]; exact hqε) (by linarith)
+    exact (not_lt_of_ge (hmax (show z+q ∈ Icc a b from ⟨by linarith [hzmid.1],hqb⟩))) hlt
+  rcases lt_trichotomy a b with h | h | h
+  · exact (prove a b ha.1 hb.1 ha.2 hb.2 h).elim
+  · exact h
+  · exact (prove b a hb.1 ha.1 hb.2 ha.2 h).elim
+
+#print axioms stationary_unique_of_strict_local_min
+end VarianceQuantitativeConcavity
