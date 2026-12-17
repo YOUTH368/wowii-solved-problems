@@ -1,9 +1,12 @@
 name = "RegsHyperSwitch"
 version = "0.1.0"
-defaultTargets = ["RegsHyperSwitch"]
+defaultTargets = ["RegsHyperSwitch", "RegsHyperSwitchFamily"]
 
 [[lean_lib]]
 name = "RegsHyperSwitch"
+
+[[lean_lib]]
+name = "RegsHyperSwitchFamily"
 
 [[require]]
 name = "mathlib"
