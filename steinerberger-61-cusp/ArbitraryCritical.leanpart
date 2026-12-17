@@ -1,0 +1,291 @@
+
+namespace Stein61
+open Filter
+open scoped Topology BigOperators
+
+noncomputable def residueCos (p q r : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range r, cosinePhase p q (i+1)
+
+theorem phase_arbitrary_sum (p q b r : ℕ) (hq : 0 < q) (hp : p.Coprime q) (hr : r < q) (u : ℝ) :
+    (∑ i ∈ Finset.range (b*q+r), phaseLinear p q (i+1) u) =
+      (b:ℝ)*|u|+u*residueCos p q r := by
+  let f (k : ℕ) := phaseLinear p q k u
+  have hf : Function.Periodic f q := by
+    intro k
+    dsimp [f,phaseLinear,cosinePhase]
+    rw [phase_mod_add_period]
+  have hfs : Function.Periodic (fun i : ℕ => f (i+1)) q := by
+    intro k
+    dsimp
+    rw [add_right_comm,hf]
+  have hFull : (∑ i ∈ Finset.range q, f (i+1)) = |u| := by
+    rw [phase_sum_shift _ _ hf]
+    let c (j : ℕ) := if j=0 then |u| else Real.cos (Real.pi*(j:ℝ)/q)*u
+    change (∑ k ∈ Finset.range q, c ((k*p)%q)) = |u|
+    rw [sum_mod_mul_perm p q hq hp c]
+    obtain ⟨q', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hq.ne'
+    have h := cos_grid_sum (q'+1) hq
+    rw [Finset.sum_range_succ'] at h ⊢
+    simp only [Nat.cast_zero, mul_zero, zero_div, Real.cos_zero] at h
+    simp only [c, Nat.add_one_ne_zero, if_false, if_pos rfl]
+    rw [← Finset.sum_mul, show (∑ k ∈ Finset.range q',
+      Real.cos (Real.pi*((k+1:ℕ):ℝ)/(↑(q'+1:ℕ):ℝ))) = 0 by linarith]
+    ring
+  have hR : (∑ i ∈ Finset.range r, f (i+1)) = residueCos p q r * u := by
+    unfold residueCos
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro i hi
+    have hlt : i+1 < q := lt_of_le_of_lt (Nat.succ_le_of_lt (Finset.mem_range.mp hi)) hr
+    have hn : ((i+1)*p)%q ≠ 0 := by
+      intro hz
+      have hd : q ∣ (i+1)*p := Nat.dvd_iff_mod_eq_zero.mpr hz
+      exact (Nat.not_dvd_of_pos_of_lt (Nat.succ_pos _) hlt) (hp.symm.dvd_of_dvd_mul_right hd)
+    simp only [f, phaseLinear, if_neg hn]
+  change (∑ i ∈ Finset.range (b*q+r), f (i+1)) = _
+  rw [period_sum_across_blocks _ _ _ _ hfs,hFull,hR]
+  ring
+
+theorem nearCusp_arbitrary_critical_limit (p q n b r : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hn : ∀ i, 0 < n i)
+    (hp : ∀ i, (p i).Coprime (q i)) (hr : ∀ i, r i < q i) (hblock : ∀ i, n i = b i * q i + r i)
+    (hqt : Tendsto q atTop atTop) (L T : ℝ)
+    (hscale : Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L))
+    (htilt : Tendsto (fun i => residueCos (p i) (q i) (r i)/(q i:ℝ)) atTop (𝓝 T))
+    (u : ℝ) (hu : |u| ≤ 1) :
+    Tendsto (fun i => nearCusp (p i) (q i) (n i) u) atTop
+      (𝓝 (Real.pi*|u| - Real.pi*u^2/2 + Real.pi*u*L*T)) := by
+  have hqR (i : ℕ) : (0:ℝ) < q i := by exact_mod_cast hq i
+  have hnR (i : ℕ) : (0:ℝ) < n i := by exact_mod_cast hn i
+  have qi : Tendsto (fun i => (q i:ℝ)⁻¹) atTop (𝓝 0) :=
+    (tendsto_inv_atTop_nhds_zero_nat (𝕜:=ℝ)).comp hqt
+  have qn : Tendsto (fun i => (q i:ℝ)/(n i:ℝ)) atTop (𝓝 0) := by
+    have h := hscale.mul qi
+    rw [mul_zero] at h
+    refine h.congr' (Eventually.of_forall fun i => ?_)
+    field_simp [(hqR i).ne']
+  have ni : Tendsto (fun i => 1/(n i:ℝ)) atTop (𝓝 0) := by
+    have h := qn.mul qi
+    rw [mul_zero] at h
+    refine h.congr' (Eventually.of_forall fun i => ?_)
+    field_simp [(hqR i).ne']
+  have hb0 : Tendsto (fun i => (b i:ℝ)*(q i:ℝ)/(n i:ℝ)) atTop (𝓝 1) := by
+    have hz : Tendsto (fun i => (r i:ℝ)/(n i:ℝ)) atTop (𝓝 0) := by
+      refine squeeze_zero (g:=fun i => (q i:ℝ)/(n i:ℝ)) (fun _ => by positivity) (fun i => ?_) qn
+      exact div_le_div_of_nonneg_right (by exact_mod_cast (hr i).le) (hnR i).le
+    have hh := hz.const_sub (1:ℝ)
+    rw [sub_zero] at hh
+    refine hh.congr' (Eventually.of_forall fun i => ?_)
+    have hB : (n i:ℝ) = (b i:ℝ)*(q i:ℝ)+(r i:ℝ) := by exact_mod_cast hblock i
+    field_simp [(hqR i).ne', (hnR i).ne']
+    linarith
+  let S (i : ℕ) := ∑ k ∈ Finset.range (n i), phaseLinear (p i) (q i) (k+1) u
+  have hLin : Tendsto (fun i => Real.pi*(q i:ℝ)/(n i:ℝ) * S i) atTop
+      (𝓝 (Real.pi*|u| + Real.pi*u*L*T)) := by
+    have h1 := hb0.const_mul (Real.pi*|u|)
+    have h2 := (hscale.mul htilt).const_mul (Real.pi*u)
+    have h := h1.add h2
+    rw [mul_one, ← mul_assoc] at h
+    refine h.congr' (Eventually.of_forall fun i => ?_)
+    have hP : S i = (b i:ℝ)*|u| + u * residueCos (p i) (q i) (r i) := by
+      dsimp only [S]
+      rw [hblock i]
+      exact phase_arbitrary_sum _ _ _ _ (hq i) (hp i) (hr i) u
+    change _ = Real.pi*(q i:ℝ)/(n i:ℝ)*S i
+    rw [hP]
+    field_simp [(hqR i).ne', (hnR i).ne']
+  let C (i : ℕ) := Real.pi*(q i:ℝ)/(n i:ℝ)*S i -
+    ((Real.pi*u)^2/4)*gridSine (q i) 0*(1+1/(n i:ℝ))
+  have hC : Tendsto C atTop
+      (𝓝 (Real.pi*|u| - Real.pi*u^2/2 + Real.pi*u*L*T)) := by
+    have hQ := ((gridSine_zero_limit.comp hqt).const_mul ((Real.pi*u)^2/4)).mul
+      (ni.const_add (1:ℝ))
+    have h := hLin.sub hQ
+    rw [add_zero, mul_one,
+      show (Real.pi*u)^2/4*(2/Real.pi) = Real.pi*u^2/2 by field_simp; ring,
+      add_sub_right_comm] at h
+    exact h
+  have herror : Tendsto (fun i => |nearCusp (p i) (q i) (n i) u - C i|) atTop (𝓝 0) := by
+    refine squeeze_zero (g:=fun i =>
+      (Real.pi^3/(6*(q i:ℝ)) + Real.pi^4/(24*(q i:ℝ)^2)) +
+      (Real.pi*u)^2*(q i:ℝ)/(n i:ℝ))
+      (fun _ => abs_nonneg _) (fun i => ?_) ?_
+    · exact nearCusp_weighted_approx (p i) (q i) (n i) (hq i) (hn i) (hp i) u hu
+    · have h₁ := qi.const_mul (Real.pi^3/6)
+      have h₂ := (qi.pow 2).const_mul (Real.pi^4/24)
+      have h₃ := qn.const_mul ((Real.pi*u)^2)
+      rw [mul_zero] at h₁
+      rw [zero_pow (by decide : 2 ≠ 0),mul_zero] at h₂
+      rw [mul_zero] at h₃
+      have hh := (h₁.add h₂).add h₃
+      simp only [add_zero] at hh
+      refine hh.congr' (Eventually.of_forall fun i => ?_)
+      ring
+  have hh : Tendsto (fun i => nearCusp (p i) (q i) (n i) u - C i) atTop (𝓝 0) := by
+    apply tendsto_iff_norm_sub_tendsto_zero.2
+    simpa only [sub_zero, Real.norm_eq_abs] using herror
+  simpa only [sub_add_cancel, zero_add] using hh.add hC
+
+
+theorem cosinePhase_eq_frac (p q k : ℕ) (hq : 0 < q) :
+    cosinePhase p q k = Real.cos (Real.pi*Int.fract (((k:ℝ)*p)/q)) := by
+  have hqr : (0:ℝ) < q := by exact_mod_cast hq
+  let r := (k*p)%q
+  let b := (k*p)/q
+  have hcast : (r:ℝ)+(q:ℝ)*(b:ℝ) = (k:ℝ)*(p:ℝ) := by exact_mod_cast Nat.mod_add_div (k*p) q
+  have he : ((k:ℝ)*p)/q = (r:ℝ)/q + (b:ℝ) := by
+    apply (div_eq_iff hqr.ne').2
+    rw [← hcast]
+    field_simp
+  have hlt : (r:ℝ) < q := by
+    exact_mod_cast Nat.mod_lt (k*p) hq
+  unfold cosinePhase
+  rw [he, Int.fract_add_natCast, Int.fract_eq_self.mpr ⟨by positivity, (div_lt_iff₀ hqr).2 (by simpa using hlt)⟩]
+  change Real.cos (Real.pi*(r:ℝ)/q) = _
+  congr 1
+  ring
+
+theorem nearCusp_arbitrary_critical_mod (p q n : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hn : ∀ i, 0 < n i) (hp : ∀ i, (p i).Coprime (q i))
+    (hqt : Tendsto q atTop atTop) (L T : ℝ)
+    (hscale : Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L))
+    (htilt : Tendsto (fun i => residueCos (p i) (q i) (n i % q i)/(q i:ℝ)) atTop (𝓝 T))
+    (u : ℝ) (hu : |u| ≤ 1) :
+    Tendsto (fun i => nearCusp (p i) (q i) (n i) u) atTop
+      (𝓝 (Real.pi*|u| - Real.pi*u^2/2 + Real.pi*u*L*T)) :=
+  nearCusp_arbitrary_critical_limit p q n (fun i => n i / q i) (fun i => n i % q i) hq hn hp
+    (fun i => Nat.mod_lt _ (hq i))
+    (fun i => by simpa [add_comm, mul_comm] using (Nat.mod_add_div (n i) (q i)).symm)
+    hqt L T hscale htilt u hu
+
+
+theorem nearCusp_arbitrary_critical_uniform (p q n b r : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hn : ∀ i, 0 < n i) (hp : ∀ i, (p i).Coprime (q i))
+    (hr : ∀ i, r i < q i) (hblock : ∀ i, n i = b i*q i+r i)
+    (hqt : Tendsto q atTop atTop) (L T : ℝ)
+    (hscale : Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L))
+    (htilt : Tendsto (fun i => residueCos (p i) (q i) (r i)/(q i:ℝ)) atTop (𝓝 T)) :
+    ∀ ε > 0, ∀ᶠ i in atTop, ∀ u : ℝ, |u| ≤ 1 →
+      |nearCusp (p i) (q i) (n i) u - (Real.pi*|u| - Real.pi*u^2/2 + Real.pi*u*L*T)| < ε := by
+  have hqR (i : ℕ) : (0:ℝ) < q i := by exact_mod_cast hq i
+  have hnR (i : ℕ) : (0:ℝ) < n i := by exact_mod_cast hn i
+  have qi : Tendsto (fun i => (q i:ℝ)⁻¹) atTop (𝓝 0) :=
+    (tendsto_inv_atTop_nhds_zero_nat (𝕜:=ℝ)).comp hqt
+  have qn : Tendsto (fun i => (q i:ℝ)/(n i:ℝ)) atTop (𝓝 0) := by
+    have h := hscale.mul qi
+    rw [mul_zero] at h
+    refine h.congr' (Eventually.of_forall fun i => ?_)
+    field_simp [(hqR i).ne']
+  have ni : Tendsto (fun i => 1/(n i:ℝ)) atTop (𝓝 0) := by
+    have h := qn.mul qi
+    rw [mul_zero] at h
+    refine h.congr' (Eventually.of_forall fun i => ?_)
+    field_simp [(hqR i).ne']
+  let A (i : ℕ) := Real.pi*((b i:ℝ)*(q i:ℝ)/(n i:ℝ))
+  let B (i : ℕ) := Real.pi*((q i:ℝ)^2/(n i:ℝ)*(residueCos (p i) (q i) (r i)/(q i:ℝ)))
+  let D (i : ℕ) := (Real.pi^2/4)*gridSine (q i) 0*(1+1/(n i:ℝ))
+  let E (i : ℕ) := (Real.pi^3/(6*(q i:ℝ)) + Real.pi^4/(24*(q i:ℝ)^2)) +
+      Real.pi^2*((q i:ℝ)/(n i:ℝ))
+  have hA : Tendsto A atTop (𝓝 Real.pi) := by
+    have htail : Tendsto (fun i => (r i:ℝ)/(n i:ℝ)) atTop (𝓝 0) := by
+      refine squeeze_zero (g:=fun i => (q i:ℝ)/(n i:ℝ)) (fun _ => by positivity) (fun i => ?_) qn
+      exact div_le_div_of_nonneg_right (by exact_mod_cast (hr i).le) (hnR i).le
+    have h := (htail.const_sub (1:ℝ)).const_mul Real.pi
+    rw [sub_zero,mul_one] at h
+    refine h.congr' (Eventually.of_forall fun i => ?_)
+    have hB : (n i:ℝ) = (b i:ℝ)*(q i:ℝ)+(r i:ℝ) := by exact_mod_cast hblock i
+    unfold A
+    congr 1
+    field_simp [(hnR i).ne']
+    linarith
+  have hB : Tendsto B atTop (𝓝 (Real.pi*L*T)) := by
+    simpa only [B,mul_assoc] using (hscale.mul htilt).const_mul Real.pi
+  have hD : Tendsto D atTop (𝓝 (Real.pi/2)) := by
+    have h := ((gridSine_zero_limit.comp hqt).const_mul (Real.pi^2/4)).mul (ni.const_add (1:ℝ))
+    rw [add_zero,mul_one,show Real.pi^2/4*(2/Real.pi)=Real.pi/2 by field_simp; ring] at h
+    exact h
+  have hE : Tendsto E atTop (𝓝 0) := by
+    have h₁ := qi.const_mul (Real.pi^3/6)
+    have h₂ := (qi.pow 2).const_mul (Real.pi^4/24)
+    have h₃ := qn.const_mul (Real.pi^2)
+    rw [mul_zero] at h₁ h₃
+    rw [zero_pow (by decide : 2 ≠ 0),mul_zero] at h₂
+    have hh := (h₁.add h₂).add h₃
+    simp only [add_zero] at hh
+    refine hh.congr' (Eventually.of_forall fun i => ?_)
+    unfold E
+    ring
+  have hA' : Tendsto (fun i => |A i-Real.pi|) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using (continuous_abs.tendsto _).comp (hA.sub (tendsto_const_nhds (x:=Real.pi)))
+  have hB' : Tendsto (fun i => |B i-Real.pi*L*T|) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using (continuous_abs.tendsto _).comp (hB.sub (tendsto_const_nhds (x:=Real.pi*L*T)))
+  have hD' : Tendsto (fun i => |D i-Real.pi/2|) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using (continuous_abs.tendsto _).comp (hD.sub (tendsto_const_nhds (x:=Real.pi/2)))
+  have hTot : Tendsto (fun i => E i+|A i-Real.pi|+|B i-Real.pi*L*T|+|D i-Real.pi/2|)
+      atTop (𝓝 0) := by
+    simpa only [add_zero] using ((hE.add hA').add hB').add hD'
+  intro ε hε
+  filter_upwards [(tendsto_order.1 hTot).2 ε hε] with i hi
+  intro u hu
+  have hu2 : u^2 ≤ 1 := by
+    rw [← sq_abs u]
+    nlinarith [abs_nonneg u,mul_nonneg (abs_nonneg u) (sub_nonneg.mpr hu)]
+  have hP : (∑ k ∈ Finset.range (n i), phaseLinear (p i) (q i) (k+1) u) =
+      (b i:ℝ)*|u|+u*residueCos (p i) (q i) (r i) := by
+    rw [hblock i]
+    exact phase_arbitrary_sum _ _ _ _ (hq i) (hp i) (hr i) u
+  have hQ := nearCusp_weighted_approx (p i) (q i) (n i) (hq i) (hn i) (hp i) u hu
+  rw [hP] at hQ
+  have heq : Real.pi*(q i:ℝ)/(n i:ℝ) * ((b i:ℝ)*|u|+u*residueCos (p i) (q i) (r i)) -
+      ((Real.pi*u)^2/4)*gridSine (q i) 0*(1+1/(n i:ℝ)) =
+      A i*|u|+B i*u-D i*u^2 := by
+    unfold A B D
+    field_simp [(hqR i).ne', (hnR i).ne']
+  rw [heq] at hQ
+  have hQ' : |nearCusp (p i) (q i) (n i) u-(A i*|u|+B i*u-D i*u^2)| ≤ E i := by
+    apply hQ.trans
+    unfold E
+    have hm := mul_le_mul_of_nonneg_right hu2
+      (show 0 ≤ Real.pi^2*((q i:ℝ)/(n i:ℝ)) by positivity)
+    linarith only [show (Real.pi*u)^2*(q i:ℝ)/(n i:ℝ) =
+      u^2*(Real.pi^2*((q i:ℝ)/(n i:ℝ))) by ring, hm]
+  have hextra :
+      |(A i*|u|+B i*u-D i*u^2) - (Real.pi*|u| - Real.pi*u^2/2 + Real.pi*u*L*T)| ≤
+        |A i-Real.pi|+|B i-Real.pi*L*T|+|D i-Real.pi/2| := by
+    rw [show (A i*|u|+B i*u-D i*u^2) - (Real.pi*|u| - Real.pi*u^2/2 + Real.pi*u*L*T) =
+      ((A i-Real.pi)*|u|+(B i-Real.pi*L*T)*u) - (D i-Real.pi/2)*u^2 by ring]
+    apply (abs_sub _ _).trans
+    apply add_le_add
+    · apply (abs_add_le _ _).trans
+      rw [abs_mul,abs_mul,abs_abs]
+      exact add_le_add (mul_le_of_le_one_right (abs_nonneg _) hu)
+        (mul_le_of_le_one_right (abs_nonneg _) hu)
+    · rw [abs_mul,abs_of_nonneg (sq_nonneg u)]
+      exact mul_le_of_le_one_right (abs_nonneg _) hu2
+  have hfin := (abs_sub_le (nearCusp (p i) (q i) (n i) u)
+    (A i*|u|+B i*u-D i*u^2) (Real.pi*|u| - Real.pi*u^2/2 + Real.pi*u*L*T)).trans
+      (add_le_add hQ' hextra)
+  exact hfin.trans_lt (by linarith)
+
+
+theorem nearCusp_arbitrary_critical_uniform_mod (p q n : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hn : ∀ i, 0 < n i) (hp : ∀ i, (p i).Coprime (q i))
+    (hqt : Tendsto q atTop atTop) (L T : ℝ)
+    (hscale : Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L))
+    (htilt : Tendsto (fun i => residueCos (p i) (q i) (n i % q i)/(q i:ℝ)) atTop (𝓝 T)) :
+    ∀ ε > 0, ∀ᶠ i in atTop, ∀ u : ℝ, |u| ≤ 1 →
+      |nearCusp (p i) (q i) (n i) u - (Real.pi*|u| - Real.pi*u^2/2 + Real.pi*u*L*T)| < ε :=
+  nearCusp_arbitrary_critical_uniform p q n (fun i => n i / q i) (fun i => n i % q i) hq hn hp
+    (fun i => Nat.mod_lt _ (hq i))
+    (fun i => by simpa [add_comm,mul_comm] using (Nat.mod_add_div (n i) (q i)).symm)
+    hqt L T hscale htilt
+
+#print axioms nearCusp_arbitrary_critical_uniform_mod
+#print axioms nearCusp_arbitrary_critical_uniform
+
+#print axioms cosinePhase_eq_frac
+#print axioms nearCusp_arbitrary_critical_mod
+
+#print axioms phase_arbitrary_sum
+#print axioms nearCusp_arbitrary_critical_limit
+end Stein61

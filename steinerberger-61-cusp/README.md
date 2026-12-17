@@ -31,7 +31,11 @@ For the numerator p = 1, let q→∞, q²/n→L, and (n mod q)/q→ρ. The theor
 ```
 For two sequences with even q, namely n=q² and n=q²+q/2, the ratio q²/n tends to 1 in both. Nevertheless the limiting profiles differ by u. `Stein61.nearCusp_critical_distinct_windows` verifies these two sequences directly. Thus the universal first-window limit need not persist when n is only a constant multiple of q².
 
-In the regime q²/n→0, `Stein61.nearCusp_parabolic_uniform_error` also covers arbitrary varying sequences of parameters |u|≤1. The critical-regime formulas are on the first window |u|≤1 and for p=1. The subcritical theorem covers all bounded windows, but not a global convergence theorem for the unscaled graphs or critical-regime formulas for arbitrary numerators. The work used AI assistance; no claim of priority.
+In the regime q²/n→0, `Stein61.nearCusp_parabolic_uniform_error` also covers arbitrary varying sequences of parameters |u|≤1. The more general theorem `nearCusp_arbitrary_critical_uniform_mod` covers arbitrary coprime natural numerators and denominators in the first window |u|≤1. Define
+```text
+T_i = (1/q_i) Σ_{1≤k≤n_i mod q_i} cos(π {k p_i/q_i}).
+```
+If q_i→∞, q_i²/n_i→L, and T_i→T, the limiting curve uniformly on |u|≤1 is `π|u|−πu²/2+πuLT`. This does not assume that T_i converges for every parameter sequence. For p=1 the preceding formula supplies its limit explicitly under the remainder-ratio hypothesis. The subcritical theorem covers all bounded windows; the general critical theorem is only for the first window. The work used AI assistance; no claim of priority.
 
 ## Global limit after subtracting the harmonic mean term
 
@@ -70,6 +74,8 @@ for every n. The coefficient of Hₙ is strictly negative, including q=1. The ex
 
 ## Exact replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.
+
+The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
