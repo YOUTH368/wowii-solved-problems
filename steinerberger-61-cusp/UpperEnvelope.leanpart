@@ -1,0 +1,152 @@
+namespace Stein61Envelope
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere Filter Set
+open scoped Topology BigOperators
+
+noncomputable def harmC : ℝ := 2*Real.pi^2+2
+noncomputable def harmShift (n : ℕ) (x : ℝ) (m : ℕ) : ℝ :=
+  weightedHarmonic n x m + harmC*sineWeight m
+noncomputable def limShift (x : ℝ) (m : ℕ) : ℝ :=
+  sineWeight m*sineLogLimit (((m:ℝ)+1)*x) + harmC*sineWeight m
+noncomputable def shiftTotal : ℝ := harmC * ∑' m : ℕ, sineWeight m
+noncomputable def envelopeScale : ℝ := 4/Real.pi
+
+theorem envelopeScale_pos : 0 < envelopeScale := by unfold envelopeScale; positivity
+
+theorem harmShift_nonneg (n : ℕ) (hn : 0 < n) (x : ℝ) (m : ℕ) :
+    0 ≤ harmShift n x m := by
+  have hB := (cutoff_bounds n hn (((m:ℝ)+1)*x)).1
+  have hc := (abs_le.mp (cosHarmonic_cutoffLog n hn (((m:ℝ)+1)*x))).1
+  unfold harmShift weightedHarmonic
+  rw [mul_comm harmC, ← mul_add]
+  exact mul_nonneg (sineWeight_nonneg m) (by unfold harmC; linarith)
+
+theorem summable_harmShift (n : ℕ) (hn : 0 < n) (x : ℝ) : Summable (harmShift n x) :=
+  (summable_weightedHarmonic n hn x).add (summable_sineWeight.mul_left _)
+
+theorem centeredSine_eq_shift (n : ℕ) (hn : 0 < n) (x : ℝ) :
+    centeredSine n x = envelopeScale * (shiftTotal - ∑' m, harmShift n x m) := by
+  rw [centeredSine_eq_weightedHarmonic, show (∑' m, harmShift n x m) =
+      (∑' m, weightedHarmonic n x m) + (∑' m, harmC*sineWeight m) by
+        exact (Summable.tsum_add (summable_weightedHarmonic n hn x) (summable_sineWeight.mul_left _))]
+  rw [tsum_mul_left]
+  unfold envelopeScale shiftTotal
+  ring
+
+theorem summable_limShift (x : ℝ) (hgap : ∀ m, 0 < globalGap x m) (hdiv : Summable (divisorLog x)) :
+    Summable (limShift x) := by
+  exact ((summable_logSin_of_divisor x hgap hdiv).neg.congr (by
+    intro m
+    change -(sineWeight m * Real.log (2*|Real.sin (Real.pi*((m:ℝ)+1)*x)|)) =
+      sineWeight m*sineLogLimit (((m:ℝ)+1)*x)
+    unfold sineLogLimit
+    rw [mul_neg, show Real.pi*((m:ℝ)+1)*x=Real.pi*(((m:ℝ)+1)*x) by ring]))
+      |>.add (summable_sineWeight.mul_left harmC)
+
+theorem centeredLimit_eq_shift (x : ℝ) (hgap : ∀ m, 0 < globalGap x m) (hdiv : Summable (divisorLog x)) :
+    centeredLimit x = envelopeScale * (shiftTotal - ∑' m, limShift x m) := by
+  let f := fun m : ℕ => sineWeight m * Real.log (2*|Real.sin (Real.pi*((m:ℝ)+1)*x)|)
+  have hf : Summable f := summable_logSin_of_divisor x hgap hdiv
+  have he : ∀ m, limShift x m = -f m + harmC*sineWeight m := by
+    intro m
+    unfold limShift sineLogLimit f
+    rw [mul_neg, show Real.pi*((m:ℝ)+1)*x=Real.pi*(((m:ℝ)+1)*x) by ring]
+  simp_rw [he]
+  rw [Summable.tsum_add hf.neg (summable_sineWeight.mul_left _),tsum_neg,tsum_mul_left]
+  unfold centeredLimit envelopeScale shiftTotal f
+  ring
+
+theorem harmShift_moving_tendsto (z : ℕ → ℝ) (x : ℝ) (hz : Tendsto z atTop (𝓝 x)) (m : ℕ)
+    (hgap : 0 < globalGap x m) :
+    Tendsto (fun n => harmShift n (z n) m) atTop (𝓝 (limShift x m)) := by
+  have hy := (tendsto_const_nhds (x:=(m:ℝ)+1)).mul hz
+  have hh := cosHarmonic_tendsto_moving (fun n => ((m:ℝ)+1)*z n) _ hy hgap
+  exact ((tendsto_const_nhds (x:=sineWeight m)).mul hh).add tendsto_const_nhds
+
+theorem divisorLog_le_limShift (x : ℝ) (m : ℕ) (hgap : 0 < globalGap x m) :
+    divisorLog x m ≤ limShift x m := by
+  apply le_of_tendsto_of_tendsto tendsto_const_nhds (harmShift_moving_tendsto _ x tendsto_const_nhds m hgap)
+  filter_upwards [cutoff_eventually_eq x m hgap,eventually_gt_atTop (0:ℕ)] with n hc hn
+  change divisorLog x m ≤ harmShift n x m
+  have hB := (abs_le.mp (cosHarmonic_cutoffLog n hn (((m:ℝ)+1)*x))).1
+  have hm := mul_le_mul_of_nonneg_left hB (sineWeight_nonneg m)
+  rw [← hc]
+  simp only [weightedCutoff, harmShift, weightedHarmonic, globalGap,harmC]
+  linarith only [hm]
+
+theorem weighted_moving_lower_of_prefix (z : ℕ → ℝ) (x : ℝ) (hz : Tendsto z atTop (𝓝 x))
+    (hgap : ∀ m, 0 < globalGap x m) (R : ℝ)
+    (hR : ∃ N : ℕ, R < ∑ m ∈ Finset.range N, limShift x m) :
+    ∀ᶠ n in atTop, R < ∑' m : ℕ, harmShift n (z n) m := by
+  obtain ⟨N,hN⟩ := hR
+  have ht : Tendsto (fun n => ∑ m ∈ Finset.range N, harmShift n (z n) m) atTop (𝓝
+      (∑ m ∈ Finset.range N, limShift x m)) :=
+    tendsto_finsetSum _ (fun m _ => harmShift_moving_tendsto z x hz m (hgap m))
+  filter_upwards [(tendsto_order.1 ht).1 R hN,eventually_gt_atTop (0:ℕ)] with n ha hn
+  exact ha.trans_le ((summable_harmShift n hn (z n)).sum_le_tsum _ (fun m _ => harmShift_nonneg n hn (z n) m))
+
+theorem centeredSine_eventually_upper_of_finite (z : ℕ → ℝ) (x : ℝ) (hz : Tendsto z atTop (𝓝 x))
+    (hgap : ∀ m, 0 < globalGap x m) (hdiv : Summable (divisorLog x)) :
+    ∀ R > centeredLimit x, ∀ᶠ n in atTop, centeredSine n (z n) < R := by
+  intro R hR
+  rw [centeredLimit_eq_shift x hgap hdiv] at hR
+  have hscale := envelopeScale_pos
+  have hb : shiftTotal - R/envelopeScale < ∑' m : ℕ, limShift x m := by
+    have htmp : shiftTotal - (∑' m : ℕ, limShift x m) < R/envelopeScale :=
+      (lt_div_iff₀ hscale).2 (by simpa only [mul_comm] using hR)
+    linarith
+  have ht := (summable_limShift x hgap hdiv).hasSum.tendsto_sum_nat
+  obtain ⟨N,hN⟩ := ((tendsto_order.1 ht).1 _ hb).exists
+  filter_upwards [weighted_moving_lower_of_prefix z x hz hgap _ ⟨N,hN⟩,
+    eventually_gt_atTop (0:ℕ)] with n hc hn
+  rw [centeredSine_eq_shift n hn]
+  have hx : shiftTotal - (∑' m : ℕ, harmShift n (z n) m) < R/envelopeScale := by linarith
+  exact (by simpa only [mul_comm] using (lt_div_iff₀ hscale).mp hx)
+
+theorem harmShift_moving_diverges_at_gap_zero (z : ℕ → ℝ) (x : ℝ) (hz : Tendsto z atTop (𝓝 x))
+    (m : ℕ) (hgap : globalGap x m = 0) :
+    Tendsto (fun n => ∑' k : ℕ, harmShift n (z n) k) atTop atTop := by
+  have hy := (tendsto_const_nhds (x:=(m:ℝ)+1)).mul hz
+  have h := cosHarmonic_tendsto_moving_resonance (fun n => ((m:ℝ)+1)*z n) _ hy hgap
+  have ht := Tendsto.const_mul_atTop (weight_pos m) h
+  rw [tendsto_atTop]
+  intro R
+  filter_upwards [(tendsto_atTop.1 ht) (R-harmC*sineWeight m),eventually_gt_atTop (0:ℕ)] with n hh hn
+  calc
+    R ≤ harmShift n (z n) m := by
+      change _ ≤ sineWeight m*cosHarmonic n (((m:ℝ)+1)*z n) + harmC*sineWeight m
+      linarith
+    _ ≤ _ := (summable_harmShift n hn (z n)).le_tsum m (fun k _ => harmShift_nonneg n hn (z n) k)
+
+theorem harmShift_moving_diverges_of_nonsummable (z : ℕ → ℝ) (x : ℝ) (hz : Tendsto z atTop (𝓝 x))
+    (hgap : ∀ m, 0 < globalGap x m) (hNS : ¬ Summable (divisorLog x)) :
+    Tendsto (fun n => ∑' k : ℕ, harmShift n (z n) k) atTop atTop := by
+  rw [tendsto_atTop]
+  intro R
+  have hR : ∃ N : ℕ, R < ∑ m ∈ Finset.range N, divisorLog x m := by
+    by_contra hg
+    push Not at hg
+    exact hNS (summable_of_sum_range_le (divisorLog_nonneg_all x) hg)
+  obtain ⟨N,hN⟩ := hR
+  have hN' := hN.trans_le (Finset.sum_le_sum (s:=Finset.range N) (fun m _ => divisorLog_le_limShift x m (hgap m)))
+  exact (weighted_moving_lower_of_prefix z x hz hgap R ⟨N,hN'⟩).mono (fun _ => le_of_lt)
+
+theorem centeredSine_moving_diverges_of_not_finite (z : ℕ → ℝ) (x : ℝ) (hz : Tendsto z atTop (𝓝 x))
+    (hbad : ¬((∀ m, 0 < globalGap x m) ∧ Summable (divisorLog x))) :
+    Tendsto (fun n => centeredSine n (z n)) atTop atBot := by
+  have hshift : Tendsto (fun n => ∑' m, harmShift n (z n) m) atTop atTop := by
+    by_cases hgap : ∀ m, 0 < globalGap x m
+    · exact harmShift_moving_diverges_of_nonsummable z x hz hgap (fun h => hbad ⟨hgap,h⟩)
+    · push Not at hgap
+      obtain ⟨m,hm⟩ := hgap
+      exact harmShift_moving_diverges_at_gap_zero z x hz m (le_antisymm hm (circleGap_bounds _).1)
+  rw [tendsto_atBot]
+  intro R
+  filter_upwards [(tendsto_atTop.1 hshift) (shiftTotal - R/envelopeScale),
+    eventually_gt_atTop (0:ℕ)] with n hc hn
+  rw [centeredSine_eq_shift n hn]
+  have hx : shiftTotal - (∑' m : ℕ, harmShift n (z n) m) ≤ R/envelopeScale := by linarith
+  exact (by simpa only [mul_comm] using (le_div_iff₀ envelopeScale_pos).mp hx)
+
+#print axioms centeredSine_eventually_upper_of_finite
+#print axioms centeredSine_moving_diverges_of_not_finite
+end Stein61Envelope

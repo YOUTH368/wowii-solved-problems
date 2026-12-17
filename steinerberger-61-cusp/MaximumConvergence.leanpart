@@ -1,0 +1,149 @@
+
+namespace Stein61Envelope
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere Filter Set MeasureTheory
+open scoped Topology BigOperators
+
+def FinitePoint (x : ℝ) : Prop :=
+  (∀ m, 0 < globalGap x m) ∧ Summable (divisorLog x)
+
+noncomputable def fillSubseq (φ : ℕ → ℕ) (z : ℕ → ℝ) (x : ℝ) (n : ℕ) : ℝ := by
+  classical
+  exact if h : n ∈ Set.range φ then z (Classical.choose h) else x
+
+theorem fillSubseq_comp (φ : ℕ → ℕ) (z : ℕ → ℝ) (x : ℝ) (hφ : StrictMono φ) (n : ℕ) :
+    fillSubseq φ z x (φ n) = z n := by
+  unfold fillSubseq
+  rw [dif_pos (Set.mem_range_self n)]
+  congr 1
+  exact hφ.injective (Classical.choose_spec (Set.mem_range_self n : φ n ∈ Set.range φ))
+
+theorem tendsto_fillSubseq (φ : ℕ → ℕ) (z : ℕ → ℝ) (x : ℝ) (hφ : StrictMono φ)
+    (hz : Tendsto z atTop (𝓝 x)) :
+    Tendsto (fillSubseq φ z x) atTop (𝓝 x) := by
+  rw [Metric.tendsto_nhds] at hz ⊢
+  intro ε hε
+  obtain ⟨N,hN⟩ := eventually_atTop.1 (hz ε hε)
+  filter_upwards [eventually_ge_atTop (φ N)] with n hn
+  unfold fillSubseq
+  split
+  · rename_i hm
+    apply hN
+    by_contra! hn'
+    have hh := hφ hn'
+    rw [Classical.choose_spec hm] at hh
+    exact (not_lt_of_ge hn) hh
+  · simpa using hε
+
+theorem centeredSine_subseq_upper (φ : ℕ → ℕ) (z : ℕ → ℝ) (x : ℝ) (hφ : StrictMono φ)
+    (hz : Tendsto z atTop (𝓝 x)) (hx : FinitePoint x) :
+    ∀ R > centeredLimit x, ∀ᶠ n in atTop, centeredSine (φ n) (z n) < R := by
+  intro R hR
+  have h := centeredSine_eventually_upper_of_finite _ x (tendsto_fillSubseq φ z x hφ hz) hx.1 hx.2 R hR
+  filter_upwards [hφ.tendsto_atTop.eventually h] with n hn
+  simpa only [fillSubseq_comp φ z x hφ] using hn
+
+theorem centeredSine_subseq_bad (φ : ℕ → ℕ) (z : ℕ → ℝ) (x : ℝ) (hφ : StrictMono φ)
+    (hz : Tendsto z atTop (𝓝 x)) (hx : ¬ FinitePoint x) :
+    Tendsto (fun n => centeredSine (φ n) (z n)) atTop atBot := by
+  have h := (centeredSine_moving_diverges_of_not_finite _ x (tendsto_fillSubseq φ z x hφ hz) hx).comp hφ.tendsto_atTop
+  simpa only [Function.comp_def, fillSubseq_comp φ z x hφ] using h
+
+theorem exists_finitePoint_unit : ∃ x ∈ Icc (0:ℝ) 1, FinitePoint x := by
+  have hu : unitLebesgue Set.univ = 1 := by
+    simp [unitLebesgue, Real.volume_Ioc]
+  have hne : unitLebesgue ≠ 0 := by
+    intro h
+    simp [h] at hu
+  have : (ae unitLebesgue).NeBot := ae_neBot.2 hne
+  have hs : ∀ᵐ x ∂unitLebesgue, x ∈ Icc (0:ℝ) 1 := by
+    have ha : ∀ᵐ x ∂unitLebesgue, x ∈ Ioc (0:ℝ) 1 := ae_restrict_mem measurableSet_Ioc
+    exact ha.mono (fun _ ht => Ioc_subset_Icc_self ht)
+  have ha : ∀ᵐ x ∂unitLebesgue, x ∈ Icc (0:ℝ) 1 ∧ FinitePoint x := by
+    filter_upwards [hs,a_e_positive_gaps,a_e_summable_divisorLog] with x hx hgap hsum
+    exact ⟨hx,hgap,hsum⟩
+  exact ha.exists
+
+theorem centeredSine_continuous (n : ℕ) : Continuous (centeredSine n) := by
+  unfold centeredSine
+  fun_prop
+
+theorem exists_argmax_centeredSine (n : ℕ) :
+    ∃ x ∈ Icc (0:ℝ) 1, ∀ y ∈ Icc (0:ℝ) 1, centeredSine n y ≤ centeredSine n x := by
+  obtain ⟨x,hx,hm⟩ := isCompact_Icc.exists_isMaxOn
+    (nonempty_Icc.mpr (zero_le_one : (0:ℝ) ≤ 1)) (centeredSine_continuous n).continuousOn
+  exact ⟨x,hx,isMaxOn_iff.1 hm⟩
+
+theorem subseq_argmax_limit (p : ℕ → ℝ)
+    (hp : ∀ n, ∀ y ∈ Icc (0:ℝ) 1, centeredSine n y ≤ centeredSine n (p n))
+    (φ : ℕ → ℕ) (x : ℝ) (hφ : StrictMono φ)
+    (hz : Tendsto (p ∘ φ) atTop (𝓝 x)) :
+    FinitePoint x ∧ ∀ y ∈ Icc (0:ℝ) 1, FinitePoint y → centeredLimit y ≤ centeredLimit x := by
+  have hrec (y : ℝ) (hy : FinitePoint y) :
+      Tendsto (fun n => centeredSine (φ n) y) atTop (𝓝 (centeredLimit y)) :=
+    (centeredSine_tendsto_finite_logSin y hy.1 hy.2).comp hφ.tendsto_atTop
+  have hx : FinitePoint x := by
+    by_contra hbad
+    obtain ⟨y,hy,hyfin⟩ := exists_finitePoint_unit
+    have hl := centeredSine_subseq_bad φ (p ∘ φ) x hφ hz hbad
+    have hc : centeredLimit y - 1 < centeredLimit y := by linarith
+    have he := (tendsto_order.1 (hrec y hyfin)).1 _ hc
+    have hle := (tendsto_atBot.1 hl) (centeredLimit y - 1)
+    obtain ⟨n,hn,hn'⟩ := (he.and hle).exists
+    exact (not_lt_of_ge (le_trans (hp (φ n) y hy) hn')) hn
+  refine ⟨hx, ?_⟩
+  intro y hy hfin
+  by_contra! h
+  let R := (centeredLimit x+centeredLimit y)/2
+  have hRx : centeredLimit x < R := by unfold R; linarith
+  have hRy : R < centeredLimit y := by unfold R; linarith
+  have hhigh := (tendsto_order.1 (hrec y hfin)).1 R hRy
+  have hlow := centeredSine_subseq_upper φ (p ∘ φ) x hφ hz hx R hRx
+  obtain ⟨n,hn,hn'⟩ := (hhigh.and hlow).exists
+  exact (not_lt_of_ge (hp (φ n) y hy)) (hn'.trans hn)
+
+noncomputable def centeredMax (n : ℕ) : ℝ :=
+  sSup (centeredSine n '' Icc (0:ℝ) 1)
+
+theorem centeredMax_eq (n : ℕ) (x : ℝ) (hx : x ∈ Icc (0:ℝ) 1)
+    (hmax : ∀ y ∈ Icc (0:ℝ) 1, centeredSine n y ≤ centeredSine n x) :
+    centeredMax n = centeredSine n x := by
+  unfold centeredMax
+  apply le_antisymm
+  · exact csSup_le ⟨_,x,hx,rfl⟩ (by rintro _ ⟨y,hy,rfl⟩; exact hmax y hy)
+  · exact le_csSup ⟨_,by rintro _ ⟨y,hy,rfl⟩; exact hmax y hy⟩ ⟨x,hx,rfl⟩
+
+theorem centeredMax_tendsto :
+    ∃ x ∈ Icc (0:ℝ) 1, FinitePoint x ∧
+      (∀ y ∈ Icc (0:ℝ) 1, FinitePoint y → centeredLimit y ≤ centeredLimit x) ∧
+      Tendsto centeredMax atTop (𝓝 (centeredLimit x)) := by
+  choose p hp hmax using exists_argmax_centeredSine
+  obtain ⟨x,hx,φ,hφ,hpφ⟩ := isCompact_Icc.tendsto_subseq hp
+  obtain ⟨hfin,hgmax⟩ := subseq_argmax_limit p hmax φ x hφ hpφ
+  refine ⟨x,hx,hfin,hgmax, ?_⟩
+  have heq n := centeredMax_eq n (p n) (hp n) (hmax n)
+  rw [tendsto_order]
+  constructor
+  · intro a ha
+    have hrec := centeredSine_tendsto_finite_logSin x hfin.1 hfin.2
+    filter_upwards [(tendsto_order.1 (show Tendsto (fun n => centeredSine n x) atTop (𝓝 (centeredLimit x))
+      from hrec)).1 a ha] with n hn
+    rw [heq]
+    exact hn.trans_le (hmax n x hx)
+  · intro R hR
+    by_contra hbad
+    have hfreq : ∃ᶠ n in atTop, R ≤ centeredMax n := by
+      exact (not_eventually.1 hbad).mono (fun _ => not_lt.1)
+    obtain ⟨ψ,hψ,hψR⟩ := extraction_of_frequently_atTop hfreq
+    obtain ⟨y,hy,η,hη,hconv⟩ := isCompact_Icc.tendsto_subseq (x:=p ∘ ψ) (fun n => hp (ψ n))
+    have hsub : StrictMono (ψ ∘ η) := hψ.comp hη
+    have hConv : Tendsto (p ∘ (ψ ∘ η)) atTop (𝓝 y) := hconv
+    have hyfin := (subseq_argmax_limit p hmax (ψ ∘ η) y hsub hConv).1
+    have hRy := (hgmax y hy hyfin).trans_lt hR
+    obtain ⟨n,hn⟩ := (centeredSine_subseq_upper (ψ ∘ η) (p ∘ (ψ ∘ η)) y hsub hConv hyfin R hRy).exists
+    change centeredSine (ψ (η n)) (p (ψ (η n))) < R at hn
+    rw [← heq] at hn
+    exact (not_lt_of_ge (hψR (η n))) hn
+
+#print axioms centeredMax_tendsto
+#print axioms subseq_argmax_limit
+end Stein61Envelope

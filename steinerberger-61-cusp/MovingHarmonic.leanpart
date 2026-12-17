@@ -1,0 +1,136 @@
+namespace Stein61Envelope
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere Filter Set
+open scoped Topology BigOperators
+
+noncomputable def sineLogLimit (y : ℝ) : ℝ :=
+  -Real.log (2*|Real.sin (Real.pi*y)|)
+
+theorem sin_circleGap_bounds (y : ℝ) :
+    2*circleGap y ≤ |Real.sin (Real.pi*y)| ∧
+      |Real.sin (Real.pi*y)| ≤ Real.pi*circleGap y := by
+  rcases circleGap_bounds y with ⟨hp,hu⟩
+  have hprod : 0 ≤ Real.pi * circleGap y := mul_nonneg Real.pi_pos.le hp
+  have hupper : Real.pi*circleGap y ≤ Real.pi/2 := by
+    calc
+      _ ≤ Real.pi*(1/2) := mul_le_mul_of_nonneg_left hu Real.pi_pos.le
+      _ = _ := by ring
+  rw [abs_sin_eq_sin_circleGap]
+  refine ⟨?_, Real.sin_le hprod⟩
+  have h := Real.mul_le_sin hprod hupper
+  have he : 2/Real.pi * (Real.pi*circleGap y) = 2*circleGap y := by
+    field_simp
+  rwa [he] at h
+
+theorem absoluteSine_pos_iff_gap (y : ℝ) :
+    0 < |Real.sin (Real.pi*y)| ↔ 0 < circleGap y := by
+  have h := sin_circleGap_bounds y
+  constructor
+  · intro hp
+    rcases (circleGap_bounds y).1.eq_or_lt with hz | hp'
+    · rw [← hz, mul_zero] at h
+      linarith [h.2]
+    · exact hp'
+  · intro hp
+    linarith [h.1]
+
+theorem cosHarmonic_tendsto_sineLogLimit (y : ℝ) (hy : 0 < circleGap y) :
+    Tendsto (fun n => cosHarmonic n y) atTop (𝓝 (sineLogLimit y)) := by
+  simpa only [← cosHarmonic_circleGap, ← abs_sin_eq_sin_circleGap, sineLogLimit] using
+    cosHarmonic_log_limit (circleGap y) hy (circleGap_bounds y).2
+
+theorem cosHarmonic_sineLog_limit_error (n : ℕ) (y : ℝ) (hy : 0 < circleGap y) :
+    |cosHarmonic n y-sineLogLimit y| ≤ 1/(2*circleGap y*((n+1:ℕ):ℝ)) := by
+  have hlim := (cosHarmonic_tendsto_sineLogLimit y hy).comp (tendsto_add_atTop_nat n)
+  have ha := (continuous_abs.tendsto _).comp
+    ((tendsto_const_nhds (x:=cosHarmonic n y)).sub hlim)
+  apply le_of_tendsto ha
+  filter_upwards with k
+  change |cosHarmonic n y-cosHarmonic (k+n) y| ≤ _
+  rw [abs_sub_comm, add_comm k n, cosHarmonic_circleGap (n+k), cosHarmonic_circleGap n]
+  exact cosHarmonic_tail n k _ hy (circleGap_bounds y).2
+
+theorem cosHarmonic_tendsto_moving (z : ℕ → ℝ) (y : ℝ) (hz : Tendsto z atTop (𝓝 y))
+    (hy : 0 < circleGap y) :
+    Tendsto (fun n => cosHarmonic n (z n)) atTop (𝓝 (sineLogLimit y)) := by
+  have hin : Continuous (fun t : ℝ => |Real.sin (Real.pi*t)|) := by fun_prop
+  have hpos := (absoluteSine_pos_iff_gap y).2 hy
+  let ρ := |Real.sin (Real.pi*y)|/(2*Real.pi)
+  have hρ : 0 < ρ := by unfold ρ; positivity
+  have hcont : ContinuousAt sineLogLimit y := by
+    have hc : Continuous (fun t : ℝ => 2*|Real.sin (Real.pi*t)|) := hin.const_mul 2
+    have hn : (fun t : ℝ => 2*|Real.sin (Real.pi*t)|) y ≠ 0 := by dsimp; positivity
+    exact (Real.continuousAt_log hn).comp (f:=fun t : ℝ => 2*|Real.sin (Real.pi*t)|)
+      (g:=Real.log) hc.continuousAt |>.neg
+  have he : ∀ᶠ n in atTop, ρ ≤ circleGap (z n) := by
+    have ht := (hin.tendsto y).comp hz
+    have hhalf : |Real.sin (Real.pi*y)|/2 < |Real.sin (Real.pi*y)| := by linarith
+    filter_upwards [(tendsto_order.1 ht).1 _ hhalf] with n hn
+    have hn' : |Real.sin (Real.pi*y)|/2 < |Real.sin (Real.pi*(z n))| := hn
+    have hb := (sin_circleGap_bounds (z n)).2
+    unfold ρ
+    apply (div_le_iff₀ (by positivity : 0 < 2*Real.pi)).2
+    linarith
+  have herror : Tendsto (fun n => cosHarmonic n (z n)-sineLogLimit (z n)) atTop (𝓝 0) := by
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    obtain ⟨N,hN⟩ := exists_nat_gt (1/(2*ρ*ε))
+    filter_upwards [he,eventually_ge_atTop N] with n hg hn
+    rw [Real.dist_eq, sub_zero]
+    have h₁ := cosHarmonic_sineLog_limit_error n (z n) (lt_of_lt_of_le hρ hg)
+    have h₂ : 1/(2*circleGap (z n)*((n+1:ℕ):ℝ)) ≤ 1/(2*ρ*((n+1:ℕ):ℝ)) :=
+      one_div_le_one_div_of_le (by positivity) (by gcongr)
+    have h₃ : 1/(2*ρ*((n+1:ℕ):ℝ)) < ε := by
+      apply (div_lt_iff₀ (by positivity : 0 < 2*ρ*((n+1:ℕ):ℝ))).2
+      have h := (div_lt_iff₀ (by positivity : 0 < 2*ρ*ε)).1 hN
+      have hcast : (N:ℝ) ≤ (n:ℝ) := by exact_mod_cast hn
+      have hmul := mul_le_mul_of_nonneg_right hcast (show 0 ≤ 2*ρ*ε by positivity)
+      push_cast
+      nlinarith [mul_pos (show 0<2*ρ by positivity) hε]
+    exact h₁.trans_lt (h₂.trans_lt h₃)
+  have htot := herror.add (hcont.tendsto.comp hz)
+  simpa [Function.comp_def] using htot
+
+theorem circleGap_moving_to_zero (z : ℕ → ℝ) (y : ℝ) (hz : Tendsto z atTop (𝓝 y))
+    (hy : circleGap y = 0) :
+    Tendsto (fun n => circleGap (z n)) atTop (𝓝 0) := by
+  have hsin : |Real.sin (Real.pi*y)| = 0 := by
+    rw [abs_sin_eq_sin_circleGap, hy, mul_zero, Real.sin_zero]
+  have hc : Continuous (fun t : ℝ => |Real.sin (Real.pi*t)|/2) := by fun_prop
+  have hu := hc.tendsto y |>.comp hz
+  rw [hsin, zero_div] at hu
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hu
+  · exact fun n => (circleGap_bounds (z n)).1
+  · intro n
+    have h := (sin_circleGap_bounds (z n)).1
+    dsimp [Function.comp_def]
+    linarith
+
+theorem cosHarmonic_tendsto_moving_resonance (z : ℕ → ℝ) (y : ℝ) (hz : Tendsto z atTop (𝓝 y))
+    (hy : circleGap y = 0) :
+    Tendsto (fun n => cosHarmonic n (z n)) atTop atTop := by
+  rw [tendsto_atTop]
+  intro R
+  let E := Real.exp (R+(2*Real.pi^2+2))
+  have hE : 0 < E := Real.exp_pos _
+  have hsmall := (tendsto_order.1 (circleGap_moving_to_zero z y hz hy)).2 (1/E) (by positivity)
+  have hbig := (tendsto_atTop.1 (show Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop from tendsto_natCast_atTop_atTop)) E
+  filter_upwards [hsmall,hbig,eventually_gt_atTop (0:ℕ)] with n hs hb hn
+  have hb' : E ≤ (n:ℝ) := hb
+  have hs' : circleGap (z n) < 1/E := hs
+  have hmin : Real.log E ≤ cutoffLog n (circleGap (z n)) := by
+    by_cases hg : circleGap (z n) = 0
+    · rw [cutoffLog, if_pos hg]
+      exact Real.log_le_log hE hb'
+    · have hgp := lt_of_le_of_ne (circleGap_bounds (z n)).1 (Ne.symm hg)
+      rw [cutoffLog,if_neg hg]
+      apply Real.log_le_log hE (le_min hb' _)
+      exact (le_div_iff₀ hgp).2 (by
+        have hm := (lt_div_iff₀ hE).1 hs'
+        linarith [mul_comm (circleGap (z n)) E])
+  have hcut := (abs_le.mp (cosHarmonic_cutoffLog n hn (z n))).1
+  have hEq : Real.log E = R+(2*Real.pi^2+2) := Real.log_exp _
+  linarith
+
+#print axioms cosHarmonic_tendsto_moving
+#print axioms cosHarmonic_tendsto_moving_resonance
+end Stein61Envelope

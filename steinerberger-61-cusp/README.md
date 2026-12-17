@@ -54,8 +54,14 @@ The subsequent two fragments prove that the same centered sequence converges in 
 
 The new endpoints are `Stein61AlmostEverywhere.centeredSine_L1`, `Stein61AlmostEverywhere.centeredSine_mean_zero`, and `Stein61AlmostEverywhere.centeredLimit_mean_zero`. The result does not give a rate or an Lᵖ theorem for p>1.
 
+## Maxima of the centered functions
+
+The moving-point bounds imply convergence of the maximum values on [0,1] to a maximum of the finite-limit log-sine function. Specifically, if xₙ→x and the finite limit exists at x, the sequential upper limit of Gₙ(xₙ) is at most G(x). If x is exceptional and its centered sequence diverges to −∞, then Gₙ(xₙ) also tends to −∞. Compactness and a finite reference point show that maxima of the sequence converge, and every subsequential limit of maximizing points is a maximizer among the finite-limit points. The theorem does not identify the maximizing locations or assign a finite value to exceptional points.
+
+The exact Lean endpoints are `centeredMax_tendsto` and `subseq_argmax_limit`.
+
 ## Exact replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, and `sh replay-l1.sh` for L¹ and mean zero. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, and `sh replay-maxima.sh` for the moving envelope and maximum convergence. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
