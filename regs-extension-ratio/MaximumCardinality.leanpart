@@ -1,0 +1,189 @@
+
+namespace REGS.ExtensionRatio
+open Finset
+
+noncomputable def edgeSet {n : ℕ} (A : ArcRel (Fin n)) : Finset (Fin n × Fin n) := by
+  classical exact univ.filter (fun e => A e.1 e.2)
+
+noncomputable def absent {n : ℕ} (D A : ArcRel (Fin n)) : Finset (Fin n × Fin n) :=
+  edgeSet D \ edgeSet A
+
+theorem mem_edgeSet {n : ℕ} {A : ArcRel (Fin n)} {e : Fin n × Fin n} :
+    e ∈ edgeSet A ↔ A e.1 e.2 := by classical simp [edgeSet]
+
+theorem mem_absent {n : ℕ} {D A : ArcRel (Fin n)} {e : Fin n × Fin n} :
+    e ∈ absent D A ↔ D e.1 e.2 ∧ ¬ A e.1 e.2 := by
+  simp only [absent,mem_sdiff,mem_edgeSet]
+
+def MaximumAcyclic {n : ℕ} (D A : ArcRel (Fin n)) : Prop :=
+  Acyclic A ∧ (∀ ⦃x y⦄, A x y → D x y) ∧
+    ∀ C : ArcRel (Fin n), Acyclic C → (∀ ⦃x y⦄, C x y → D x y) →
+      (edgeSet C).card ≤ (edgeSet A).card
+
+theorem maximum_of_absent_le {n : ℕ} {D A : ArcRel (Fin n)}
+    (ha : Acyclic A) (hasub : ∀ ⦃x y⦄, A x y → D x y)
+    (hsmall : ∀ C : ArcRel (Fin n), Acyclic C → (absent D A).card ≤ (absent D C).card) :
+    MaximumAcyclic D A := by
+  refine ⟨ha,hasub,?_⟩
+  intro C hc hcsub
+  have ha' : edgeSet A ⊆ edgeSet D := fun _ he => mem_edgeSet.mpr (hasub (mem_edgeSet.mp he))
+  have hc' : edgeSet C ⊆ edgeSet D := fun _ he => mem_edgeSet.mpr (hcsub (mem_edgeSet.mp he))
+  have h1 := card_sdiff_add_card_eq_card ha'
+  have h2 := card_sdiff_add_card_eq_card hc'
+  have h3 := hsmall C hc
+  unfold absent at h3
+  omega
+
+theorem absent_many_iff {n : ℕ} (e : Fin n × Fin n) :
+    e ∈ absent ambient many ↔ pathArc e.1 e.2 ∧ layer e.1 = 2 ∧ layer e.2 = 0 := by
+  rw [mem_absent]
+  constructor
+  · rintro ⟨h,hN⟩
+    have hf : ¬ layer e.1 < layer e.2 := fun hl => hN ⟨h,hl⟩
+    have hp : pathArc e.1 e.2 :=
+      h.resolve_left (fun hh => hf (hub_increases_layer hh))
+    exact ⟨hp,(path_layer_cases hp).resolve_left hf⟩
+  · rintro ⟨hp,hx,hy⟩
+    exact ⟨.inr hp,fun hm => by have := hm.2; omega⟩
+
+theorem absent_one_iff {n : ℕ} (e : Fin n × Fin n) :
+    e ∈ absent ambient one ↔ layer e.1 = 0 ∧ 1 < e.1.val ∧ e.2.val = 1 := by
+  rw [mem_absent]
+  constructor
+  · rintro ⟨h,hn⟩
+    have hf : ¬ e.1.val < e.2.val := fun hl => hn ⟨h,hl⟩
+    have hh : hubArcs e.1 e.2 := h.resolve_right (fun hp => by
+      unfold pathArc at hp
+      omega)
+    rcases hh with hh|hh
+    · have hz := (layer_eq_one_iff _).mp hh.2
+      refine ⟨hh.1,?_,hz⟩
+      have hne : e.1.val ≠ e.2.val := by
+        intro he
+        have he' : e.1 = e.2 := Fin.ext he
+        exact ambient_oriented h (by simpa only [he'] using h)
+      omega
+    · have hz := (layer_eq_one_iff _).mp hh.1
+      have hq : e.2.val ≤ 1 := by omega
+      have h0 : e.2.val = 0 ∨ e.2.val = 1 := by omega
+      rcases h0 with h0|h0 <;> simp [layer,h0] at hh
+  · rintro ⟨hx,hn,hy⟩
+    have hc : layer e.2 = 1 := (layer_eq_one_iff _).mpr hy
+    exact ⟨.inl (.inl ⟨hx,hc⟩), fun h => by have h' : e.1.val < e.2.val := h.2; omega⟩
+
+theorem bottom_after_center_odd {n : ℕ} {v : Fin n} (hv : layer v = 0)
+    (hgt : 1 < v.val) : v.val % 2 = 1 := by
+  by_contra h
+  have h1 : v.val ≠ 1 := by omega
+  have h0 : v.val ≠ 0 := by omega
+  simp [layer,h1,h0,h] at hv
+
+theorem top_value_even {n : ℕ} {u : Fin n} (hu : layer u = 2) :
+    1 < u.val ∧ u.val % 2 = 0 := by
+  by_cases h1 : u.val = 1
+  · simp [layer,h1] at hu
+  by_cases h0 : u.val = 0
+  · simp [layer,h0] at hu
+  by_cases hm : u.val % 2 = 1
+  · simp [layer,h1,hm] at hu
+  omega
+
+theorem absent_one_le_absent_many {n : ℕ} :
+    (absent (@ambient n) one).card ≤ (absent (@ambient n) many).card := by
+  classical
+  let f (e : {e // e ∈ absent (@ambient n) one}) :
+      {e // e ∈ absent (@ambient n) many} := by
+    have h := (absent_one_iff e.val).mp e.property
+    have h₁ := h.1
+    have h₂ := h.2.1
+    let u : Fin n := ⟨e.val.1.val-1,by have := e.val.1.isLt; omega⟩
+    have hpath : pathArc u e.val.1 := by unfold pathArc u; simp; omega
+    have hu : layer u = 2 := by
+      have hmo := bottom_after_center_odd h₁ h₂
+      have h1 : u.val ≠ 1 := by dsimp [u]; omega
+      have h0 : u.val ≠ 0 := by dsimp [u]; omega
+      have hm : u.val % 2 ≠ 1 := by dsimp [u]; omega
+      simp [layer,h1,h0,hm]
+    exact ⟨(u,e.val.1),(absent_many_iff _).mpr ⟨hpath,hu,h₁⟩⟩
+  apply card_le_card_of_injective (f := f)
+  intro a b h
+  have hf : a.val.1 = b.val.1 := congrArg (fun e => e.val.2) h
+  have h₁ := (absent_one_iff a.val).mp a.property
+  have h₂ := (absent_one_iff b.val).mp b.property
+  exact Subtype.ext (Prod.ext hf (Fin.ext (h₁.2.2.trans h₂.2.2.symm)))
+
+theorem absent_many_le_all {n : ℕ} (hn : 2 ≤ n) (C : ArcRel (Fin n))
+    (hC : Acyclic C) : (absent (@ambient n) many).card ≤ (absent (@ambient n) C).card := by
+  classical
+  let c : Fin n := ⟨1,by omega⟩
+  have hc : layer c = 1 := layer_center hn
+  let f (e : {e // e ∈ absent (@ambient n) many}) :
+      {e // e ∈ absent (@ambient n) C} := by
+    have h := (absent_many_iff e.val).mp e.property
+    have hp := h.1
+    have hx := h.2.1
+    have hy := h.2.2
+    by_cases hxy : C e.val.1 e.val.2
+    · by_cases hyc : C e.val.2 c
+      · have hcx : ¬ C c e.val.1 := fun hcx =>
+          hC e.val.1 (.tail (.tail (.single hxy) hyc) hcx)
+        exact ⟨(c,e.val.1),mem_absent.mpr ⟨.inl (.inr ⟨hc,hx⟩),hcx⟩⟩
+      · exact ⟨(e.val.2,c),mem_absent.mpr ⟨.inl (.inl ⟨hy,hc⟩),hyc⟩⟩
+    · exact ⟨e.val,mem_absent.mpr ⟨.inr hp,hxy⟩⟩
+  have hf (e : {e // e ∈ absent (@ambient n) many}) :
+      (f e).val = (c,e.val.1) ∨ (f e).val = (e.val.2,c) ∨ (f e).val = e.val := by
+    unfold f
+    split
+    · split <;> simp
+    · exact Or.inr (Or.inr rfl)
+  apply card_le_card_of_injective (f := f)
+  intro a b h
+  have hv : (f a).val = (f b).val := congrArg Subtype.val h
+  have ha := (absent_many_iff a.val).mp a.property
+  have hb := (absent_many_iff b.val).mp b.property
+  unfold pathArc at ha hb
+  apply Subtype.ext
+  have first (he : a.val.1 = b.val.1) : a.val = b.val := by
+    apply Prod.ext he
+    exact Fin.ext (by have hval := congrArg Fin.val he; omega)
+  have second (he : a.val.2 = b.val.2) : a.val = b.val := by
+    apply Prod.ext ?_ he
+    exact Fin.ext (by have hval := congrArg Fin.val he; omega)
+  rcases hf a with ha'|ha'|ha' <;> rcases hf b with hb'|hb'|hb' <;>
+    rw [ha',hb'] at hv
+  · exact first (congrArg Prod.snd hv)
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer c = layer b.val.2 at h
+    omega
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer c = layer b.val.1 at h
+    omega
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer a.val.2 = layer c at h
+    omega
+  · exact second (congrArg Prod.fst hv)
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer a.val.2 = layer b.val.1 at h
+    omega
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer a.val.1 = layer c at h
+    omega
+  · have h := congrArg (fun e => layer e.1) hv
+    change layer a.val.1 = layer b.val.2 at h
+    omega
+  · exact hv
+
+theorem odd_family_exact_maximum {k : ℕ} (hk : 0 < k) :
+    ∃ (D A B : ArcRel (Fin (2*k+1))), Oriented D ∧ MaximumAcyclic D A ∧
+      MaximumAcyclic D B ∧ extCount (2*k+1) A = Nat.factorial k * Nat.factorial k ∧
+      extCount (2*k+1) B = 1 := by
+  have hn : 2 ≤ 2*k+1 := by omega
+  have hm := many_maximal hn
+  have ho := @one_maximal (2*k+1)
+  refine ⟨ambient,many,one,ambient_oriented,?_,?_,many_extCount_exact hk,one_extCount _⟩
+  · exact maximum_of_absent_le hm.1 hm.2.1 (absent_many_le_all hn)
+  · exact maximum_of_absent_le ho.1 ho.2.1
+      (fun C hC => absent_one_le_absent_many.trans (absent_many_le_all hn C hC))
+
+end REGS.ExtensionRatio
+#print axioms REGS.ExtensionRatio.odd_family_exact_maximum
