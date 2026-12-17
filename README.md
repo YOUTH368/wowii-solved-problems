@@ -19,6 +19,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: exact five-dimensional shell](steinerberger-28-dim5-exact/) | Sharp constant and a unique optimal radius ratio, with equality up to translation and null sets. |
 | [Steinerberger §28: positive inner radius in all dimensions at least five](steinerberger-28-positive-hole/) | Every fixed-volume optimizer is a translated positive-hole spherical shell up to null sets, with no convex representative; covers extended variance. |
 
-Ongoing research: [#384b formalized 36-vertex reduction](wowii-384b-order36/). If there is a counterexample, there is a connected one with at most 36 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
+Ongoing research: [#384b formalized 35-vertex reduction](wowii-384b-order35/). If there is a counterexample, there is a connected one with at most 35 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
 
 Proof prose is CC BY 4.0. Lean source is MIT.
