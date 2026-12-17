@@ -17,6 +17,6 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: the four-dimensional ball](steinerberger-28-dim4/) | Sharp explicit fourth-dimensional extended-variance coefficient, with equality exactly for translated balls up to null sets. |
 | [Steinerberger §28: a hole in dimension five](steinerberger-28-dim5/) | A positive-hole shell attains the minimum extended variance in dimension five, and no optimizing region has a convex representative up to null sets. |
 
-Ongoing research: [#384b formalized 37-vertex reduction](wowii-384b-order37/). If there is a counterexample, there is a connected one with at most 37 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
+Ongoing research: [#384b formalized 36-vertex reduction](wowii-384b-order36/). If there is a counterexample, there is a connected one with at most 36 vertices. The remaining cases have not been exhausted. See the [earlier supporting lemmas and the all-order proof for at most six distinct triangle counts](wowii-384b-lemmas/).
 
 Proof prose is CC BY 4.0. Lean source is MIT.
