@@ -1,33 +1,36 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-# Steinerberger §28: shell structure of capped-law minimizers
+# Steinerberger §28: minimizing the variance of distances at fixed volume
 
-Stefan Steinerberger’s [Some Open Problems, §28](https://faculty.washington.edu/steinerb/openproblems.pdf#page=30) asks which region of fixed volume minimizes the variance of the distance between two independent uniform draws. This release proves a related structural theorem for the **relaxed capped-probability problem**, rather than the entire original question.
+Stefan Steinerberger’s [Some Open Problems, §28](https://faculty.washington.edu/steinerb/openproblems.pdf#page=30) asks which region of fixed volume minimizes the variance of the distance between two independent uniform draws.
 
 ## What Lean proves
 
-Let E be a finite-dimensional real inner-product space of dimension at least four, with Euclidean volume. Fix a finite positive density cap c. Among Borel probability measures dominated by c times volume and having centroid zero and a finite second moment, consider the variance of the distance between two independent draws. **Every global minimizer in this class, if one exists, is c times volume restricted to a concentric shell** of the form a ≤ ‖x‖² ≤ b, with 0 ≤ a < b. The inner radius √a may be zero. The density cap concerns measure domination, not a chosen pointwise version of a density.
+In a finite-dimensional real Euclidean space of dimension **at least four**, fix any finite positive volume. Among measurable sets of that volume for which the distance between two independent uniform draws has finite second moment:
 
-`VarianceCut.pair_variance_minimizer_shell_dim_ge_four_pos_width` in [Steinerberger28Shell.lean](Steinerberger28Shell.lean) proves this statement for actual Euclidean measures. It assumes global minimality but does **not** assume rotation invariance or convexity of the potential. It does not prove existence, the transfer of optimal values and optimizers to the original fixed-volume set problem, positivity of the inner radius, a dimension threshold between balls and shells, or uniqueness of the optimal radii. Those statements are outside this release.
+- A concentric spherical shell attains the minimum variance.
+- Every minimizing set agrees, up to a Lebesgue-null set and a translation, with a concentric spherical shell.
+- The shell has positive thickness; its inner radius may be zero. The theorem does not identify the minimizing radii or show when the inner radius is positive.
+
+The final Lean statement is `DistanceVarianceSet.prescribed_volume_shell_minimizer_and_all_optima` in [Steinerberger28Shell.lean](Steinerberger28Shell.lean). The same file proves existence for finite positive density caps in every positive finite dimension, and includes the [earlier relaxed shell-structure theorem](https://github.com/YOUTH368/wowii-solved-problems/tree/41d91de5240ffb644be771be7d1284e44cf4ff37/steinerberger-28-shell). The fixed-volume claims do **not** cover dimensions one through three here. Neither a high-dimensional asymptotic formula nor uniqueness of the optimal radius ratio is part of this formalization.
 
 ## Argument
 
-1. The Euclidean distance kernel has strict negative type. In one dimension, the energy of a difference of probability measures is minus twice the integral of the squared difference of their distribution functions. Gaussian projections yield the Euclidean comparison and its strict equality condition.
-2. Centered capped laws are closed under midpoints and origin-fixing isometries. Averaging a minimizer with a rotated copy preserves its squared-distance moment. Unless the two laws agree, strict negative type increases the mean distance, lowering the variance. The minimizer is therefore rotation invariant.
-3. Varying toward another capped law shows the minimizer also minimizes the linear cost ‖x‖² − 2 M P(x), where M is its mean pair distance and P(x) its distance potential. In dimension at least four, the distance potential of a rotation-invariant law is strictly concave as a function of squared radius. The proof regularizes the norm, estimates its iterated Laplacian, applies radial differential identities, and passes to the limit.
-4. The adjusted cost is coercive and strictly convex in squared radius. A sublevel with the required capped mass exists; its boundary has zero volume. Filling that sublevel at the cap uniquely minimizes the linear cost. Its interval of squared radii gives the shell.
+1. **Existence.** A dimension-dependent lower bound on the variance controls the mean pair distance for all competitors no worse than a reference ball. Center each competitor and move its faraway mass into unused density capacity in a fixed central ball. This preserves the cap and cannot increase variance: the decrease in the second moment dominates the change in the squared mean pair distance. The search may therefore be restricted to probability laws on a compact ball, where the cap is weakly closed and both pair-distance moments are continuous. The minimum is attained, and the minimizing law can be recentered.
+2. **Structure.** Strict negative type of Euclidean distance gives rotation invariance of a centered capped minimizer by midpoint averaging. A first-variation argument gives the adjusted radial cost ‖x‖² − 2 M P(x), where M is mean pair distance and P is the distance potential. In dimensions at least four the potential is strictly concave in the squared radius; the coercive adjusted cost is strictly convex there. A mass-one sublevel interval filled at the cap is the minimizing law, hence it is uniform volume on a shell.
+3. **Original problem.** For prescribed volume v, take the cap to be 1/v. The shell has exactly volume v and gives an admissible uniform set law. Since every equal-volume uniform set law is capped, the two minima agree. For any minimizing set, centering its law and using the shell structure gives equality with a translated shell up to null sets. Lean also connects finite pair-distance second moment to finite ambient second moment.
 
-These steps use standard projection, variational, and rearrangement methods; the source question is credited above. The proof and its formalization were developed with AI assistance. This release makes no priority claim.
+The source question is credited above. The proof and its formalization were developed with AI assistance. This release makes no priority claim.
 
 ## Reproduce
 
-Lean 4.33.1; Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+Lean 4.33.1; Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`.
 
 ```sh
 lake update
 lake exe cache get
-lake env lean -DElab.async=false -DwarningAsError=true Steinerberger28Shell.lean
+lake env lean -j1 -DElab.async=false -DwarningAsError=true Steinerberger28Shell.lean
 ```
 
-Source SHA-256: `36e2069d25daac5cb75e92f2fa5bb0a32a79ef6705d860bd170fbdb6e9fa0671`. The printed top-level theorem only uses `propext`, `Classical.choice`, and `Quot.sound`; there is no `sorryAx`.
+Source SHA-256: `ae295a973e763c9e5a1b1860c0bc4ec512fd8945e41134e0cf483168054bdbeb`. The verified final statement prints only `propext`, `Classical.choice`, and `Quot.sound`; there is no `sorryAx`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean code: [MIT](LICENSE).
