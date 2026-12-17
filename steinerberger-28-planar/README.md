@@ -9,7 +9,7 @@ For a planar measurable region of area **A > 0**, use the disk of radius **√(A
 
 - `VarianceCut.planar_finite_area_set_disk_variance`: the same-area disk minimizes pair-distance variance for every positive finite area competitor with finite pair-distance second moment. The coordinate moment needed by the capped-law theorem is derived, not assumed.
 - `VarianceCut.planar_finite_area_set_disk_extended_variance`: the same lower bound for all positive finite areas, with ∞ assigned when the pair-distance second moment is infinite. It does not use a totalized real-valued integral in this case.
-- `VarianceCut.planar_disk_optimality_at_radius`: for every radius r > 0, among planar probability laws with finite second moment and density bounded by 1/(πr²), the uniform disk is optimal. Equality holds exactly when rescaling by the factor 1/r and translating the mean to zero gives the uniform unit-disk law. On measurable regions this identifies the optimizers up to translation and null sets: cancel the common nonzero area normalization and test the two set differences. This set-level restatement is not itself a separate Lean iff.
+- `VarianceCut.planar_disk_optimality_at_radius`: for every radius r > 0, among planar probability laws with finite second moment and density bounded by 1/(πr²), the uniform disk is optimal. Equality holds exactly when rescaling by the factor 1/r and translating the mean to zero gives the uniform unit-disk law. For measurable regions this gives the literal set-level equivalence in `VarianceCut.planar_finite_area_set_disk_variance_eq_iff` and `VarianceCut.planar_finite_area_set_disk_extended_variance_eq_iff`: equality holds exactly when the set equals a translated same-area disk almost everywhere. The latter does not assume a finite moment. `VarianceCut.evariance_eq_extendedPairDistanceVariance` identifies the extended functional with Mathlib’s extended variance for every planar probability law.
 
 The proof uses strict negative type of distance to compare pair means through the disk's distance potential. A radial potential estimate and the density cap then control the potential term by the competitor's second moment. A lower bound for the disk's mean distance used in the comparison is proved from exact disk moments and a polynomial lower bound, not assumed. Radius changes, disk normalization, and the null circular boundary are handled in Lean.
 
@@ -27,6 +27,6 @@ lake exe cache get
 lake env lean -j1 -DElab.async=false -DwarningAsError=true Steinerberger28Planar.lean
 ```
 
-The result was independently replayed under this strict toolchain. The printed axioms are `propext`, `Classical.choice`, and `Quot.sound` only. Source SHA-256: `3fcee521edd80203984ee24ffefecd6dec38d55ea6532af38c974298a8c437af`.
+The result was independently replayed under this strict toolchain. The printed axioms are `propext`, `Classical.choice`, and `Quot.sound` only. Source SHA-256: `863480a1ec274bb2dca8fad983545e0a5888ed2fbb74fce9522ac5d3aa6c13b4`.
 
 The work used AI assistance. It makes no priority claim. Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).

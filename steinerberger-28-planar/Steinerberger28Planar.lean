@@ -4837,3 +4837,240 @@ theorem planar_finite_area_set_disk_extended_variance (S : Set ℂ)
 end VarianceCut
 #print axioms VarianceCut.planar_finite_area_set_disk_variance
 #print axioms VarianceCut.planar_finite_area_set_disk_extended_variance
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceCut
+
+theorem restrict_eq_restrict_measurable_iff {X : Type*} [MeasurableSpace X]
+    {μ : Measure X} {S T : Set X} (hS : MeasurableSet S) (hT : MeasurableSet T) :
+    μ.restrict S = μ.restrict T ↔ S =ᵐ[μ] T := by
+  refine ⟨?_, Measure.restrict_congr_set⟩
+  intro e
+  rw [ae_eq_set]
+  constructor
+  · have h := congrArg (fun (ν : Measure X) => ν (S \ T)) e
+    rw [Measure.restrict_apply (hS.diff hT), Measure.restrict_apply (hS.diff hT)] at h
+    have h₁ : (S \ T) ∩ S = S \ T := inter_eq_left.mpr sdiff_subset
+    have h₂ : (S \ T) ∩ T = ∅ := by ext x; simp
+    simpa only [h₁,h₂,measure_empty] using h
+  · have h := congrArg (fun (ν : Measure X) => ν (T \ S)) e.symm
+    rw [Measure.restrict_apply (hT.diff hS), Measure.restrict_apply (hT.diff hS)] at h
+    have h₁ : (T \ S) ∩ T = T \ S := inter_eq_left.mpr sdiff_subset
+    have h₂ : (T \ S) ∩ S = ∅ := by ext x; simp
+    simpa only [h₁,h₂,measure_empty] using h
+
+theorem planarUniformOn_ae_eq {S T : Set ℂ} (hS : MeasurableSet S) (hT : MeasurableSet T)
+    (hv : (volume : Measure ℂ) S = volume T)
+    (h0 : (volume : Measure ℂ) S ≠ 0) (ht : (volume : Measure ℂ) S ≠ ∞) :
+    planarUniformOn S = planarUniformOn T ↔ S =ᵐ[(volume : Measure ℂ)] T := by
+  unfold planarUniformOn
+  rw [← hv, ← restrict_eq_restrict_measurable_iff hS hT]
+  refine ⟨?_, fun e => by rw [e]⟩
+  intro e
+  have h := congrArg (fun (ν : Measure ℂ) => (volume S : ℝ≥0∞) • ν) e
+  simpa only [smul_smul, ENNReal.mul_inv_cancel h0 ht, one_smul] using h
+
+theorem planarUniformOn_closedBall_map_add_left (a : ℂ) (r : ℝ) :
+    (planarUniformOn (closedBall 0 r)).map (fun z : ℂ => a + z) =
+      planarUniformOn (closedBall a r) := by
+  let g (z : ℂ) := a + z
+  have hg : Measurable g := by unfold g; fun_prop
+  have hpre : g ⁻¹' closedBall a r = closedBall 0 r := by
+    ext z
+    change dist (a+z) a ≤ r ↔ dist z 0 ≤ r
+    simp
+  have hmap : (volume : Measure ℂ).map g = volume :=
+    (measurePreserving_add_left volume a).map_eq
+  have hvol : (volume : Measure ℂ) (closedBall a r) = volume (closedBall (0:ℂ) r) := by
+    calc
+      _ = ((volume : Measure ℂ).map g) (closedBall a r) := by rw [hmap]
+      _ = _ := by rw [Measure.map_apply hg isClosed_closedBall.measurableSet, hpre]
+  unfold planarUniformOn
+  rw [hvol, Measure.map_smul]
+  congr 1
+  ext U hU
+  rw [Measure.map_apply hg hU, Measure.restrict_apply (hg hU), Measure.restrict_apply hU,
+    ← hpre, ← Set.preimage_inter, ← Measure.map_apply hg (hU.inter isClosed_closedBall.measurableSet),
+    hmap]
+
+end VarianceCut
+#print axioms VarianceCut.planarUniformOn_ae_eq
+#print axioms VarianceCut.planarUniformOn_closedBall_map_add_left
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceCut
+
+/-- Equality at the planar optimum is precisely agreement almost everywhere
+with a translated disk of the same area, in the finite-moment case. -/
+theorem planar_finite_area_set_disk_variance_eq_iff (S : Set ℂ) (hS : MeasurableSet S)
+    (hS0 : (volume : Measure ℂ) S ≠ 0) (hST : (volume : Measure ℂ) S ≠ ∞)
+    (hpair : Integrable (fun p : ℂ × ℂ => ‖p.1-p.2‖^2)
+      ((planarUniformOn S).prod (planarUniformOn S))) :
+    let r := Real.sqrt ((volume : Measure ℂ).real S / Real.pi)
+    pairDistanceVariance (planarUniformOn (closedBall 0 r)) =
+      pairDistanceVariance (planarUniformOn S) ↔
+    ∃ a : ℂ, S =ᵐ[(volume : Measure ℂ)] closedBall a r := by
+  let v := (volume : Measure ℂ) S
+  let r := Real.sqrt (v.toReal / Real.pi)
+  have hq : 0 < v.toReal / Real.pi := div_pos (ENNReal.toReal_pos hS0 hST) Real.pi_pos
+  have hr : 0 < r := Real.sqrt_pos.2 hq
+  have hrv : Real.pi*r^2 = v.toReal := by
+    unfold r
+    rw [Real.sq_sqrt hq.le]
+    field_simp [Real.pi_ne_zero]
+  have hVr : ENNReal.ofReal (Real.pi*r^2) = v := by
+    rw [hrv, ENNReal.ofReal_toReal hST]
+  have hvol (a : ℂ) : (volume : Measure ℂ) (closedBall a r) = v := by
+    rw [Measure.addHaar_closedBall' volume a hr.le, Complex.finrank_real_complex,
+      planar_closed_unit_disk_volume, ← ENNReal.ofReal_mul (sq_nonneg r), mul_comm, hVr]
+  let α := planarUniformOn S
+  let ν := planarUniformOn (closedBall 0 r)
+  let g (z : ℂ) := r⁻¹ • z
+  let h (z : ℂ) := r • z
+  have hg : Measurable g := by unfold g; fun_prop
+  have hh : Measurable h := by unfold h; fun_prop
+  let μ := α.map g
+  let m : ℂ := ∫ x : ℂ, x ∂μ
+  let _ : IsProbabilityMeasure α := planarUniformOn_probability S hS0 hST
+  let _ : IsProbabilityMeasure ν := planarUniformOn_probability _
+    (by rw [hvol]; exact hS0) (by rw [hvol]; exact hST)
+  have hcap : α ≤ (ENNReal.ofReal (Real.pi*r^2))⁻¹ • (volume : Measure ℂ) := by
+    change planarUniformOn S ≤ _
+    rw [planarUniformOn, hVr]
+    gcongr
+    exact Measure.restrict_le_self
+  have h₂ : Integrable (fun z : ℂ => ‖z‖^2) α := coordinate_second_moment_of_pair_second hpair
+  have hν : ν = ((ENNReal.ofReal (Real.pi*r^2))⁻¹ • (volume : Measure ℂ)).restrict (closedBall 0 r) := by
+    change planarUniformOn (closedBall 0 r) = _
+    rw [planarUniformOn, hvol, hVr, Measure.restrict_smul]
+  have hu := planar_map_radius_to_unit_disk hr
+  change (((ENNReal.ofReal (Real.pi*r^2))⁻¹ • (volume : Measure ℂ)).restrict (closedBall 0 r)).map g = _ at hu
+  rw [← hν] at hu
+  have he := (planar_disk_optimality_at_radius (r := r) hr hcap h₂).2
+  change pairDistanceVariance
+      (((ENNReal.ofReal (Real.pi*r^2))⁻¹ • (volume : Measure ℂ)).restrict (closedBall 0 r))
+        = pairDistanceVariance α ↔ μ.map (fun z : ℂ => -m + z) = _ at he
+  rw [← hν, ← hu] at he
+  have hcomp : h ∘ g = id := by
+    funext z
+    change r • (r⁻¹ • z) = z
+    rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
+  have hmap (ρ : Measure ℂ) : (ρ.map g).map h = ρ := by
+    rw [Measure.map_map hh hg, hcomp, Measure.map_id]
+  change pairDistanceVariance ν = pairDistanceVariance α ↔ _
+  constructor
+  · intro eq
+    have eq' := he.mp eq
+    let j (z : ℂ) := m + z
+    let k (z : ℂ) := -m + z
+    let t (z : ℂ) := r • m + z
+    have hj : Measurable j := by unfold j; fun_prop
+    have hk : Measurable k := by unfold k; fun_prop
+    have ht : Measurable t := by unfold t; fun_prop
+    have hcancel : j ∘ k = id := by funext z; simp [j, k, ← add_assoc]
+    have hmove : h ∘ j = t ∘ h := by
+      funext z
+      change r • (m + z) = r • m + r • z
+      exact smul_add r m z
+    change μ.map k = ν.map g at eq'
+    have hm : μ = (ν.map g).map j := by
+      have q := congrArg (fun (ρ : Measure ℂ) => ρ.map j) eq'
+      rwa [Measure.map_map hj hk, hcancel, Measure.map_id] at q
+    have ha : α = ν.map t := by
+      calc
+        α = μ.map h := (hmap α).symm
+        _ = ((ν.map g).map j).map h := congrArg (fun (ρ : Measure ℂ) => ρ.map h) hm
+        _ = ((ν.map g).map h).map t := by
+          rw [Measure.map_map hh hj, hmove, Measure.map_map ht hh]
+        _ = ν.map t := by rw [hmap]
+    have hb := planarUniformOn_closedBall_map_add_left (r • m) r
+    change ν.map t = _ at hb
+    rw [hb] at ha
+    exact ⟨r • m, (planarUniformOn_ae_eq hS isClosed_closedBall.measurableSet
+      (hvol _).symm hS0 hST).mp ha⟩
+  · rintro ⟨a, ha⟩
+    have hm := (planarUniformOn_ae_eq hS isClosed_closedBall.measurableSet
+      (hvol a).symm hS0 hST).mpr ha
+    have hb := planarUniformOn_closedBall_map_add_left a r
+    rw [← hb] at hm
+    rw [show α = ν.map (fun z : ℂ => a + z) from hm, pairDistanceVariance_map_add_left]
+
+end VarianceCut
+#print axioms VarianceCut.planar_finite_area_set_disk_variance_eq_iff
+
+open MeasureTheory Set Metric ProbabilityTheory
+open scoped ENNReal
+namespace VarianceCut
+
+theorem evariance_eq_extendedPairDistanceVariance (μ : Measure ℂ) [IsProbabilityMeasure μ] :
+    evariance (fun p : ℂ × ℂ => ‖p.1-p.2‖) (μ.prod μ) = extendedPairDistanceVariance μ := by
+  classical
+  have hM : AEStronglyMeasurable (fun p : ℂ × ℂ => ‖p.1-p.2‖) (μ.prod μ) := by fun_prop
+  have hI := memLp_two_iff_integrable_sq hM
+  unfold extendedPairDistanceVariance
+  split_ifs with h
+  · have hp := hI.mpr h
+    rw [← hp.ofReal_variance_eq, variance_eq_sub hp]
+    rfl
+  · exact evariance_eq_top hM (fun q => h (hI.mp q))
+
+theorem pairDistanceVariance_nonneg_planar (μ : Measure ℂ) [IsProbabilityMeasure μ]
+    (h : Integrable (fun p : ℂ × ℂ => ‖p.1-p.2‖^2) (μ.prod μ)) :
+    0 ≤ pairDistanceVariance μ := by
+  have hM : AEStronglyMeasurable (fun p : ℂ × ℂ => ‖p.1-p.2‖) (μ.prod μ) := by fun_prop
+  have hEq := variance_eq_sub ((memLp_two_iff_integrable_sq hM).mpr h)
+  rw [← show variance (fun p : ℂ × ℂ => ‖p.1-p.2‖) (μ.prod μ) = pairDistanceVariance μ from hEq]
+  exact variance_nonneg _ _
+
+theorem planar_finite_area_set_disk_extended_variance_eq_iff (S : Set ℂ) (hS : MeasurableSet S)
+    (hS0 : (volume : Measure ℂ) S ≠ 0) (hST : (volume : Measure ℂ) S ≠ ∞) :
+    let r := Real.sqrt ((volume : Measure ℂ).real S / Real.pi)
+    extendedPairDistanceVariance (planarUniformOn (closedBall 0 r)) =
+      extendedPairDistanceVariance (planarUniformOn S) ↔
+    ∃ a : ℂ, S =ᵐ[(volume : Measure ℂ)] closedBall a r := by
+  classical
+  let v := (volume : Measure ℂ) S
+  let r := Real.sqrt (v.toReal / Real.pi)
+  have hq : 0 < v.toReal / Real.pi := div_pos (ENNReal.toReal_pos hS0 hST) Real.pi_pos
+  have hr : 0 < r := Real.sqrt_pos.2 hq
+  have hrv : Real.pi*r^2 = v.toReal := by
+    unfold r
+    rw [Real.sq_sqrt hq.le]
+    field_simp [Real.pi_ne_zero]
+  have hVr : ENNReal.ofReal (Real.pi*r^2) = v := by
+    rw [hrv, ENNReal.ofReal_toReal hST]
+  have hvol (a : ℂ) : (volume : Measure ℂ) (closedBall a r) = v := by
+    rw [Measure.addHaar_closedBall' volume a hr.le, Complex.finrank_real_complex,
+      planar_closed_unit_disk_volume, ← ENNReal.ofReal_mul (sq_nonneg r), mul_comm, hVr]
+  have prob (a : ℂ) : IsProbabilityMeasure (planarUniformOn (closedBall a r)) :=
+    planarUniformOn_probability _ (by rw [hvol]; exact hS0) (by rw [hvol]; exact hST)
+  have hpairB (a : ℂ) : Integrable (fun p : ℂ × ℂ => ‖p.1-p.2‖^2)
+      ((planarUniformOn (closedBall a r)).prod (planarUniformOn (closedBall a r))) := by
+    let _ := prob a
+    apply pair_second_moment_of_coordinate_second
+    have hc : Continuous (fun z : ℂ => ‖z‖^2) := by fun_prop
+    exact (hc.continuousOn.integrableOn_compact (isCompact_closedBall a r)).smul_measure
+      (ENNReal.inv_ne_top.mpr (by rw [hvol]; exact hS0))
+  let _ := prob 0
+  let _ := planarUniformOn_probability S hS0 hST
+  change extendedPairDistanceVariance (planarUniformOn (closedBall 0 r)) =
+      extendedPairDistanceVariance (planarUniformOn S) ↔ _
+  by_cases hpair : Integrable (fun p : ℂ × ℂ => ‖p.1-p.2‖^2)
+      ((planarUniformOn S).prod (planarUniformOn S))
+  · simp only [extendedPairDistanceVariance, if_pos (hpairB 0), if_pos hpair]
+    rw [ENNReal.ofReal_eq_ofReal_iff (pairDistanceVariance_nonneg_planar _ (hpairB 0))
+        (pairDistanceVariance_nonneg_planar _ hpair)]
+    exact planar_finite_area_set_disk_variance_eq_iff S hS hS0 hST hpair
+  · constructor
+    · simp [extendedPairDistanceVariance, hpairB 0, hpair]
+    · rintro ⟨a, ha⟩
+      have hb := (planarUniformOn_ae_eq hS isClosed_closedBall.measurableSet
+        (hvol a).symm hS0 hST).mpr ha
+      exact False.elim (hpair (by rw [hb]; exact hpairB a))
+
+end VarianceCut
+#print axioms VarianceCut.evariance_eq_extendedPairDistanceVariance
+#print axioms VarianceCut.planar_finite_area_set_disk_extended_variance_eq_iff
+
