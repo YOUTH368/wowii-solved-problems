@@ -1,0 +1,721 @@
+
+namespace Stein61Rate
+open Stein61 Filter
+open scoped Topology
+
+/-- The finite Abel tail bound passes to the exact log-sine limit. -/
+theorem cosHarmonic_logSin_far (n : ℕ) (δ : ℝ) (hd : 0 < δ) (hd2 : δ ≤ 1/2) :
+    |cosHarmonic n δ + Real.log (2 * Real.sin (Real.pi * δ))| ≤
+      1 / (2 * δ * (n + 1 : ℕ)) := by
+  have hshift : Tendsto (fun j : ℕ => n + j) atTop atTop := by
+    refine tendsto_atTop.2 fun h => ?_
+    filter_upwards [eventually_ge_atTop h] with j hj
+    omega
+  have hlim := ((cosHarmonic_log_limit δ hd hd2).comp hshift).sub_const (cosHarmonic n δ)
+  have habs := hlim.abs
+  have hB := le_of_tendsto habs (Eventually.of_forall fun j => cosHarmonic_tail n j δ hd hd2)
+  rw [show -Real.log (2 * Real.sin (Real.pi * δ)) - cosHarmonic n δ =
+    -(cosHarmonic n δ + Real.log (2 * Real.sin (Real.pi * δ))) by ring, abs_neg] at hB
+  exact hB
+
+/-- On the initial harmonic scale, only the logarithmic singularity remains. -/
+theorem cosHarmonic_logSin_near (n : ℕ) (hn : 0 < n) (δ : ℝ) (hd : 0 < δ)
+    (hd2 : δ ≤ 1/2) (hsmall : (n:ℝ)*δ ≤ 1) :
+    |cosHarmonic n δ + Real.log (2 * Real.sin (Real.pi * δ))| ≤
+      (2*Real.pi^2+2+Real.log (2*Real.pi)) + Real.log (1/((n:ℝ)*δ)) := by
+  have hn_real : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hs0 : 0 < Real.sin (Real.pi*δ) := Real.sin_pos_of_pos_of_lt_pi
+    (by positivity) (by nlinarith [Real.pi_pos])
+  have hslo : 2*δ ≤ Real.sin (Real.pi*δ) := by
+    have h := Real.mul_le_sin (show 0 ≤ Real.pi * δ by positivity)
+      (show Real.pi*δ ≤ Real.pi/2 by nlinarith [Real.pi_pos])
+    convert h using 1
+    field_simp [Real.pi_ne_zero]
+  have hshi : Real.sin (Real.pi*δ) ≤ Real.pi*δ := by
+    exact Real.sin_le (by positivity)
+  let Q := 2*Real.sin (Real.pi*δ)/δ
+  have hQ1 : 1 ≤ Q := (le_div_iff₀ hd).2 (by linarith)
+  have hQ2 : Q ≤ 2*Real.pi := (div_le_iff₀ hd).2 (by linarith)
+  have hQ0 : 0 < Q := lt_of_lt_of_le zero_lt_one hQ1
+  have hLogQ0 : 0 ≤ Real.log Q := Real.log_nonneg hQ1
+  have hLogQ := Real.log_le_log hQ0 hQ2
+  have hLogSmall0 : 0 ≤ Real.log (1/((n:ℝ)*δ)) :=
+    Real.log_nonneg ((le_div_iff₀ (mul_pos hn_real hd)).2 (by simpa using hsmall))
+  have hmin : min (n:ℝ) (1/δ) = n := min_eq_left ((le_div_iff₀ hd).2 hsmall)
+  have hc := cosHarmonic_cutoffLog_nonneg n hn δ hd.le hd2
+  rw [cutoffLog, if_neg hd.ne', hmin] at hc
+  have hident :
+      cosHarmonic n δ + Real.log (2*Real.sin (Real.pi*δ)) =
+      (cosHarmonic n δ-Real.log n) + (Real.log Q - Real.log (1/((n:ℝ)*δ))) := by
+    rw [Real.log_div (one_ne_zero : (1:ℝ) ≠ 0) (mul_pos hn_real hd).ne',
+      Real.log_mul hn_real.ne' hd.ne']
+    dsimp [Q]
+    rw [Real.log_div (by positivity : 2*Real.sin (Real.pi*δ) ≠ 0) hd.ne', Real.log_one]
+    ring
+  rw [hident]
+  apply (abs_add_le _ _).trans
+  rw [add_assoc (2*Real.pi^2+2)]
+  apply add_le_add hc
+  apply (abs_sub _ _).trans
+  rw [abs_of_nonneg hLogQ0, abs_of_nonneg hLogSmall0]
+  exact add_le_add hLogQ le_rfl
+
+theorem cosHarmonic_logSin_two_regimes (n : ℕ) (hn : 0 < n) (y : ℝ)
+    (hg : 0 < circleGap y) :
+    let δ := circleGap y
+    let E := |cosHarmonic n y + Real.log (2*|Real.sin (Real.pi*y)|)|
+    (E ≤ 1/(2*δ*(n+1:ℕ))) ∧
+    ((n:ℝ)*δ ≤ 1 → E ≤ (2*Real.pi^2+2+Real.log (2*Real.pi)) +
+      Real.log (1/((n:ℝ)*δ))) := by
+  dsimp only
+  rw [cosHarmonic_circleGap n y, Stein61Global.abs_sin_eq_sin_circleGap]
+  exact ⟨cosHarmonic_logSin_far n _ hg (circleGap_bounds y).2,
+    cosHarmonic_logSin_near n hn _ hg (circleGap_bounds y).2⟩
+
+#print axioms cosHarmonic_logSin_far
+#print axioms cosHarmonic_logSin_near
+#print axioms cosHarmonic_logSin_two_regimes
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61
+
+noncomputable def logSinRateConst : ℝ := 2*Real.pi^2+2+Real.log (2*Real.pi)
+
+theorem logSinRateConst_nonneg : 0 ≤ logSinRateConst := by
+  have hp := Real.sin_le (show 0 ≤ Real.pi/2 by positivity)
+  rw [Real.sin_pi_div_two] at hp
+  unfold logSinRateConst
+  exact add_nonneg (by positivity) (Real.log_nonneg (by linarith))
+
+/-- A power envelope with integrable singularity at zero and integrable tail at infinity for p>1. -/
+theorem cosHarmonic_logSin_power_envelope (n : ℕ) (hn : 0 < n) (y p : ℝ)
+    (hgap : 0 < circleGap y) (hp : 0 < p) :
+    let u := (n:ℝ)*circleGap y
+    let E := |cosHarmonic n y + Real.log (2*|Real.sin (Real.pi*y)|)|
+    E ^ p ≤ if u ≤ 1 then (logSinRateConst+2*p)^p * u^(-(1/2):ℝ) else u^(-p) := by
+  let u := (n:ℝ)*circleGap y
+  let E := |cosHarmonic n y + Real.log (2*|Real.sin (Real.pi*y)|)|
+  have hn0 : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hu : 0 < u := mul_pos hn0 hgap
+  obtain ⟨hf, hs⟩ := cosHarmonic_logSin_two_regimes n hn y hgap
+  change E ^ p ≤ if u ≤ 1 then (logSinRateConst+2*p)^p * u^(-(1/2):ℝ) else u^(-p)
+  split_ifs with hsmall
+  · let ε := (1:ℝ)/(2*p)
+    have hε : 0 < ε := by dsimp [ε]; positivity
+    have hpow := Real.log_le_rpow_div (show 0 ≤ 1/u by positivity) hε
+    rw [one_div, Real.inv_rpow hu.le, ← Real.rpow_neg hu.le] at hpow
+    change Real.log u⁻¹ ≤ u^(-ε)/ε at hpow
+    have hx : u^(-ε)/ε = 2*p * u^(-ε) := by
+      dsimp [ε]
+      field_simp [hp.ne']
+    rw [hx] at hpow
+    have hεpow : 1 ≤ u^(-ε) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hu hsmall (neg_nonpos.mpr hε.le)
+    have hl : E ≤ (logSinRateConst + 2*p) * u^(-ε) := by
+      have hh : E ≤ logSinRateConst + Real.log u⁻¹ := by
+        simpa only [E,u,logSinRateConst,one_div] using hs hsmall
+      have hb := mul_le_mul_of_nonneg_left hεpow logSinRateConst_nonneg
+      linarith
+    have hq := Real.rpow_le_rpow (show 0 ≤ E by positivity) hl hp.le
+    rw [Real.mul_rpow (by linarith [logSinRateConst_nonneg] : 0 ≤ logSinRateConst+2*p)
+        (Real.rpow_nonneg hu.le _), ← Real.rpow_mul hu.le] at hq
+    have he : -ε*p = -(1/2:ℝ) := by
+      dsimp [ε]
+      field_simp [hp.ne']
+    simpa only [he] using hq
+  · have hden : u ≤ 2*circleGap y*(↑(n+1:ℕ):ℝ) := by
+      dsimp [u]
+      push_cast
+      nlinarith [mul_nonneg hn0.le hgap.le]
+    have hE : E ≤ u⁻¹ := hf.trans (by simpa only [one_div] using inv_anti₀ hu hden)
+    have hq := Real.rpow_le_rpow (show 0 ≤ E by positivity) hE hp.le
+    rwa [Real.inv_rpow hu.le, ← Real.rpow_neg hu.le] at hq
+
+#print axioms cosHarmonic_logSin_power_envelope
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global
+open scoped BigOperators
+
+theorem tsum_sineWeight_eq_half : (∑' m : ℕ, sineWeight m) = 1/2 := by
+  have h := sine_abs_fourier 0
+  simp only [mul_zero, Real.sin_zero, abs_zero, Real.cos_zero, mul_one] at h
+  field_simp [Real.pi_ne_zero] at h
+  linarith
+
+/-- The first logarithmic moment of the Fourier weights is finite. -/
+theorem summable_sineWeight_log : Summable
+    (fun m : ℕ => sineWeight m * Real.log (2*Real.pi*((m:ℝ)+1))) := by
+  have hs : Summable (fun m : ℕ => ((m:ℝ)+1) ^ (-(3/2):ℝ)) := by
+    simpa [Nat.cast_add] using (summable_nat_add_iff 1).2
+      (Real.summable_nat_rpow.mpr (by norm_num : (-(3/2):ℝ) < -1))
+  apply ((hs.mul_left 2).add (summable_sineWeight.mul_left (Real.log (2*Real.pi)))).of_nonneg_of_le
+  · intro m
+    apply mul_nonneg (sineWeight_nonneg m)
+    apply Real.log_nonneg
+    have hm : (1:ℝ) ≤ (m:ℝ)+1 := by linarith [Nat.cast_nonneg (α := ℝ) m]
+    have hp := Real.sin_le (show 0 ≤ Real.pi/2 by positivity)
+    rw [Real.sin_pi_div_two] at hp
+    nlinarith [mul_nonneg (sub_nonneg.mpr hm) Real.pi_pos.le]
+  · intro m
+    let u : ℝ := (m:ℝ)+1
+    have hu : 0 < u := by dsimp [u]; positivity
+    have h1u : 1 ≤ u := by dsimp [u]; linarith [Nat.cast_nonneg (α := ℝ) m]
+    have hl : Real.log u ≤ 2 * u ^ (1/2:ℝ) := by
+      have := Real.log_le_rpow_div hu.le (by norm_num : (0:ℝ) < 1/2)
+      linarith
+    have hw : sineWeight m ≤ (u^2)⁻¹ := by
+      rw [sineWeight, one_div]
+      change (4*u^2-1)⁻¹ ≤ (u^2)⁻¹
+      exact inv_anti₀ (by positivity) (by nlinarith)
+    have hEq : (u^2)⁻¹ * (2 * u ^ (1/2 : ℝ)) = 2 * u ^ (-(3/2) : ℝ) := by
+      rw [← Real.rpow_natCast u 2, ← Real.rpow_neg hu.le]
+      push_cast
+      rw [mul_left_comm, ← Real.rpow_add hu]
+      norm_num
+    change sineWeight m * Real.log (2*Real.pi*u) ≤
+      2*u ^ (-(3/2):ℝ) + Real.log (2*Real.pi)*sineWeight m
+    rw [Real.log_mul (by positivity : 2*Real.pi ≠ 0) hu.ne', mul_add, mul_comm (sineWeight m) (Real.log _)]
+    rw [add_comm (2*u ^ (-(3/2):ℝ))]
+    apply add_le_add le_rfl
+    rw [← hEq]
+    exact (mul_le_mul_of_nonneg_left hl (sineWeight_nonneg m)).trans
+      (mul_le_mul_of_nonneg_right hw (by positivity))
+
+noncomputable def rateLimit (x : ℝ) : ℝ :=
+  (4/Real.pi) * ∑' m : ℕ, sineWeight m * Real.log (2*|Real.sin (Real.pi*((m:ℝ)+1)*x)|)
+
+noncomputable def rateLimitConst : ℝ := (4/Real.pi) *
+  ∑' m : ℕ, sineWeight m * Real.log (2*Real.pi*((m:ℝ)+1))
+
+theorem rateLimit_log_upper (x : ℝ) (hx : 0 < x) (hgap : ∀ m, 0 < globalGap x m)
+    (hdiv : Summable (divisorLog x)) :
+    rateLimit x ≤ (2/Real.pi)*Real.log x + rateLimitConst := by
+  have hs := summable_logSin_of_divisor x hgap hdiv
+  have hb := (summable_sineWeight.mul_right (Real.log x)).add summable_sineWeight_log
+  have htu := Summable.tsum_le_tsum (f := fun m : ℕ =>
+    sineWeight m * Real.log (2*|Real.sin (Real.pi*((m:ℝ)+1)*x)|)) (g := fun m : ℕ =>
+    sineWeight m * Real.log x +
+      sineWeight m * Real.log (2*Real.pi*((m:ℝ)+1))) ?_ hs hb
+  · rw [Summable.tsum_add (summable_sineWeight.mul_right _) summable_sineWeight_log,
+      tsum_mul_right, tsum_sineWeight_eq_half] at htu
+    rw [rateLimit,rateLimitConst]
+    have h := mul_le_mul_of_nonneg_left htu (show 0 ≤ 4/Real.pi by positivity)
+    let B : ℝ := ∑' m : ℕ, sineWeight m * Real.log (2*Real.pi*((m:ℝ)+1))
+    have he : (4/Real.pi)*((1/2)*Real.log x+B) = (2/Real.pi)*Real.log x+(4/Real.pi)*B := by ring
+    rw [← he]
+    exact h
+  · intro m
+    let u : ℝ := (m:ℝ)+1
+    have hu : 0 < u := by dsimp [u]; positivity
+    rw [← mul_add, ← Real.log_mul hx.ne' (by positivity : 2*Real.pi*u ≠ 0)]
+    apply mul_le_mul_of_nonneg_left _ (sineWeight_nonneg m)
+    apply Real.log_le_log
+    · rw [show Real.pi*((m:ℝ)+1)*x = Real.pi*(((m:ℝ)+1)*x) by ring,
+        abs_sin_eq_sin_circleGap]
+      apply mul_pos (by norm_num)
+      apply Real.sin_pos_of_pos_of_lt_pi
+      · exact mul_pos Real.pi_pos (hgap m)
+      · have h := (circleGap_bounds (((m:ℝ)+1)*x)).2
+        nlinarith [Real.pi_pos]
+    · have h : |Real.sin (Real.pi*u*x)| ≤ |Real.pi*u*x| := Real.abs_sin_le_abs
+      rw [abs_of_pos (by positivity : 0 < Real.pi*u*x)] at h
+      nlinarith
+
+theorem centeredSine_rate_lower (n : ℕ) (hn : 0 < n) (x : ℝ) (hx : 0 < x)
+    (hgap : ∀ m, 0 < globalGap x m) (hdiv : Summable (divisorLog x)) :
+    (2/Real.pi)*(Real.log (1/((n:ℝ)*x))-1) - rateLimitConst ≤
+      centeredSine n x - rateLimit x := by
+  have hn_real : 0 < (n:ℝ) := by exact_mod_cast hn
+  have h := rateLimit_log_upper x hx hgap hdiv
+  have h₂ : -(2/Real.pi)*(1+Real.log n) ≤ centeredSine n x := by
+    rw [centeredSine_as_difference]
+    have hs : 0 ≤ ∑ k ∈ Finset.range n, |Real.sin (Real.pi*((k:ℝ)+1)*x)|/((k:ℝ)+1) :=
+      Finset.sum_nonneg fun k _ => by positivity
+    have hH : (∑ k ∈ Finset.range n, 1/((k:ℝ)+1)) = ((harmonic n:ℚ):ℝ) := by
+      simp [harmonic, one_div]
+    rw [hH]
+    have hb := mul_le_mul_of_nonneg_left (harmonic_le_one_add_log n)
+      (show (0:ℝ) ≤ 2/Real.pi by positivity)
+    linarith
+  rw [Real.log_div one_ne_zero (mul_pos hn_real hx).ne', Real.log_mul hn_real.ne' hx.ne', Real.log_one]
+  linarith
+
+
+/-- Every threshold is exceeded on a shrinking interval at almost every regular point. -/
+theorem centeredSine_rate_threshold (M : ℝ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 0 < n → ∀ x : ℝ,
+      0 < x → x ≤ c/n → (∀ m, 0 < globalGap x m) → Summable (divisorLog x) →
+      M < centeredSine n x - rateLimit x := by
+  let d : ℝ := 2 + (Real.pi/2)*(M+rateLimitConst)
+  refine ⟨Real.exp (-d), Real.exp_pos _, ?_⟩
+  intro n hn x hx hc hgap hdiv
+  have hn_real : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hnx : 0 < (n:ℝ)*x := mul_pos hn_real hx
+  have hc' : (n:ℝ)*x ≤ Real.exp (-d) := by
+    have h := (le_div_iff₀ hn_real).1 hc
+    simpa [mul_comm] using h
+  have hl := Real.log_le_log hnx hc'
+  rw [Real.log_exp] at hl
+  have hh := centeredSine_rate_lower n hn x hx hgap hdiv
+  rw [Real.log_div one_ne_zero hnx.ne', Real.log_one, zero_sub] at hh
+  have hfac : 0 < 2/Real.pi := by positivity
+  have he : (2/Real.pi)*(d-1)-rateLimitConst = M + 2/Real.pi := by
+    dsimp [d]
+    field_simp [Real.pi_ne_zero]; ring
+  have hbig : M + 2/Real.pi ≤ centeredSine n x - rateLimit x := by
+    rw [← he]
+    exact (sub_le_sub_right (mul_le_mul_of_nonneg_left (by linarith : d-1 ≤ -Real.log ((n:ℝ)*x)-1) hfac.le) _).trans hh
+  linarith
+
+open MeasureTheory Stein61AlmostEverywhere in
+/-- The bound applies to the usual almost-everywhere finite log-sine representative. -/
+theorem ae_centeredSine_rate_threshold (M : ℝ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 0 < n →
+      ∀ᵐ x ∂unitLebesgue, 0 < x → x ≤ c/n → M < centeredSine n x - rateLimit x := by
+  obtain ⟨c,hc,h⟩ := centeredSine_rate_threshold M
+  refine ⟨c,hc,fun n hn => ?_⟩
+  filter_upwards [a_e_positive_gaps, a_e_summable_divisorLog] with x hg hd
+  intro hx hcx
+  exact h n hn x hx hcx hg hd
+
+#print axioms centeredSine_rate_lower
+#print axioms ae_centeredSine_rate_threshold
+end Stein61Rate
+
+namespace Stein61Rate
+open MeasureTheory Set Stein61Fourier Stein61AlmostEverywhere
+open scoped ENNReal
+
+/-- Uniform lower bound for every positive finite-power error moment. -/
+theorem centeredSine_error_moment_lower :
+    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 0 < n → ∀ p : ℝ, 0 ≤ p →
+      ENNReal.ofReal (c/n) ≤ ∫⁻ x, ENNReal.ofReal (|centeredSine n x - rateLimit x|^p) ∂unitLebesgue := by
+  obtain ⟨c,hc,h⟩ := ae_centeredSine_rate_threshold 1
+  refine ⟨min c 1, lt_min hc zero_lt_one, fun n hn p hp => ?_⟩
+  let d : ℝ := min c 1 / n
+  let S := Ioc (0:ℝ) d
+  have hn0 : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast (Nat.succ_le_of_lt hn)
+  have hd1 : d ≤ 1 := by
+    apply (div_le_iff₀ hn0).2
+    exact (min_le_right _ _).trans (by simpa using hn1)
+  have hdc : d ≤ c/n := div_le_div_of_nonneg_right (min_le_left _ _) hn0.le
+  have hS : S ⊆ Ioc 0 1 := Ioc_subset_Ioc_right hd1
+  have hSm : MeasurableSet S := measurableSet_Ioc
+  have hvol : unitLebesgue S = ENNReal.ofReal d := by
+    rw [unitLebesgue, Measure.restrict_apply hSm, inter_eq_left.mpr hS]
+    change volume (Ioc (0:ℝ) d) = _
+    rw [Real.volume_Ioc, sub_zero]
+  have hm : ∀ᵐ x ∂unitLebesgue, S.indicator (fun _ => (1:ℝ≥0∞)) x ≤
+      ENNReal.ofReal (|centeredSine n x - rateLimit x|^p) := by
+    filter_upwards [h n hn] with x hx
+    by_cases hxs : x ∈ S
+    · rw [indicator_of_mem hxs]
+      have he := hx hxs.1 (hxs.2.trans hdc)
+      have habs : 1 ≤ |centeredSine n x - rateLimit x| := he.le.trans (le_abs_self _)
+      simpa only [ENNReal.ofReal_one] using ENNReal.ofReal_le_ofReal (Real.one_le_rpow habs hp)
+    · rw [indicator_of_notMem hxs]
+      exact zero_le
+  have hi := lintegral_mono_ae hm
+  rwa [lintegral_indicator_fun_one hSm, hvol] at hi
+
+
+/-- At every finite partial sum, the error has no a.e. finite upper bound in absolute value. -/
+theorem centeredSine_error_not_ae_bounded (n : ℕ) (hn : 0 < n) (M : ℝ) :
+    ¬ (∀ᵐ x ∂unitLebesgue, |centeredSine n x - rateLimit x| ≤ M) := by
+  intro hB
+  obtain ⟨c,hc,h⟩ := ae_centeredSine_rate_threshold M
+  let d : ℝ := min c 1 / n
+  let S := Ioc (0:ℝ) d
+  have hn0 : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast (Nat.succ_le_of_lt hn)
+  have hd : 0 < d := div_pos (lt_min hc zero_lt_one) hn0
+  have hd1 : d ≤ 1 := by
+    apply (div_le_iff₀ hn0).2
+    exact (min_le_right _ _).trans (by simpa using hn1)
+  have hdc : d ≤ c/n := div_le_div_of_nonneg_right (min_le_left _ _) hn0.le
+  have hS : S ⊆ Ioc 0 1 := Ioc_subset_Ioc_right hd1
+  have hSm : MeasurableSet S := measurableSet_Ioc
+  have hvol : unitLebesgue S = ENNReal.ofReal d := by
+    rw [unitLebesgue, Measure.restrict_apply hSm, inter_eq_left.mpr hS]
+    change volume (Ioc (0:ℝ) d) = _
+    rw [Real.volume_Ioc, sub_zero]
+  have hnot : ∀ᵐ x ∂unitLebesgue, x ∉ S := by
+    filter_upwards [h n hn, hB] with x hx hBx hxs
+    exact not_lt_of_ge (le_trans (le_abs_self _) hBx) (hx hxs.1 (hxs.2.trans hdc))
+  have hs : {x : ℝ | ¬ x ∉ S} = S := by ext; simp
+  have hz : unitLebesgue S = 0 := by rwa [ae_iff, hs] at hnot
+  rw [hvol] at hz
+  exact (ENNReal.ofReal_pos.mpr hd).ne' hz
+
+#print axioms centeredSine_error_not_ae_bounded
+#print axioms centeredSine_error_moment_lower
+end Stein61Rate
+
+namespace Stein61Rate
+open MeasureTheory intervalIntegral Set
+
+/-- The near-envelope power singularity has a finite integral of exact order 1/n. -/
+theorem rateNear_integral (n : ℝ) (hn : 0 < n) :
+    (∫ x in (0:ℝ)..(1/n), (n*x)^(-(1/2):ℝ)) = 2/n := by
+  rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ => x^(-(1/2):ℝ)) hn.ne']
+  simp only [mul_zero, smul_eq_mul]
+  rw [mul_one_div_cancel hn.ne', integral_rpow (Or.inl (by norm_num))]
+  norm_num
+  ring
+
+/-- The far-envelope integral has order 1/n if p>1. -/
+theorem rateFar_integral_le (n p : ℝ) (hn : 2 ≤ n) (hp : 1 < p) :
+    (∫ x in (1/n)..(1/2), (n*x)^(-p)) ≤ 1/(n*(p-1)) := by
+  have hn0 : 0 < n := by linarith
+  have hnp : 1 ≤ n/2 := by linarith
+  rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ => x^(-p)) hn0.ne']
+  simp only [mul_one_div_cancel hn0.ne', mul_one_div, smul_eq_mul]
+  rw [integral_rpow (Or.inr ⟨by linarith, ?_⟩), Real.one_rpow]
+  · have hden : 0 < p-1 := by linarith
+    have hf : ((n/2)^(-p+1)-1)/(-p+1) ≤ 1/(p-1) := by
+      rw [show -p+1 = -(p-1) by ring, div_neg]
+      rw [← neg_div]
+      exact div_le_div_of_nonneg_right (by linarith [Real.rpow_nonneg (by positivity : 0 ≤ n/2) (-(p-1))]) hden.le
+    calc
+      _ ≤ n⁻¹*(1/(p-1)) := mul_le_mul_of_nonneg_left hf (by positivity)
+      _ = _ := by rw [← one_div, one_div_mul_one_div]
+  · rw [uIcc_of_le hnp]
+    simp
+
+/-- The far-envelope integral has logarithmic loss at p=1. -/
+theorem rateFar_integral_one_le (n : ℝ) (hn : 2 ≤ n) :
+    (∫ x in (1/n)..(1/2), (n*x)⁻¹) ≤ Real.log n/n := by
+  have hn0 : 0 < n := by linarith
+  have hnp : 1 ≤ n/2 := by linarith
+  rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ => x⁻¹) hn0.ne']
+  simp only [mul_one_div_cancel hn0.ne', mul_one_div, smul_eq_mul]
+  rw [_root_.integral_inv (by rw [uIcc_of_le hnp]; simp), div_one, div_eq_mul_inv]
+  simp only [div_eq_mul_inv]
+  rw [mul_comm n⁻¹]
+  refine mul_le_mul_of_nonneg_right (Real.log_le_log (by positivity) ?_) (by positivity)
+  exact mul_le_of_le_one_right hn0.le (by norm_num)
+
+#print axioms rateNear_integral
+#print axioms rateFar_integral_le
+#print axioms rateFar_integral_one_le
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 MeasureTheory Set intervalIntegral Filter
+
+noncomputable def cosErrorPower (n : ℕ) (p x : ℝ) : ℝ :=
+  |cosHarmonic n x + Real.log (2*|Real.sin (Real.pi*x)|)| ^ p
+
+theorem measurable_cosErrorPower (n : ℕ) (p : ℝ) : Measurable (cosErrorPower n p) := by
+  unfold cosErrorPower cosHarmonic
+  fun_prop
+
+theorem circleGap_eq_on_half {x : ℝ} (hx : 0 ≤ x) (hx2 : x ≤ 1/2) : circleGap x = x := by
+  rw [circleGap, Int.fract_eq_self.mpr ⟨hx, by linarith⟩, min_eq_left]
+  linarith
+
+/-- Integrability and comparison on each side of the transition x=1/n. -/
+theorem cosErrorPower_half_split (n : ℕ) (hn : 2 ≤ n) (p : ℝ) (hp : 0 < p) :
+    IntervalIntegrable (cosErrorPower n p) volume 0 (1/2) ∧
+    (∫ x in (0:ℝ)..(1/2), cosErrorPower n p x) ≤
+      (logSinRateConst+2*p)^p * (2/n) +
+        ∫ x in (1/(n:ℝ))..(1/2), ((n:ℝ)*x)^(-p) := by
+  have hnR : (2:ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : 0 < (n:ℝ) := by linarith
+  have hcut0 : 0 < 1/(n:ℝ) := by positivity
+  have hcut : 1/(n:ℝ) ≤ 1/2 := (div_le_iff₀ hn0).2 (by linarith)
+  have hn1 : 0 < n := by omega
+  let A : ℝ := (logSinRateConst+2*p)^p
+  let L := fun x : ℝ => A * ((n:ℝ)*x)^(-(1/2):ℝ)
+  let R := fun x : ℝ => ((n:ℝ)*x)^(-p)
+  have hiL : IntervalIntegrable L volume 0 (1/n) := by
+    have hh := (intervalIntegrable_rpow' (a := 0) (b := (n:ℝ)*(1/n)) (r := -(1/2:ℝ)) (by norm_num)).comp_mul_left (c := (n:ℝ))
+    have hh' : IntervalIntegrable (fun x : ℝ => ((n:ℝ)*x)^(-(1/2):ℝ)) volume 0 (1/n) := by
+      simpa [hn0.ne'] using hh
+    exact hh'.const_mul A
+  have hiR : IntervalIntegrable R volume (1/n) (1/2) := by
+    have hc : (n:ℝ)*(1/n) ≤ n*(1/2) := mul_le_mul_of_nonneg_left hcut hn0.le
+    have hzero : (0:ℝ) ∉ uIcc ((n:ℝ)*(1/n)) (n*(1/2)) := by
+      rw [uIcc_of_le hc]
+      intro h
+      exact (not_le_of_gt (mul_pos hn0 hcut0)) h.1
+    have hh := (intervalIntegrable_rpow (μ := volume) (r := -p) (Or.inr hzero)).comp_mul_left (c := (n:ℝ))
+    simpa [R,hn0.ne'] using hh
+  have hL (x : ℝ) (hx : x ∈ Ioc (0:ℝ) (1/n)) : cosErrorPower n p x ≤ L x := by
+    have hf := circleGap_eq_on_half hx.1.le (hx.2.trans hcut)
+    have hE := cosHarmonic_logSin_power_envelope n hn1 x p (hf.symm ▸ hx.1) hp
+    dsimp only at hE
+    have hg := (le_div_iff₀ hn0).1 hx.2
+    rw [hf, if_pos (by linarith : (n:ℝ)*x ≤ 1)] at hE
+    exact hE
+  have hR (x : ℝ) (hx : x ∈ Ioc (1/n:ℝ) (1/2)) : cosErrorPower n p x ≤ R x := by
+    have hx0 := hcut0.trans hx.1
+    have hf := circleGap_eq_on_half hx0.le hx.2
+    have hE := cosHarmonic_logSin_power_envelope n hn1 x p (hf.symm ▸ hx0) hp
+    dsimp only at hE
+    have hg := (div_lt_iff₀ hn0).1 hx.1
+    rw [hf, if_neg (not_le.mpr (by linarith : 1 < (n:ℝ)*x))] at hE
+    exact hE
+  have hnorm (x : ℝ) : ‖cosErrorPower n p x‖ = cosErrorPower n p x :=
+    Real.norm_of_nonneg (by unfold cosErrorPower; positivity)
+  have hiEl : IntervalIntegrable (cosErrorPower n p) volume 0 (1/n) := by
+    apply hiL.mono_fun' (measurable_cosErrorPower n p).aestronglyMeasurable
+    rw [uIoc_of_le hcut0.le]
+    filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Ioc : MeasurableSet (Ioc (0:ℝ) (1/n)))] with x hx
+    exact (hnorm x).trans_le (hL x hx)
+  have hiEr : IntervalIntegrable (cosErrorPower n p) volume (1/n) (1/2) := by
+    apply hiR.mono_fun' (measurable_cosErrorPower n p).aestronglyMeasurable
+    rw [uIoc_of_le hcut]
+    filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Ioc : MeasurableSet (Ioc (1/n:ℝ) (1/2)))] with x hx
+    exact (hnorm x).trans_le (hR x hx)
+  refine ⟨hiEl.trans hiEr, ?_⟩
+  rw [← integral_add_adjacent_intervals hiEl hiEr]
+  have eL := integral_mono_on_of_le_Ioo hcut0.le hiEl hiL (fun x hx => hL x ⟨hx.1,hx.2.le⟩)
+  have eR := integral_mono_on_of_le_Ioo hcut hiEr hiR (fun x hx => hR x ⟨hx.1,hx.2.le⟩)
+  have hsum := add_le_add eL eR
+  change _ ≤ (∫ x in (0:ℝ)..(1/n), A*((n:ℝ)*x)^(-(1/2):ℝ)) + _ at hsum
+  rw [intervalIntegral.integral_const_mul, rateNear_integral _ hn0] at hsum
+  exact hsum
+
+#print axioms cosErrorPower_half_split
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 MeasureTheory Set intervalIntegral
+
+theorem cosHarmonic_reflect (n : ℕ) (x : ℝ) : cosHarmonic n (1-x) = cosHarmonic n x := by
+  rw [show 1-x = -x+1 by ring, cosHarmonic_periodic n]
+  unfold cosHarmonic
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [show 2*Real.pi*(-x)*((j+1:ℕ):ℝ) = -(2*Real.pi*x*((j+1:ℕ):ℝ)) by ring, Real.cos_neg]
+
+theorem cosErrorPower_reflect (n : ℕ) (p x : ℝ) :
+    cosErrorPower n p (1-x) = cosErrorPower n p x := by
+  unfold cosErrorPower
+  rw [cosHarmonic_reflect, show Real.pi*(1-x) = Real.pi-Real.pi*x by ring, Real.sin_pi_sub]
+
+theorem cosErrorPower_periodic (n : ℕ) (p : ℝ) :
+    Function.Periodic (cosErrorPower n p) 1 := by
+  intro x
+  unfold cosErrorPower
+  rw [cosHarmonic_periodic n, show Real.pi*(x+1) = Real.pi*x+Real.pi by ring,
+    Real.sin_add_pi, abs_neg]
+
+theorem cosErrorPower_integral_unit (n : ℕ) (hn : 2 ≤ n) (p : ℝ) (hp : 0 < p) :
+    IntervalIntegrable (cosErrorPower n p) volume 0 1 ∧
+    (∫ x in (0:ℝ)..1, cosErrorPower n p x) =
+      2*(∫ x in (0:ℝ)..(1/2), cosErrorPower n p x) := by
+  have hL := (cosErrorPower_half_split n hn p hp).1
+  have hR : IntervalIntegrable (cosErrorPower n p) volume (1/2) 1 := by
+    have h := hL.symm.comp_sub_left 1
+    simp_rw [cosErrorPower_reflect] at h
+    norm_num at h
+    exact h
+  refine ⟨hL.trans hR, ?_⟩
+  have he : (∫ x in (1/2:ℝ)..1, cosErrorPower n p x) =
+      ∫ x in (0:ℝ)..(1/2), cosErrorPower n p x := by
+    have h := integral_comp_sub_left (a := (1/2:ℝ)) (b := 1) (cosErrorPower n p) 1
+    simp_rw [cosErrorPower_reflect] at h
+    norm_num at h
+    exact h
+  rw [← integral_add_adjacent_intervals hL hR, he]
+  ring
+
+theorem cosErrorPower_p_moment_unit_upper (n : ℕ) (hn : 2 ≤ n) (p : ℝ) (hp : 1 < p) :
+    (∫ x in (0:ℝ)..1, cosErrorPower n p x) ≤
+      2*((logSinRateConst+2*p)^p * (2/n) + 1/((n:ℝ)*(p-1))) := by
+  rw [(cosErrorPower_integral_unit n hn p (by linarith)).2]
+  have h := (cosErrorPower_half_split n hn p (by linarith)).2
+  have hnR : (2:ℝ) ≤ n := by exact_mod_cast hn
+  exact mul_le_mul_of_nonneg_left
+    (h.trans (add_le_add le_rfl (rateFar_integral_le n p hnR hp))) (by norm_num)
+
+theorem cosErrorPower_one_moment_unit_upper (n : ℕ) (hn : 2 ≤ n) :
+    (∫ x in (0:ℝ)..1, cosErrorPower n 1 x) ≤
+      2*((logSinRateConst+2) * (2/n) + Real.log n/n) := by
+  rw [(cosErrorPower_integral_unit n hn 1 zero_lt_one).2]
+  have h := (cosErrorPower_half_split n hn 1 zero_lt_one).2
+  simp only [mul_one, Real.rpow_one, Real.rpow_neg_one] at h
+  have hnR : (2:ℝ) ≤ n := by exact_mod_cast hn
+  exact mul_le_mul_of_nonneg_left
+    (h.trans (add_le_add le_rfl (rateFar_integral_one_le n hnR))) (by norm_num)
+
+
+theorem cosErrorPower_integral_dilate (n : ℕ) (hn : 2 ≤ n) (p : ℝ) (hp : 0 < p) (m : ℕ) :
+    (∫ x : ℝ in 0..1, cosErrorPower n p (((m:ℝ)+1)*x)) =
+      ∫ x : ℝ in 0..1, cosErrorPower n p x := by
+  have hpos : (0:ℝ) < (m:ℝ)+1 := by positivity
+  rw [intervalIntegral.integral_comp_mul_left (cosErrorPower n p) hpos.ne']
+  simp only [mul_zero,mul_one,smul_eq_mul]
+  have hInt := (cosErrorPower_integral_unit n hn p hp).1
+  have hi := (cosErrorPower_periodic n p).intervalIntegral_add_zsmul_eq ((m:ℤ)+1) 0
+    ((cosErrorPower_periodic n p).intervalIntegrable₀ one_ne_zero hInt)
+  simp only [zero_add, zsmul_eq_mul, mul_one,Int.cast_add,Int.cast_natCast,Int.cast_one] at hi
+  rw [hi, ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
+
+#print axioms cosErrorPower_integral_dilate
+#print axioms cosErrorPower_p_moment_unit_upper
+#print axioms cosErrorPower_one_moment_unit_upper
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere
+
+noncomputable def cosTailError (n : ℕ) (y : ℝ) : ℝ :=
+  cosHarmonic n y + Real.log (2*|Real.sin (Real.pi*y)|)
+
+/-- Exact almost-everywhere decomposition of the centered error into dilated scalar tails. -/
+theorem ae_centeredSine_error_eq_tail_series (n : ℕ) (hn : 0 < n) :
+    ∀ᵐ x ∂unitLebesgue,
+      centeredSine n x - rateLimit x = -(4/Real.pi)*∑' m : ℕ,
+        sineWeight m * cosTailError n (((m:ℝ)+1)*x) := by
+  filter_upwards [a_e_positive_gaps, a_e_summable_divisorLog] with x hg hd
+  have hH := summable_weightedHarmonic n hn x
+  have hL := summable_logSin_of_divisor x hg hd
+  have he (m : ℕ) :
+      sineWeight m * cosTailError n (((m:ℝ)+1)*x) =
+        weightedHarmonic n x m + sineWeight m * Real.log (2*|Real.sin (Real.pi*((m:ℝ)+1)*x)|) := by
+    unfold weightedHarmonic cosTailError
+    rw [mul_add, show Real.pi*(((m:ℝ)+1)*x) = Real.pi*((m:ℝ)+1)*x by ring]
+  simp_rw [he]
+  rw [Summable.tsum_add hH hL, centeredSine_eq_weightedHarmonic, rateLimit]
+  ring
+
+#print axioms ae_centeredSine_error_eq_tail_series
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61Fourier Stein61AlmostEverywhere MeasureTheory Filter
+open scoped ENNReal
+
+/-- Minkowski transfer from uniform scalar-tail bounds to the centered series. -/
+theorem centered_error_eLpNorm_of_cosTail {q : ℝ≥0∞} (hq : 1 ≤ q) (n : ℕ) (hn : 0 < n)
+    {B : ℝ≥0∞} (hB : B ≠ ∞)
+    (hb : ∀ m : ℕ, eLpNorm (fun x : ℝ => cosTailError n (((m:ℝ)+1)*x)) q unitLebesgue ≤ B) :
+    eLpNorm (fun x : ℝ => centeredSine n x - rateLimit x) q unitLebesgue ≤
+      ENNReal.ofReal (2/Real.pi) * B := by
+  let _ : Fact (1 ≤ q) := ⟨hq⟩
+  let a : ℕ → ℝ := sineWeight
+  let f (m : ℕ) : ℝ → ℝ := fun x => a m * cosTailError n (((m:ℝ)+1)*x)
+  have hC (m : ℕ) : eLpNorm (f m) q unitLebesgue ≤ ENNReal.ofReal (a m)*B := by
+    change eLpNorm (a m • (fun x : ℝ => cosTailError n (((m:ℝ)+1)*x))) q unitLebesgue ≤ _
+    rw [eLpNorm_const_smul, Real.enorm_eq_ofReal_abs, abs_of_nonneg (sineWeight_nonneg m)]
+    exact mul_le_mul_right (hb m) _
+  have hf (m : ℕ) : MemLp (f m) q unitLebesgue := by
+    refine ⟨?_, ?_⟩
+    · apply Measurable.aestronglyMeasurable
+      unfold f cosTailError Stein61.cosHarmonic
+      fun_prop
+    · exact (hC m).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hB.lt_top)
+  let F (m : ℕ) : Lp ℝ q unitLebesgue := (hf m).toLp (f m)
+  have hsum : (∑' m : ℕ, ‖F m‖ₑ) ≤ ENNReal.ofReal (1/2)*B := by
+    calc
+      _ ≤ ∑' m : ℕ, ENNReal.ofReal (a m)*B := by
+        apply ENNReal.tsum_le_tsum
+        intro m
+        simpa only [F, Lp.enorm_toLp] using hC m
+      _ = _ := by
+        rw [ENNReal.tsum_mul_right, ← ENNReal.ofReal_tsum_of_nonneg sineWeight_nonneg summable_sineWeight,
+          tsum_sineWeight_eq_half]
+  have hfin : (∑' m : ℕ, ‖F m‖ₑ) ≠ ∞ :=
+    (hsum.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hB.lt_top)).ne
+  have hsum_ae : ⇑(∑' m, F m) =ᵐ[unitLebesgue] fun x => ∑' m, f m x := by
+    apply (Lp.coeFn_tsum hfin).trans
+    have h : ∀ᵐ x ∂unitLebesgue, ∀ m, F m x = f m x := ae_all_iff.2 fun m => MemLp.coeFn_toLp (hf m)
+    filter_upwards [h] with x hx
+    exact tsum_congr hx
+  have he : (fun x : ℝ => centeredSine n x - rateLimit x) =ᵐ[unitLebesgue]
+      (-(4/Real.pi)) • ⇑(∑' m, F m) := by
+    filter_upwards [ae_centeredSine_error_eq_tail_series n hn, hsum_ae] with x h hx
+    rw [h]
+    change _ = -(4/Real.pi) * _
+    rw [hx]
+  rw [eLpNorm_congr_ae he, eLpNorm_const_smul, Real.enorm_eq_ofReal_abs,
+    abs_neg, abs_of_nonneg (show (0:ℝ) ≤ 4/Real.pi by positivity), ← Lp.enorm_def]
+  calc
+    _ ≤ ENNReal.ofReal (4/Real.pi) * (ENNReal.ofReal (1/2)*B) :=
+      mul_le_mul_right (enorm_tsum_le_tsum_enorm.trans hsum) _
+    _ = _ := by
+      have hcoeff : (4/Real.pi)*(1/2) = 2/Real.pi := by ring
+      rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity : (0:ℝ) ≤ 4/Real.pi), hcoeff]
+
+#print axioms centered_error_eLpNorm_of_cosTail
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61Fourier Stein61AlmostEverywhere MeasureTheory intervalIntegral Filter
+open scoped ENNReal
+
+theorem cosTailError_dilate_eLpNorm (n : ℕ) (hn : 2 ≤ n) (p : ℝ) (hp : 0 < p) (m : ℕ) :
+    eLpNorm (fun x : ℝ => cosTailError n (((m:ℝ)+1)*x)) (ENNReal.ofReal p) unitLebesgue =
+      ENNReal.ofReal (∫ x in (0:ℝ)..1, cosErrorPower n p x) ^ (1/p) := by
+  have hp0 : ENNReal.ofReal p ≠ 0 := (ENNReal.ofReal_pos.mpr hp).ne'
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top,
+    ENNReal.toReal_ofReal hp.le]
+  have hpoint (x : ℝ) : ‖cosTailError n (((m:ℝ)+1)*x)‖ₑ ^ p =
+      ENNReal.ofReal (|cosTailError n (((m:ℝ)+1)*x)|^p) := by
+    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le]
+  simp_rw [hpoint]
+  change (∫⁻ x : ℝ, ENNReal.ofReal (cosErrorPower n p (((m:ℝ)+1)*x)) ∂unitLebesgue) ^ (1/p) = _
+  have hc : (0:ℝ) < (m:ℝ)+1 := by positivity
+  have hh := ((cosErrorPower_periodic n p).intervalIntegrable₀ one_ne_zero
+    (cosErrorPower_integral_unit n hn p hp).1 0 ((m:ℝ)+1)).comp_mul_left (c := (m:ℝ)+1)
+  have hI : IntervalIntegrable (fun x : ℝ => cosErrorPower n p (((m:ℝ)+1)*x)) volume 0 1 := by
+    simpa [hc.ne'] using hh
+  have hfi : Integrable (fun x : ℝ => cosErrorPower n p (((m:ℝ)+1)*x)) unitLebesgue := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num : (0:ℝ) ≤ 1)] at hI
+    exact hI
+  have hnon : 0 ≤ᵐ[unitLebesgue] fun x : ℝ => cosErrorPower n p (((m:ℝ)+1)*x) :=
+    Eventually.of_forall fun x => by unfold cosErrorPower; positivity
+  rw [← ofReal_integral_eq_lintegral_ofReal hfi hnon]
+  unfold unitLebesgue
+  rw [← intervalIntegral.integral_of_le (by norm_num : (0:ℝ) ≤ 1), cosErrorPower_integral_dilate n hn p hp m]
+
+/-- Joint lower rate for all positive finite exponents, in the extended Lp norm. -/
+theorem centered_error_eLpNorm_lower :
+    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 0 < n → ∀ p : ℝ, 0 < p →
+      (ENNReal.ofReal (c/n))^(1/p) ≤
+        eLpNorm (fun x : ℝ => centeredSine n x - rateLimit x) (ENNReal.ofReal p) unitLebesgue := by
+  obtain ⟨c,hc,hm⟩ := centeredSine_error_moment_lower
+  refine ⟨c,hc,fun n hn p hp => ?_⟩
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top,
+    ENNReal.toReal_ofReal hp.le]
+  have hpoint (x : ℝ) : ‖centeredSine n x - rateLimit x‖ₑ ^ p =
+      ENNReal.ofReal (|centeredSine n x - rateLimit x|^p) := by
+    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le]
+  simp_rw [hpoint]
+  exact ENNReal.rpow_le_rpow (hm n hn p hp.le) (by positivity)
+
+/-- Upper norm rate O(n^(-1/p)) for every finite p>1. -/
+theorem centered_error_eLpNorm_upper (n : ℕ) (hn : 2 ≤ n) (p : ℝ) (hp : 1 < p) :
+    eLpNorm (fun x : ℝ => centeredSine n x - rateLimit x) (ENNReal.ofReal p) unitLebesgue ≤
+      ENNReal.ofReal (2/Real.pi) *
+        (ENNReal.ofReal (2*((logSinRateConst+2*p)^p * (2/n) + 1/((n:ℝ)*(p-1))))) ^ (1/p) := by
+  have hp0 : 0 < p := by linarith
+  have hq : 1 ≤ ENNReal.ofReal p := by
+    rw [← ENNReal.ofReal_one]
+    exact ENNReal.ofReal_le_ofReal hp.le
+  apply centered_error_eLpNorm_of_cosTail hq n (by omega)
+  · exact (ENNReal.rpow_lt_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top).ne
+  · intro m
+    rw [cosTailError_dilate_eLpNorm n hn p hp0 m]
+    exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (cosErrorPower_p_moment_unit_upper n hn p hp)) (by positivity)
+
+/-- L¹ upper error of order log(n)/n. The matching lower order is separate. -/
+theorem centered_error_eLpNorm_one_upper (n : ℕ) (hn : 2 ≤ n) :
+    eLpNorm (fun x : ℝ => centeredSine n x - rateLimit x) 1 unitLebesgue ≤
+      ENNReal.ofReal (2/Real.pi) *
+        ENNReal.ofReal (2*((logSinRateConst+2) * (2/n) + Real.log n/n)) := by
+  apply centered_error_eLpNorm_of_cosTail le_rfl n (by omega) ENNReal.ofReal_ne_top
+  intro m
+  rw [← ENNReal.ofReal_one, cosTailError_dilate_eLpNorm n hn 1 zero_lt_one,
+    one_div_one, ENNReal.rpow_one]
+  exact ENNReal.ofReal_le_ofReal (cosErrorPower_one_moment_unit_upper n hn)
+
+#print axioms centered_error_eLpNorm_lower
+#print axioms centered_error_eLpNorm_upper
+#print axioms centered_error_eLpNorm_one_upper
+end Stein61Rate

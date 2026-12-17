@@ -66,7 +66,13 @@ The separate source `AlmostEverywhere.lean` checks that the finite branch holds 
 
 The subsequent two fragments prove that the same centered sequence converges in L¹ on (0,1] to the real-valued log-sine series representative, in the exact sense `∫ |G_n − G| → 0`. Exceptional points in the preceding dichotomy are not assigned a real-valued −∞ in the L¹ theorem; the representative agrees with the finite branch almost everywhere. An integrable small-divisor majorant gives dominated convergence. Every Gₙ has mean zero, and so does its integrable limit.
 
-The new endpoints are `Stein61AlmostEverywhere.centeredSine_L1`, `Stein61AlmostEverywhere.centeredSine_mean_zero`, and `Stein61AlmostEverywhere.centeredLimit_mean_zero`. The result does not give a rate or an Lᵖ theorem for p>1.
+The new endpoints are `Stein61AlmostEverywhere.centeredSine_L1`, `Stein61AlmostEverywhere.centeredSine_mean_zero`, and `Stein61AlmostEverywhere.centeredLimit_mean_zero`. The quantitative theorem below gives rates for this same limit representative.
+
+## Sharp finite-p rate for the centered limit
+
+For every fixed real p with 1<p<∞, the error `G_n−G` in the above log-sine limit has Lᵖ norm of sharp order **n^(−1/p)** on one period. The Lean endpoints `Stein61Rate.centered_error_eLpNorm_lower` and `Stein61Rate.centered_error_eLpNorm_upper` provide actual lower and upper bounds, with positive constants independent of n. For p=1 the formal upper is O(log(n)/n), while the formal lower is only Ω(1/n). Matching logarithmic lower and sharper leading constants are not in this Lean result. Each finite n≥1 has unbounded error in essential supremum; in particular there is no L∞ convergence.
+
+The proof integrates the short-distance logarithmic and far-distance Abel estimates for a harmonic cosine tail, then transfers these estimates to the actual error series via circle dilation and Minkowski's inequality. Independently replayed strict Lean: `sh replay-lp-rates.sh`; joined SHA-256 `3924c966d064796de80d4a0b0d928ee41cf636501d9d54bebdfe1834d28d770e`. The theorem uses the real-valued log-sine representative, not a real value assigned to an exceptional point from the global dichotomy. No priority claim.
 
 ## Maxima of the centered functions
 
