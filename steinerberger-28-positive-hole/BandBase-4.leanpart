@@ -1,0 +1,573 @@
+ Integrable f γ) :
+      (∫ x, p x ∂γ) = (∫ x, f x ∂γ) - τ := by
+    unfold p
+    rw [integral_sub hf (integrable_const τ)]
+    simp
+  have hfA := hnorm α hfa
+  have hfS := hnorm (ω.restrict S) hfs
+  constructor
+  · linarith
+  · intro hle
+    have hz : (∫ x, p x ∂(α.restrict Sᶜ)) = 0 := by linarith
+    have hzae := (integral_eq_zero_iff_of_nonneg_ae hout hpA.restrict).1 hz
+    have hfalse : ∀ᵐ x ∂(α.restrict Sᶜ), False := by
+      filter_upwards [ae_restrict_mem (μ := α) hS.compl, hzae] with x hx hpx
+      change f x - τ = 0 at hpx
+      linarith [hOut x hx]
+    have hR : α.restrict Sᶜ = 0 := by simpa using hfalse
+    have hnull : α (Sᶜ) = 0 := by
+      simpa using
+        congrArg (fun γ : Measure X => γ univ) hR
+    have hae : ∀ᵐ x ∂α, x ∈ S := by rwa [ae_iff]
+    have hr : α.restrict S = α := Measure.restrict_eq_self_of_ae_mem hae
+    apply Measure.eq_of_le_of_isProbabilityMeasure
+    rw [← hr]
+    exact Measure.restrict_mono (by rfl) hcap
+
+end Bathtub
+
+section SymmetricThreshold
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem symmetric_cap_restrict_feasible
+    (c : ℝ≥0∞) (S : Set E) (hS : MeasurableSet S) (R : ℝ)
+    (hBound : ∀ x ∈ S, ‖x‖ ≤ R) (hSymm : ∀ x : E, -x ∈ S ↔ x ∈ S)
+    (hMass : (c • (volume : Measure E)) S = 1) :
+    CenteredCappedLaw c ((c • (volume : Measure E)).restrict S) := by
+  let ω := c • (volume : Measure E)
+  let μ := ω.restrict S
+  let : IsProbabilityMeasure μ := ⟨by
+    unfold μ
+    rwa [Measure.restrict_apply_univ]⟩
+  have hInt₂ : Integrable (fun x : E => ‖x‖^2) μ := by
+    apply (integrable_const (R^2)).mono' (by fun_prop)
+    filter_upwards [ae_restrict_mem (μ := ω) hS] with x hx
+    change ‖‖x‖^2‖ ≤ R^2
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    exact pow_le_pow_left₀ (norm_nonneg x) (hBound x hx) _
+  refine ⟨inferInstance, Measure.restrict_le_self, hInt₂, ?_⟩
+  let L : E ≃ₗᵢ[ℝ] E := LinearIsometryEquiv.neg ℝ
+  have hm := L.continuous.measurable
+  have hInv : ω.map L = ω := by unfold ω; rw [Measure.map_smul, L.measurePreserving.map_eq]
+  have hInvμ : μ.map L = μ := by
+    apply Measure.ext
+    intro U hU
+    rw [Measure.map_apply hm hU]
+    change ω.restrict S (L ⁻¹' U) = ω.restrict S U
+    rw [Measure.restrict_apply (hm hU), Measure.restrict_apply hU]
+    nth_rw 2 [← hInv]
+    rw [Measure.map_apply hm (hU.inter hS)]
+    congr 1
+    ext x
+    exact and_congr_right fun _ => (hSymm x).symm
+  have hcent : (∫ x : E, x ∂μ) = -(∫ x : E, x ∂μ) := calc
+    _ = ∫ x : E, x ∂(μ.map L) := by rw [hInvμ]
+    _ = ∫ x : E, -x ∂μ := integral_map hm.aemeasurable continuous_id.aestronglyMeasurable
+    _ = _ := integral_neg _
+  have hs : (2 : ℝ) • (∫ x : E, x ∂μ) = 0 := by
+    rw [two_smul]
+    nth_rw 2 [hcent]
+    simp
+  exact (smul_eq_zero.mp hs).resolve_left (by norm_num)
+
+end SymmetricThreshold
+
+section RadialPotential
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem potential_isometry (μ : Measure E) (L : E ≃ₗᵢ[ℝ] E) (hL : μ.map L = μ)
+    (x : E) :
+    distancePotential μ (L x) = distancePotential μ x := by
+  calc
+    _ = ∫ y, ‖L x-y‖ ∂(μ.map L) := by rw [hL]; rfl
+    _ = ∫ y, ‖L x-L y‖ ∂μ :=
+      integral_map L.continuous.measurable.aemeasurable (by fun_prop)
+    _ = _ := by
+      unfold distancePotential
+      simp_rw [← L.map_sub, L.norm_map]
+
+theorem potential_eq_of_norm_eq (μ : Measure E)
+    (h : ∀ L : E ≃ₗᵢ[ℝ] E, μ.map L = μ) {x y : E} (hxy : ‖x‖ = ‖y‖) :
+    distancePotential μ x = distancePotential μ y := by
+  let L : E ≃ₗᵢ[ℝ] E := (Submodule.span ℝ ({x - y} : Set E)).orthogonal.reflection
+  have hL : L x = y := Submodule.reflection_sub hxy
+  simpa only [hL] using (potential_isometry μ L (h L) x).symm
+
+theorem potential_lipschitz (μ : Measure E) [IsProbabilityMeasure μ]
+    (hμ : Integrable (fun z : E => ‖z‖) μ) : LipschitzWith 1 (distancePotential μ) := by
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  simp only [NNReal.coe_one, one_mul, Real.dist_eq]
+  rw [← Real.norm_eq_abs]
+  unfold distancePotential
+  rw [← integral_sub (integrable_potential_slice μ x hμ) (integrable_potential_slice μ y hμ)]
+  refine (norm_integral_le_of_norm_le_const (C := dist x y) ?_).trans_eq (by simp)
+  exact Filter.Eventually.of_forall (by
+    intro z
+    rw [Real.norm_eq_abs, ← Real.dist_eq]
+    calc
+      _ ≤ dist (x-z) (y-z) := by
+        simpa only [dist_eq_norm] using dist_norm_norm_le (x-z) (y-z)
+      _ = _ := dist_sub_right _ _ _)
+
+theorem potential_radial_profile (μ : Measure E) [IsProbabilityMeasure μ] [Nontrivial E]
+    (hm : Integrable (fun z : E => ‖z‖) μ)
+    (h : ∀ L : E ≃ₗᵢ[ℝ] E, μ.map L = μ) :
+    ∃ ψ : ℝ → ℝ, Continuous ψ ∧ ∀ x : E, distancePotential μ x = ψ (‖x‖^2) := by
+  obtain ⟨e, he⟩ := exists_norm_eq E (by norm_num : 0 ≤ (1:ℝ))
+  let ψ (s : ℝ) := distancePotential μ (Real.sqrt s • e)
+  refine ⟨ψ, (potential_lipschitz μ hm).continuous.comp (by fun_prop), ?_⟩
+  intro x
+  apply potential_eq_of_norm_eq μ h
+  rw [norm_smul, he, mul_one, Real.norm_of_nonneg (Real.sqrt_nonneg _),
+    Real.sqrt_sq (norm_nonneg _)]
+
+end RadialPotential
+
+section Shell
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+/-- If the potential-adjusted radial cost has a compact, convex squared-radius
+sublevel whose capped volume is one, the minimizing measure is precisely the
+capped volume on the associated concentric shell. -/
+theorem minimizing_law_eq_shell_of_radial_sublevel {c : ℝ≥0∞} {μ : Measure E}
+    (hμ : CenteredCappedLaw c μ)
+    (hmin : ∀ ν : Measure E, CenteredCappedLaw c ν →
+      pairDistanceVariance μ ≤ pairDistanceVariance ν)
+    (ψ : ℝ → ℝ) (τ : ℝ)
+    (hcost : ∀ x : E,
+      ‖x‖^2 - 2 * innerSpaceMean μ μ * distancePotential μ x = ψ (‖x‖^2))
+    (hconv : ConvexOn ℝ (Ici 0) ψ)
+    (hTcompact : IsCompact {s ∈ Ici (0:ℝ) | ψ s ≤ τ})
+    (hTnonempty : {s ∈ Ici (0:ℝ) | ψ s ≤ τ}.Nonempty)
+    (hMass : (c • (volume : Measure E)) {x : E | ψ (‖x‖^2) ≤ τ} = 1) :
+    ∃ a b : ℝ, 0 ≤ a ∧ a ≤ b ∧
+      μ = (c • (volume : Measure E)).restrict {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b} := by
+  let T := {s ∈ Ici (0:ℝ) | ψ s ≤ τ}
+  obtain ⟨a,ha⟩ := hTcompact.exists_isLeast hTnonempty
+  obtain ⟨b,hb⟩ := hTcompact.exists_isGreatest hTnonempty
+  have heq : T = Icc a b := by
+    apply subset_antisymm
+    · exact fun x hx => ⟨ha.2 hx, hb.2 hx⟩
+    · exact (hconv.convex_le τ).ordConnected.out ha.1 hb.1
+  let S := {x : E | ψ (‖x‖^2) ≤ τ}
+  have hS : S = {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b} := by
+    ext x
+    change ψ (‖x‖^2) ≤ τ ↔ ‖x‖^2 ∈ Icc a b
+    rw [← heq]
+    exact ⟨fun hx => ⟨show ‖x‖^2 ∈ Ici (0:ℝ) from Set.mem_Ici.mpr (sq_nonneg ‖x‖), hx⟩, fun hx => hx.2⟩
+  have hSm : MeasurableSet S := by
+    rw [hS]
+    exact (isClosed_Icc.preimage (by fun_prop : Continuous (fun x : E => ‖x‖^2))).measurableSet
+  have hν := symmetric_cap_restrict_feasible c S hSm (Real.sqrt b)
+    (fun x hx => by
+      rw [hS] at hx
+      exact Real.le_sqrt_of_sq_le hx.2)
+    (fun x => by simp [S]) hMass
+  let f (x : E) := ‖x‖^2 - 2 * innerSpaceMean μ μ * distancePotential μ x
+  let := hμ.probability
+  let := hν.probability
+  have hfa : Integrable f μ := hμ.h₂.sub
+    ((integrable_distancePotential μ μ hμ.firstMoment hμ.firstMoment).const_mul _)
+  have hfb : Integrable f ((c • (volume : Measure E)).restrict S) := hν.h₂.sub
+    ((integrable_distancePotential _ μ hν.firstMoment hμ.firstMoment).const_mul _)
+  have hbt := capped_linear_cost_bathtub μ (c • volume) S hSm hμ.cap f τ hfa hfb
+    (fun x hx => (hcost x).trans_le hx)
+    (fun x hx => lt_of_not_ge (fun hh => hx ((hcost x).symm.trans_le hh)))
+  have hEq := hbt.2 (pair_variance_minimizer_first_variation hμ hν hmin)
+  exact ⟨a,b,ha.1.1,hb.2 ha.1,hEq.trans (congrArg ((c • volume).restrict) hS)⟩
+
+end Shell
+
+theorem continuous_cdf_of_no_singleton_mass (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (h : ∀ x, μ {x} = 0) : Continuous (cdf μ : ℝ → ℝ) := by
+  apply continuous_iff_continuousAt.2
+  intro x
+  rw [(monotone_cdf μ).continuousAt_iff_leftLim_eq_rightLim, (cdf μ).rightLim_eq]
+  have hm := StieltjesFunction.measure_singleton (cdf μ) x
+  rw [measure_cdf, h x, eq_comm, ENNReal.ofReal_eq_zero] at hm
+  have hl := (monotone_cdf μ).leftLim_le (le_refl x)
+  linarith
+
+theorem level_for_atomless_probability (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (h : ∀ x, μ {x} = 0) (p : ℝ) (hp : 0 < p) (hp' : p < 1) :
+    ∃ x, μ (Iic x) = ENNReal.ofReal p := by
+  have hc := continuous_cdf_of_no_singleton_mass μ h
+  obtain ⟨a,ha⟩ := ((tendsto_cdf_atBot μ).eventually (Iio_mem_nhds hp)).exists
+  obtain ⟨b,hb⟩ := ((tendsto_cdf_atTop μ).eventually (Ioi_mem_nhds hp')).exists
+  have hab : a ≤ b := by
+    by_contra! hba
+    have hcomp := monotone_cdf μ hba.le
+    exact (not_le_of_gt (ha.trans hb)) hcomp
+  obtain ⟨x,_,hx⟩ := intermediate_value_Icc hab hc.continuousOn ⟨ha.le,hb.le⟩
+  exact ⟨x, (ofReal_cdf μ x).symm.trans (congrArg ENNReal.ofReal hx)⟩
+
+
+theorem unit_prefix_of_atomless_finite (μ : Measure ℝ) [IsFiniteMeasure μ]
+    (h : ∀ x, μ {x} = 0) (hMass : 1 < μ univ) :
+    ∃ x, μ (Iic x) = 1 := by
+  let m := μ univ
+  have hm₀ : m ≠ 0 := (zero_lt_one.trans hMass).ne'
+  have hmT : m ≠ ∞ := measure_ne_top μ univ
+  let ν := m⁻¹ • μ
+  let : IsProbabilityMeasure ν := ⟨by
+    unfold ν
+    rw [Measure.smul_apply, smul_eq_mul]
+    exact ENNReal.inv_mul_cancel hm₀ hmT⟩
+  let p := (m⁻¹).toReal
+  have hp₀ : 0 < p :=
+    ENNReal.toReal_pos (ENNReal.inv_ne_zero.mpr hmT) (ENNReal.inv_ne_top.mpr hm₀)
+  have hp₁ : p < 1 := by
+    rw [← ENNReal.toReal_one]
+    exact (ENNReal.toReal_lt_toReal (ENNReal.inv_ne_top.mpr hm₀) (by simp)).2
+      (ENNReal.inv_lt_one.2 hMass)
+  obtain ⟨x,hx⟩ := level_for_atomless_probability ν (by
+    intro x
+    change (m⁻¹ • μ) {x} = 0
+    simp [h x]) p hp₀ hp₁
+  have hx' : m⁻¹ * μ (Iic x) = m⁻¹ := by
+    change (m⁻¹ • μ) (Iic x) = ENNReal.ofReal (m⁻¹).toReal at hx
+    rwa [Measure.smul_apply, smul_eq_mul,
+      ENNReal.ofReal_toReal (ENNReal.inv_ne_top.mpr hm₀)] at hx
+  refine ⟨x, ?_⟩
+  calc
+    _ = m * (m⁻¹ * μ (Iic x)) := by rw [← mul_assoc, ENNReal.mul_inv_cancel hm₀ hmT, one_mul]
+    _ = 1 := by rw [hx', ENNReal.mul_inv_cancel hm₀ hmT]
+
+theorem threshold_of_finite_upper_sublevel {X : Type*} [MeasurableSpace X]
+    (ω : Measure X) (f : X → ℝ) (hf : Measurable f) (T : ℝ)
+    [IsFiniteMeasure (ω.restrict {x | f x ≤ T})]
+    (hNull : ∀ τ, ω {x | f x = τ} = 0) (hMore : 1 < ω {x | f x ≤ T}) :
+    ∃ τ < T, ω {x | f x ≤ τ} = 1 := by
+  let S := {x | f x ≤ T}
+  let ν := (ω.restrict S).map f
+  have hν : 1 < ν univ := by
+    unfold ν
+    rwa [Measure.map_apply hf MeasurableSet.univ, preimage_univ, Measure.restrict_apply_univ]
+  have hn (t : ℝ) : ν {t} = 0 := by
+    unfold ν
+    rw [Measure.map_apply hf (measurableSet_singleton t),
+      Measure.restrict_apply (hf (measurableSet_singleton t))]
+    exact measure_mono_null (fun x hx => hx.1) (hNull t)
+  obtain ⟨τ,hτ⟩ := unit_prefix_of_atomless_finite ν hn hν
+  unfold ν at hτ
+  rw [Measure.map_apply hf measurableSet_Iic, Measure.restrict_apply (hf measurableSet_Iic)] at hτ
+  have hlt : τ < T := by
+    by_contra! hle
+    rw [inter_eq_right.mpr (show S ⊆ f ⁻¹' Iic τ from fun x hx => hx.trans hle)] at hτ
+    exact (ne_of_gt hMore) hτ
+  rw [inter_eq_left.mpr (show f ⁻¹' Iic τ ⊆ S from fun x hx => hx.trans hlt.le)] at hτ
+  exact ⟨τ,hlt,hτ⟩
+
+
+theorem nonnegative_strictConvex_fiber_two (ψ : ℝ → ℝ) (τ : ℝ)
+    (hψ : StrictConvexOn ℝ (Ici 0) ψ) :
+    ∃ a b : ℝ, ∀ x : ℝ, 0 ≤ x → ψ x = τ → x = a ∨ x = b := by
+  have hno {l m r : ℝ} (h₀ : 0 ≤ l) (hlm : l < m) (hmr : m < r)
+      (hl : ψ l = τ) (hm : ψ m = τ) (hr : ψ r = τ) : False := by
+    have hs : m ∈ openSegment ℝ l r := by
+      rw [openSegment_eq_Ioo (hlm.trans hmr)]
+      exact ⟨hlm,hmr⟩
+    have h := hψ.lt_on_openSegment (mem_Ici.mpr h₀)
+      (mem_Ici.mpr (h₀.trans (hlm.trans hmr).le)) (hlm.trans hmr).ne hs
+    rw [hl,hm,hr,max_self] at h
+    exact (lt_irrefl _) h
+  by_cases ha : ∃ a : ℝ, 0 ≤ a ∧ ψ a = τ
+  · obtain ⟨a,ha₀,haτ⟩ := ha
+    by_cases hb : ∃ b : ℝ, 0 ≤ b ∧ ψ b = τ ∧ b ≠ a
+    · obtain ⟨b,hb₀,hbτ,hba⟩ := hb
+      refine ⟨a,b,?_⟩
+      intro x hx₀ hxτ
+      by_contra! h
+      rcases lt_or_gt_of_ne hba with hba' | hab'
+      · rcases lt_or_gt_of_ne h.1 with hxa | hax
+        · rcases lt_or_gt_of_ne h.2 with hxb | hbx
+          · exact hno hx₀ hxb hba' hxτ hbτ haτ
+          · exact hno hb₀ hbx hxa hbτ hxτ haτ
+        · exact hno hb₀ hba' hax hbτ haτ hxτ
+      · rcases lt_or_gt_of_ne h.2 with hxb | hbx
+        · rcases lt_or_gt_of_ne h.1 with hxa | hax
+          · exact hno hx₀ hxa hab' hxτ haτ hbτ
+          · exact hno ha₀ hax hxb haτ hxτ hbτ
+        · exact hno ha₀ hab' hbx haτ hbτ hxτ
+    · refine ⟨a,a,?_⟩
+      intro x hx₀ hxτ
+      by_contra! h
+      exact hb ⟨x,hx₀,hxτ,h.1⟩
+  · exact ⟨0,0,fun x hx₀ hxτ => (ha ⟨x,hx₀,hxτ⟩).elim⟩
+
+section Radial
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Nontrivial E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem radial_strictConvex_levels_null (ψ : ℝ → ℝ)
+    (hψ : StrictConvexOn ℝ (Ici 0) ψ) (τ : ℝ) :
+    volume {x : E | ψ (‖x‖^2) = τ} = 0 := by
+  obtain ⟨a,b,hab⟩ := nonnegative_strictConvex_fiber_two ψ τ hψ
+  have hs : {x : E | ψ (‖x‖^2) = τ} ⊆ Metric.sphere 0 (Real.sqrt a) ∪
+      Metric.sphere 0 (Real.sqrt b) := by
+    intro x hx
+    obtain h | h := hab (‖x‖^2) (sq_nonneg _) hx
+    · left
+      rw [Metric.mem_sphere, dist_zero_right, ← h, Real.sqrt_sq (norm_nonneg _)]
+    · right
+      rw [Metric.mem_sphere, dist_zero_right, ← h, Real.sqrt_sq (norm_nonneg _)]
+  exact measure_mono_null hs (measure_union_null
+    (Measure.addHaar_sphere volume _ _) (Measure.addHaar_sphere volume _ _))
+
+
+/-- Any continuous, coercive, strictly convex squared-radius profile has
+a probability-volume sublevel under a finite positive cap of infinite total mass. -/
+theorem radial_coercive_unit_threshold (c : ℝ≥0∞) (hc : c < ∞)
+    (hc₀ : c ≠ 0)
+    (ψ : ℝ → ℝ) (hcont : Continuous ψ) (hcoerce : Tendsto ψ atTop atTop)
+    (hψ : StrictConvexOn ℝ (Ici 0) ψ) :
+    ∃ τ : ℝ, (c • (volume : Measure E)) {x | ψ (‖x‖^2) ≤ τ} = 1 ∧
+      IsCompact {s ∈ Ici (0:ℝ) | ψ s ≤ τ} ∧
+      {s ∈ Ici (0:ℝ) | ψ s ≤ τ}.Nonempty := by
+  let ω := c • (volume : Measure E)
+  have hinf : ω univ = ∞ := by
+    unfold ω
+    rw [Measure.smul_apply, smul_eq_mul, measure_univ_of_isAddLeftInvariant,
+      ENNReal.mul_top hc₀]
+  let f (x : E) := ψ (‖x‖^2)
+  have hf : Continuous f := hcont.comp (by fun_prop)
+  have hmono : Monotone (fun t : ℝ => {x | f x ≤ t}) := fun a b hab x hx => hx.trans hab
+  have hUnion : (⋃ t : ℝ, {x | f x ≤ t}) = univ := by
+    ext x
+    exact ⟨fun _ => trivial, fun _ => mem_iUnion.mpr ⟨f x, show f x ≤ f x from le_rfl⟩⟩
+  have hlim : Tendsto (fun t : ℝ => ω {x | f x ≤ t}) atTop (𝓝 ∞) := by
+    rw [← hinf, ← hUnion]
+    exact tendsto_measure_iUnion_atTop hmono
+  obtain ⟨T,hT⟩ := (hlim.eventually (Ioi_mem_nhds (by simp : (1:ℝ≥0∞) < ∞))).exists
+  obtain ⟨R,hR⟩ := eventually_atTop.1 (hcoerce.eventually (eventually_gt_atTop T))
+  let S := {x | f x ≤ T}
+  have hSBound : S ⊆ Metric.closedBall 0 (Real.sqrt (max R 0)) := by
+    intro x hx
+    rw [Metric.mem_closedBall, dist_zero_right]
+    apply Real.le_sqrt_of_sq_le
+    by_contra! hr
+    exact not_lt_of_ge hx (hR _ ((le_max_left R 0).trans hr.le))
+  have hScompact : IsCompact S :=
+    (isCompact_closedBall _ _).of_isClosed_subset (isClosed_Iic.preimage hf) hSBound
+  let : IsFiniteMeasure (ω.restrict S) := ⟨by
+    rw [Measure.restrict_apply_univ]
+    change c * volume S < ∞
+    exact ENNReal.mul_lt_top hc hScompact.measure_lt_top⟩
+  obtain ⟨τ,hτT,hτ⟩ := threshold_of_finite_upper_sublevel ω f hf.measurable T
+    (by intro τ; simp [ω, f, radial_strictConvex_levels_null ψ hψ τ]) hT
+  refine ⟨τ,hτ,?_,?_⟩
+  · have hClosed : IsClosed {s ∈ Ici (0:ℝ) | ψ s ≤ τ} :=
+      isClosed_Ici.inter (isClosed_Iic.preimage hcont)
+    refine (isCompact_Icc (a := (0:ℝ)) (b := R)).of_isClosed_subset hClosed ?_
+    intro s hs
+    refine ⟨hs.1,?_⟩
+    by_contra! hr
+    exact not_lt_of_ge hs.2 (hτT.trans (hR s hr.le))
+  · have hne : {x | f x ≤ τ}.Nonempty := by
+      by_contra! hn
+      rw [hn, measure_empty] at hτ
+      exact zero_ne_one hτ
+    obtain ⟨x,hx⟩ := hne
+    exact ⟨‖x‖^2,mem_Ici.mpr (sq_nonneg _),hx⟩
+
+end Radial
+
+
+section FinalShapeBridge
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Nontrivial E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+omit [Nontrivial E] in
+theorem potential_upper_by_first_moment (μ : Measure E) [IsProbabilityMeasure μ]
+    (hm : Integrable (fun z : E => ‖z‖) μ) (x : E) :
+    distancePotential μ x ≤ ‖x‖ + ∫ z, ‖z‖ ∂μ := by
+  unfold distancePotential
+  have hi := integral_mono (integrable_potential_slice μ x hm)
+    ((integrable_const ‖x‖).add hm) (fun y => norm_sub_le x y)
+  change (∫ y, ‖x-y‖ ∂μ) ≤ (∫ y, ‖x‖ + ‖y‖ ∂μ) at hi
+  rw [integral_add (integrable_const ‖x‖) hm, integral_const] at hi
+  simpa using hi
+
+theorem coercive_adjusted_radial_profile (μ : Measure E) [IsProbabilityMeasure μ]
+    (hm : Integrable (fun z : E => ‖z‖) μ) (ψ : ℝ → ℝ)
+    (hcost : ∀ x : E, ‖x‖^2 - 2*innerSpaceMean μ μ*distancePotential μ x = ψ (‖x‖^2)) :
+    Tendsto ψ atTop atTop := by
+  obtain ⟨u,hu⟩ := exists_norm_eq E (by norm_num : (0:ℝ) ≤ 1)
+  let M := innerSpaceMean μ μ
+  let A := ∫ z, ‖z‖ ∂μ
+  have hM : 0 ≤ M := integral_nonneg (fun _ => norm_nonneg _)
+  refine tendsto_atTop.2 fun T => Filter.eventually_atTop.2 ⟨max ((4*M+1)^2) (2*(T+2*M*A)),?_⟩
+  intro s hs
+  have hs₀ : 0 ≤ s := (sq_nonneg (4*M+1)).trans ((le_max_left _ _).trans hs)
+  let r := Real.sqrt s
+  have hr₀ : 0 ≤ r := Real.sqrt_nonneg _
+  have hr : 4*M+1 ≤ r := Real.le_sqrt_of_sq_le ((le_max_left _ _).trans hs)
+  have hrs : r^2 = s := Real.sq_sqrt hs₀
+  let x := r • u
+  have hx : ‖x‖ = r := by simp [x, norm_smul, hu, Real.norm_of_nonneg hr₀]
+  have hc := hcost x
+  rw [hx, hrs] at hc
+  have hp := potential_upper_by_first_moment μ hm x
+  rw [hx] at hp
+  have hp' : distancePotential μ x ≤ r + A := hp
+  have hbound : 2*M*r ≤ s/2 := by
+    nlinarith [mul_nonneg hr₀ (show 0 ≤ r-4*M by linarith)]
+  have hst : 2*(T+2*M*A) ≤ s := (le_max_right _ _).trans hs
+  change s - 2*M*distancePotential μ x = ψ s at hc
+  nlinarith [mul_le_mul_of_nonneg_left hp' (show 0 ≤ 2*M by positivity)]
+
+/-- The shell shape follows from strict convexity of the adjusted
+squared-radius profile. The proof itself supplies radiality, sublevel
+existence, uniqueness of the bathtub minimizer, and the shell reduction. -/
+theorem pair_variance_minimizer_shell_if_profile_strictly_convex
+    {c : ℝ≥0∞} {μ : Measure E} (hc : c < ∞) (hc₀ : c ≠ 0)
+    (hμ : CenteredCappedLaw c μ)
+    (hmin : ∀ ν : Measure E, CenteredCappedLaw c ν →
+      pairDistanceVariance μ ≤ pairDistanceVariance ν)
+    (hconv : ∀ ψ : ℝ → ℝ, Continuous ψ →
+      (∀ x : E, ‖x‖^2 - 2*innerSpaceMean μ μ*distancePotential μ x = ψ (‖x‖^2)) →
+      StrictConvexOn ℝ (Ici 0) ψ) :
+    ∃ a b : ℝ, 0 ≤ a ∧ a ≤ b ∧
+      μ = (c • (volume : Measure E)).restrict {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b} := by
+  let := hμ.probability
+  obtain ⟨φ,hCont,hProfile⟩ := potential_radial_profile μ hμ.firstMoment
+    (pair_variance_minimizer_rotation_invariant hμ hmin)
+  let ψ (s : ℝ) := s - 2*innerSpaceMean μ μ*φ s
+  have hψ : Continuous ψ := by
+    unfold ψ
+    exact continuous_id.sub (continuous_const.mul hCont)
+  have hcost (x : E) : ‖x‖^2 - 2*innerSpaceMean μ μ*distancePotential μ x =
+      ψ (‖x‖^2) := by rw [hProfile x]
+  have hcoerce := coercive_adjusted_radial_profile μ hμ.firstMoment ψ hcost
+  have hsconv := hconv ψ hψ hcost
+  obtain ⟨τ,hMass,hCompact,hNonempty⟩ :=
+    radial_coercive_unit_threshold (E := E) c hc hc₀ ψ hψ hcoerce hsconv
+  exact minimizing_law_eq_shell_of_radial_sublevel hμ hmin ψ τ hcost hsconv.convexOn
+    hCompact hNonempty hMass
+
+end FinalShapeBridge
+
+end VarianceCut
+#print axioms VarianceCut.pair_variance_minimizer_rotation_invariant
+#print axioms VarianceCut.pair_variance_minimizer_first_variation
+#print axioms VarianceCut.radial_coercive_unit_threshold
+#print axioms VarianceCut.pair_variance_minimizer_shell_if_profile_strictly_convex
+
+
+namespace VarianceCut
+
+open scoped ENNReal
+open VarianceKernelAverage VarianceRegularizedAverage
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+
+theorem innerSpaceMean_pos_of_centeredCappedLaw {c : ℝ≥0∞} {μ : Measure E}
+    (hμ : CenteredCappedLaw c μ) :
+    0 < innerSpaceMean μ μ := by
+  let := hμ.probability
+  have hsing (x : E) : μ {x} = 0 := by
+    apply le_antisymm ((hμ.cap {x}).trans_eq ?_) bot_le
+    simp
+  have hPotentialPos (x : E) : 0 < distancePotential μ x := by
+    unfold distancePotential
+    apply (integral_pos_iff_support_of_nonneg (fun y => norm_nonneg (x-y))
+      (integrable_potential_slice μ x hμ.firstMoment)).2
+    have hs : Function.support (fun y : E => ‖x-y‖) = {x}ᶜ := by
+      ext y
+      simp [sub_eq_zero, ne_comm]
+    rw [hs, measure_compl (measurableSet_singleton x) (measure_ne_top μ _), hsing, measure_univ, tsub_zero]
+    simp
+  rw [← potential_integral μ μ hμ.firstMoment hμ.firstMoment]
+  apply (integral_pos_iff_support_of_nonneg (fun x => (hPotentialPos x).le)
+    (integrable_distancePotential μ μ hμ.firstMoment hμ.firstMoment)).2
+  have hs : Function.support (distancePotential μ) = Set.univ := by
+    ext x
+    simp [Function.mem_support, (hPotentialPos x).ne']
+  rw [hs, measure_univ]
+  simp
+
+omit [Nontrivial E] in
+/-- Every centered minimizer under a finite nonzero density cap in dimension at least four
+is the capped Euclidean volume restricted to a concentric spherical shell; the inner
+radius is allowed to be zero. This theorem does not claim minimizer existence. -/
+theorem pair_variance_minimizer_shell_dim_ge_four
+    {c : ℝ≥0∞} {μ : Measure E} (hc : c < ∞) (hc₀ : c ≠ 0)
+    (hμ : CenteredCappedLaw c μ)
+    (hmin : ∀ ν : Measure E, CenteredCappedLaw c ν →
+      pairDistanceVariance μ ≤ pairDistanceVariance ν)
+    (hd : 4 ≤ Module.finrank ℝ E) :
+    ∃ a b : ℝ, 0 ≤ a ∧ a ≤ b ∧
+      μ = (c • (volume : Measure E)).restrict {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b} := by
+  let : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  let := hμ.probability
+  apply pair_variance_minimizer_shell_if_profile_strictly_convex hc hc₀ hμ hmin
+  intro ψ _ hψ
+  obtain ⟨e,he⟩ := exists_norm_eq E (by norm_num : 0 ≤ (1:ℝ))
+  let p (s : ℝ) := kernelAverage μ (fun w : E => ‖w‖) (Real.sqrt s • e)
+  let K := 2*innerSpaceMean μ μ
+  have hK : 0 < K := mul_pos (by norm_num) (innerSpaceMean_pos_of_centeredCappedLaw hμ)
+  have hp : StrictConcaveOn ℝ (Ici 0) p :=
+    strictConcaveOn_kernelAverage_norm_squared_radius μ hμ.firstMoment hd
+      (pair_variance_minimizer_rotation_invariant hμ hmin) e he
+  have hEq {s : ℝ} (hs : 0 ≤ s) : ψ s = s - K * p s := by
+    have hn : ‖Real.sqrt s • e‖^2 = s := by
+      rw [norm_smul, he, mul_one, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt hs]
+    have hh := hψ (Real.sqrt s • e)
+    rw [hn] at hh
+    exact hh.symm
+  refine ⟨convex_Ici 0, ?_⟩
+  intro x hx y hy hxy a b ha hb hab
+  have hz := (convex_Ici (0:ℝ)) hx hy ha.le hb.le hab
+  have hp' := hp.2 hx hy hxy ha hb hab
+  rw [hEq hz, hEq hx, hEq hy]
+  simp only [smul_eq_mul] at hp' ⊢
+  nlinarith [mul_lt_mul_of_pos_left hp' hK]
+
+end VarianceCut
+#print axioms VarianceCut.pair_variance_minimizer_shell_dim_ge_four
+
+namespace VarianceCut
+
+open scoped ENNReal
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem pair_variance_minimizer_shell_dim_ge_four_pos_width
+    {c : ℝ≥0∞} {μ : Measure E} (hc : c < ∞) (hc₀ : c ≠ 0)
+    (hμ : CenteredCappedLaw c μ)
+    (hmin : ∀ ν : Measure E, CenteredCappedLaw c ν →
+      pairDistanceVariance μ ≤ pairDistanceVariance ν)
+    (hd : 4 ≤ Module.finrank ℝ E) :
+    ∃ a b : ℝ, 0 ≤ a ∧ a < b ∧
+      μ = (c • (volume : Measure E)).restrict {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b} := by
+  obtain ⟨a,b,ha,hab,hEq⟩ := pair_variance_minimizer_shell_dim_ge_four hc hc₀ hμ hmin hd
+  refine ⟨a,b,ha,lt_of_le_of_ne hab ?_,hEq⟩
+  intro hab'
+  subst b
+  let : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  let := hμ.probability
+  let S : Set E := {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ a}
+  have hS : S ⊆ Metric.sphere 0 (Real.sqrt a) := by
+    intro x hx
+    have hx' : a = ‖x‖^2 := le_antisymm hx.1 hx.2
+    rw [Metric.mem_sphere, dist_zero_right, hx', Real.sqrt_sq (norm_nonneg _)]
+  have hvol : (volume : Measure E) S = 0 :=
+    measure_mono_null hS (Measure.addHaar_sphere volume _ _)
+  have hMass := congrArg (fun ν : Measure E => ν Set.univ) hEq
+  change μ Set.univ = ((c • (volume : Measure E)).restrict S) Set.univ at hMass
+  rw [measure_univ, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter,
+    Measure.smul_apply, hvol, smul_zero] at hMass
+  exact one_ne_zero hMass
+
+end VarianceCut
+#print axioms VarianceCut.pair_variance_minimizer_shell_dim_ge_four_pos_width
