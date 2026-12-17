@@ -1,0 +1,468 @@
+
+namespace Stein61Tilt
+open scoped BigOperators
+open Finset
+
+private theorem cos_step (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y)
+    (hy : y ≤ Real.pi) :
+    Real.cos y * (y-x) ≤ Real.sin y - Real.sin x := by
+  apply (convex_Icc x y).mul_sub_le_image_sub_of_le_deriv
+    Real.continuous_sin.continuousOn (Real.differentiable_sin.differentiableOn)
+  · intro z hz
+    have hz' := interior_subset hz
+    rw [(Real.hasDerivAt_sin z).deriv]
+    exact Real.strictAntiOn_cos.antitoneOn ⟨hx.trans hz'.1, hz'.2.trans hy⟩
+      ⟨hx.trans hxy, hy⟩ hz'.2
+  · exact ⟨le_rfl, hxy⟩
+  · exact ⟨hxy, le_rfl⟩
+  · exact hxy
+
+private theorem cos_grid_pos_bound (q : ℕ) (hq : 0 < q) :
+    (∑ i ∈ range (q/2), Real.cos (Real.pi*((i+1:ℕ):ℝ)/q)) ≤ (q:ℝ)/Real.pi := by
+  let ang (j : ℕ) : ℝ := Real.pi*(j:ℝ)/q
+  have hqR : (0:ℝ) < q := by exact_mod_cast hq
+  have hx : 0 < Real.pi/(q:ℝ) := div_pos Real.pi_pos hqR
+  apply (le_div_iff₀ Real.pi_pos).2
+  have hs : (∑ i ∈ range (q/2), Real.cos (ang (i+1))) * (Real.pi/(q:ℝ)) ≤ 1 := by
+    rw [sum_mul]
+    calc
+      (∑ i ∈ range (q/2), Real.cos (ang (i+1)) * (Real.pi/(q:ℝ))) ≤
+          ∑ i ∈ range (q/2), (Real.sin (ang (i+1))-Real.sin (ang i)) := by
+        apply sum_le_sum
+        intro i hi
+        have hiN : i+1 ≤ q := by have := mem_range.mp hi; omega
+        have hi' : ((i+1:ℕ):ℝ) ≤ q := by exact_mod_cast hiN
+        have hd : ang (i+1) - ang i = Real.pi/(q:ℝ) := by
+          simp only [ang, Nat.cast_add, Nat.cast_one]
+          ring
+        have h1 : 0 ≤ ang i := by dsimp [ang]; positivity
+        have h2 : ang i ≤ ang (i+1) := by linarith
+        have h3 : ang (i+1) ≤ Real.pi := by
+          dsimp [ang]
+          apply (div_le_iff₀ hqR).2
+          gcongr
+        rw [← hd]
+        exact cos_step _ _ h1 h2 h3
+      _ ≤ 1 := by
+        rw [sum_range_sub (fun i => Real.sin (ang i))]
+        simp only [ang, Nat.cast_zero, mul_zero, zero_div, Real.sin_zero, sub_zero]
+        exact Real.sin_le_one _
+  have h := (le_div_iff₀ hx).2 (by simpa only [div_one] using hs)
+  have hex : 1 / (Real.pi/(q:ℝ)) = (q:ℝ)/Real.pi := by
+    field_simp [ne_of_gt hqR, ne_of_gt Real.pi_pos]
+  rw [hex] at h
+  exact (le_div_iff₀ Real.pi_pos).1 h
+
+
+
+private theorem cos_grid_upper_subset (q : ℕ) (hq : 0 < q) (s : Finset ℕ)
+    (hs : ∀ i ∈ s, 0 < i ∧ i < q) :
+    (∑ i ∈ s, Real.cos (Real.pi*(i:ℝ)/q)) ≤ (q:ℝ)/Real.pi := by
+  let a (i : ℕ) : ℝ := Real.pi*(i:ℝ)/q
+  let p (i : ℕ) : Prop := i ≤ q/2
+  let _ : DecidablePred p := fun i => inferInstanceAs (Decidable (i ≤ q/2))
+  let t : Finset ℕ := (range (q/2)).image (fun i => i+1)
+  have hqR : (0:ℝ) < q := by exact_mod_cast hq
+  have hp (i) (hi : i ≤ q/2) : a i ≤ Real.pi/2 := by
+    have ho : 2*i ≤ q := by omega
+    have hoR : (2:ℝ)*(i:ℝ) ≤ q := by exact_mod_cast ho
+    dsimp [a]
+    apply (div_le_iff₀ hqR).2
+    have h := mul_le_mul_of_nonneg_left hoR Real.pi_pos.le
+    nlinarith
+  have hn (i) (h : ¬ i ≤ q/2) (hi : i < q) : Real.cos (a i) ≤ 0 := by
+    have ho : q ≤ 2*i := by omega
+    have hoR : (q:ℝ) ≤ (2:ℝ)*(i:ℝ) := by exact_mod_cast ho
+    have hiR : (i:ℝ) ≤ q := by exact_mod_cast hi.le
+    apply Real.cos_nonpos_of_pi_div_two_le_of_le
+    · dsimp [a]
+      apply (le_div_iff₀ hqR).2
+      have h := mul_le_mul_of_nonneg_left hoR Real.pi_pos.le
+      nlinarith
+    · have h := mul_le_mul_of_nonneg_left hiR Real.pi_pos.le
+      have he : a i ≤ Real.pi := (div_le_iff₀ hqR).2 h
+      linarith [Real.pi_pos]
+  have hsubset : s.filter p ⊆ t := by
+    intro i hi
+    have h := mem_filter.mp hi
+    apply mem_image.mpr
+    exact ⟨i-1, mem_range.mpr (by have := (hs i h.1).1; dsimp [p] at h; omega),
+      by have := (hs i h.1).1; omega⟩
+  have hsum : (∑ i ∈ s.filter p, Real.cos (a i)) ≤ ∑ i ∈ t, Real.cos (a i) := by
+    apply sum_le_sum_of_subset_of_nonneg hsubset
+    intro i hi _
+    obtain ⟨j,hj,rfl⟩ := mem_image.mp hi
+    apply Real.cos_nonneg_of_mem_Icc
+    refine ⟨?_, hp _ (mem_range.mp hj),⟩
+    have h : 0 ≤ a (j+1) := by dsimp [a]; positivity
+    linarith [Real.pi_pos]
+  have hneg : (∑ i ∈ s.filter (fun i => ¬ p i), Real.cos (a i)) ≤ 0 := by
+    apply sum_nonpos
+    intro i hi
+    exact hn i (mem_filter.mp hi).2 (hs i (mem_filter.mp hi).1).2
+  change (∑ i ∈ s, Real.cos (a i)) ≤ _
+  rw [← sum_filter_add_sum_filter_not s p (fun i => Real.cos (a i))]
+  refine (add_le_add hsum hneg).trans ?_
+  rw [add_zero]
+  unfold t
+  rw [sum_image (by intro i _ j _ hij; change i+1 = j+1 at hij; omega)]
+  exact cos_grid_pos_bound q hq
+
+theorem cosine_subset_abs_bound (q : ℕ) (hq : 0 < q) (s : Finset ℕ)
+    (hs : ∀ i ∈ s, 0 < i ∧ i < q) :
+    |∑ i ∈ s, Real.cos (Real.pi*(i:ℝ)/q)| ≤ (q:ℝ)/Real.pi := by
+  apply abs_le.mpr
+  refine ⟨?_,cos_grid_upper_subset q hq s hs⟩
+  let t := s.image (fun i => q-i)
+  have ht : ∀ i ∈ t, 0 < i ∧ i < q := by
+    intro i hi
+    obtain ⟨j,hj,rfl⟩ := mem_image.mp hi
+    have h := hs j hj
+    omega
+  have h := cos_grid_upper_subset q hq t ht
+  unfold t at h
+  rw [sum_image (by intro i hi j hj h'; have h₁ := hs i hi; have h₂ := hs j hj; change q-i = q-j at h'; omega)] at h
+  have hreflect (i) (hi : i ∈ s) : Real.cos (Real.pi*((q-i:ℕ):ℝ)/q) =
+      -Real.cos (Real.pi*(i:ℝ)/q) := by
+    rw [Nat.cast_sub (hs i hi).2.le]
+    have hqR : (q:ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hq)
+    rw [show Real.pi*((q:ℝ)-(i:ℝ))/q = Real.pi-Real.pi*(i:ℝ)/q by field_simp]
+    exact Real.cos_pi_sub _
+  rw [sum_congr rfl hreflect, sum_neg_distrib] at h
+  linarith
+
+theorem normalized_residue_cos_abs_bound (p q r : ℕ) (hq : 0 < q)
+    (hp : p.Coprime q) (hr : r < q) :
+    |(∑ i ∈ range r, Real.cos (Real.pi*((((i+1)*p)%q:ℕ):ℝ)/q))/(q:ℝ)| ≤ 1/Real.pi := by
+  let f (i : ℕ) := ((i+1)*p)%q
+  let s := (range r).image f
+  have hi {i : ℕ} (him : i ∈ range r) : i+1 < q :=
+    (Nat.succ_le_of_lt (mem_range.mp him)).trans_lt hr
+  have hc : q.gcd p = 1 := Nat.coprime_iff_gcd_eq_one.mp hp.symm
+  have hs : ∀ i ∈ s, 0 < i ∧ i < q := by
+    intro i h
+    obtain ⟨j,hj,rfl⟩ := mem_image.mp h
+    refine ⟨Nat.pos_of_ne_zero ?_,Nat.mod_lt _ hq⟩
+    intro hz
+    have hz' : (j+1)*p ≡ 0*p [MOD q] := by simpa [Nat.ModEq, f] using hz
+    have hm := Nat.ModEq.cancel_right_of_coprime hc hz'
+    rw [Nat.ModEq, Nat.mod_eq_of_lt (hi hj), Nat.zero_mod] at hm
+    omega
+  have hInj : Set.InjOn f (↑(range r) : Set ℕ) := by
+    intro i him j hjm hij
+    have hm : (i+1)*p ≡ (j+1)*p [MOD q] := hij
+    have h := Nat.ModEq.cancel_right_of_coprime hc hm
+    change i ∈ range r at him
+    change j ∈ range r at hjm
+    rw [Nat.ModEq, Nat.mod_eq_of_lt (hi him), Nat.mod_eq_of_lt (hi hjm)] at h
+    omega
+  have hw := cosine_subset_abs_bound q hq s hs
+  unfold s at hw
+  rw [sum_image hInj] at hw
+  change |(∑ i ∈ range r, Real.cos (Real.pi*((f i:ℕ):ℝ)/q))/(q:ℝ)| ≤ _
+  have hqR : (0:ℝ) < q := by exact_mod_cast hq
+  rw [abs_div, abs_of_pos hqR]
+  apply (div_le_iff₀ hqR).2
+  change _ ≤ (1/Real.pi)*(q:ℝ)
+  rw [show (1/Real.pi)*(q:ℝ) = (q:ℝ)/Real.pi by ring]
+  exact hw
+
+#print axioms normalized_residue_cos_abs_bound
+end Stein61Tilt
+
+namespace Stein61
+open Filter
+open scoped Topology BigOperators
+
+theorem residueCos_normalized_abs_bound (p q r : ℕ) (hq : 0 < q)
+    (hp : p.Coprime q) (hr : r < q) :
+    |residueCos p q r / (q:ℝ)| ≤ 1/Real.pi := by
+  exact Stein61Tilt.normalized_residue_cos_abs_bound p q r hq hp hr
+
+theorem critical_tilt_limit_abs_bound (p q r : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hp : ∀ i, (p i).Coprime (q i)) (hr : ∀ i, r i < q i)
+    (T : ℝ) (hT : Tendsto (fun i => residueCos (p i) (q i) (r i)/(q i:ℝ)) atTop (𝓝 T)) :
+    |T| ≤ 1/Real.pi :=
+  le_of_tendsto' hT.abs (fun i => residueCos_normalized_abs_bound _ _ _ (hq i) (hp i) (hr i))
+
+theorem residueCos_one_eq_prefix (q r : ℕ) (hr : r < q) :
+    residueCos 1 q r = prefixCos q r := by
+  unfold residueCos prefixCos
+  apply Finset.sum_congr rfl
+  intro i hi
+  have hi' : i+1 < q := (Nat.succ_le_of_lt (Finset.mem_range.mp hi)).trans_lt hr
+  simp [cosinePhase, Nat.mod_eq_of_lt hi']
+
+theorem residueCos_mirror_eq_neg_prefix (q r : ℕ) (hq : 0 < q) (hr : r < q) :
+    residueCos (q-1) q r = -prefixCos q r := by
+  unfold residueCos prefixCos
+  rw [← Finset.sum_neg_distrib]
+  apply Finset.sum_congr rfl
+  intro i hi
+  have hi' : i+1 < q := (Nat.succ_le_of_lt (Finset.mem_range.mp hi)).trans_lt hr
+  have he : (i+1)*(q-1) = i*q + (q-(i+1)) := by
+    rw [Nat.mul_sub_left_distrib, mul_one, Nat.succ_mul]
+    omega
+  have hm : (i+1)*(q-1)%q = q-(i+1) := by
+    rw [he, Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+  have hqr : (q:ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hq)
+  rw [cosinePhase,hm,Nat.cast_sub hi'.le]
+  rw [show Real.pi*((q:ℝ)-((i+1:ℕ):ℝ))/q =
+      Real.pi-Real.pi*((i+1:ℕ):ℝ)/q by field_simp]
+  exact Real.cos_pi_sub _
+
+theorem residueCos_normalized_two_branch_limit (q r : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hqt : Tendsto q atTop atTop) (rho : ℝ)
+    (hr : ∀ i, r i < q i)
+    (hρ : Tendsto (fun i => (r i:ℝ)/(q i:ℝ)) atTop (𝓝 rho)) :
+    Tendsto (fun i => residueCos 1 (q i) (r i)/(q i:ℝ)) atTop
+      (𝓝 (Real.sin (Real.pi*rho)/Real.pi)) ∧
+    Tendsto (fun i => residueCos (q i-1) (q i) (r i)/(q i:ℝ)) atTop
+      (𝓝 (-Real.sin (Real.pi*rho)/Real.pi)) := by
+  have h := prefixCos_normalized_limit q r hq hqt rho hρ
+  constructor
+  · simpa only [residueCos_one_eq_prefix _ _ (hr _)] using h
+  · have h' := h.neg
+    simpa only [residueCos_mirror_eq_neg_prefix _ _ (hq _) (hr _), neg_div] using h'
+
+#print axioms residueCos_normalized_abs_bound
+#print axioms critical_tilt_limit_abs_bound
+#print axioms residueCos_normalized_two_branch_limit
+end Stein61
+
+namespace Stein61
+open Filter
+open scoped Topology BigOperators
+
+private theorem nat_floor_mul_div_tendsto (q : ℕ → ℕ) (hq : ∀ i, 0 < q i)
+    (hqt : Tendsto q atTop atTop) {x : ℝ} (hx : 0 ≤ x) :
+    Tendsto (fun i => (⌊x*(q i:ℝ)⌋₊:ℝ)/(q i:ℝ)) atTop (𝓝 x) := by
+  have hinv : Tendsto (fun i => (q i:ℝ)⁻¹) atTop (𝓝 0) :=
+    (tendsto_inv_atTop_nhds_zero_nat (𝕜:=ℝ)).comp hqt
+  have hlo := hinv.const_sub x
+  rw [sub_zero] at hlo
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le hlo tendsto_const_nhds
+  · intro i
+    have hqi : (0:ℝ) < q i := by exact_mod_cast hq i
+    apply (le_div_iff₀ hqi).2
+    have h := Nat.lt_floor_add_one (x*(q i:ℝ))
+    rw [sub_mul, inv_mul_cancel₀ hqi.ne']
+    linarith
+  · intro i
+    have hqi : (0:ℝ) < q i := by exact_mod_cast hq i
+    exact (div_le_iff₀ hqi).2 (Nat.floor_le (by positivity))
+
+/-- Every value allowed by the finite absolute bound occurs as a normalized
+remainder-cosine limit, using only the two mirror numerator branches. -/
+theorem exists_residueCos_normalized_limit (T : ℝ) (hT : |T| ≤ 1/Real.pi) :
+    ∃ p q r : ℕ → ℕ,
+      (∀ i, 0 < q i) ∧ Tendsto q atTop atTop ∧
+      (∀ i, (p i).Coprime (q i)) ∧ (∀ i, r i < q i) ∧
+      Tendsto (fun i => residueCos (p i) (q i) (r i)/(q i:ℝ)) atTop (𝓝 T) := by
+  let ρ : ℝ := Real.arcsin (Real.pi*|T|)/Real.pi
+  let q (i : ℕ) := i+2
+  let r (i : ℕ) := ⌊ρ*(q i:ℝ)⌋₊
+  have hρ0 : 0 ≤ ρ := by
+    apply div_nonneg _ Real.pi_pos.le
+    exact Real.arcsin_nonneg.mpr (by positivity)
+  have hρ1 : ρ ≤ 1/2 := (div_le_iff₀ Real.pi_pos).2
+    (by have := Real.arcsin_le_pi_div_two (Real.pi*|T|); nlinarith)
+  have hq (i : ℕ) : 0 < q i := by dsimp [q]; omega
+  have hqt : Tendsto q atTop atTop :=
+    tendsto_atTop_mono (show ∀ i, id i ≤ q i from fun i => by dsimp [q]; omega) tendsto_id
+  have hri (i : ℕ) : r i < q i := by
+    have hqi : (0:ℝ) < q i := by exact_mod_cast hq i
+    have hrb : ((r i:ℕ):ℝ) ≤ ρ*(q i:ℝ) := Nat.floor_le (by positivity)
+    have h := mul_le_mul_of_nonneg_right hρ1 hqi.le
+    have h' : ((r i:ℕ):ℝ) < (q i:ℝ) := by linarith
+    exact_mod_cast h'
+  have hrl : Tendsto (fun i => (r i:ℝ)/(q i:ℝ)) atTop (𝓝 ρ) :=
+    nat_floor_mul_div_tendsto q hq hqt hρ0
+  have hrSin : Real.sin (Real.pi*ρ)/Real.pi = |T| := by
+    have hh : Real.pi*|T| ≤ 1 := by
+      have h := (le_div_iff₀ Real.pi_pos).1 hT
+      nlinarith
+    rw [show Real.pi*ρ = Real.arcsin (Real.pi*|T|) by dsimp [ρ]; field_simp]
+    rw [Real.sin_arcsin (by linarith [mul_nonneg Real.pi_pos.le (abs_nonneg T)]) hh]
+    field_simp
+  obtain ⟨hpos,hneg⟩ := residueCos_normalized_two_branch_limit q r hq hqt ρ hri hrl
+  by_cases hn : 0 ≤ T
+  · exact ⟨fun _ => 1,q,r,hq,hqt,fun _ => Nat.coprime_one_left _,hri,
+      by rwa [hrSin,abs_of_nonneg hn] at hpos⟩
+  · have hh (i : ℕ) : (q i-1).Coprime (q i) := by
+      have hi : (q i-1).Coprime ((q i-1)+1) :=
+        by rw [add_comm, Nat.coprime_add_self_right]; exact Nat.coprime_one_right _
+      simpa only [Nat.sub_add_cancel (hq i)] using hi
+    have he : -Real.sin (Real.pi*ρ)/Real.pi = T := by
+      rw [neg_div,hrSin,abs_of_neg (lt_of_not_ge hn),neg_neg]
+    exact ⟨fun i => q i-1,q,r,hq,hqt,hh,hri,by rwa [he] at hneg⟩
+
+theorem residueCos_normalized_limit_iff (T : ℝ) :
+    (∃ p q r : ℕ → ℕ,
+      (∀ i, 0 < q i) ∧ Tendsto q atTop atTop ∧
+      (∀ i, (p i).Coprime (q i)) ∧ (∀ i, r i < q i) ∧
+      Tendsto (fun i => residueCos (p i) (q i) (r i)/(q i:ℝ)) atTop (𝓝 T)) ↔
+      |T| ≤ 1/Real.pi := by
+  constructor
+  · rintro ⟨p,q,r,hq,_,hp,hr,ht⟩
+    exact critical_tilt_limit_abs_bound p q r hq hp hr T ht
+  · exact exists_residueCos_normalized_limit T
+
+#print axioms residueCos_normalized_limit_iff
+end Stein61
+
+namespace Stein61
+open Filter
+open scoped Topology BigOperators
+
+/-- Attach the desired positive critical scale without altering any remainder. -/
+private theorem realize_scale_with_remainder (q r : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hqt : Tendsto q atTop atTop) (hr : ∀ i, r i < q i)
+    (L : ℝ) (hL : 0 < L) :
+    ∃ n : ℕ → ℕ, (∀ i, 0 < n i) ∧ (∀ i, n i % q i = r i) ∧
+      Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L) := by
+  let b (i : ℕ) := ⌊(1/L)*(q i:ℝ)⌋₊+1
+  let n (i : ℕ) := b i*q i+r i
+  have hb0 (i : ℕ) : 0 < b i := by dsimp [b]; omega
+  have hn (i : ℕ) : 0 < n i := (Nat.mul_pos (hb0 i) (hq i)).trans_le (Nat.le_add_right _ _)
+  have hinv : Tendsto (fun i => (q i:ℝ)⁻¹) atTop (𝓝 0) :=
+    (tendsto_inv_atTop_nhds_zero_nat (𝕜:=ℝ)).comp hqt
+  have hb : Tendsto (fun i => (b i:ℝ)/(q i:ℝ)) atTop (𝓝 (1/L)) := by
+    have h := (nat_floor_mul_div_tendsto q hq hqt (show 0 ≤ (1:ℝ)/L by positivity)).add hinv
+    rw [add_zero] at h
+    refine h.congr (fun i => ?_)
+    dsimp [b]
+    push_cast
+    ring
+  have ht : Tendsto (fun i => (r i:ℝ)/(q i:ℝ)^2) atTop (𝓝 0) := by
+    apply squeeze_zero (fun _ => by positivity) (fun i => ?_) hinv
+    have hqi : (0:ℝ) < q i := by exact_mod_cast hq i
+    have hi : (r i:ℝ) ≤ (q i:ℝ) := by exact_mod_cast (hr i).le
+    have he : (q i:ℝ)/(q i:ℝ)^2 = (q i:ℝ)⁻¹ := by field_simp
+    rw [← he]
+    exact div_le_div_of_nonneg_right hi (by positivity)
+  have hs : Tendsto (fun i => (n i:ℝ)/(q i:ℝ)^2) atTop (𝓝 (1/L)) := by
+    have h := hb.add ht
+    rw [add_zero] at h
+    refine h.congr (fun i => ?_)
+    have hqi : (0:ℝ) < q i := by exact_mod_cast hq i
+    dsimp [n]
+    push_cast
+    field_simp
+  have hh := tendsto_const_nhds (x:=(1:ℝ)) |>.div hs (by positivity)
+  rw [one_div_one_div] at hh
+  have hfinal : Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L) := by
+    refine hh.congr (fun i => ?_)
+    have hqi : (0:ℝ) < q i := by exact_mod_cast hq i
+    have hni : (0:ℝ) < n i := by exact_mod_cast hn i
+    change 1 / ((n i:ℝ)/(q i:ℝ)^2) = (q i:ℝ)^2/(n i:ℝ)
+    field_simp
+  exact ⟨n,hn,fun i => by dsimp [n]; rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (hr i)],hfinal⟩
+
+/-- At every positive critical scale, every slope in the sharp interval is
+attained by a first-window limit, uniformly over the first window. -/
+theorem exists_nearCusp_arbitrary_critical_slope (L A : ℝ) (hL : 0 < L) (hA : |A| ≤ L) :
+    ∃ p q n : ℕ → ℕ, (∀ i, 0 < q i) ∧ (∀ i, 0 < n i) ∧
+      (∀ i, (p i).Coprime (q i)) ∧ Tendsto q atTop atTop ∧
+      Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L) ∧
+      (∀ ε > 0, ∀ᶠ i in atTop, ∀ u : ℝ, |u| ≤ 1 →
+        |nearCusp (p i) (q i) (n i) u - (Real.pi*|u|-Real.pi*u^2/2+A*u)| < ε) := by
+  let T := A/(Real.pi*L)
+  have hP : 0 < Real.pi*L := mul_pos Real.pi_pos hL
+  have hT : |T| ≤ 1/Real.pi := by
+    dsimp [T]
+    rw [abs_div, abs_of_pos hP]
+    apply (div_le_iff₀ hP).2
+    rwa [show (1/Real.pi)*(Real.pi*L) = L by field_simp]
+  obtain ⟨p,q,r,hq,hqt,hp,hr,ht⟩ := exists_residueCos_normalized_limit T hT
+  obtain ⟨n,hn,hnmod,hscale⟩ := realize_scale_with_remainder q r hq hqt hr L hL
+  have htilt : Tendsto (fun i => residueCos (p i) (q i) (n i % q i)/(q i:ℝ)) atTop (𝓝 T) :=
+    ht.congr (fun i => by rw [hnmod])
+  refine ⟨p,q,n,hq,hn,hp,hqt,hscale,?_⟩
+  have h := nearCusp_arbitrary_critical_uniform_mod p q n hq hn hp hqt L T hscale htilt
+  simpa only [show ∀ u : ℝ, Real.pi*u*L*T = A*u from fun u => by dsimp [T]; field_simp] using h
+
+theorem critical_tilt_limit_slope_bound (p q r : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hp : ∀ i, (p i).Coprime (q i)) (hr : ∀ i, r i < q i)
+    (L T : ℝ) (hL : 0 ≤ L)
+    (hT : Tendsto (fun i => residueCos (p i) (q i) (r i)/(q i:ℝ)) atTop (𝓝 T)) :
+    |Real.pi*L*T| ≤ L := by
+  have hpiL : 0 ≤ Real.pi*L := by positivity
+  rw [abs_mul, abs_of_nonneg hpiL]
+  have h := mul_le_mul_of_nonneg_left (critical_tilt_limit_abs_bound p q r hq hp hr T hT) hpiL
+  rwa [show (Real.pi*L)*(1/Real.pi) = L by field_simp] at h
+
+#print axioms exists_nearCusp_arbitrary_critical_slope
+#print axioms critical_tilt_limit_slope_bound
+end Stein61
+
+namespace Stein61
+open Filter
+open scoped Topology BigOperators
+
+/-- Any uniform subsequential first-window limit must be a cusp/quadratic
+profile with linear slope at most the critical scale in absolute value.
+Convergence of the remainder-cosine averages is not assumed. -/
+theorem nearCusp_uniform_limit_profile (p q n : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hn : ∀ i, 0 < n i) (hp : ∀ i, (p i).Coprime (q i))
+    (hqt : Tendsto q atTop atTop) (L : ℝ) (hL : 0 ≤ L)
+    (hscale : Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L))
+    (P : ℝ → ℝ)
+    (hP : ∀ ε > 0, ∀ᶠ i in atTop, ∀ u : ℝ, |u| ≤ 1 →
+      |nearCusp (p i) (q i) (n i) u-P u| < ε) :
+    ∃ A : ℝ, |A| ≤ L ∧ ∀ u : ℝ, |u| ≤ 1 →
+      P u = Real.pi*|u|-Real.pi*u^2/2+A*u := by
+  let y (i : ℕ) := residueCos (p i) (q i) (n i % q i)/(q i:ℝ)
+  have hy (i : ℕ) : y i ∈ Set.Icc (-(1/Real.pi)) (1/Real.pi) := by
+    exact abs_le.mp (residueCos_normalized_abs_bound _ _ _ (hq i) (hp i) (Nat.mod_lt _ (hq i)))
+  obtain ⟨T,hT,φ,hφ,hφy⟩ := isCompact_Icc.tendsto_subseq hy
+  have ha : 0 ≤ Real.pi*L := by positivity
+  have hB : |Real.pi*L*T| ≤ L := by
+    rw [abs_mul, abs_of_nonneg ha]
+    have h := mul_le_mul_of_nonneg_left (abs_le.mpr hT) ha
+    rwa [show (Real.pi*L)*(1/Real.pi) = L by field_simp] at h
+  refine ⟨Real.pi*L*T,hB,fun u hu => ?_⟩
+  have hu0 : Tendsto (fun i => nearCusp (p i) (q i) (n i) u) atTop (𝓝 (P u)) := by
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    filter_upwards [hP ε hε] with i hi
+    simpa only [Real.dist_eq] using hi u hu
+  have hφt := hφ.tendsto_atTop
+  have hφP := hu0.comp hφt
+  have hUnif := nearCusp_arbitrary_critical_uniform_mod (p ∘ φ) (q ∘ φ) (n ∘ φ)
+    (fun i => hq (φ i)) (fun i => hn (φ i)) (fun i => hp (φ i)) (hqt.comp hφt)
+    L T (hscale.comp hφt) hφy
+  have hC : Tendsto (fun i => nearCusp (p (φ i)) (q (φ i)) (n (φ i)) u) atTop
+      (𝓝 (Real.pi*|u|-Real.pi*u^2/2+Real.pi*u*L*T)) := by
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    filter_upwards [hUnif ε hε] with i hi
+    simpa only [Real.dist_eq, Function.comp_apply] using hi u hu
+  have he := tendsto_nhds_unique hφP hC
+  rw [he]
+  ring
+
+/-- Exact family of all first-window uniform limit functions at a fixed
+positive critical scale. The function is unconstrained outside |u| ≤ 1. -/
+theorem nearCusp_critical_uniform_limit_iff (L : ℝ) (hL : 0 < L) (P : ℝ → ℝ) :
+    (∃ p q n : ℕ → ℕ, (∀ i, 0 < q i) ∧ (∀ i, 0 < n i) ∧
+      (∀ i, (p i).Coprime (q i)) ∧ Tendsto q atTop atTop ∧
+      Tendsto (fun i => (q i:ℝ)^2/(n i:ℝ)) atTop (𝓝 L) ∧
+      (∀ ε > 0, ∀ᶠ i in atTop, ∀ u : ℝ, |u| ≤ 1 →
+        |nearCusp (p i) (q i) (n i) u-P u| < ε)) ↔
+    (∃ A : ℝ, |A| ≤ L ∧ ∀ u : ℝ, |u| ≤ 1 →
+      P u = Real.pi*|u|-Real.pi*u^2/2+A*u) := by
+  constructor
+  · rintro ⟨p,q,n,hq,hn,hp,hqt,hscale,h⟩
+    exact nearCusp_uniform_limit_profile p q n hq hn hp hqt L hL.le hscale P h
+  · rintro ⟨A,hA,hP⟩
+    obtain ⟨p,q,n,hq,hn,hp,hqt,hscale,h⟩ := exists_nearCusp_arbitrary_critical_slope L A hL hA
+    refine ⟨p,q,n,hq,hn,hp,hqt,hscale,fun ε hε => ?_⟩
+    filter_upwards [h ε hε] with i hi
+    intro u hu
+    rw [hP u hu]
+    exact hi u hu
+
+#print axioms nearCusp_uniform_limit_profile
+#print axioms nearCusp_critical_uniform_limit_iff
+end Stein61

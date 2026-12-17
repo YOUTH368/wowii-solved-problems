@@ -37,6 +37,16 @@ T_i = (1/q_i) Σ_{1≤k≤n_i mod q_i} cos(π {k p_i/q_i}).
 ```
 If q_i→∞, q_i²/n_i→L, and T_i→T, the limiting curve uniformly on |u|≤1 is `π|u|−πu²/2+πuLT`. This does not assume that T_i converges for every parameter sequence. For p=1 the preceding formula supplies its limit explicitly under the remainder-ratio hypothesis. The subcritical theorem covers all bounded windows; the general critical theorem is only for the first window. The work used AI assistance; no claim of priority.
 
+## All attainable critical profiles in the first window
+
+Fix a positive finite real L. At q→∞ and q²/n→L, the set of functions that can arise as uniform limits on |u|≤1, allowing the coprime natural numerator and denominator to vary, is exactly
+
+```text
+u ↦ π|u| − πu²/2 + A u,     |A|≤L.
+```
+
+The theorem `Stein61.nearCusp_critical_uniform_limit_iff` requires no separate cosine-remainder convergence premise. Necessity uses the finite cosine bound and a converging subsequence; sufficiency constructs sequences at each slope and scale. This does not assert that every critical sequence has a uniform limit, does not prescribe a limiting center, and covers only the first window. Steinerberger’s [2016 proof and remarks](https://arxiv.org/pdf/1610.04090) already use the cosine-prefix rearrangement, its asymptotically sharp q/π bound, and the extremal p=q−1 branch; the exact attainable-profile classification here is a separate statement. No priority claim is made. Reproduce it with `sh replay-tilt-family.sh`; exact joined SHA-256 is `f0336e8752f5be454bc82b1d0c9340fb806ca91a9c038d0693116131f6cc5f41`.
+
 ## Global limit after subtracting the harmonic mean term
 
 The separate file `GlobalCentered.lean` deals with the unscaled spatial series after subtracting its mean:
@@ -76,6 +86,6 @@ for every n. The coefficient of Hₙ is strictly negative, including q=1. The ex
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.
 
-The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
+The exact source, including the full critical-family extension, was independently replayed with warnings as errors; the targets use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
