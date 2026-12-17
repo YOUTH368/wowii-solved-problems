@@ -4373,3 +4373,343 @@ theorem three_finite_volume_set_ball_extended_variance (S : Set Space)
 end VarianceDThree
 #print axioms VarianceDThree.three_finite_volume_set_ball_variance
 #print axioms VarianceDThree.three_finite_volume_set_ball_extended_variance
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceCut
+
+theorem restrict_eq_restrict_measurable_iff {X : Type*} [MeasurableSpace X]
+    {μ : Measure X} {S T : Set X} (hS : MeasurableSet S) (hT : MeasurableSet T) :
+    μ.restrict S = μ.restrict T ↔ S =ᵐ[μ] T := by
+  refine ⟨?_, Measure.restrict_congr_set⟩
+  intro e
+  rw [ae_eq_set]
+  constructor
+  · have h := congrArg (fun (ν : Measure X) => ν (S \ T)) e
+    rw [Measure.restrict_apply (hS.diff hT), Measure.restrict_apply (hS.diff hT)] at h
+    have h₁ : (S \ T) ∩ S = S \ T := inter_eq_left.mpr sdiff_subset
+    have h₂ : (S \ T) ∩ T = ∅ := by ext x; simp
+    simpa only [h₁,h₂,measure_empty] using h
+  · have h := congrArg (fun (ν : Measure X) => ν (T \ S)) e.symm
+    rw [Measure.restrict_apply (hT.diff hS), Measure.restrict_apply (hT.diff hS)] at h
+    have h₁ : (T \ S) ∩ T = T \ S := inter_eq_left.mpr sdiff_subset
+    have h₂ : (T \ S) ∩ S = ∅ := by ext x; simp
+    simpa only [h₁,h₂,measure_empty] using h
+
+
+end VarianceCut
+
+namespace VarianceDThree
+open VarianceCut
+theorem threeUniformOn_ae_eq {S T : Set Space} (hS : MeasurableSet S) (hT : MeasurableSet T)
+    (hv : (volume : Measure Space) S = volume T)
+    (h0 : (volume : Measure Space) S ≠ 0) (ht : (volume : Measure Space) S ≠ ∞) :
+    threeUniformOn S = threeUniformOn T ↔ S =ᵐ[(volume : Measure Space)] T := by
+  unfold threeUniformOn
+  rw [← hv, ← restrict_eq_restrict_measurable_iff hS hT]
+  refine ⟨?_, fun e => by rw [e]⟩
+  intro e
+  have h := congrArg (fun (ν : Measure Space) => (volume S : ℝ≥0∞) • ν) e
+  simpa only [smul_smul, ENNReal.mul_inv_cancel h0 ht, one_smul] using h
+
+theorem threeUniformOn_ball_map_add_left (a : Space) (r : ℝ) :
+    (threeUniformOn (ball 0 r)).map (fun z : Space => a + z) =
+      threeUniformOn (ball a r) := by
+  let g (z : Space) := a + z
+  have hg : Measurable g := by unfold g; fun_prop
+  have hpre : g ⁻¹' ball a r = ball 0 r := by
+    ext z
+    change dist (a+z) a < r ↔ dist z 0 < r
+    simp
+  have hmap : (volume : Measure Space).map g = volume :=
+    (measurePreserving_add_left volume a).map_eq
+  have hvol : (volume : Measure Space) (ball a r) = volume (ball (0:Space) r) := by
+    calc
+      _ = ((volume : Measure Space).map g) (ball a r) := by rw [hmap]
+      _ = _ := by rw [Measure.map_apply hg isOpen_ball.measurableSet, hpre]
+  unfold threeUniformOn
+  rw [hvol, Measure.map_smul]
+  congr 1
+  ext U hU
+  rw [Measure.map_apply hg hU, Measure.restrict_apply (hg hU), Measure.restrict_apply hU,
+    ← hpre, ← Set.preimage_inter, ← Measure.map_apply hg (hU.inter isOpen_ball.measurableSet),
+    hmap]
+
+end VarianceDThree
+#print axioms VarianceDThree.threeUniformOn_ae_eq
+#print axioms VarianceDThree.threeUniformOn_ball_map_add_left
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceDThree
+open VarianceCut
+
+/-- Equality at the three-dimensional optimum is precisely agreement almost everywhere
+with a translated ball of the same volume, in the finite-moment case. -/
+theorem three_finite_volume_set_ball_variance_eq_iff (S : Set Space) (hS : MeasurableSet S)
+    (hS0 : (volume : Measure Space) S ≠ 0) (hST : (volume : Measure Space) S ≠ ∞)
+    (hpair : Integrable (fun p : Space × Space => ‖p.1-p.2‖^2)
+      ((threeUniformOn S).prod (threeUniformOn S))) :
+    let r := (((volume : Measure Space).real S / (4*Real.pi/3)) ^ (1/3:ℝ))
+    pairDistanceVariance (threeUniformOn (ball 0 r)) =
+      pairDistanceVariance (threeUniformOn S) ↔
+    ∃ a : Space, S =ᵐ[(volume : Measure Space)] ball a r := by
+  let v := (volume : Measure Space) S
+  let r := (v.toReal / (4*Real.pi/3)) ^ (1/3:ℝ)
+  have hq : 0 < v.toReal / (4*Real.pi/3) := div_pos (ENNReal.toReal_pos hS0 hST) (by positivity)
+  have hr : 0 < r := Real.rpow_pos_of_pos hq _
+  have hrv : (4*Real.pi/3)*r^3 = v.toReal := by
+    unfold r
+    rw [← Real.rpow_mul_natCast hq.le]
+    norm_num
+    field_simp [Real.pi_ne_zero]
+  have hVr : ENNReal.ofReal ((4*Real.pi/3)*r^3) = v := by
+    rw [hrv, ENNReal.ofReal_toReal hST]
+  have hvol (a : Space) : (volume : Measure Space) (ball a r) = v := by
+    rw [Measure.addHaar_ball_center volume a r]
+    exact (volume_three_ball hr).trans hVr
+  let α := threeUniformOn S
+  let ν := threeUniformOn (ball 0 r)
+  let g (z : Space) := r⁻¹ • z
+  let h (z : Space) := r • z
+  have hg : Measurable g := by unfold g; fun_prop
+  have hh : Measurable h := by unfold h; fun_prop
+  let μ := α.map g
+  let m : Space := ∫ x : Space, x ∂μ
+  let _ : IsProbabilityMeasure α := threeUniformOn_probability S hS0 hST
+  let _ : IsProbabilityMeasure ν := threeUniformOn_probability _
+    (by rw [hvol]; exact hS0) (by rw [hvol]; exact hST)
+  have hcap : α ≤ (ENNReal.ofReal ((4*Real.pi/3)*r^3))⁻¹ • (volume : Measure Space) := by
+    change threeUniformOn S ≤ _
+    rw [threeUniformOn, hVr]
+    gcongr
+    exact Measure.restrict_le_self
+  have h₂ : Integrable (fun z : Space => ‖z‖^2) α := coordinate_second_moment_of_pair_second hpair
+  have hν : ν = ((ENNReal.ofReal ((4*Real.pi/3)*r^3))⁻¹ • (volume : Measure Space)).restrict (ball 0 r) := by
+    change threeUniformOn (ball 0 r) = _
+    rw [threeUniformOn, hvol, hVr, Measure.restrict_smul]
+  have hu := three_map_radius_to_unit_ball hr
+  change (((ENNReal.ofReal ((4*Real.pi/3)*r^3))⁻¹ • (volume : Measure Space)).restrict (ball 0 r)).map g = _ at hu
+  rw [← hν] at hu
+  have he := (three_ball_optimality_at_radius (r := r) hr hcap h₂).2
+  change pairDistanceVariance
+      (((ENNReal.ofReal ((4*Real.pi/3)*r^3))⁻¹ • (volume : Measure Space)).restrict (ball 0 r))
+        = pairDistanceVariance α ↔ μ.map (fun z : Space => -m + z) = _ at he
+  rw [← hν, ← hu] at he
+  have hcomp : h ∘ g = id := by
+    funext z
+    change r • (r⁻¹ • z) = z
+    rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
+  have hmap (ρ : Measure Space) : (ρ.map g).map h = ρ := by
+    rw [Measure.map_map hh hg, hcomp, Measure.map_id]
+  change pairDistanceVariance ν = pairDistanceVariance α ↔ _
+  constructor
+  · intro eq
+    have eq' := he.mp eq
+    let j (z : Space) := m + z
+    let k (z : Space) := -m + z
+    let t (z : Space) := r • m + z
+    have hj : Measurable j := by unfold j; fun_prop
+    have hk : Measurable k := by unfold k; fun_prop
+    have ht : Measurable t := by unfold t; fun_prop
+    have hcancel : j ∘ k = id := by funext z; simp [j, k, ← add_assoc]
+    have hmove : h ∘ j = t ∘ h := by
+      funext z
+      change r • (m + z) = r • m + r • z
+      exact smul_add r m z
+    change μ.map k = ν.map g at eq'
+    have hm : μ = (ν.map g).map j := by
+      have q := congrArg (fun (ρ : Measure Space) => ρ.map j) eq'
+      rwa [Measure.map_map hj hk, hcancel, Measure.map_id] at q
+    have ha : α = ν.map t := by
+      calc
+        α = μ.map h := (hmap α).symm
+        _ = ((ν.map g).map j).map h := congrArg (fun (ρ : Measure Space) => ρ.map h) hm
+        _ = ((ν.map g).map h).map t := by
+          rw [Measure.map_map hh hj, hmove, Measure.map_map ht hh]
+        _ = ν.map t := by rw [hmap]
+    have hb := threeUniformOn_ball_map_add_left (r • m) r
+    change ν.map t = _ at hb
+    rw [hb] at ha
+    exact ⟨r • m, (threeUniformOn_ae_eq hS isOpen_ball.measurableSet
+      (hvol _).symm hS0 hST).mp ha⟩
+  · rintro ⟨a, ha⟩
+    have hm := (threeUniformOn_ae_eq hS isOpen_ball.measurableSet
+      (hvol a).symm hS0 hST).mpr ha
+    have hb := threeUniformOn_ball_map_add_left a r
+    rw [← hb] at hm
+    rw [show α = ν.map (fun z : Space => a + z) from hm, pairDistanceVariance_map_add_left]
+
+end VarianceDThree
+#print axioms VarianceDThree.three_finite_volume_set_ball_variance_eq_iff
+
+open MeasureTheory Set Metric ProbabilityTheory
+open scoped ENNReal
+namespace VarianceDThree
+open VarianceCut
+
+theorem three_evariance_eq_extendedPairDistanceVariance (μ : Measure Space) [IsProbabilityMeasure μ] :
+    evariance (fun p : Space × Space => ‖p.1-p.2‖) (μ.prod μ) = threeExtendedPairDistanceVariance μ := by
+  classical
+  have hM : AEStronglyMeasurable (fun p : Space × Space => ‖p.1-p.2‖) (μ.prod μ) := by fun_prop
+  have hI := memLp_two_iff_integrable_sq hM
+  unfold threeExtendedPairDistanceVariance
+  split_ifs with h
+  · have hp := hI.mpr h
+    rw [← hp.ofReal_variance_eq, variance_eq_sub hp]
+    rfl
+  · exact evariance_eq_top hM (fun q => h (hI.mp q))
+
+theorem pairDistanceVariance_nonneg_three (μ : Measure Space) [IsProbabilityMeasure μ]
+    (h : Integrable (fun p : Space × Space => ‖p.1-p.2‖^2) (μ.prod μ)) :
+    0 ≤ pairDistanceVariance μ := by
+  have hM : AEStronglyMeasurable (fun p : Space × Space => ‖p.1-p.2‖) (μ.prod μ) := by fun_prop
+  have hEq := variance_eq_sub ((memLp_two_iff_integrable_sq hM).mpr h)
+  rw [← show variance (fun p : Space × Space => ‖p.1-p.2‖) (μ.prod μ) = pairDistanceVariance μ from hEq]
+  exact variance_nonneg _ _
+
+theorem three_finite_volume_set_ball_extended_variance_eq_iff (S : Set Space) (hS : MeasurableSet S)
+    (hS0 : (volume : Measure Space) S ≠ 0) (hST : (volume : Measure Space) S ≠ ∞) :
+    let r := (((volume : Measure Space).real S / (4*Real.pi/3)) ^ (1/3:ℝ))
+    threeExtendedPairDistanceVariance (threeUniformOn (ball 0 r)) =
+      threeExtendedPairDistanceVariance (threeUniformOn S) ↔
+    ∃ a : Space, S =ᵐ[(volume : Measure Space)] ball a r := by
+  classical
+  let v := (volume : Measure Space) S
+  let r := (v.toReal / (4*Real.pi/3)) ^ (1/3:ℝ)
+  have hq : 0 < v.toReal / (4*Real.pi/3) := div_pos (ENNReal.toReal_pos hS0 hST) (by positivity)
+  have hr : 0 < r := Real.rpow_pos_of_pos hq _
+  have hrv : (4*Real.pi/3)*r^3 = v.toReal := by
+    unfold r
+    rw [← Real.rpow_mul_natCast hq.le]
+    norm_num
+    field_simp [Real.pi_ne_zero]
+  have hVr : ENNReal.ofReal ((4*Real.pi/3)*r^3) = v := by
+    rw [hrv, ENNReal.ofReal_toReal hST]
+  have hvol (a : Space) : (volume : Measure Space) (ball a r) = v := by
+    rw [Measure.addHaar_ball_center volume a r]
+    exact (volume_three_ball hr).trans hVr
+  have prob (a : Space) : IsProbabilityMeasure (threeUniformOn (ball a r)) :=
+    threeUniformOn_probability _ (by rw [hvol]; exact hS0) (by rw [hvol]; exact hST)
+  have hpairB (a : Space) : Integrable (fun p : Space × Space => ‖p.1-p.2‖^2)
+      ((threeUniformOn (ball a r)).prod (threeUniformOn (ball a r))) := by
+    let _ := prob a
+    apply three_pair_second_of_coordinate_second
+    have hc : Continuous (fun z : Space => ‖z‖^2) := by fun_prop
+    exact ((hc.continuousOn.integrableOn_compact (isCompact_closedBall a r)).mono_set ball_subset_closedBall).smul_measure
+      (ENNReal.inv_ne_top.mpr (by rw [hvol]; exact hS0))
+  let _ := prob 0
+  let _ := threeUniformOn_probability S hS0 hST
+  change threeExtendedPairDistanceVariance (threeUniformOn (ball 0 r)) =
+      threeExtendedPairDistanceVariance (threeUniformOn S) ↔ _
+  by_cases hpair : Integrable (fun p : Space × Space => ‖p.1-p.2‖^2)
+      ((threeUniformOn S).prod (threeUniformOn S))
+  · simp only [threeExtendedPairDistanceVariance, if_pos (hpairB 0), if_pos hpair]
+    rw [ENNReal.ofReal_eq_ofReal_iff (pairDistanceVariance_nonneg_three _ (hpairB 0))
+        (pairDistanceVariance_nonneg_three _ hpair)]
+    exact three_finite_volume_set_ball_variance_eq_iff S hS hS0 hST hpair
+  · constructor
+    · simp [threeExtendedPairDistanceVariance, hpairB 0, hpair]
+    · rintro ⟨a, ha⟩
+      have hb := (threeUniformOn_ae_eq hS isOpen_ball.measurableSet
+        (hvol a).symm hS0 hST).mpr ha
+      exact False.elim (hpair (by rw [hb]; exact hpairB a))
+
+end VarianceDThree
+#print axioms VarianceDThree.three_evariance_eq_extendedPairDistanceVariance
+#print axioms VarianceDThree.three_finite_volume_set_ball_extended_variance_eq_iff
+
+
+open MeasureTheory Set Metric ProbabilityTheory
+open scoped ENNReal
+namespace VarianceDThree
+open VarianceCut
+
+theorem normalized_ball_three_variance_value :
+    pairDistanceVariance normalizedBallThree = (174/1225 : ℝ) := by
+  let hν := normalized_ball_three_centered_capped
+  let _ : IsProbabilityMeasure normalizedBallThree := hν.probability
+  have h₂ : (∫ x : Space, ‖x‖^2 ∂normalizedBallThree) = 3/5 := by
+    rw [radial_moment_normalized_ball_three]
+    norm_num
+  have hm : innerSpaceMean normalizedBallThree normalizedBallThree = 36/35 :=
+    normalized_ball_three_pair_mean
+  unfold pairDistanceVariance
+  rw [centered_pair_square _ hν.firstMoment hν.h₂ hν.centered, h₂, hm]
+  norm_num
+
+theorem three_ball_variance_value {r : ℝ} (hr : 0 < r) :
+    pairDistanceVariance (threeUniformOn (ball (0:Space) r)) = (174/1225:ℝ)*r^2 := by
+  let ν := threeUniformOn (ball (0:Space) r)
+  let ν₁ := ((ENNReal.ofReal (4*Real.pi/3))⁻¹ • (volume : Measure Space)).restrict (ball 0 1)
+  have hvol := volume_three_ball hr
+  have hν : ν = ((ENNReal.ofReal ((4*Real.pi/3)*r^3))⁻¹ • (volume : Measure Space)).restrict (ball 0 r) := by
+    change threeUniformOn (ball 0 r) = _
+    rw [threeUniformOn, hvol, Measure.restrict_smul]
+  have hn : normalizedBallThree = ν₁ := by simp [normalizedBallThree, ν₁]
+  have hmap : ν.map (fun z : Space => r⁻¹ • z) = normalizedBallThree := by
+    rw [hν, hn]
+    exact three_map_radius_to_unit_ball hr
+  let _ : IsProbabilityMeasure ν := threeUniformOn_probability _
+    (Metric.measure_ball_pos volume _ hr).ne' measure_ball_lt_top.ne
+  have hv := pairDistanceVariance_map_positive_smul ν (inv_pos.mpr hr)
+  rw [hmap, normalized_ball_three_variance_value] at hv
+  change pairDistanceVariance ν = _
+  rw [inv_pow, inv_mul_eq_div] at hv
+  have he := (div_eq_iff (pow_ne_zero 2 hr.ne')).mp hv.symm
+  exact he
+
+noncomputable def threeSharpVarianceCoefficient : ℝ :=
+  (174/1225) * (3/(4*Real.pi))^(2/3:ℝ)
+
+/-- The explicit sharp three-dimensional constant, with literal a.e. set equality,
+for Mathlib's extended variance of the distance between two independent points. -/
+theorem three_finite_volume_set_sharp_evariance (S : Set Space) (hS : MeasurableSet S)
+    (hS0 : (volume : Measure Space) S ≠ 0) (hST : (volume : Measure Space) S ≠ ∞) :
+    let v := (volume : Measure Space).real S
+    let r := (v/(4*Real.pi/3))^(1/3:ℝ)
+    let μ := threeUniformOn S
+    let C := ENNReal.ofReal (threeSharpVarianceCoefficient * v^(2/3:ℝ))
+    C ≤ evariance (fun p : Space × Space => ‖p.1-p.2‖) (μ.prod μ) ∧
+      (evariance (fun p : Space × Space => ‖p.1-p.2‖) (μ.prod μ) = C ↔
+        ∃ a : Space, S =ᵐ[(volume : Measure Space)] ball a r) := by
+  classical
+  let v := (volume : Measure Space).real S
+  let r := (v/(4*Real.pi/3))^(1/3:ℝ)
+  let μ := threeUniformOn S
+  let ν := threeUniformOn (ball (0:Space) r)
+  have hv : 0 < v := ENNReal.toReal_pos hS0 hST
+  have hq : 0 < v/(4*Real.pi/3) := div_pos hv (by positivity)
+  have hr : 0 < r := Real.rpow_pos_of_pos hq _
+  let _ : IsProbabilityMeasure μ := threeUniformOn_probability S hS0 hST
+  have hν0 : (volume : Measure Space) (ball 0 r) ≠ 0 := (Metric.measure_ball_pos volume _ hr).ne'
+  have hνT : (volume : Measure Space) (ball 0 r) ≠ ∞ := measure_ball_lt_top.ne
+  let _ : IsProbabilityMeasure ν := threeUniformOn_probability _ hν0 hνT
+  have hν₂ : Integrable (fun z : Space => ‖z‖^2) ν := by
+    apply Integrable.smul_measure _ (ENNReal.inv_ne_top.mpr hν0)
+    have hc : Continuous (fun z : Space => ‖z‖^2) := by fun_prop
+    exact (hc.continuousOn.integrableOn_compact (isCompact_closedBall 0 r)).mono_set ball_subset_closedBall
+  have hr₂ : r^2 = (3/(4*Real.pi))^(2/3:ℝ)*v^(2/3:ℝ) := by
+    unfold r
+    rw [← Real.rpow_mul_natCast hq.le, show (1/3:ℝ)*(↑(2:ℕ):ℝ) = 2/3 by norm_num,
+      show v/(4*Real.pi/3) = (3/(4*Real.pi))*v by
+        field_simp [Real.pi_ne_zero],
+      Real.mul_rpow (by positivity) hv.le]
+  have hvalue : threeExtendedPairDistanceVariance ν =
+      ENNReal.ofReal (threeSharpVarianceCoefficient * v^(2/3:ℝ)) := by
+    simp only [threeExtendedPairDistanceVariance, if_pos (three_pair_second_of_coordinate_second hν₂)]
+    rw [three_ball_variance_value hr, hr₂]
+    unfold threeSharpVarianceCoefficient
+    ring_nf
+  let C := ENNReal.ofReal (threeSharpVarianceCoefficient * v^(2/3:ℝ))
+  change C ≤ evariance (fun p : Space × Space => ‖p.1-p.2‖) (μ.prod μ) ∧
+    (evariance (fun p : Space × Space => ‖p.1-p.2‖) (μ.prod μ) = C ↔
+      ∃ a : Space, S =ᵐ[(volume : Measure Space)] ball a r)
+  have hc : threeExtendedPairDistanceVariance ν = C := hvalue
+  rw [three_evariance_eq_extendedPairDistanceVariance μ, ← hc]
+  exact ⟨three_finite_volume_set_ball_extended_variance S hS0 hST,
+    Iff.trans eq_comm (three_finite_volume_set_ball_extended_variance_eq_iff S hS hS0 hST)⟩
+
+end VarianceDThree
+#print axioms VarianceDThree.normalized_ball_three_variance_value
+#print axioms VarianceDThree.three_finite_volume_set_sharp_evariance

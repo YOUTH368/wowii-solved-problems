@@ -13,7 +13,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §52: row projection complexity](steinerberger-52/) | Strict Lean replay of a matching worst-case projection lower bound; the log-free upper bound is credited to prior work. |
 | [Steinerberger §28: optimal fixed-volume shells](steinerberger-28-shell/) | In dimension at least four all minimizing regions are translated shells up to null sets; in dimension one the exact minimum is attained only by intervals up to null sets. Both results are Lean-verified. |
 | [Steinerberger §28: the planar disk](steinerberger-28-planar/) | Sharp explicit coefficient for the extended distance variance, with equality exactly for translated disks up to null sets. |
-| [Steinerberger §28: the three-dimensional ball](steinerberger-28-dim3/) | The same-volume ball minimizes pair-distance variance in three dimensions; the proof includes extended variance and the equality condition for capped laws. |
+| [Steinerberger §28: the three-dimensional ball](steinerberger-28-dim3/) | Sharp explicit coefficient for three-dimensional extended distance variance, with equality exactly for translated balls up to null sets. |
 
 Ongoing research: [#384b formalized supporting lemmas](wowii-384b-lemmas/). The conjecture itself and the graph-order reductions are not proved by these files.
 
