@@ -60,8 +60,16 @@ The moving-point bounds imply convergence of the maximum values on [0,1] to a ma
 
 The exact Lean endpoints are `centeredMax_tendsto` and `subseq_argmax_limit`.
 
+## Rate at a rational point
+
+For reduced p/q with natural p and positive q, there is a constant C depending only on p/q such that
+```text
+| G_n(p/q) − (cot(π/(2q))/q − 2/π) H_n − C | ≤ 2q/(n+1)
+```
+for every n. The coefficient of Hₙ is strictly negative, including q=1. The exact Lean theorem is `Stein61Rational.rational_global_centered_rate`. This quantitative statement uses the rational residue mean and a summation-by-parts tail bound. It refines the pointwise divergence at rationals without asserting a rate at irrational points.
+
 ## Exact replay
 
-Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, and `sh replay-maxima.sh` for the moving envelope and maximum convergence. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
+Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. The exact source was independently replayed with warnings as errors; the target uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source: [MIT](LICENSE).
