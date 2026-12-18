@@ -178,9 +178,19 @@ N·T(N) → 1/(8π).
 ```
 This is a summation of weights of the **already formed weak-limit measure**. It is not a simultaneous cutoff on the finite absolute-error densities, which are absolutely continuous. The main endpoint `Stein61DenominatorTail.rationalDenominatorTail_limit` uses the arithmetic denominator of the actual rational in `UnitRat`.
 
-For the aggregate limit, group exact rational atoms by their reduced denominators. Apply Möbius inversion to the resulting totient series to write it as an absolutely convergent product-indexed sum. Elementary reciprocal-square tail comparisons and dominated convergence give `N·Σ_(q>N) φ(q)/q³ → 6/π²`. The error in the displayed per-atom bound contributes zero to the scaled remainder. A quantified rate for the aggregate limit is not asserted by this Lean package.
+For the aggregate limit, group exact rational atoms by their reduced denominators. Apply Möbius inversion to the resulting totient series to write it as an absolutely convergent product-indexed sum. Elementary reciprocal-square tail comparisons and dominated convergence give `N·Σ_(q>N) φ(q)/q³ → 6/π²`. The error in the displayed per-atom bound contributes zero to the scaled remainder.
 
 Replay the exact combined source with `sh replay-farey-denominator-tail.sh`. It uses the previously verified tangent-formula files and four new, hash-pinned parts. All new printed declarations depend only on standard Lean axioms. Both the mathematical scope and exact strict source were independently checked.
+
+### An explicit bound at every positive cutoff
+
+For integer `N ≥ 1`, write `H_N = Σ_(d=1)^N 1/d`. The exact endpoint `Stein61DenominatorTail.rationalDenominatorTail_explicit` proves
+```text
+|N·T(N) − 1/(8π)| ≤ (π/48)(2H_N + 1)/N + π/(144N²).
+```
+For the totient contribution, splitting the Möbius index at `N` bounds the normalized error by `(2H_N+1)/N`. The remaining per-atom error contributes at most `π/(144N²)` to the scaled tail. This is an explicit error bound, not a next-term asymptotic or an optimality claim. Its scope is the same weak-limit measure, not the prelimit absolute-error densities.
+
+Run `sh replay-farey-quantitative.sh` to hash-check and strictly replay the exact joined source. The endpoint and its two quantitative precursors were checked with only standard Lean axioms.
 
 ## Exact replay
 

@@ -1,0 +1,230 @@
+/- SPDX-License-Identifier: MIT -/
+
+open scoped Topology BigOperators
+open Filter
+
+noncomputable section
+namespace Stein61DenominatorTail
+
+def truncHarmonic (N : ℕ) : ℝ :=
+  ∑' d : ℕ+, if d.val ≤ N then invPNat 1 d else 0
+
+private lemma truncHarmonic_summable (N : ℕ) :
+    Summable fun d : ℕ+ => if d.val ≤ N then invPNat 1 d else 0 := by
+  apply summable_of_hasFiniteSupport
+  have hFinite : ({d : ℕ+ | d.val ≤ N} : Set ℕ+).Finite := by
+    let v : ℕ+ → ℕ := fun x => x.val
+    exact (Set.finite_le_nat N).preimage (fun _ _ _ _ e => Subtype.ext e)
+  apply hFinite.subset
+  intro d h
+  by_contra! hh
+  exact h (if_neg hh)
+
+private lemma recTail_summable (N : ℕ) :
+    Summable fun d : ℕ+ => if N<d.val then invPNat 2 d else 0 := by
+  have h : Summable (invPNat 2) :=
+    (Real.summable_one_div_nat_pow.mpr (by decide : 1 < 2)).subtype (fun n : ℕ => 0<n)
+  apply h.of_nonneg_of_le (fun d => by unfold invPNat; split_ifs <;> positivity)
+  intro d
+  split_ifs
+  · exact le_rfl
+  · unfold invPNat
+    positivity
+
+lemma normalizedTail_error_inverse {x : ℝ} (hx : 1≤x) :
+    |normalizedTail x-1| ≤ 2/x := by
+  have hn : 0 < (⌊x⌋₊:ℝ) := by exact_mod_cast Nat.floor_pos.mpr hx
+  have h := Nat.lt_floor_add_one x
+  have hh : (1:ℝ) ≤ (⌊x⌋₊:ℝ) := by exact_mod_cast Nat.floor_pos.mpr hx
+  refine (normalizedTail_error hx).trans ?_
+  rw [div_le_div_iff₀ hn (by linarith : 0<x)]
+  linarith
+
+lemma normalizedTail_error_one {x : ℝ} (hx : 0≤x) :
+    |normalizedTail x-1|≤1 := by
+  exact abs_le.mpr ⟨by linarith [normalizedTail_nonneg hx],by linarith [normalizedTail_le_two hx]⟩
+
+lemma mob2_abs_le (d : ℕ+) : |mob2 d| ≤ invPNat 2 d := by
+  unfold mob2 invPNat
+  rw [abs_div,abs_of_nonneg (sq_nonneg (d.val:ℝ))]
+  exact div_le_div_of_nonneg_right (by exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n:=d.val)) (sq_nonneg _)
+
+theorem totientTail_explicit (N : ℕ) (hN : 0<N) :
+    |(N:ℝ)*totientTail N-6/Real.pi^2| ≤ (2*truncHarmonic N+1)/(N:ℝ) := by
+  have hn : 0 < (N:ℝ) := by exact_mod_cast hN
+  let f : ℕ+ → ℝ := fun d => mob2 d*(normalizedTail ((N:ℝ)/d.val)-1)
+  let a : ℕ+ → ℝ := fun d => if d.val≤N then invPNat 1 d else 0
+  let b : ℕ+ → ℝ := fun d => if N<d.val then invPNat 2 d else 0
+  have hA : Summable a := truncHarmonic_summable N
+  have hB : Summable b := recTail_summable N
+  have hf : Summable f := by
+    apply mob2_summable.norm.of_norm_bounded
+    intro d
+    unfold f
+    rw [norm_mul,Real.norm_eq_abs,Real.norm_eq_abs]
+    have hx : 0≤(N:ℝ)/d.val := by positivity
+    exact (mul_le_mul_of_nonneg_left (normalizedTail_error_one hx) (abs_nonneg _)).trans_eq (mul_one _)
+  have hF : (N:ℝ)*totientTail N-6/Real.pi^2=(∑' d : ℕ+, f d) := by
+    rw [totientTail_normalized, ← mob2_zeta_value]
+    have he (d : ℕ+) : f d = mob2 d*normalizedTail ((N:ℝ)/d.val)-mob2 d := by unfold f; ring
+    have hprod : Summable (fun d : ℕ+ => mob2 d*normalizedTail ((N:ℝ)/d.val)) := by
+      apply (hf.add mob2_summable).congr
+      intro d
+      rw [he,sub_add_cancel]
+    simp_rw [he]
+    exact (hprod.tsum_sub mob2_summable).symm
+  rw [hF, ← Real.norm_eq_abs]
+  refine (norm_tsum_le_tsum_norm hf.norm).trans ?_
+  calc
+    _ ≤ (∑' d : ℕ+, ((2/(N:ℝ))*a d+b d)) := by
+      apply Summable.tsum_le_tsum _ hf.norm ((hA.mul_left (2/(N:ℝ))).add hB)
+      intro d
+      have hd : 0 < (d.val:ℝ) := by exact_mod_cast d.pos
+      have hx : 0≤(N:ℝ)/d.val := by positivity
+      unfold f a b
+      rw [norm_mul,Real.norm_eq_abs,Real.norm_eq_abs]
+      by_cases hab : d.val≤N
+      · rw [if_pos hab,if_neg (not_lt_of_ge hab),add_zero]
+        have hh : 1≤(N:ℝ)/d.val := (le_div_iff₀ hd).2 (by rw [one_mul]; exact_mod_cast hab)
+        calc
+          _ ≤ invPNat 2 d*(2/((N:ℝ)/d.val)) :=
+            mul_le_mul (mob2_abs_le d) (normalizedTail_error_inverse hh) (abs_nonneg _)
+              (by unfold invPNat; positivity)
+          _ = (2/(N:ℝ))*invPNat 1 d := by unfold invPNat; field_simp [hn.ne',hd.ne']
+      · have hab' : N < d.val := Nat.lt_of_not_ge hab
+        rw [if_neg hab,if_pos hab',mul_zero,zero_add]
+        exact (mul_le_mul (mob2_abs_le d) (normalizedTail_error_one hx) (abs_nonneg _)
+          (by unfold invPNat; positivity)).trans_eq (mul_one _)
+    _ = (2/(N:ℝ))*truncHarmonic N+tailTwo N := by
+      rw [Summable.tsum_add (hA.mul_left (2/(N:ℝ))) hB,tsum_mul_left,tailTwo_eq_pnat]
+      rfl
+    _ ≤ _ := by
+      have hh := tailTwo_upper hN
+      have he : (2/(N:ℝ))*truncHarmonic N = 2*truncHarmonic N/(N:ℝ) := by ring
+      rw [he,add_div]
+      exact add_le_add_right hh _
+
+#print axioms totientTail_explicit
+theorem groupedTail_explicit (w : ℕ+ → ℝ) (c C : ℝ)
+    (hc : 0 ≤ c) (hC : 0 ≤ C)
+    (hw : ∀ n, c*invPNat 3 n ≤ w n ∧ w n ≤ c*invPNat 3 n+C*invPNat 5 n)
+    (N : ℕ) (hN : 0<N) :
+    |(N:ℝ)*groupedTail w N-c*(6/Real.pi^2)| ≤
+      c*((2*truncHarmonic N+1)/(N:ℝ))+C/(N:ℝ)^2 := by
+  have hn : 0 < (N:ℝ) := by exact_mod_cast hN
+  let g (n : ℕ+) : ℝ := if N<n.val then (n.val.totient:ℝ)*invPNat 3 n else 0
+  let f (n : ℕ+) : ℝ := if N<n.val then (n.val.totient:ℝ)*w n else 0
+  let b (n : ℕ+) : ℝ := if N<n.val then invPNat 2 n else 0
+  have hb : Summable b := recTail_summable N
+  have hchoice (n : ℕ+) :
+      0 ≤ (N:ℝ)*f n-(N:ℝ)*c*g n ∧
+      (N:ℝ)*f n-(N:ℝ)*c*g n ≤ (C/(N:ℝ))*b n := by
+    unfold f g b
+    split_ifs with hp
+    · have hpos : 0 < (n.val:ℝ) := by exact_mod_cast n.pos
+      have hφ : (n.val.totient:ℝ)≤(n.val:ℝ) := by exact_mod_cast Nat.totient_le n.val
+      have hNp : (N:ℝ)≤(n.val:ℝ) := by exact_mod_cast hp.le
+      have h1 := mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (hw n).1 (show 0 ≤ (n.val.totient:ℝ) by positivity)) hn.le
+      have h2 := mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (hw n).2 (show 0 ≤ (n.val.totient:ℝ) by positivity)) hn.le
+      constructor
+      · linarith only [h1]
+      · have h3 : (N:ℝ)*(n.val.totient:ℝ)* (C*invPNat 5 n) ≤ (C/(N:ℝ))*invPNat 2 n := by
+          calc
+            _ = C*((N:ℝ)*((n.val.totient:ℝ)*invPNat 5 n)) := by ring
+            _ ≤ C*((N:ℝ)*((n.val:ℝ)*invPNat 5 n)) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_right hφ (by unfold invPNat; positivity)) hn.le) hC
+            _ = C*((N:ℝ)/(n.val:ℝ)^4) := by unfold invPNat; field_simp [hpos.ne']
+            _ ≤ C*((1/(N:ℝ))*invPNat 2 n) := by
+              apply mul_le_mul_of_nonneg_left _ hC
+              unfold invPNat
+              rw [← div_eq_mul_one_div (1/(N:ℝ)) ((n.val:ℝ)^2)]
+              apply (div_le_div_iff₀ (by positivity) (by positivity)).2
+              have he : (1/(N:ℝ))*(n.val:ℝ)^4= (n.val:ℝ)^4/(N:ℝ) := by ring
+              rw [he]
+              apply (le_div_iff₀ hn).2
+              have hsq : (N:ℝ)^2 ≤ (n.val:ℝ)^2 := pow_le_pow_left₀ hn.le hNp 2
+              nlinarith [mul_le_mul_of_nonneg_right hsq (sq_nonneg (n.val:ℝ))]
+            _ = _ := by ring
+        linarith only [h2,h3]
+    · simp
+  have hs : Summable (fun n => (N:ℝ)*f n-(N:ℝ)*c*g n) :=
+    (hb.mul_left (C/(N:ℝ))).of_nonneg_of_le (fun n => (hchoice n).1) (fun n => (hchoice n).2)
+  have hg : Summable g := by
+    apply hb.of_nonneg_of_le
+    · intro n
+      unfold g invPNat
+      split_ifs <;> positivity
+    · intro n
+      unfold g b
+      split_ifs
+      · have hpos : 0 < (n.val:ℝ) := by exact_mod_cast n.pos
+        have hφ : (n.val.totient:ℝ) ≤ (n.val:ℝ) := by exact_mod_cast Nat.totient_le n.val
+        refine (mul_le_mul_of_nonneg_right hφ ?_).trans_eq ?_
+        · unfold invPNat; positivity
+        · unfold invPNat; field_simp [hpos.ne']
+      · exact le_rfl
+  have hf : Summable (fun n => (N:ℝ)*f n) := by
+    apply (hs.add (hg.mul_left ((N:ℝ)*c))).congr
+    intro n
+    exact sub_add_cancel _ _
+  have hdiff : (∑' n, ((N:ℝ)*f n-(N:ℝ)*c*g n)) =
+      (N:ℝ)*groupedTail w N-c*((N:ℝ)*totientTail N) := by
+    rw [hf.tsum_sub (hg.mul_left ((N:ℝ)*c)),tsum_mul_left,tsum_mul_left]
+    change (N:ℝ)*groupedTail w N-((N:ℝ)*c)*totientTail N=_
+    ring
+  have hupper := Summable.tsum_le_tsum (fun n => (hchoice n).2) hs (hb.mul_left (C/(N:ℝ)))
+  rw [hdiff,tsum_mul_left] at hupper
+  have hbelow : 0 ≤ ∑' n, ((N:ℝ)*f n-(N:ℝ)*c*g n) :=
+    tsum_nonneg (fun n => (hchoice n).1)
+  rw [hdiff] at hbelow
+  have hB : (∑' n, b n)=tailTwo N := (tailTwo_eq_pnat N).symm
+  rw [hB] at hupper
+  have hU : (N:ℝ)*groupedTail w N-c*((N:ℝ)*totientTail N) ≤ C/(N:ℝ)^2 := by
+    refine hupper.trans ((mul_le_mul_of_nonneg_left (tailTwo_upper hN)
+      (div_nonneg hC hn.le)).trans_eq ?_)
+    ring
+  have hE : (N:ℝ)*groupedTail w N-c*(6/Real.pi^2) =
+      c*((N:ℝ)*totientTail N-6/Real.pi^2)+((N:ℝ)*groupedTail w N-c*((N:ℝ)*totientTail N)) := by ring
+  rw [hE]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul,abs_of_nonneg hc,abs_of_nonneg hbelow]
+  exact add_le_add (mul_le_mul_of_nonneg_left (totientTail_explicit N hN) hc) hU
+
+#print axioms groupedTail_explicit
+end Stein61DenominatorTail
+namespace Stein61DenominatorTail
+open Stein61AtomTail
+
+theorem rationalDenominatorTail_explicit (N : ℕ) (hN : 0<N) :
+    |(N:ℝ)*rationalDenominatorTail N-1/(8*Real.pi)| ≤
+      (Real.pi/48)*((2*truncHarmonic N+1)/(N:ℝ))+Real.pi/(144*(N:ℝ)^2) := by
+  rw [rationalDenominatorTail_grouped]
+  have h := groupedTail_explicit (fun q => atomDenominatorWeight q.val)
+    (Real.pi/48) (Real.pi/144) (by positivity) (by positivity) ?_ N hN
+  · convert h using 1
+    · have he : (Real.pi/48)*(6/Real.pi^2) = 1/(8*Real.pi) := by
+        field_simp [Real.pi_ne_zero]
+        norm_num
+      rw [he]
+    · ring
+  · intro q
+    have hq : 1 ≤ (q.val:ℝ) := by exact_mod_cast q.pos
+    have hs := scaled_atomDenominatorWeight_bounds hq
+    have hp : 0 < (q.val:ℝ) := by exact_mod_cast q.pos
+    have hp3 : 0 < (q.val:ℝ)^3 := by positivity
+    unfold invPNat
+    constructor
+    · apply (mul_le_mul_iff_right₀ hp3).mp
+      calc
+         _ = Real.pi/48 := by field_simp [hp.ne']
+         _ ≤ _ := by simpa only [mul_comm] using hs.1
+    · apply (mul_le_mul_iff_right₀ hp3).mp
+      calc
+        _ ≤ Real.pi/48+Real.pi/(144*(q.val:ℝ)^2) := by simpa only [mul_comm] using hs.2
+        _ = _ := by field_simp [hp.ne']
+
+#print axioms rationalDenominatorTail_explicit
+end Stein61DenominatorTail
