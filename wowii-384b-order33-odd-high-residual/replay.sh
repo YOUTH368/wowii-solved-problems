@@ -13,10 +13,11 @@ trap 'rm -rf "$D"' EXIT HUP INT TERM
 cat Order33T31Close.part1 Order33T31Close.part2 Order33T31Close.part3 Order33T31Close.part4 Order33T31Close.part5 Order33T31Close.part6 > "$D/Order33T31Close.lean"
 cat OddTripleCanonicalExclusion.part1.lean OddTripleCanonicalExclusion.part2.lean > "$D/OddTripleCanonicalExclusion.lean"
 cat OddOrder33PairedExclusion.part1.lean OddOrder33PairedExclusion.part2.lean OddOrder33PairedExclusion.part3.lean > "$D/OddOrder33PairedExclusion.lean"
-cp CanonicalDegreeThreeRanks33.lean OddSplitForcesFragile.lean OddFragileBudget.lean MODULE_SHA256SUMS "$D/"
+cat OddOrder33RepeatedBReduction.part1.lean OddOrder33RepeatedBReduction.part2.lean > "$D/OddOrder33RepeatedBReduction.lean"
+cp CanonicalDegreeThreeRanks33.lean OddSplitForcesFragile.lean OddFragileBudget.lean OddT33CleanBranching.lean MODULE_SHA256SUMS "$D/"
 (cd "$D" && sha256sum -c MODULE_SHA256SUMS)
 lp="$(cd "$b37" && lake env printenv LEAN_PATH)"
 lean_bin="$(cd "$b37" && lake env which lean)"
-for mod in CanonicalDegreeThreeRanks33 Order33T31Close OddSplitForcesFragile OddFragileBudget OddTripleCanonicalExclusion OddOrder33PairedExclusion; do
+for mod in CanonicalDegreeThreeRanks33 Order33T31Close OddSplitForcesFragile OddFragileBudget OddTripleCanonicalExclusion OddOrder33PairedExclusion OddOrder33RepeatedBReduction OddT33CleanBranching; do
   LEAN_PATH="$D:$even33:$res33:$b33:$b34:$b35:$b36:$b37:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --root="$D" -o "$D/$mod.olean" "$D/$mod.lean"
 done
