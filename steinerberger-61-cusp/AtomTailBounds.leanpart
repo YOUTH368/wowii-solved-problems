@@ -1,0 +1,168 @@
+/- SPDX-License-Identifier: MIT -/
+noncomputable section
+open scoped Topology
+namespace Stein61AtomTail
+
+def oddCoord (n : ℕ) : ℝ := 2 * (n : ℝ) + 1
+
+lemma oddCoord_ge_one (n : ℕ) : 1 ≤ oddCoord n := by
+  unfold oddCoord
+  have h := Nat.cast_nonneg (α := ℝ) n
+  linarith
+
+theorem hasSum_odd_four : HasSum (fun n : ℕ => 1 / (oddCoord n)^4) (Real.pi^4/96) := by
+  let f : ℕ → ℝ := fun n => 1/((n:ℝ)^4)
+  have hf : HasSum f (Real.pi^4/90) := hasSum_zeta_four
+  have he : Summable (fun n : ℕ => f (2*n)) :=
+    hf.summable.comp_injective (by intro i j h; change 2*i=2*j at h; omega)
+  have ho : Summable (fun n : ℕ => f (2*n+1)) :=
+    hf.summable.comp_injective (by intro i j h; change 2*i+1=2*j+1 at h; omega)
+  have ht := tsum_even_add_odd he ho
+  rw [hf.tsum_eq] at ht
+  have heq (n : ℕ) : f (2*n) = (1/16) * f n := by
+    unfold f
+    push_cast
+    rw [mul_pow, show (2:ℝ)^4=16 by norm_num, one_div_mul_one_div]
+  simp_rw [heq] at ht
+  rw [(hf.mul_left (1/16)).tsum_eq] at ht
+  have hodd : ∑' n : ℕ, f (2*n+1) = Real.pi^4/96 := by linarith
+  have heo : (fun n : ℕ => 1/(oddCoord n)^4) = (fun n : ℕ => f (2*n+1)) := by
+    funext n
+    simp [f,oddCoord]
+  rw [heo,← hodd]
+  exact ho.hasSum
+
+def atomKernel (q j : ℝ) := 1 / (q*j^2*(4*(q*j)^2-1))
+
+theorem scaled_kernel_error {q j : ℝ} (hq : 1 ≤ q) (hj : 1 ≤ j) :
+    1/(4*j^4) ≤ q^3 * atomKernel q j ∧
+    q^3 * atomKernel q j - 1/(4*j^4) ≤ (1/(12*q^2)) * (1/j^4) := by
+  have hq0 : 0 < q := by linarith
+  have hj0 : 0 < j := by linarith
+  have hqj : 1 ≤ q*j := one_le_mul_of_one_le_of_one_le hq hj
+  have hS : 1 ≤ (q*j)^2 := by nlinarith
+  have hpos : 0 < 4*(q*j)^2-1 := by linarith
+  have he : q^3 * atomKernel q j - 1/(4*j^4) = 1/(4*j^4*(4*(q*j)^2-1)) := by
+    unfold atomKernel
+    field_simp [hq0.ne',hj0.ne',hpos.ne']
+    ring_nf
+    have hden : -1 + q^2*j^2*4 ≠ 0 := by
+      rw [show -1+q^2*j^2*4=4*(q*j)^2-1 by ring]
+      exact hpos.ne'
+    field_simp [hden]
+    ring
+  constructor
+  · apply sub_nonneg.mp
+    rw [he]
+    positivity
+  · rw [he, one_div_mul_one_div]
+    apply one_div_le_one_div_of_le (by positivity)
+    have hJ : q^2 ≤ (q*j)^2 := by
+      rw [mul_pow]
+      exact le_mul_of_one_le_right (sq_nonneg q) (by nlinarith)
+    have hB : 3*q^2 ≤ 4*(q*j)^2-1 := by linarith
+    convert mul_le_mul_of_nonneg_left hB (show 0 ≤ 4*j^4 by positivity) using 1
+    ring
+
+#print axioms hasSum_odd_four
+#print axioms scaled_kernel_error
+end Stein61AtomTail
+namespace Stein61AtomTail
+open Stein61Rate
+
+def atomDenominatorWeight (q : ℝ) : ℝ :=
+    (4/Real.pi^2)*Real.tan (Real.pi/(4*q)) - 1/(Real.pi*q)
+
+theorem scaled_atomDenominatorWeight_bounds {q : ℝ} (hq : 1 ≤ q) :
+    Real.pi/48 ≤ q^3 * atomDenominatorWeight q ∧
+    q^3 * atomDenominatorWeight q ≤ Real.pi/48 + Real.pi/(144*q^2) := by
+  have hq0 : 0 < q := by linarith
+  have hp := Real.pi_pos
+  have hk : HasSum (fun n : ℕ => (8/Real.pi^3)*q^3*atomKernel q (oddCoord n))
+      (q^3 * atomDenominatorWeight q) := by
+    have h := (Stein61AtomClosed.hasSum_odd_rational_atom_factor hq).mul_left ((8/Real.pi^3)*q^3)
+    simp only [atomKernel,oddCoord]
+    have he : (8/Real.pi^3*q^3) *
+        (Real.pi/2*Real.tan (Real.pi/(4*q))-Real.pi^2/(8*q)) =
+        q^3 * atomDenominatorWeight q := by
+      unfold atomDenominatorWeight
+      field_simp [hp.ne',hq0.ne']
+      ring
+    rw [← he]
+    exact h
+  have hl : HasSum (fun n : ℕ => (8/Real.pi^3)*(1/(4*(oddCoord n)^4))) (Real.pi/48) := by
+    have h := hasSum_odd_four.mul_left ((8/Real.pi^3)*(1/4))
+    have he (n : ℕ) : (8/Real.pi^3)*(1/(4*(oddCoord n)^4)) =
+        ((8/Real.pi^3)*(1/4))*(1/(oddCoord n)^4) := by rw [mul_assoc, one_div_mul_one_div]
+    simp_rw [he]
+    have hv : ((8/Real.pi^3)*(1/4)) * (Real.pi^4/96) = Real.pi/48 := by
+      field_simp [hp.ne']
+      ring
+    rw [← hv]
+    exact h
+  have he : HasSum
+      (fun n : ℕ => ((8/Real.pi^3)*q^3*atomKernel q (oddCoord n)) -
+        (8/Real.pi^3)*(1/(4*(oddCoord n)^4)))
+      (q^3 * atomDenominatorWeight q - Real.pi/48) := hk.sub hl
+  have hu : HasSum
+      (fun n : ℕ => ((8/Real.pi^3)*(1/(12*q^2))) * (1/(oddCoord n)^4))
+      (Real.pi/(144*q^2)) := by
+    have h := hasSum_odd_four.mul_left ((8/Real.pi^3)*(1/(12*q^2)))
+    have hv : ((8/Real.pi^3)*(1/(12*q^2))) * (Real.pi^4/96) = Real.pi/(144*q^2) := by
+      field_simp [hp.ne',hq0.ne']
+      ring
+    rw [← hv]
+    exact h
+  constructor
+  · rw [← hl.tsum_eq, ← hk.tsum_eq]
+    exact Summable.tsum_le_tsum (fun n => by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (scaled_kernel_error hq (oddCoord_ge_one n)).1 (by positivity))
+      hl.summable hk.summable
+  · have hh := Summable.tsum_le_tsum (fun n => by
+      rw [mul_assoc (8/Real.pi^3), ← mul_sub, mul_assoc]
+      exact mul_le_mul_of_nonneg_left (scaled_kernel_error hq (oddCoord_ge_one n)).2 (by positivity))
+      he.summable hu.summable
+    rw [he.tsum_eq, hu.tsum_eq] at hh
+    linarith
+
+theorem rationalAtomMass_coprime_grid_quantified {q : ℕ} (k : Fin q) (hcop : q.Coprime k.val) :
+    Real.pi/(48*(q:ℝ)^3) ≤ rationalAtomMass (gridRatPoint k) ∧
+    rationalAtomMass (gridRatPoint k) ≤ Real.pi/(48*(q:ℝ)^3) + Real.pi/(144*(q:ℝ)^5) := by
+  have hq : 0 < q := Nat.zero_lt_of_lt k.isLt
+  have hq1 : 1 ≤ (q:ℝ) := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hq.ne')
+  have hpos : 0 < (q:ℝ) := by positivity
+  have h3 : 0 < (q:ℝ)^3 := by positivity
+  rw [rationalAtomMass_coprime_grid_tan k hcop]
+  change Real.pi/(48*(q:ℝ)^3) ≤ atomDenominatorWeight q ∧
+    atomDenominatorWeight q ≤ Real.pi/(48*(q:ℝ)^3) + Real.pi/(144*(q:ℝ)^5)
+  have h := scaled_atomDenominatorWeight_bounds hq1
+  constructor
+  · apply (mul_le_mul_iff_right₀ h3).mp
+    rw [show (q:ℝ)^3*(Real.pi/(48*(q:ℝ)^3)) = Real.pi/48 by
+      field_simp [hpos.ne']]
+    exact h.1
+  · apply (mul_le_mul_iff_right₀ h3).mp
+    rw [show (q:ℝ)^3*(Real.pi/(48*(q:ℝ)^3) + Real.pi/(144*(q:ℝ)^5)) =
+        Real.pi/48 + Real.pi/(144*(q:ℝ)^2) by
+      field_simp [hpos.ne']]
+    exact h.2
+
+theorem scaled_atomDenominatorWeight_tendsto :
+    Filter.Tendsto (fun q : ℝ => q^3 * atomDenominatorWeight q) Filter.atTop (𝓝 (Real.pi/48)) := by
+  have h_inv : Filter.Tendsto (fun q : ℝ => q⁻¹) Filter.atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero
+  have h_up : Filter.Tendsto (fun q : ℝ => Real.pi/48 + Real.pi/(144*q^2))
+      Filter.atTop (𝓝 (Real.pi/48)) := by
+    have he (q : ℝ) : Real.pi/(144*q^2) = (Real.pi/144)*(q⁻¹)^2 := by
+      rw [div_mul_eq_div_div, div_eq_mul_inv, inv_pow, ← div_eq_mul_inv]
+    simp_rw [he]
+    simpa using (tendsto_const_nhds (x:=Real.pi/48)).add ((h_inv.pow 2).const_mul (Real.pi/144))
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_up
+    ((Filter.eventually_ge_atTop 1).mono (fun _ h => (scaled_atomDenominatorWeight_bounds h).1))
+    ((Filter.eventually_ge_atTop 1).mono (fun _ h => (scaled_atomDenominatorWeight_bounds h).2))
+
+#print axioms scaled_atomDenominatorWeight_tendsto
+
+#print axioms rationalAtomMass_coprime_grid_quantified
+end Stein61AtomTail

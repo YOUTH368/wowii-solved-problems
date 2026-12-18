@@ -1,0 +1,127 @@
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61AtomTail Stein61Arithmetic Filter
+open scoped Topology
+
+private lemma gridEquiv_den (r : UnitRat) : (coprimeGridEquiv.symm r).1 = r.val.den := by
+  let a := r.val
+  let q := a.den
+  let k := a.num.natAbs
+  have hq : 0 < q := Rat.den_pos a
+  have hqQ : 0 < (q:ℚ) := by exact_mod_cast hq
+  have hnum := Int.natAbs_of_nonneg (Rat.num_nonneg.mpr r.property.1)
+  have hnumQ : (k:ℚ) = (a.num:ℚ) := by
+    calc
+      _ = ((k:ℤ):ℚ) := by simp
+      _ = _ := congrArg (fun z : ℤ => (z:ℚ)) hnum
+  have heq : (k:ℚ)/(q:ℚ) = a := by rw [hnumQ]; exact Rat.num_div_den a
+  have hlt : k < q := by
+    have hh : (k:ℚ) < (q:ℚ) := (div_lt_one hqQ).mp (heq.trans_lt r.property.2)
+    exact_mod_cast hh
+  have hcop : q.Coprime k := a.reduced.symm
+  let z : CoprimeGrids := ⟨q,⟨⟨k,hlt⟩,hcop⟩⟩
+  have hz : coprimeGridEquiv z = r := Subtype.ext heq
+  calc
+    _ = z.1 := by rw [← hz,coprimeGridEquiv.symm_apply_apply]
+    _ = r.val.den := rfl
+
+noncomputable def rationalDenominatorTail (N : ℕ) : ℝ :=
+  ∑' r : UnitRat, if N<r.val.den then rationalAtomMass r else 0
+
+theorem rationalDenominatorTail_grouped (N : ℕ) :
+    rationalDenominatorTail N = groupedTail (fun q => atomDenominatorWeight q.val) N := by
+  classical
+  let h : UnitRat → ℝ := fun r => if N<r.val.den then rationalAtomMass r else 0
+  have hh : Summable h := by
+    apply rationalAtomMass_summable.of_nonneg_of_le
+    · intro r
+      unfold h
+      split_ifs
+      · exact (rationalAtomMass_positive r).le
+      · exact le_rfl
+    · intro r
+      unfold h
+      split_ifs
+      · exact le_rfl
+      · exact (rationalAtomMass_positive r).le
+  have hv := coprimeGridEquiv.summable_iff.mpr hh
+  have he := coprimeGridEquiv.tsum_eq h
+  change (∑' z : CoprimeGrids, (h ∘ coprimeGridEquiv) z) = rationalDenominatorTail N at he
+  rw [← he,hv.tsum_sigma]
+  have hval (q : ℕ) : (∑' k : CoprimeGrid q, (h ∘ coprimeGridEquiv) ⟨q,k⟩) =
+      if N<q then (q.totient:ℝ)*atomDenominatorWeight q else 0 := by
+    have ht (k : CoprimeGrid q) : (h ∘ coprimeGridEquiv) ⟨q,k⟩ =
+        if N<q then atomDenominatorWeight q else 0 := by
+      have hd : (coprimeGridEquiv ⟨q,k⟩).val.den=q := by
+        simpa only [coprimeGridEquiv.symm_apply_apply] using
+          (gridEquiv_den (coprimeGridEquiv ⟨q,k⟩)).symm
+      simp only [Function.comp_apply,h,hd]
+      split_ifs
+      · change rationalAtomMass (gridRatPoint k.val) = _
+        exact rationalAtomMass_coprime_grid_tan k.val k.property
+      · rfl
+    simp_rw [ht]
+    rw [tsum_fintype,Finset.sum_const,Finset.card_univ,card_coprimeGrid,nsmul_eq_mul]
+    split_ifs <;> simp
+  simp_rw [hval]
+  unfold groupedTail
+  let f : ℕ → ℝ := fun q => if N<q then (q.totient:ℝ)*atomDenominatorWeight q else 0
+  have hsum : Summable f := by
+    apply centeredL1LogCoefficient_totient_tan_hasSum.summable.of_nonneg_of_le
+    · intro q
+      by_cases hq : q=0
+      · simp [f,hq]
+      · have hq' : 1 ≤ (q:ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hq
+        have hp := (scaled_atomDenominatorWeight_bounds hq').1
+        have hp' : 0 ≤ atomDenominatorWeight q := by
+          have h3 : 0 < (q:ℝ)^3 := by positivity
+          exact (mul_nonneg_iff_of_pos_left h3).mp ((by positivity : 0 ≤ Real.pi/48).trans hp)
+        unfold f
+        split_ifs
+        · exact mul_nonneg (Nat.cast_nonneg _) hp'
+        · exact le_rfl
+    · intro q
+      change f q ≤ (q.totient:ℝ)*atomDenominatorWeight q
+      by_cases hq : q=0
+      · simp [f,hq]
+      · have hq' : 1 ≤ (q:ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hq
+        have hp := (scaled_atomDenominatorWeight_bounds hq').1
+        have hp' : 0 ≤ atomDenominatorWeight q := by
+          have h3 : 0 < (q:ℝ)^3 := by positivity
+          exact (mul_nonneg_iff_of_pos_left h3).mp ((by positivity : 0 ≤ Real.pi/48).trans hp)
+        unfold f
+        split_ifs
+        · exact le_rfl
+        · exact mul_nonneg (Nat.cast_nonneg _) hp'
+  change (∑' q : ℕ, f q)=∑' q : ℕ+, f q.val
+  rw [tsum_pnat_eq_tsum_succ (f:=f), hsum.tsum_eq_zero_add]
+  simp [f]
+
+theorem rationalDenominatorTail_limit :
+    Tendsto (fun N : ℕ => (N:ℝ)*rationalDenominatorTail N) atTop
+      (𝓝 (1/(8*Real.pi))) := by
+  simp_rw [rationalDenominatorTail_grouped]
+  have h := groupedTail_limit (fun q => atomDenominatorWeight q.val)
+    (Real.pi/48) (Real.pi/144) (by positivity) (by positivity) ?_
+  · have he : (Real.pi/48)*(6/Real.pi^2) = 1/(8*Real.pi) := by
+      field_simp [Real.pi_ne_zero]
+      norm_num
+    rwa [he] at h
+  · intro q
+    have hq : 1 ≤ (q.val:ℝ) := by exact_mod_cast q.pos
+    have hs := scaled_atomDenominatorWeight_bounds hq
+    have hp : 0 < (q.val:ℝ) := by exact_mod_cast q.pos
+    have hp3 : 0 < (q.val:ℝ)^3 := by positivity
+    unfold invPNat
+    constructor
+    · apply (mul_le_mul_iff_right₀ hp3).mp
+      calc
+         _ = Real.pi/48 := by field_simp [hp.ne']
+         _ ≤ _ := by simpa only [mul_comm] using hs.1
+    · apply (mul_le_mul_iff_right₀ hp3).mp
+      calc
+        _ ≤ Real.pi/48+Real.pi/(144*(q.val:ℝ)^2) := by simpa only [mul_comm] using hs.2
+        _ = _ := by field_simp [hp.ne']
+
+#print axioms rationalDenominatorTail_grouped
+#print axioms rationalDenominatorTail_limit
+end Stein61DenominatorTail

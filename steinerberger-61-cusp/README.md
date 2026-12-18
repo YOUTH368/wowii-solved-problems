@@ -166,6 +166,22 @@ The leading constant for the actual whole L¹ error is also `C = Σ_(q≥1) φ(q
 
 The new endpoints, including `Stein61Rate.rationalAtomMass_coprime_grid_tan` and `Stein61Rate.centeredL1LogCoefficient_totient_tan`, use only standard axioms. Run `sh replay-actual-atom-tan.sh` to replay the independently checked exact source.
 
+## The mass above a reduced-denominator cutoff
+
+For each reduced rational point with denominator `q`, its actual weak-limit atom weight satisfies
+```text
+π/(48q³) ≤ w(q) ≤ π/(48q³) + π/(144q⁵).
+```
+The remainder coefficient here is a bound, not claimed optimal. Define `T(N)` as the sum of those atom weights on the circle whose reduced denominators are strictly greater than `N`. Then
+```text
+N·T(N) → 1/(8π).
+```
+This is a summation of weights of the **already formed weak-limit measure**. It is not a simultaneous cutoff on the finite absolute-error densities, which are absolutely continuous. The main endpoint `Stein61DenominatorTail.rationalDenominatorTail_limit` uses the arithmetic denominator of the actual rational in `UnitRat`.
+
+For the aggregate limit, group exact rational atoms by their reduced denominators. Apply Möbius inversion to the resulting totient series to write it as an absolutely convergent product-indexed sum. Elementary reciprocal-square tail comparisons and dominated convergence give `N·Σ_(q>N) φ(q)/q³ → 6/π²`. The error in the displayed per-atom bound contributes zero to the scaled remainder. A quantified rate for the aggregate limit is not asserted by this Lean package.
+
+Replay the exact combined source with `sh replay-farey-denominator-tail.sh`. It uses the previously verified tangent-formula files and four new, hash-pinned parts. All new printed declarations depend only on standard Lean axioms. Both the mathematical scope and exact strict source were independently checked.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.
