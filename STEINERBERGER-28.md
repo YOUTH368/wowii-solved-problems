@@ -18,3 +18,7 @@ In particular, a hole becomes necessary in dimension 5. For d≥5 no optimizer h
 [Frank and Matzke](https://doi.org/10.1007/s00205-025-02084-1) solve an optimization problem for the same attractive–repulsive pair kernel over unconstrained probability measures, and derive the angular hypergeometric expression used here. This differs from fixed-volume optimization over uniform distributions on regions. Their results also imply a positive lower bound for each dimension and, with elementary one-dimensional comparison, the sharp interval result. [Bakó–Szabó and Fodor](https://doi.org/10.30757/ALEA.v23-21) compute the distance distribution in prescribed shells, rather than minimizing variance across all regions. The emphasis here is sharp fixed-volume classification and its formal verification. No priority claim is made.
 
 Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean sources: MIT, with licenses in the proof packages. AI assistance was used.
+
+## Further result: a strict gap for convex competitors
+
+For each dimension `d ≥ 5` and prescribed positive finite volume, the infimum of the distance variance over measurable convex regions is strictly above the unrestricted minimum. The [Lean convex-gap proof and exact replay](steinerberger-28-convex-gap/) certify a uniform positive gap in each fixed dimension and volume for real finite-moment variance. They do not compute the gap or formalize the whole-sequence stability statement.
