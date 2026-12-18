@@ -1,0 +1,570 @@
+/- SPDX-License-Identifier: MIT -/
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+open scoped BigOperators
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+omit [Fintype V] in
+/-- Count forbidden pairs by summing their row counts, with an additional
+arbitrary finite set of forbidden pairs. -/
+theorem odd_mixed_choose_pair {W : Type*} [DecidableEq W]
+    (C : Finset V) (D : Finset W) (R : W → Finset V) (F : Finset (Finset V))
+    (hR : ∀ i∈D, (R i).card≤3) (hNum : D.card*3+F.card < C.card.choose 2) :
+    ∃ E : Finset V, E⊆C ∧ E.card=2 ∧ E∉F ∧ ∀ i∈D, ¬ E⊆R i := by
+  classical
+  let B := D.biUnion (fun i=>(R i).powersetCard 2)
+  have hB : B.card≤D.card*3 := by
+    calc
+      _ ≤ ∑ i∈D, ((R i).powersetCard 2).card := card_biUnion_le
+      _ ≤ ∑ _i∈D,3 := sum_le_sum (fun i hi=>by
+        rw [card_powersetCard]
+        exact (Nat.choose_le_choose 2 (hR i hi)).trans_eq (by decide))
+      _ = _ := by simp
+  have hU := (card_union_le B F).trans (Nat.add_le_add_right hB F.card)
+  obtain ⟨E,he,hn⟩ : ∃ E∈C.powersetCard 2, E∉B∪F := by
+    by_contra! h
+    have hb := card_le_card (show C.powersetCard 2 ⊆ B∪F from h)
+    rw [card_powersetCard] at hb
+    omega
+  obtain ⟨heC,he2⟩ := mem_powersetCard.mp he
+  exact ⟨E,heC,he2,fun h=>hn (mem_union_right _ h),fun i hi h=>
+    hn (mem_union_left _ (mem_biUnion.mpr ⟨i,hi,mem_powersetCard.mpr ⟨h,he2⟩⟩))⟩
+
+/-- Replace one old omitted vertex by two new ones. Each new vertex sees
+the retained old vertex and a center which is outside both pools. -/
+theorem odd_mixed_pair_exchange
+    (G : SimpleGraph V) (A C R : Finset V) (w : V) (F : Finset (Finset V))
+    (hwA : w∈A) (hCA : Disjoint C A)
+    (hF : Fails G) (hTar : A.card+1=((countSet G).card+1)/2)
+    (hNum : R.card*3+F.card<C.card.choose 2)
+    (hRows : ∀ v∈R, 3≤((cutNbrs G v)\A).card)
+    (hNew : ∀ v∈C, G.Adj v w ∧ ∃ u, u∉A ∧ u∉C ∧ G.Adj v u)
+    (hProtected : ∀ E⊆C, E.card=2 → E∉F →
+      ∀ v∈A.erase w\R, ∃ a b : V,
+        a∉A.erase w∪E ∧ b∉A.erase w∪E ∧ a≠b ∧ G.Adj v a ∧ G.Adj v b) :
+    False := by
+  classical
+  let N (v : V) := cutNbrs G v\A
+  let D := R.filter (fun v=>(N v).card=3)
+  have hD : D.card≤ R.card := card_filter_le _ _
+  obtain ⟨E,heC,he2,heF,hE⟩ := odd_mixed_choose_pair C D N F
+    (fun v hv=>(mem_filter.mp hv).2.le) (by omega)
+  let O := A.erase w∪E
+  have hDis : Disjoint (A.erase w) E := hCA.symm.mono (erase_subset _ _) heC
+  have hO : O.card=((countSet G).card+1)/2 := by
+    change (A.erase w∪E).card=_
+    rw [card_union_of_disjoint hDis,card_erase_of_mem hwA,he2]
+    have hpos := card_pos.mpr ⟨w,hwA⟩
+    omega
+  have hwO : w∉O := fun h=>(mem_union.mp h).elim
+    (fun hh=>(mem_erase.mp hh).1 rfl) (fun he=>Finset.disjoint_left.mp hCA (heC he) hwA)
+  have hKeep (v u : V) (hu : u∈N v\E) : u∉O ∧ G.Adj v u := by
+    obtain ⟨hn,hE⟩ := mem_sdiff.mp hu
+    obtain ⟨had,hna⟩ := mem_sdiff.mp hn
+    exact ⟨fun h=>(mem_union.mp h).elim (fun hh=>hna (mem_erase.mp hh).2) hE,mem_cutNbrs.mp had⟩
+  apply hF
+  refine ⟨O,?_,by rw [hO]⟩
+  intro v hv
+  rcases mem_union.mp hv with hvA|hvE
+  · by_cases hvR : v∈R
+    · have h3 : 3≤(N v).card := hRows v hvR
+      have h2 : (N v∩E).card≤2 := (card_le_card inter_subset_right).trans_eq he2
+      have hMass := card_sdiff_add_card_inter (N v) E
+      have hLeft : 1<(N v\E).card := by
+        by_cases hc : (N v).card=3
+        · have hlt : (N v∩E).card≠2 := by
+            intro he
+            have hEq : N v∩E=E := eq_of_subset_of_card_le inter_subset_right (by rw [he2,he])
+            exact hE v (mem_filter.mpr ⟨hvR,hc⟩) (hEq ▸ inter_subset_left)
+          omega
+        · omega
+      obtain ⟨a,ha,b,hb,hab⟩ := one_lt_card.mp hLeft
+      exact ⟨a,b,(hKeep v a ha).1,(hKeep v b hb).1,hab,(hKeep v a ha).2,(hKeep v b hb).2⟩
+    · exact hProtected E heC he2 heF v (mem_sdiff.mpr ⟨hvA,hvR⟩)
+  · obtain ⟨hvw,u,huA,huC,hvu⟩ := hNew v (heC hvE)
+    have huO : u∉O := fun h=>(mem_union.mp h).elim
+      (fun hh=>huA (mem_erase.mp hh).2) (fun he=>huC (heC he))
+    exact ⟨w,u,hwO,huO,(fun he=>huA (he ▸ hwA)),hvw,hvu⟩
+
+#print axioms odd_mixed_choose_pair
+#print axioms odd_mixed_pair_exchange
+/-- Near-edge-saturation bounds the number of regular leaves at the
+exceptional centers of a fixed side. This includes a 2-center forest. -/
+theorem odd_mixed_near_star_leaf_count
+    (G : SimpleGraph V) (Q X : Finset V) (hQ : Q.card=13) (hX : X⊆Q)
+    (hK : X.card=1 ∨ X.card=2)
+    (hDeg : ∀ v∈Q\X, (cutNbrs G v∩Q).card≤1)
+    (hE : 11≤(oddEdgePairs G Q).card) :
+    let C := (Q\X).filter (fun v=>0<(cutNbrs G v∩X).card)
+    ((X.card=1 → 10≤C.card) ∧ (X.card=2 → 9≤C.card) ∧
+      (12≤(oddEdgePairs G Q).card → C.card=13-X.card)) := by
+  classical
+  let L := Q\X
+  let C := L.filter (fun v=>0<(cutNbrs G v∩X).card)
+  let R := L\C
+  have hLX : Disjoint L X := Finset.disjoint_left.mpr (fun _ he=> (mem_sdiff.mp he).2)
+  have hUnion : L∪X=Q := sdiff_union_of_subset hX
+  have hLc : L.card=13-X.card := by change (Q\X).card=_; rw [card_sdiff_of_subset hX,hQ]
+  have hCs : C⊆L := filter_subset _ _
+  have hCc := card_le_card hCs
+  have hRc : R.card=L.card-C.card := card_sdiff_of_subset hCs
+  have hXnbr (v : V) (hv : v∈L) : (cutNbrs G v∩X).card≤1 :=
+    (card_le_card (inter_subset_inter Subset.rfl hX)).trans (hDeg v hv)
+  have hCross : (∑ v∈L,(cutNbrs G v∩X).card)=C.card := by
+    calc
+      _ = ∑ v∈L, if 0<(cutNbrs G v∩X).card then 1 else 0 := by
+        apply sum_congr rfl
+        intro v hv
+        have h := hXnbr v hv
+        split <;> omega
+      _ = C.card := by
+        rw [show C=L.filter (fun v=>0<(cutNbrs G v∩X).card) from rfl]
+        rw [←sum_filter]
+        simp
+  have hSide (v u : V) (hv : v∈L) (hu : u∈L) (hadj : G.Adj v u) : v∈R := by
+    refine mem_sdiff.mpr ⟨hv,?_⟩
+    intro h
+    obtain ⟨a,ha⟩ := card_pos.mp (mem_filter.mp h).2
+    have hne : u≠a := fun h=> (mem_sdiff.mp hu).2 (h.symm ▸ (mem_inter.mp ha).2)
+    have he : 2≤(cutNbrs G v∩Q).card :=
+      one_lt_card.mpr ⟨u,mem_inter.mpr ⟨mem_cutNbrs.mpr hadj,(mem_sdiff.mp hu).1⟩,
+        a,mem_inter.mpr ⟨(mem_inter.mp ha).1,hX (mem_inter.mp ha).2⟩,hne⟩
+    have hdeg := hDeg v hv
+    omega
+  have hSub : oddEdgePairs G L ⊆ oddEdgePairs G R := by
+    intro e he
+    obtain ⟨v,u,hv,hu,ha,rfl⟩ := (odd_mem_edgePairs G _ _).mp he
+    exact (odd_mem_edgePairs G _ _).mpr ⟨v,u,hSide v u hv hu ha,hSide u v hu hv ha.symm,ha,rfl⟩
+  have hDouble := odd_degree_one_edges_double_card_le G R (by
+    intro v hv
+    exact (card_le_card (inter_subset_inter Subset.rfl
+      ((sdiff_subset : R⊆L).trans sdiff_subset))).trans (hDeg v (mem_sdiff.mp hv).1))
+  have hInner := card_le_card hSub
+  have hSum := odd_edgePairs_card_union G L X hLX
+  rw [hUnion,hCross] at hSum
+  have hCho := odd_edgePairs_card_le_choose G X
+  change (_ → 10≤C.card) ∧ (_ → 9≤C.card) ∧ (_ → C.card=13-X.card)
+  refine ⟨?_,?_,?_⟩
+  · intro hk
+    rw [hk] at hCho
+    change (oddEdgePairs G X).card≤0 at hCho
+    omega
+  · intro hk
+    rw [hk] at hCho
+    change (oddEdgePairs G X).card≤1 at hCho
+    omega
+  · intro he
+    rcases hK with hk|hk
+    · rw [hk] at hCho
+      change (oddEdgePairs G X).card≤0 at hCho
+      omega
+    · rw [hk] at hCho
+      change (oddEdgePairs G X).card≤1 at hCho
+      omega
+
+#print axioms odd_mixed_near_star_leaf_count
+
+private theorem odd_mixed_fixed_13_edge_cap_one
+    (G : SimpleGraph V) (Q X : Finset V)
+    (hQ : Q.card=13) (hX : X⊆Q) (hXc : X.card≤1)
+    (hDeg : ∀ z∈Q\X, (cutNbrs G z ∩ Q).card≤1) :
+    (oddEdgePairs G Q).card≤12 := by
+  classical
+  obtain ⟨c,hc,hXs⟩ : ∃ c∈Q, X⊆{c} := by
+    by_cases hx : X.card=0
+    · obtain ⟨q,hq⟩ := card_pos.mp (by rw [hQ]; decide : 0<Q.card)
+      exact ⟨q,hq,by rw [card_eq_zero.mp hx]; exact empty_subset _⟩
+    · obtain ⟨c,hXeq⟩ := card_eq_one.mp (by omega : X.card=1)
+      exact ⟨c,hX (hXeq.symm ▸ mem_singleton_self c),by rw [hXeq]⟩
+  have h := odd_edgePairs_charge_low_degree G Q {c} (singleton_subset_iff.mpr hc) 1 (by
+    intro v hv
+    exact hDeg v (mem_sdiff.mpr ⟨(mem_sdiff.mp hv).1,fun h=> (mem_sdiff.mp hv).2 (hXs h)⟩))
+  simpa [hQ] using h
+
+theorem odd_mixed_constrained_cap_and_saturation
+    (G : SimpleGraph V) (P Q M : Finset V) (w : V)
+    (hQ : Q.card=13) (hPQ : Disjoint P Q) (hPM : Disjoint P M) (hQM : Disjoint Q M)
+    (hEQ : (oddEdgePairs G Q).card≤12)
+    (hMQ : ∀ m∈M, (cutNbrs G m∩Q).card≤2)
+    (hH : highVertices G=(P∪Q)∪M)
+    (hBudget : ∑ l∈(cutNbrs G w\highVertices G), ((cutNbrs G l).card-1)≤1)
+    (hRole : ((cutNbrs G w∩P).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+      ((cutNbrs G w∩P).card≤1 ∧ (cutNbrs G w∩M).card≤1))
+    (hStrong : (cutNbrs G w∩P).card=1 → ∀ m∈cutNbrs G w∩M, (cutNbrs G m∩Q).card≤1) :
+    triangleCount G w≤28 ∧ (27≤triangleCount G w →
+      (cutNbrs G w∩P).card=1 ∧ (cutNbrs G w∩M).card=1 ∧
+      12≤(cutNbrs G w∩Q).card ∧ 11≤(oddEdgePairs G Q).card ∧
+      (triangleCount G w=28 → Q⊆cutNbrs G w ∧ (oddEdgePairs G Q).card=12) ∧
+      ((oddEdgePairs G Q).card=11 → Q⊆cutNbrs G w)) := by
+  classical
+  let NP := cutNbrs G w∩P
+  let NQ := cutNbrs G w∩Q
+  let NM := cutNbrs G w∩M
+  let L := cutNbrs G w\highVertices G
+  have hD : Disjoint (NP∪NM) NQ := disjoint_union_left.mpr
+    ⟨hPQ.mono inter_subset_right inter_subset_right,hQM.symm.mono inter_subset_right inter_subset_right⟩
+  have hD2 : Disjoint NP NM := hPM.mono inter_subset_right inter_subset_right
+  have hCover : cutNbrs G w ⊆ ((NP∪NM)∪NQ)∪L := by
+    intro z hz
+    by_cases hh : z∈highVertices G
+    · rw [hH] at hh
+      rcases mem_union.mp hh with hpq|hm
+      · rcases mem_union.mp hpq with hp|hq
+        · exact mem_union_left _ (mem_union_left _ (mem_union_left _ (mem_inter.mpr ⟨hz,hp⟩)))
+        · exact mem_union_left _ (mem_union_right _ (mem_inter.mpr ⟨hz,hq⟩))
+      · exact mem_union_left _ (mem_union_left _ (mem_union_right _ (mem_inter.mpr ⟨hz,hm⟩)))
+    · exact mem_union_right _ (mem_sdiff.mpr ⟨hz,hh⟩)
+  have hCap := odd_triangle_count_high_partition_cap G w (NP∪NM) NQ L hD hCover hBudget
+  rw [sum_union hD2] at hCap
+  have hEsub : oddEdgePairs G NQ ⊆ oddEdgePairs G Q := by
+    intro e he
+    obtain ⟨a,b,ha,hb,hab,rfl⟩ := (odd_mem_edgePairs G _ _).mp he
+    exact (odd_mem_edgePairs G _ _).mpr ⟨a,b,(mem_inter.mp ha).2,(mem_inter.mp hb).2,hab,rfl⟩
+  have hE := card_le_card hEsub
+  have hQup : NQ.card≤13 := (card_le_card inter_subset_right).trans_eq hQ
+  have hsum₁ : (∑ x∈NP,(cutNbrs G x∩NQ).card)≤NP.card*NQ.card := by
+    calc
+      _ ≤ ∑ _x∈NP,NQ.card := sum_le_sum (fun _ _=>card_le_card inter_subset_right)
+      _ = _ := by simp
+  have hsum₂a : (∑ x∈NM,(cutNbrs G x∩NQ).card)≤NM.card*2 := by
+    calc
+      _ ≤ ∑ _x∈NM,2 := sum_le_sum (fun x hx=>
+        (card_le_card (inter_subset_inter Subset.rfl inter_subset_right)).trans (hMQ x (mem_inter.mp hx).2))
+      _ = _ := by simp
+  have hsum₂b (h1 : NP.card=1) : (∑ x∈NM,(cutNbrs G x∩NQ).card)≤NM.card := by
+    calc
+      _ ≤ ∑ _x∈NM,1 := sum_le_sum (fun x hx=>
+        (card_le_card (inter_subset_inter Subset.rfl inter_subset_right)).trans (hStrong h1 x hx))
+      _ = _ := by simp
+  have hRole' : (NP.card=0 ∧ NM.card≤2) ∨ (NP.card≤1 ∧ NM.card≤1) := hRole
+  have hsmall : (NP∪NM).card≤2 := by
+    rw [card_union_of_disjoint hD2]
+    rcases hRole' with h|h <;> omega
+  have heSmall : (oddEdgePairs G (NP∪NM)).card≤1 :=
+    (odd_edgePairs_card_le_choose G _).trans ((Nat.choose_le_choose 2 hsmall).trans_eq (by decide))
+  by_cases hd : NP.card=1
+  · have hsum₂ := hsum₂b hd
+    have hm : NM.card≤1 := by rcases hRole' with h|h <;> omega
+    rw [hd,Nat.one_mul] at hsum₁
+    refine ⟨by omega,fun he=>?_⟩
+    have hNM : NM.card=1 := by
+      by_contra hne
+      have hZero : NM.card=0 := by omega
+      have hSl : (NP∪NM).card=1 := by rw [card_union_of_disjoint hD2,hd,hZero]
+      have hE0 : (oddEdgePairs G (NP∪NM)).card ≤ 0 := by
+        have h := odd_edgePairs_card_le_choose G (NP∪NM)
+        rw [hSl] at h
+        exact h
+      omega
+    have hNQ : 12≤NQ.card := by omega
+    have hEq11 : 11≤(oddEdgePairs G Q).card := by omega
+    have hUniv (h : NQ.card=Q.card) : Q⊆cutNbrs G w := by
+      have he := eq_of_subset_of_card_le (show NQ⊆Q from inter_subset_right) h.ge
+      exact fun z hz=>(mem_inter.mp (he.symm ▸ hz)).1
+    exact ⟨hd,hNM,hNQ,hEq11,fun h=>⟨hUniv (by omega),by omega⟩,
+      fun h=>hUniv (by omega)⟩
+  · have h0 : NP.card=0 := by rcases hRole' with h|h <;> omega
+    have hm : NM.card≤2 := by rcases hRole' with h|h <;> omega
+    rw [h0,Nat.zero_mul] at hsum₁
+    refine ⟨by omega,fun he=>?_⟩
+    omega
+
+theorem odd_mixed_fixed_edge_cap_two
+    (G : SimpleGraph V) (Q X : Finset V)
+    (hQ : Q.card=13) (hX : X⊆Q) (hXc : X.card≤2)
+    (hDeg : ∀ v∈Q\X, (cutNbrs G v∩Q).card≤1) :
+    (oddEdgePairs G Q).card≤12 := by
+  by_cases h : X.card≤1
+  · exact odd_mixed_fixed_13_edge_cap_one G Q X hQ hX h hDeg
+  · have hc : X.card=2 := by omega
+    have he := odd_edgePairs_charge_low_degree G Q X hX 1 hDeg
+    rw [hQ,hc] at he
+    exact he
+#print axioms odd_mixed_constrained_cap_and_saturation
+#print axioms odd_mixed_fixed_edge_cap_two
+
+/-- Specialize the exchange to a terminal P3 cut. The other mobile row
+loses both fixed opposite supports only for one particular pair. -/
+theorem odd_mixed_terminal_pair
+    (G : SimpleGraph V) (P Q C K : Finset V) (t x y w : V)
+    (hF : Fails G) (hTar : (P∪({x,y}:Finset V)).card+1=((countSet G).card+1)/2)
+    (hw : w∈P) (hQ : Disjoint Q (P∪{x,y})) (hCQ : C⊆Q)
+    (htA : t∉P∪({x,y}:Finset V)) (htQ : t∉Q)
+    (hNum : (P\({w}∪K)).card*3+1<C.card.choose 2)
+    (hProw : ∀ v∈P\K, 3≤((cutNbrs G v)\(P∪{x,y})).card)
+    (hxQ : (cutNbrs G x∩Q).card=2) (hxt : G.Adj x t) (hyt : G.Adj y t) (hyw : G.Adj y w)
+    (hNew : ∀ v∈C, G.Adj v w ∧ ∃ u∈Q\C, G.Adj v u)
+    (hK : ∀ v∈K, ∃ a b, a∈Q\C ∧ b∈Q\C ∧ a≠b ∧ G.Adj v a ∧ G.Adj v b) :
+    False := by
+  classical
+  let A := P∪({x,y}:Finset V)
+  let R := P\({w}∪K)
+  let L := cutNbrs G x∩Q
+  let F : Finset (Finset V) := {L}
+  apply odd_mixed_pair_exchange G A C R w F (mem_union_left _ hw)
+    (hQ.mono_left hCQ) hF hTar (by simpa [R,F] using hNum)
+    (fun v hv=>hProw v (mem_sdiff.mpr ⟨(mem_sdiff.mp hv).1,
+      fun h=>(mem_sdiff.mp hv).2 (mem_union_right _ h)⟩))
+    (fun v hv=>by
+      obtain ⟨ha,u,hu,hvu⟩ := hNew v hv
+      exact ⟨ha,u,Finset.disjoint_left.mp hQ (mem_sdiff.mp hu).1,(mem_sdiff.mp hu).2,hvu⟩)
+  intro E heC he2 heF v hv
+  have hNot (u : V) (huA : u∉A) (huE : u∉E) : u∉A.erase w∪E :=
+    fun h=>(mem_union.mp h).elim (fun hh=>huA (mem_erase.mp hh).2) huE
+  have hKeepQ (u : V) (hu : u∈Q) (huE : u∉E) : u∉A.erase w∪E :=
+    hNot u (Finset.disjoint_left.mp hQ hu) huE
+  have htOut := hNot t htA (fun he=>htQ (hCQ (heC he)))
+  have hwOut : w∉A.erase w∪E := by
+    intro he
+    exact (mem_union.mp he).elim (fun hh=>(mem_erase.mp hh).1 rfl)
+      (fun eh=>Finset.disjoint_left.mp hQ (hCQ (heC eh)) (mem_union_left _ hw))
+  rcases mem_union.mp (mem_erase.mp (mem_sdiff.mp hv).1).2 with hvP|hvM
+  · have hvK : v∈K := by
+      by_contra hn
+      apply (mem_sdiff.mp hv).2
+      refine mem_sdiff.mpr ⟨hvP,?_⟩
+      intro hh
+      exact (mem_union.mp hh).elim
+        (fun he=>(mem_erase.mp (mem_sdiff.mp hv).1).1 (mem_singleton.mp he)) hn
+    obtain ⟨a,b,ha,hb,hab,hva,hvb⟩ := hK v hvK
+    exact ⟨a,b,hKeepQ a (mem_sdiff.mp ha).1 (fun h=>(mem_sdiff.mp ha).2 (heC h)),
+      hKeepQ b (mem_sdiff.mp hb).1 (fun h=>(mem_sdiff.mp hb).2 (heC h)),hab,hva,hvb⟩
+  · rcases ((by simpa only [mem_insert,mem_singleton] using hvM) : v=x∨v=y) with h|h
+    · subst v
+      obtain ⟨q,hq,hqE⟩ : ∃ q∈L, q∉E := by
+        by_contra! hn
+        have he : L=E := eq_of_subset_of_card_le hn (by rw [he2]; exact hxQ.ge)
+        exact heF (mem_singleton.mpr he.symm)
+      obtain ⟨hqN,hqQ⟩ := mem_inter.mp hq
+      exact ⟨t,q,htOut,hKeepQ q hqQ hqE,fun he=>htQ (he.symm ▸ hqQ),hxt,mem_cutNbrs.mp hqN⟩
+    · subst v
+      exact ⟨t,w,htOut,hwOut,fun he=>htA (he.symm ▸ mem_union_left _ hw),hyt,hyw⟩
+
+#print axioms odd_mixed_terminal_pair
+
+/-- Build candidate leaves for the mixed terminal exchange. The deleted
+protected support pool either lies in the retained centers, or consists
+of at most two sites when all twelve leaves are available. -/
+theorem odd_mixed_near_star_exchange_pool
+    (G : SimpleGraph V) (Q X U : Finset V) (w : V)
+    (hQ : Q.card=13) (hX : X⊆Q) (hK : X.card=1 ∨ X.card=2)
+    (hDeg : ∀ v∈Q\X, (cutNbrs G v∩Q).card≤1)
+    (hE : 11≤(oddEdgePairs G Q).card) (hUp : (oddEdgePairs G Q).card≤12)
+    (hN : 12≤(cutNbrs G w∩Q).card)
+    (hUniv : (oddEdgePairs G Q).card=11 → Q⊆cutNbrs G w)
+    (hU : U⊆X ∨ (X.card=1 ∧ 12≤(oddEdgePairs G Q).card ∧ Q⊆cutNbrs G w ∧ U.card≤2)) :
+    ∃ C : Finset V, C⊆Q ∧ Disjoint C U ∧
+      (X.card=1 → 10≤C.card) ∧ (X.card=2 → 9≤C.card) ∧
+      ∀ v∈C, G.Adj v w ∧ ∃ u∈Q\C, G.Adj v u := by
+  classical
+  let L := (Q\X).filter (fun v=>0<(cutNbrs G v∩X).card)
+  let C := (L∩cutNbrs G w)\U
+  have hLQ : L⊆Q := (filter_subset _ _).trans sdiff_subset
+  have hC0 : C⊆L := fun v hv=>(mem_inter.mp (mem_sdiff.mp hv).1).1
+  have hBase := odd_mixed_near_star_leaf_count G Q X hQ hX hK hDeg hE
+  change ((X.card=1 → 10≤L.card) ∧ (X.card=2 → 9≤L.card) ∧
+    (12≤(oddEdgePairs G Q).card → L.card=13-X.card)) at hBase
+  have hLost : (L\cutNbrs G w).card≤1 := by
+    have hSub : L\cutNbrs G w ⊆ Q\(cutNbrs G w∩Q) := by
+      intro v hv
+      obtain ⟨hvL,hvn⟩ := mem_sdiff.mp hv
+      exact mem_sdiff.mpr ⟨hLQ hvL,fun he=>hvn (mem_inter.mp he).1⟩
+    have h := card_le_card hSub
+    rw [card_sdiff_of_subset inter_subset_right,hQ] at h
+    omega
+  have hMass := card_sdiff_add_card_inter L (cutNbrs G w)
+  have hCount : (X.card=1 → 10≤C.card) ∧ (X.card=2 → 9≤C.card) := by
+    rcases hU with hU|⟨hK1,he,hAll,hu2⟩
+    · have hEq : C=L∩cutNbrs G w := by
+        ext v
+        simp only [C,mem_sdiff,mem_inter]
+        exact ⟨And.left,fun h=>⟨h,fun hu=>(mem_sdiff.mp (mem_filter.mp h.1).1).2 (hU hu)⟩⟩
+      rcases (show (oddEdgePairs G Q).card=11 ∨ 12≤(oddEdgePairs G Q).card by omega) with h11|h12
+      · rw [hEq,inter_eq_left.mpr (hLQ.trans (hUniv h11))]
+        exact ⟨hBase.1,hBase.2.1⟩
+      · rw [hEq]
+        have hLe := hBase.2.2 h12
+        exact ⟨fun h=>by omega,fun h=>by omega⟩
+    · have hEq : L∩cutNbrs G w=L := inter_eq_left.mpr (hLQ.trans hAll)
+      have hL := hBase.2.2 he
+      have hMass' := card_sdiff_add_card_inter L U
+      have hLu : (L∩U).card≤2 := (card_le_card inter_subset_right).trans hu2
+      change (X.card=1 → 10≤((L∩cutNbrs G w)\U).card) ∧ _
+      rw [hEq]
+      exact ⟨fun _=>by omega,fun h=>by omega⟩
+  refine ⟨C,hC0.trans hLQ,Finset.disjoint_left.mpr (fun _ hv=>(mem_sdiff.mp hv).2),
+    hCount.1,hCount.2,?_⟩
+  intro v hv
+  have hvL := hC0 hv
+  obtain ⟨u,hu⟩ := card_pos.mp (mem_filter.mp hvL).2
+  obtain ⟨huN,huX⟩ := mem_inter.mp hu
+  exact ⟨(mem_cutNbrs.mp (mem_inter.mp (mem_sdiff.mp hv).1).2).symm,
+    u,mem_sdiff.mpr ⟨hX huX,fun he=>(mem_sdiff.mp (mem_filter.mp (hC0 he)).1).2 huX⟩,
+    mem_cutNbrs.mp huN⟩
+
+#print axioms odd_mixed_near_star_exchange_pool
+
+/-- An actual projected rank/role frame cannot have the ordinary fragile
+adjacent to the co-fragile terminal mobile. Both colors are handled. -/
+theorem odd_mixed_adjacent_projected_frame_impossible
+    (G : SimpleGraph V) (P Q M XP XQ : Finset V) (t x y r a c : V)
+    (hP : P.card=13) (hQ : Q.card=13) (hPQ : Disjoint P Q)
+    (hPM : Disjoint P M) (hQM : Disjoint Q M)
+    (hXP : XP⊆P) (hXQ : XQ⊆Q) (hXPc : XP.card≤1) (hXQac : XQ⊆{a,c})
+    (hrP : r∈P) (haQ : a∈Q) (hcQ : c∈Q) (hac : a≠c)
+    (hra : G.Adj r a) (hrc : G.Adj r c) (hrτ : triangleCount G r≤3)
+    (htM : t∈M) (hxM : x∈M) (hyM : y∈M) (htx : t≠x) (hty : t≠y) (hxy : x≠y)
+    (hxt : G.Adj x t) (hyt : G.Adj y t)
+    (hmP : ∀ m∈M, (cutNbrs G m∩P).card≤2)
+    (hmQ : ∀ m∈M, (cutNbrs G m∩Q).card≤2)
+    (hxP : (cutNbrs G x∩P).card=1) (hyQ : (cutNbrs G y∩Q).card=1)
+    (hxQ : (cutNbrs G x∩Q).card=2) (hyP : (cutNbrs G y∩P).card=2)
+    (hmτ : ∀ m∈M, triangleCount G m≤5)
+    (hRP : ∀ w∈P\XP,
+      ((cutNbrs G w∩P).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+      ((cutNbrs G w∩P).card≤1 ∧ (cutNbrs G w∩M).card≤1))
+    (hRQ : ∀ w∈Q\XQ,
+      ((cutNbrs G w∩Q).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+      ((cutNbrs G w∩Q).card≤1 ∧ (cutNbrs G w∩M).card≤1))
+    (hPS : ∀ w∈P\XP, (cutNbrs G w∩P).card=1 → cutNbrs G w∩M⊆{y})
+    (hQS : ∀ w∈Q\XQ, (cutNbrs G w∩Q).card=1 → cutNbrs G w∩M⊆{x})
+    (hH : highVertices G=(P∪Q)∪M) (hh : (highVertices G).card=29)
+    (hInj : Set.InjOn (triangleCount G) (highVertices G : Set V))
+    (hMin : ∀ w∈highVertices G, 2≤triangleCount G w)
+    (hBudget : ∀ w∈highVertices G, ∑ l∈(cutNbrs G w\highVertices G), ((cutNbrs G l).card-1)≤1)
+    (htCount : (countSet G).card=31) (hF : Fails G)
+    (hRowP : ∀ v∈P\{r}, 3≤((cutNbrs G v)\(P∪{x,y})).card)
+    (hRowQ : ∀ r∈Q, 3≤((cutNbrs G r)\(Q∪{x,y})).card) : False := by
+  classical
+  have hXQc : XQ.card≤2 := (card_le_card hXQac).trans_eq (card_pair hac)
+  have hDegP (w : V) (hw : w∈P\XP) : (cutNbrs G w∩P).card≤1 := by
+    rcases hRP w hw with h|h <;> omega
+  have hDegQ (w : V) (hw : w∈Q\XQ) : (cutNbrs G w∩Q).card≤1 := by
+    rcases hRQ w hw with h|h <;> omega
+  have hEP := odd_mixed_fixed_edge_cap_two G P XP hP hXP (by omega) hDegP
+  have hEQ := odd_mixed_fixed_edge_cap_two G Q XQ hQ hXQ hXQc hDegQ
+  have hPH (w : V) (hw : w∈P) : w∈highVertices G :=
+    hH.symm ▸ mem_union_left _ (mem_union_left _ hw)
+  have hQH (w : V) (hw : w∈Q) : w∈highVertices G :=
+    hH.symm ▸ mem_union_left _ (mem_union_right _ hw)
+  have hH' : highVertices G=(Q∪P)∪M := by rw [union_comm Q P]; exact hH
+  have hCapP (w : V) (hw : w∈P\XP) := odd_mixed_constrained_cap_and_saturation
+    G P Q M w hQ hPQ hPM hQM hEQ hmQ hH (hBudget w (hPH _ (mem_sdiff.mp hw).1))
+    (hRP w hw) (fun h m hm=>by rw [mem_singleton.mp (hPS w hw h hm)]; exact hyQ.le)
+  have hCapQ (w : V) (hw : w∈Q\XQ) := odd_mixed_constrained_cap_and_saturation
+    G Q P M w hP hPQ.symm hQM hPM hEP hmP hH' (hBudget w (hQH _ (mem_sdiff.mp hw).1))
+    (hRQ w hw) (fun h m hm=>by rw [mem_singleton.mp (hQS w hw h hm)]; exact hxP.le)
+  let θ : ℕ := if XQ.card=2 then 26 else 27
+  have hSat : ∃ w∈(P\XP)∪(Q\XQ), θ<triangleCount G w := by
+    by_contra! hNo
+    have hSub : (highVertices G).filter (fun w=>θ<triangleCount G w) ⊆ XP∪XQ := by
+      intro w hw
+      obtain ⟨hwh,htw⟩ := mem_filter.mp hw
+      rw [hH] at hwh
+      rcases mem_union.mp hwh with hpq|hm
+      · rcases mem_union.mp hpq with hp|hq
+        · by_cases he : w∈XP
+          · exact mem_union_left _ he
+          · exact (Nat.not_lt_of_ge (hNo w (mem_union_left _ (mem_sdiff.mpr ⟨hp,he⟩))) htw).elim
+        · by_cases he : w∈XQ
+          · exact mem_union_right _ he
+          · exact (Nat.not_lt_of_ge (hNo w (mem_union_right _ (mem_sdiff.mpr ⟨hq,he⟩))) htw).elim
+      · have he := hmτ w hm
+        dsimp [θ] at htw
+        split at htw <;> omega
+    have hBound := odd_distinct_high_heavy_card (highVertices G) (triangleCount G) θ hInj hMin
+    rw [hh] at hBound
+    have hUc := (card_le_card hSub).trans (card_union_le XP XQ)
+    by_cases h2 : XQ.card=2 <;> simp [θ,h2] at hBound hUc <;> omega
+  obtain ⟨w,hw,hτ⟩ := hSat
+  have hτ27 : 27≤triangleCount G w := by
+    dsimp [θ] at hτ
+    split at hτ <;> omega
+  have hCenter (S X : Finset V) (hS : S.card=13) (hXS : X⊆S) (hX1 : X.card≤1) :
+      ∃ K⊆S, X⊆K ∧ K.card=1 := by
+    by_cases he : X.card=0
+    · obtain ⟨v,hv⟩ := card_pos.mp (by rw [hS]; decide : 0<S.card)
+      exact ⟨{v},singleton_subset_iff.mpr hv,by rw [card_eq_zero.mp he]; exact empty_subset _,
+        card_singleton _⟩
+    · exact ⟨X,hXS,Subset.rfl,by omega⟩
+  have hMobile : ({x,y}:Finset V)⊆M := insert_subset_iff.mpr ⟨hxM,singleton_subset_iff.mpr hyM⟩
+  have hTarget (S : Finset V) (hS : S.card=13) (hD : Disjoint S M) :
+      (S∪({x,y}:Finset V)).card+1=((countSet G).card+1)/2 := by
+    rw [card_union_of_disjoint (hD.mono_right hMobile),hS,card_pair hxy,htCount]
+  have hTnot (S : Finset V) (hD : Disjoint S M) : t∉S∪({x,y}:Finset V) := by
+    intro h
+    exact (mem_union.mp h).elim
+      (fun hs=>Finset.disjoint_left.mp hD hs htM)
+      (fun hh=>((by simpa only [mem_insert,mem_singleton] using hh):t=x∨t=y).elim htx hty)
+  rcases mem_union.mp hw with hwP|hwQ
+  · have hS := (hCapP w hwP).2 hτ27
+    obtain ⟨hD,hm,hN,he,hFull,hUniv⟩ := hS
+    have hyw : G.Adj y w := by
+      obtain ⟨m,hmN⟩ := card_pos.mp (by rw [hm]; decide : 0 < (cutNbrs G w∩M).card)
+      have h := mem_singleton.mp (hPS w hwP hD hmN)
+      exact h ▸ (mem_cutNbrs.mp (mem_inter.mp hmN).1).symm
+    let U : Finset V := {a,c}
+    obtain ⟨L,hLQ,hLU,hLc,hAdj⟩ : ∃ L⊆Q,
+        Disjoint L U ∧ 9≤L.card ∧ ∀ v∈L, G.Adj v w ∧ ∃ u∈Q\L, G.Adj v u := by
+      by_cases h2 : XQ.card=2
+      · have heq : XQ=U := eq_of_subset_of_card_le hXQac (by change ({a,c}:Finset V).card≤_; rw [card_pair hac,h2])
+        obtain ⟨L,hl,hd,_,hc,ha⟩ := odd_mixed_near_star_exchange_pool
+          G Q XQ U w hQ hXQ (Or.inr h2) hDegQ he hEQ hN hUniv (Or.inl heq.symm.le)
+        exact ⟨L,hl,hd,hc h2,ha⟩
+      · obtain ⟨K,hKQ,hXK,hKc⟩ := hCenter Q XQ hQ hXQ (by omega)
+        have h28 : triangleCount G w=28 := by
+          have he := (hCapP w hwP).1
+          simp [θ,h2] at hτ
+          omega
+        obtain ⟨hAll,hE12⟩ := hFull h28
+        obtain ⟨L,hl,hd,hc',_,ha⟩ := odd_mixed_near_star_exchange_pool
+          G Q K U w hQ hKQ (Or.inl hKc)
+          (fun v hv=>hDegQ v (mem_sdiff.mpr ⟨(mem_sdiff.mp hv).1,
+            fun he=>(mem_sdiff.mp hv).2 (hXK he)⟩))
+          he hEQ hN hUniv (Or.inr ⟨hKc,hE12.ge,hAll,by change ({a,c}:Finset V).card≤2; rw [card_pair hac]⟩)
+        exact ⟨L,hl,hd,(by have hh := hc' hKc; omega),ha⟩
+    have hw' := (mem_sdiff.mp hwP).1
+    have hwr : w≠r := by intro he; rw [he] at hτ27; omega
+    have hRw : (P\({w}∪({r}:Finset V))).card=11 := by
+      rw [singleton_union,card_sdiff_of_subset (insert_subset_iff.mpr
+        ⟨hw',singleton_subset_iff.mpr hrP⟩),hP,card_pair hwr]
+    have hChoose : 36≤L.card.choose 2 :=
+      (by decide : 36≤(9:ℕ).choose 2).trans (Nat.choose_le_choose 2 hLc)
+    have hDis : Disjoint Q (P∪({x,y}:Finset V)) :=
+      disjoint_union_right.mpr ⟨hPQ.symm,hQM.mono_right hMobile⟩
+    apply odd_mixed_terminal_pair G P Q L {r} t x y w hF (hTarget P hP hPM) hw' hDis hLQ
+      (hTnot P hPM) (fun he=>Finset.disjoint_left.mp hQM he htM)
+      (by rw [hRw]; omega) hRowP hxQ hxt hyt hyw hAdj
+    intro v hv
+    have hv' := mem_singleton.mp hv
+    have haL : a∉L := fun h=>Finset.disjoint_left.mp hLU h (mem_insert_self a {c})
+    have hcL : c∉L := fun h=>Finset.disjoint_left.mp hLU h (mem_insert_of_mem (mem_singleton_self c))
+    exact ⟨a,c,mem_sdiff.mpr ⟨haQ,haL⟩,mem_sdiff.mpr ⟨hcQ,hcL⟩,hac,hv'.symm ▸ hra,hv'.symm ▸ hrc⟩
+  · obtain ⟨hD,hm,hN,he,_,hUniv⟩ := (hCapQ w hwQ).2 hτ27
+    have hxw : G.Adj x w := by
+      obtain ⟨m,hmN⟩ := card_pos.mp (by rw [hm]; decide : 0 < (cutNbrs G w∩M).card)
+      have h := mem_singleton.mp (hQS w hwQ hD hmN)
+      exact h ▸ (mem_cutNbrs.mp (mem_inter.mp hmN).1).symm
+    obtain ⟨K,hKP,hXK,hKc⟩ := hCenter P XP hP hXP hXPc
+    obtain ⟨L,hLP,_,hLc,_,hAdj⟩ := odd_mixed_near_star_exchange_pool
+      G P K ∅ w hP hKP (Or.inl hKc)
+      (fun v hv=>hDegP v (mem_sdiff.mpr ⟨(mem_sdiff.mp hv).1,
+        fun he=>(mem_sdiff.mp hv).2 (hXK he)⟩)) he hEP hN hUniv (Or.inl (empty_subset _))
+    have hw' := (mem_sdiff.mp hwQ).1
+    have hRw : (Q\({w}∪(∅:Finset V))).card=12 := by
+      rw [union_empty,card_sdiff_of_subset (singleton_subset_iff.mpr hw'),hQ,card_singleton]
+    have hChoose : 45≤L.card.choose 2 :=
+      (by decide : 45≤(10:ℕ).choose 2).trans (Nat.choose_le_choose 2 (hLc hKc))
+    have hDis : Disjoint P (Q∪({y,x}:Finset V)) := by
+      rw [pair_comm]
+      exact disjoint_union_right.mpr ⟨hPQ,hPM.mono_right hMobile⟩
+    exact odd_mixed_terminal_pair G Q P L ∅ t y x w hF
+      (by rw [pair_comm]; exact hTarget Q hQ hQM) hw' hDis hLP
+      (by rw [pair_comm]; exact hTnot Q hQM) (fun he=>Finset.disjoint_left.mp hPM he htM)
+      (by rw [hRw]; omega) (fun v hv=>by rw [pair_comm]; exact hRowQ v (mem_sdiff.mp hv).1)
+      hyP hyt hxt hxw hAdj (fun v hv=>(notMem_empty _ hv).elim)
+
+#print axioms odd_mixed_adjacent_projected_frame_impossible
+
+end Wowii384b.Kernel
