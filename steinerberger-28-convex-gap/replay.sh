@@ -21,5 +21,5 @@ cp "$here/Steinerberger28ConvexGap.leanpart" "$tmp/"
   sed -n '1,1156p' "$tmp/GeFiveAll.lean" | sed '/^import /d'; printf '\n'
   cat "$tmp/Steinerberger28ConvexGap.leanpart"
 } > "$tmp/Full.lean"
-(cd "$tmp" && printf '%s\n' 'c97e89b22b9dd5d3807e65c6606bde87db7f28b735752f3740265780c968e1a4  Full.lean' | sha256sum -c -)
+(cd "$tmp" && printf '%s\n' '582028b21042c409f76540182c4559bbb25f83fd3292776c331eb758397b96a9  Full.lean' | sha256sum -c -)
 lake env lean -j1 -DElab.async=false -DwarningAsError=true --stdin < "$tmp/Full.lean"

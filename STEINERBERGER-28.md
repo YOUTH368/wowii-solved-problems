@@ -21,4 +21,4 @@ Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean sou
 
 ## Further result: a strict gap for convex competitors
 
-For each dimension `d ≥ 5` and prescribed positive finite volume, the infimum of the distance variance over measurable convex regions is strictly above the unrestricted minimum. The [Lean convex-gap proof and exact replay](steinerberger-28-convex-gap/) certify a uniform positive gap in each fixed dimension and volume for real finite-moment variance. They do not compute the gap or formalize the whole-sequence stability statement.
+For each dimension `d ≥ 5` and prescribed positive finite volume, the infimum of the distance variance over measurable convex regions is strictly above the unrestricted minimum. The [Lean convex-gap proof and exact replay](steinerberger-28-convex-gap/) certify a uniform positive gap in each fixed dimension and volume for extended variance, including competitors with infinite second moments. They do not compute the gap or formalize the whole-sequence stability statement.

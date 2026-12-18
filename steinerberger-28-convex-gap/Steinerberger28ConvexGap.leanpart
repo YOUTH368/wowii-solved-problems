@@ -701,4 +701,87 @@ theorem attained_minimum_and_convex_gap_dim_ge_five
 
 #print axioms attained_minimum_and_convex_gap_dim_ge_five
 
+
+open ProbabilityTheory
+open scoped Classical
+
+theorem evariance_eq_ambient_second (μ : Measure E) [IsProbabilityMeasure μ] :
+    evariance (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ) =
+      if Integrable (fun x : E => ‖x‖^2) μ then ENNReal.ofReal (pairDistanceVariance μ) else ∞ := by
+  classical
+  have hM : AEStronglyMeasurable (fun p : E × E => ‖p.1 - p.2‖) (μ.prod μ) := by fun_prop
+  have hI := memLp_two_iff_integrable_sq hM
+  split_ifs with h
+  · have hp := hI.mpr ((DistanceVarianceSet.second_iff_pair_second μ).mp h)
+    rw [← hp.ofReal_variance_eq, variance_eq_sub hp]
+    rfl
+  · exact evariance_eq_top hM (fun q => h ((DistanceVarianceSet.second_iff_pair_second μ).mpr (hI.mp q)))
+
+theorem prescribed_volume_extended_convex_gap_dim_ge_five
+    (v : ℝ≥0∞) (hv : v ≠ 0) (hvt : v ≠ ∞) (hd : 5 ≤ Module.finrank ℝ E) :
+    ∃ a b δ : ℝ, 0 < a ∧ a < b ∧ 0 < δ ∧
+      let S : Set E := {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b}
+      let V := fun A : Set E => evariance (fun p : E × E => ‖p.1 - p.2‖)
+        ((DistanceVarianceSet.uniformOn v A).prod (DistanceVarianceSet.uniformOn v A))
+      (volume : Measure E) S = v ∧ V S ≠ ∞ ∧
+      (∀ A : Set E, (volume : Measure E) A = v → V S ≤ V A) ∧
+      (∀ A : Set E, Convex ℝ A → MeasurableSet A → (volume : Measure E) A = v →
+        V S + ENNReal.ofReal δ ≤ V A) := by
+  let cap : Measure E := v⁻¹ • (volume : Measure E)
+  have hcap (A : Set E) : cap A = 1 ↔ (volume : Measure E) A = v := by
+    unfold cap
+    rw [Measure.smul_apply, smul_eq_mul]
+    exact ⟨fun h => by
+      simpa only [ENNReal.mul_inv_cancel_left hv hvt, mul_one] using congrArg (fun t => v*t) h,
+      fun h => by rw [h, ENNReal.inv_mul_cancel hv hvt]⟩
+  obtain ⟨a,b,δ,ha,hab,hδ,hS,hiS,hV,hgap⟩ :=
+    attained_minimum_and_convex_gap_dim_ge_five (c := v⁻¹)
+      (lt_top_iff_ne_top.mpr (ENNReal.inv_ne_top.mpr hv)) (ENNReal.inv_ne_zero.mpr hvt) hd
+  let S : Set E := {x : E | a ≤ ‖x‖^2 ∧ ‖x‖^2 ≤ b}
+  let V := fun A : Set E => evariance (fun p : E × E => ‖p.1 - p.2‖)
+    ((cap.restrict A).prod (cap.restrict A))
+  have hp (A : Set E) (hA : cap A = 1) : IsProbabilityMeasure (cap.restrict A) :=
+    ⟨by rwa [Measure.restrict_apply_univ]⟩
+  have hVFin : V S = ENNReal.ofReal (pairDistanceVariance (cap.restrict S)) := by
+    let _ := hp S hS
+    rw [show V S = evariance (fun p : E × E => ‖p.1 - p.2‖)
+      ((cap.restrict S).prod (cap.restrict S)) from rfl, evariance_eq_ambient_second, if_pos hiS]
+  refine ⟨a,b,δ,ha,hab,hδ,(hcap S).mp hS,?_,?_,?_⟩
+  · change V S ≠ ∞
+    rw [hVFin]
+    exact ENNReal.ofReal_ne_top
+  · intro A hA
+    have hm := (hcap A).mpr hA
+    let _ := hp A hm
+    change V S ≤ V A
+    rw [hVFin, show V A = evariance (fun p : E × E => ‖p.1 - p.2‖)
+      ((cap.restrict A).prod (cap.restrict A)) from rfl, evariance_eq_ambient_second]
+    split_ifs with h
+    · exact ENNReal.ofReal_le_ofReal (hV A hm h)
+    · exact le_top
+  · intro A hcA hmA hA
+    have hm := (hcap A).mpr hA
+    let _ := hp A hm
+    change V S + ENNReal.ofReal δ ≤ V A
+    let _ := hp S hS
+    have hSVar : 0 ≤ pairDistanceVariance (cap.restrict S) := by
+      have hMs : AEStronglyMeasurable (fun p : E × E => ‖p.1 - p.2‖)
+          ((cap.restrict S).prod (cap.restrict S)) := by fun_prop
+      have hlp := (memLp_two_iff_integrable_sq hMs).mpr
+        ((DistanceVarianceSet.second_iff_pair_second (cap.restrict S)).mp hiS)
+      have hf : variance (fun p : E × E => ‖p.1 - p.2‖)
+          ((cap.restrict S).prod (cap.restrict S)) = pairDistanceVariance (cap.restrict S) := by
+        rw [variance_eq_sub hlp]
+        rfl
+      rw [← hf]
+      exact variance_nonneg _ _
+    rw [hVFin, ← ENNReal.ofReal_add hSVar hδ.le,
+      show V A = evariance (fun p : E × E => ‖p.1 - p.2‖)
+        ((cap.restrict A).prod (cap.restrict A)) from rfl, evariance_eq_ambient_second]
+    split_ifs with h
+    · exact ENNReal.ofReal_le_ofReal (hgap A hcA hmA hm h)
+    · exact le_top
+
+#print axioms prescribed_volume_extended_convex_gap_dim_ge_five
+
 end Steinerberger28Stability
