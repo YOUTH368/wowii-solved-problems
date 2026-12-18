@@ -26,6 +26,7 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: exact ten-dimensional shell](steinerberger-28-dim10/) | Sharp extended variance at every fixed positive volume, with a unique optimal shell and a certified ratio bracket. |
 | [Steinerberger §28: exact eleven-dimensional shell](steinerberger-28-dim11/) | Sharp extended variance and a unique optimal shell determined by an exact, globally isolated stationary ratio. |
 | [Steinerberger §28: conditional middle-even scalar certificates](steinerberger-28-middle-even-scalar/) | Exact Lean scalar root certificates for even dimensions 10–32 under explicit approximation hypotheses; not a geometric optimizer theorem. |
+| [Steinerberger §28: exact middle-odd scalar certificates](steinerberger-28-middle-odd-scalar/) | Unique roots and stationary points of explicit scalar formulas for odd dimensions 13–31; not a geometric optimizer theorem. |
 | [Steinerberger §28: canonical shell in dimension at least 33](steinerberger-28-ge33-canonical/) | At each finite positive volume, every optimum agrees up to translation and null sets with the very same positive-hole shell. |
 | [Steinerberger §61: cusp profiles, global limit and maxima](steinerberger-61-cusp/) | Uniform cusp profile and critical exceptions, global log-sine limit, L¹ convergence, and convergence of centered maximum values. |
 
