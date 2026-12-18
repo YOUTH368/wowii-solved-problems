@@ -1,0 +1,393 @@
+
+open scoped BigOperators
+namespace Stein61Arithmetic
+
+noncomputable def pnatInvPow (p : ℕ) (n : ℕ+) : ℝ := 1/(((n:ℕ):ℝ)^p)
+noncomputable def positiveZeta (p : ℕ) : ℝ := ∑' n : ℕ+, pnatInvPow p n
+noncomputable def positiveTotientSeries (p : ℕ) : ℝ :=
+  ∑' n : ℕ+, ((n:ℕ).totient:ℝ)*pnatInvPow p n
+
+private theorem summable_pnatInvPow (p : ℕ) (hp : 1 < p) :
+    Summable (pnatInvPow p) :=
+  (Real.summable_one_div_nat_pow.2 hp).subtype (fun n : ℕ => 0 < n)
+
+private theorem pnatReal_pos (n : ℕ+) : 0 < ((n:ℕ):ℝ) := by exact_mod_cast n.pos
+
+private theorem power_div_lower (x : ℝ) (hx : 0 < x) (p : ℕ) :
+    x/(x^(p+1)) = 1/x^p := by
+  rw [pow_succ', ← div_div, div_self hx.ne']
+
+private theorem summable_pnatTotient (p : ℕ) (hp : 1 < p) :
+    Summable (fun n : ℕ+ => ((n:ℕ).totient:ℝ)*pnatInvPow (p+1) n) := by
+  apply (summable_pnatInvPow p hp).of_nonneg_of_le
+  · intro n
+    unfold pnatInvPow
+    positivity
+  · intro n
+    unfold pnatInvPow
+    rw [← div_eq_mul_one_div, ← power_div_lower _ (pnatReal_pos n) p]
+    exact div_le_div_of_nonneg_right (by exact_mod_cast Nat.totient_le n.val) (by positivity)
+
+theorem positiveZeta_pos (p : ℕ) (hp : 1 < p) : 0 < positiveZeta p := by
+  unfold positiveZeta
+  apply (show 0 < pnatInvPow p 1 by simp [pnatInvPow]).trans_le
+  exact (summable_pnatInvPow p hp).le_tsum 1 (fun n _ => by unfold pnatInvPow; positivity)
+
+private theorem antidiagonal_totient_sum (p : ℕ) (n : ℕ+) :
+    (∑' x : n.val.divisorsAntidiagonal,
+      ((divisorsAntidiagonalFactors n x).1.val.totient:ℝ)*
+      pnatInvPow (p+1) (divisorsAntidiagonalFactors n x).1 *
+      pnatInvPow (p+1) (divisorsAntidiagonalFactors n x).2) = pnatInvPow p n := by
+  have hpoint (x : n.val.divisorsAntidiagonal) :
+      ((divisorsAntidiagonalFactors n x).1.val.totient:ℝ)*
+       pnatInvPow (p+1) (divisorsAntidiagonalFactors n x).1 *
+       pnatInvPow (p+1) (divisorsAntidiagonalFactors n x).2 =
+         (x.val.1.totient:ℝ)/((n.val:ℝ)^(p+1)) := by
+    let a := (divisorsAntidiagonalFactors n x).1
+    let b := (divisorsAntidiagonalFactors n x).2
+    have hn : (a.val:ℝ)*(b.val:ℝ) = (n.val:ℝ) := by
+      rw [← Nat.cast_mul]
+      exact congrArg (fun z : ℕ => (z:ℝ)) (divisorsAntidiagonalFactors_eq x)
+    change (a.val.totient:ℝ)* (1/((a.val:ℝ)^(p+1))) *
+      (1/((b.val:ℝ)^(p+1))) = _
+    calc
+      _ = (a.val.totient:ℝ)/((a.val:ℝ)^(p+1)) * (1/((b.val:ℝ)^(p+1))) := by ring
+      _ = _ := by
+        rw [div_mul_div_comm,mul_one,← mul_pow,hn]
+        rfl
+  simp_rw [hpoint]
+  rw [tsum_fintype,Finset.univ_eq_attach,(n.val.divisorsAntidiagonal).sum_attach
+      (fun y : ℕ × ℕ => (y.1.totient:ℝ)/((n.val:ℝ)^(p+1))),
+    Nat.sum_divisorsAntidiagonal (fun i _ => (i.totient:ℝ)/((n.val:ℝ)^(p+1)))]
+  simp only [div_eq_mul_inv,← Finset.sum_mul,← Nat.cast_sum,Nat.sum_totient]
+  exact power_div_lower _ (pnatReal_pos n) p
+
+theorem positiveTotientSeries_mul_positiveZeta (p : ℕ) (hp : 1 < p) :
+    positiveTotientSeries (p+1)*positiveZeta (p+1) = positiveZeta p := by
+  let a := fun n : ℕ+ => (n.val.totient:ℝ)*pnatInvPow (p+1) n
+  let b := pnatInvPow (p+1)
+  let f : ℕ+ × ℕ+ → ℝ := fun z => a z.1*b z.2
+  have ha : Summable a := summable_pnatTotient p hp
+  have hb : Summable b := summable_pnatInvPow _ (by omega)
+  have hf : Summable f := summable_mul_of_summable_norm ha.norm hb.norm
+  have hg := sigmaAntidiagonalEquivProd.summable_iff.mpr hf
+  change (∑' n, a n)*(∑' n, b n) = ∑' n, pnatInvPow p n
+  rw [← (ha.hasSum.mul hb.hasSum hf).tsum_eq, ← sigmaAntidiagonalEquivProd.tsum_eq]
+  change (∑' i : Σ n : ℕ+, n.val.divisorsAntidiagonal, (f ∘ sigmaAntidiagonalEquivProd) i) = _
+  rw [hg.tsum_sigma]
+  exact tsum_congr (antidiagonal_totient_sum p)
+
+theorem positiveTotientSeries_eq_zeta_ratio (p : ℕ) (hp : 1 < p) :
+    positiveTotientSeries (p+1) = positiveZeta p/positiveZeta (p+1) :=
+  (eq_div_iff (positiveZeta_pos _ (by omega)).ne').mpr (positiveTotientSeries_mul_positiveZeta p hp)
+
+#print axioms positiveTotientSeries_mul_positiveZeta
+#print axioms positiveTotientSeries_eq_zeta_ratio
+end Stein61Arithmetic
+
+namespace Stein61Arithmetic
+open scoped BigOperators
+
+noncomputable def oddInvPow (p : ℕ) (n : ℕ+) : ℝ :=
+  if Odd n.val then pnatInvPow p n else 0
+
+noncomputable def evenInvPow (p : ℕ) (n : ℕ+) : ℝ :=
+  if Even n.val then pnatInvPow p n else 0
+
+noncomputable def positiveOddZeta (p : ℕ) : ℝ := ∑' n : ℕ+, oddInvPow p n
+
+private theorem summable_oddInvPow (p : ℕ) (hp : 1 < p) : Summable (oddInvPow p) := by
+  apply (summable_pnatInvPow p hp).of_nonneg_of_le
+  · intro n
+    unfold oddInvPow
+    split_ifs
+    · unfold pnatInvPow
+      positivity
+    · exact le_rfl
+  · intro n
+    unfold oddInvPow
+    split_ifs
+    · exact le_rfl
+    · unfold pnatInvPow
+      positivity
+
+private theorem summable_evenInvPow (p : ℕ) (hp : 1 < p) : Summable (evenInvPow p) := by
+  apply (summable_pnatInvPow p hp).of_nonneg_of_le
+  · intro n
+    unfold evenInvPow
+    split_ifs
+    · unfold pnatInvPow
+      positivity
+    · exact le_rfl
+  · intro n
+    unfold evenInvPow
+    split_ifs
+    · exact le_rfl
+    · unfold pnatInvPow
+      positivity
+
+private def pnatDbl (n : ℕ+) : ℕ+ := ⟨2*n.val,by positivity⟩
+
+private theorem pnatDbl_injective : Function.Injective pnatDbl := by
+  intro n m h
+  have hc := congrArg PNat.val h
+  change 2*n.val=2*m.val at hc
+  exact PNat.coe_injective (by omega)
+
+private theorem evenInvPow_total (p : ℕ) :
+    (∑' n : ℕ+, evenInvPow p n) = (1/(2:ℝ)^p)*positiveZeta p := by
+  have hs : Function.support (evenInvPow p) ⊆ Set.range pnatDbl := by
+    intro n hn
+    have h : Even n.val := by
+      by_contra hc
+      exact hn (by simp [evenInvPow,hc])
+    obtain ⟨k,hk⟩ := h
+    have hk0 : 0 < k := by have := n.pos; omega
+    exact ⟨⟨k,hk0⟩, PNat.coe_injective (by change 2*k=n.val; omega)⟩
+  rw [← pnatDbl_injective.tsum_eq hs]
+  unfold positiveZeta
+  rw [← tsum_mul_left]
+  apply tsum_congr
+  intro n
+  have he : Even (pnatDbl n).val := ⟨n.val,by change 2*n.val=n.val+n.val; omega⟩
+  rw [evenInvPow,if_pos he]
+  change 1/(((2*n.val:ℕ):ℝ)^p) = (1/(2:ℝ)^p)*(1/(n.val:ℝ)^p)
+  push_cast
+  rw [mul_pow,one_div_mul_one_div]
+
+theorem positiveOddZeta_eq (p : ℕ) (hp : 1 < p) :
+    positiveOddZeta p = (1-1/(2:ℝ)^p)*positiveZeta p := by
+  have he (n : ℕ+) : pnatInvPow p n = oddInvPow p n + evenInvPow p n := by
+    rcases Nat.even_or_odd n.val with h|h
+    · simp [oddInvPow,evenInvPow,h,Nat.not_odd_iff_even.mpr h]
+    · simp [oddInvPow,evenInvPow,h,Nat.not_even_iff_odd.mpr h]
+  have h : positiveZeta p = ∑' n : ℕ+, (oddInvPow p n + evenInvPow p n) :=
+    tsum_congr he
+  rw [Summable.tsum_add (summable_oddInvPow p hp) (summable_evenInvPow p hp),
+    evenInvPow_total] at h
+  change positiveZeta p = positiveOddZeta p + (1/(2:ℝ)^p)*positiveZeta p at h
+  linarith
+
+#print axioms positiveOddZeta_eq
+end Stein61Arithmetic
+namespace Stein61Arithmetic
+open scoped BigOperators
+
+noncomputable def geomRatio (q j : ℕ+) : ℝ := 1/(4*((q.val:ℝ)*(j.val:ℝ))^2)
+
+private theorem geomRatio_nonneg (q j : ℕ+) : 0 ≤ geomRatio q j := by
+  unfold geomRatio
+  positivity
+
+private theorem geomRatio_lt_one (q j : ℕ+) : geomRatio q j < 1 := by
+  have hq : (1:ℝ) ≤ q.val := by exact_mod_cast q.pos
+  have hj : (1:ℝ) ≤ j.val := by exact_mod_cast j.pos
+  have h : (1:ℝ) ≤ (q.val:ℝ)*(j.val:ℝ) := by nlinarith
+  unfold geomRatio
+  apply (div_lt_one (by positivity)).2
+  nlinarith
+
+noncomputable def geomOddPrefactor (q j : ℕ+) : ℝ :=
+  (q.val.totient:ℝ) * pnatInvPow 1 q * oddInvPow 2 j
+
+noncomputable def geometricLayers (s : ℕ) (q j : ℕ+) : ℝ :=
+  geomOddPrefactor q j * geomRatio q j ^ (s+1)
+
+noncomputable def geomOddKernel (q j : ℕ+) : ℝ :=
+  geomOddPrefactor q j / (4*((q.val:ℝ)*(j.val:ℝ))^2-1)
+
+private theorem oddInvPow_nonneg (p : ℕ) (n : ℕ+) : 0 ≤ oddInvPow p n := by
+  unfold oddInvPow
+  split_ifs
+  · unfold pnatInvPow
+    positivity
+  · exact le_rfl
+
+private theorem geomOddPrefactor_nonneg (q j : ℕ+) : 0 ≤ geomOddPrefactor q j := by
+  unfold geomOddPrefactor
+  exact mul_nonneg (mul_nonneg (by positivity) (by unfold pnatInvPow; positivity))
+    (oddInvPow_nonneg _ _)
+
+private theorem geomOddKernel_nonneg (q j : ℕ+) : 0 ≤ geomOddKernel q j := by
+  unfold geomOddKernel
+  apply div_nonneg (geomOddPrefactor_nonneg q j)
+  have hq : (1:ℝ) ≤ q.val := by exact_mod_cast q.pos
+  have hj : (1:ℝ) ≤ j.val := by exact_mod_cast j.pos
+  have h : (1:ℝ) ≤ (q.val:ℝ)*(j.val:ℝ) := by nlinarith
+  nlinarith
+
+private theorem geometricLayers_hasSum (q j : ℕ+) :
+    HasSum (fun s => geometricLayers s q j) (geomOddKernel q j) := by
+  let d := 4*((q.val:ℝ)*(j.val:ℝ))^2
+  let r := geomRatio q j
+  let a := geomOddPrefactor q j
+  have hd : 0 < d := by dsimp [d]; positivity
+  have hr : r = 1/d := rfl
+  have h := (hasSum_geometric_of_lt_one (geomRatio_nonneg q j)
+    (geomRatio_lt_one q j)).mul_left (a*r)
+  have he : a*r*(1-r)⁻¹ = geomOddKernel q j := by
+    change _ = a/(d-1)
+    rw [hr]
+    have hd1 : d-1 ≠ 0 := by
+      have hx := geomRatio_lt_one q j
+      change 1/d < 1 at hx
+      exact (sub_pos.mpr ((div_lt_one hd).mp hx)).ne'
+    have hy : 1-1/d ≠ 0 := by
+      have hx := geomRatio_lt_one q j
+      change 1/d < 1 at hx
+      exact (sub_pos.mpr hx).ne'
+    field_simp [hd.ne',hd1,hy]
+  rw [he] at h
+  apply h.congr_fun
+  intro s
+  change a*r^(s+1) = (a*r)*r^s
+  rw [pow_succ']
+  ring
+
+private theorem geometricLayers_separate (s : ℕ) (q j : ℕ+) :
+    geometricLayers s q j =
+      (1/(4:ℝ)^(s+1))*(((q.val.totient:ℝ)*pnatInvPow (2*(s+1)+1) q)*
+        oddInvPow (2*(s+1)+2) j) := by
+  unfold geometricLayers geomOddPrefactor geomRatio oddInvPow
+  by_cases hj : Odd j.val
+  · rw [if_pos hj,if_pos hj]
+    have he : (1/(4*((q.val:ℝ)*(j.val:ℝ))^2))^(s+1) =
+        (1/(4:ℝ)^(s+1))*(1/((q.val:ℝ)^(2*(s+1))))*(1/((j.val:ℝ)^(2*(s+1)))) := by
+      rw [one_div_pow,mul_pow,← pow_mul,mul_pow,one_div_mul_one_div,one_div_mul_one_div,mul_assoc]
+    rw [he]
+    unfold pnatInvPow
+    rw [pow_add (q.val:ℝ) (2*(s+1)) 1,pow_add (j.val:ℝ) (2*(s+1)) 2,pow_one]
+    field_simp [(pnatReal_pos q).ne',(pnatReal_pos j).ne']
+  · simp [hj]
+
+private theorem geomOddKernel_summable_right (q : ℕ+) :
+    Summable (fun j => geomOddKernel q j) := by
+  apply ((summable_oddInvPow 2 (by omega)).mul_left
+    ((q.val.totient:ℝ)*pnatInvPow 1 q)).of_nonneg_of_le (geomOddKernel_nonneg q)
+  intro j
+  have hq : (1:ℝ) ≤ q.val := by exact_mod_cast q.pos
+  have hj : (1:ℝ) ≤ j.val := by exact_mod_cast j.pos
+  have h : (1:ℝ) ≤ (q.val:ℝ)*(j.val:ℝ) := by nlinarith
+  exact div_le_self (geomOddPrefactor_nonneg q j) (by nlinarith)
+
+theorem geomOddKernel_zeta_sum
+    (hOuter : Summable fun q => ∑' j, geomOddKernel q j) :
+    (∑' q : ℕ+, ∑' j : ℕ+, geomOddKernel q j) =
+      ∑' s : ℕ, (1/(4:ℝ)^(s+1)) *
+        ((1-1/(2:ℝ)^(2*(s+1)+2))*positiveZeta (2*(s+1)+2) *
+          positiveZeta (2*(s+1))/positiveZeta (2*(s+1)+1)) := by
+  let K : ℕ+ × ℕ+ → ℝ := fun p => geomOddKernel p.1 p.2
+  let F : (ℕ+ × ℕ+) × ℕ → ℝ := fun p => geometricLayers p.2 p.1.1 p.1.2
+  have hK : Summable K :=
+    (summable_prod_of_nonneg (show 0 ≤ K from fun p => geomOddKernel_nonneg p.1 p.2)).2
+      ⟨geomOddKernel_summable_right, hOuter⟩
+  have hF : Summable F :=
+    (summable_prod_of_nonneg (show 0 ≤ F from fun p => mul_nonneg
+      (geomOddPrefactor_nonneg p.1.1 p.1.2) (pow_nonneg (geomRatio_nonneg _ _) _))).2
+      ⟨fun p => (geometricLayers_hasSum p.1 p.2).summable, by
+        simpa only [F,(geometricLayers_hasSum _ _).tsum_eq] using hK⟩
+  change (∑' q : ℕ+, ∑' j : ℕ+, K (q,j)) = _
+  rw [← hK.tsum_prod]
+  have hL : (∑' (p : ℕ+ × ℕ+), K p) = ∑' p : ℕ+ × ℕ+, ∑' s, F (p,s) :=
+    tsum_congr (fun p => (geometricLayers_hasSum p.1 p.2).tsum_eq.symm)
+  rw [hL, ← hF.tsum_prod]
+  let e : ℕ × (ℕ+ × ℕ+) ≃ (ℕ+ × ℕ+) × ℕ := Equiv.prodComm _ _
+  rw [← e.tsum_eq F]
+  have hE := e.summable_iff.mpr hF
+  change (∑' p : ℕ × (ℕ+ × ℕ+), (F ∘ e) p) = _
+  rw [hE.tsum_prod]
+  apply tsum_congr
+  intro s
+  let p := 2*(s+1)
+  let a := fun q : ℕ+ => (q.val.totient:ℝ)*pnatInvPow (p+1) q
+  let b := oddInvPow (p+2)
+  have ha : Summable a := summable_pnatTotient _ (by dsimp [p]; omega)
+  have hb : Summable b := summable_oddInvPow _ (by dsimp [p]; omega)
+  have hAB := (ha.hasSum.mul hb.hasSum (summable_mul_of_summable_norm ha.norm hb.norm)).tsum_eq
+  change (∑' qj : ℕ+ × ℕ+, geometricLayers s qj.1 qj.2) = _
+  simp_rw [geometricLayers_separate s]
+  change (∑' qj : ℕ+ × ℕ+, (1/(4:ℝ)^(s+1))*(a qj.1*b qj.2)) = _
+  rw [tsum_mul_left,hAB]
+  change (1/(4:ℝ)^(s+1))*(positiveTotientSeries (p+1)*positiveOddZeta (p+2)) = _
+  rw [positiveOddZeta_eq _ (by omega),positiveTotientSeries_eq_zeta_ratio _ (by dsimp [p]; omega)]
+  dsimp only [p]
+  ring
+
+#print axioms geometricLayers_hasSum
+#print axioms geomOddKernel_zeta_sum
+end Stein61Arithmetic
+namespace Stein61Arithmetic
+
+theorem ofReal_positiveZeta_eq_riemannZeta (p : ℕ) (hp : 1 < p) :
+    (positiveZeta p : ℂ) = riemannZeta (p:ℂ) := by
+  have hre : 1 < (p:ℂ).re := by
+    rw [Complex.natCast_re]
+    exact_mod_cast hp
+  rw [zeta_eq_tsum_one_div_nat_add_one_cpow hre, positiveZeta]
+  change (↑(∑' n : ℕ+, (fun n : ℕ => 1/(n:ℝ)^p) n.val) : ℂ) = _
+  rw [tsum_pnat_eq_tsum_succ (f := fun n : ℕ => 1/(n:ℝ)^p),Complex.ofReal_tsum]
+  apply tsum_congr
+  intro n
+  simp [Complex.cpow_natCast, Nat.cast_succ]
+
+#print axioms ofReal_positiveZeta_eq_riemannZeta
+end Stein61Arithmetic
+namespace Stein61Rate
+open Stein61Arithmetic
+open scoped BigOperators
+
+private noncomputable def natTotientOddTerm (q : ℕ) : ℝ :=
+  (q.totient:ℝ)*(∑' j : ℕ, if j%2=0 then resonantSineWeight q j/((j:ℝ)+1) else 0)
+
+private theorem natTotientOddTerm_summable :
+    Summable natTotientOddTerm := by
+  have h := centeredL1LogCoefficient_totient_hasSum.summable.mul_left ((8/Real.pi^3)⁻¹)
+  have h0 : (8/Real.pi^3:ℝ) ≠ 0 := by positivity
+  change Summable (fun q : ℕ => (q.totient:ℝ)*
+    (∑' j : ℕ, if j%2=0 then resonantSineWeight q j/((j:ℝ)+1) else 0))
+  simpa only [← mul_assoc, inv_mul_cancel₀ h0, one_mul] using h
+
+private theorem positiveKernel_eq_natTerm (q : ℕ+) :
+    (∑' j : ℕ+, geomOddKernel q j) = natTotientOddTerm q.val := by
+  let F := fun j : ℕ =>
+    ((q.val.totient:ℝ)*(1/(q.val:ℝ)^1)*
+      (if Odd j then 1/(j:ℝ)^2 else 0))/
+      (4*((q.val:ℝ)*(j:ℝ))^2-1)
+  change (∑' j : ℕ+, F j.val) = _
+  rw [tsum_pnat_eq_tsum_succ]
+  unfold natTotientOddTerm
+  rw [← tsum_mul_left]
+  apply tsum_congr
+  intro j
+  have hq : 0 < (q.val:ℝ) := by exact_mod_cast q.pos
+  have hj : 0 < (j:ℝ)+1 := by positivity
+  have hq1 : (1:ℝ) ≤ q.val := by exact_mod_cast q.pos
+  have hm : (1:ℝ) ≤ (q.val:ℝ)*((j:ℝ)+1) := by nlinarith [Nat.cast_nonneg (α:=ℝ) j]
+  have hd : 0 < 4*((q.val:ℝ)*((j:ℝ)+1))^2-1 := by nlinarith
+  by_cases he : j%2=0
+  · have ho : Odd (j+1) := ⟨j/2,by omega⟩
+    rw [if_pos he,resonantSineWeight_formula]
+    simp only [F,if_pos ho,Nat.cast_succ,pow_one]
+    field_simp [hq.ne',hj.ne',hd.ne']
+  · have ho : ¬Odd (j+1) := by rintro ⟨k,hk⟩; omega
+    simp [F,he,ho]
+
+/-- Zeta-series evaluation of the centered L¹ coefficient, at positive integer arguments. -/
+theorem centeredL1LogCoefficient_positiveZeta_series :
+    centeredL1LogCoefficient = (8/Real.pi^3) *
+      ∑' s : ℕ, (1/(4:ℝ)^(s+1)) *
+        ((1-1/(2:ℝ)^(2*(s+1)+2))*positiveZeta (2*(s+1)+2) *
+          positiveZeta (2*(s+1))/positiveZeta (2*(s+1)+1)) := by
+  have hOuter : Summable fun q : ℕ+ => ∑' j : ℕ+, geomOddKernel q j := by
+    simp_rw [positiveKernel_eq_natTerm]
+    exact natTotientOddTerm_summable.subtype (fun n : ℕ => 0 < n)
+  have hQ : (∑' q : ℕ+, ∑' j : ℕ+, geomOddKernel q j) = ∑' q : ℕ, natTotientOddTerm q := by
+    simp_rw [positiveKernel_eq_natTerm]
+    have h := tsum_zero_pnat_eq_tsum_nat natTotientOddTerm_summable
+    simpa [show natTotientOddTerm 0 = 0 by simp [natTotientOddTerm]] using h
+  rw [centeredL1LogCoefficient_totient_odd]
+  change (8/Real.pi^3)*(∑' q, natTotientOddTerm q) = _
+  rw [← hQ,geomOddKernel_zeta_sum hOuter]
+
+#print axioms centeredL1LogCoefficient_positiveZeta_series
+end Stein61Rate
