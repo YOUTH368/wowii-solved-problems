@@ -11,10 +11,10 @@ sha256sum -c SHA256SUMS
 D="$(mktemp -d)"
 trap 'rm -rf "$D"' EXIT HUP INT TERM
 cat Order33T31Close.part1 Order33T31Close.part2 Order33T31Close.part3 Order33T31Close.part4 Order33T31Close.part5 Order33T31Close.part6 > "$D/Order33T31Close.lean"
-cp CanonicalDegreeThreeRanks33.lean MODULE_SHA256SUMS "$D/"
+cp CanonicalDegreeThreeRanks33.lean OddSplitForcesFragile.lean MODULE_SHA256SUMS "$D/"
 (cd "$D" && sha256sum -c MODULE_SHA256SUMS)
 lp="$(cd "$b37" && lake env printenv LEAN_PATH)"
 lean_bin="$(cd "$b37" && lake env which lean)"
-for mod in CanonicalDegreeThreeRanks33 Order33T31Close; do
+for mod in CanonicalDegreeThreeRanks33 Order33T31Close OddSplitForcesFragile; do
   LEAN_PATH="$D:$even33:$res33:$b33:$b34:$b35:$b36:$b37:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --root="$D" -o "$D/$mod.olean" "$D/$mod.lean"
 done
