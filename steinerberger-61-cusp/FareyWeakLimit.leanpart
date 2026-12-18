@@ -1,0 +1,335 @@
+/- SPDX-License-Identifier: MIT -/
+
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61AtomTail Stein61Arithmetic Filter
+open scoped Topology BigOperators
+
+abbrev UnitCircle := AddCircle (1:ℝ)
+
+noncomputable def circlePoint (r : UnitRat) : UnitCircle := (r.val:ℝ)
+
+noncomputable def farWeight (N : ℕ) (r : UnitRat) : ℝ :=
+  if N<r.val.den then rationalAtomMass r else 0
+
+lemma farWeight_nonneg (N : ℕ) (r : UnitRat) : 0 ≤ farWeight N r := by
+  unfold farWeight
+  split_ifs
+  · exact rationalAtomMass_nonneg r
+  · rfl
+
+lemma farWeight_summable (N : ℕ) : Summable (farWeight N) := by
+  apply rationalAtomMass_summable.of_nonneg_of_le (farWeight_nonneg N)
+  intro r
+  unfold farWeight
+  split_ifs
+  · exact le_rfl
+  · exact rationalAtomMass_nonneg r
+
+private lemma norm_circleTerm_le (N : ℕ) (ψ : C(UnitCircle,ℂ)) (r : UnitRat) :
+    ‖(farWeight N r:ℂ)*ψ (circlePoint r)‖ ≤ ‖ψ‖ * farWeight N r := by
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (farWeight_nonneg N r),
+    mul_comm (farWeight N r)]
+  exact mul_le_mul_of_nonneg_right (ψ.norm_coe_le_norm _) (farWeight_nonneg N r)
+
+lemma farCircleSummable (N : ℕ) (ψ : C(UnitCircle,ℂ)) :
+    Summable (fun r : UnitRat => (farWeight N r:ℂ)*ψ (circlePoint r)) :=
+  ((farWeight_summable N).mul_left ‖ψ‖).of_norm_bounded (norm_circleTerm_le N ψ)
+
+noncomputable def farCircleLinear (N : ℕ) : C(UnitCircle,ℂ) →ₗ[ℂ] ℂ where
+  toFun ψ := ∑' r : UnitRat, (farWeight N r:ℂ)*ψ (circlePoint r)
+  map_add' ψ χ := by
+    rw [← (farCircleSummable N ψ).tsum_add (farCircleSummable N χ)]
+    simp [mul_add]
+  map_smul' c ψ := by
+    change (∑' r : UnitRat, (farWeight N r:ℂ)*(c*ψ (circlePoint r))) =
+      c*(∑' r : UnitRat, (farWeight N r:ℂ)*ψ (circlePoint r))
+    rw [← tsum_mul_left]
+    exact tsum_congr (fun _ => by ring)
+
+lemma norm_farCircleLinear_le (N : ℕ) (ψ : C(UnitCircle,ℂ)) :
+    ‖farCircleLinear N ψ‖ ≤ rationalDenominatorTail N*‖ψ‖ := by
+  change ‖∑' r : UnitRat, (farWeight N r:ℂ)*ψ (circlePoint r)‖ ≤
+    (∑' r : UnitRat, farWeight N r)*‖ψ‖
+  rw [mul_comm,← tsum_mul_left]
+  exact tsum_of_norm_bounded ((farWeight_summable N).mul_left ‖ψ‖).hasSum (norm_circleTerm_le N ψ)
+
+noncomputable def farCircleCLM (N : ℕ) : C(UnitCircle,ℂ) →L[ℂ] ℂ :=
+  (farCircleLinear N).mkContinuous (rationalDenominatorTail N) (norm_farCircleLinear_le N)
+
+theorem norm_farCircleCLM_le (N : ℕ) : ‖farCircleCLM N‖ ≤ rationalDenominatorTail N := by
+  have hpos : 0 ≤ rationalDenominatorTail N :=
+    tsum_nonneg (farWeight_nonneg N)
+  exact LinearMap.mkContinuous_norm_le _ hpos _
+
+theorem farCircleCLM_apply (N : ℕ) (ψ : C(UnitCircle,ℂ)) :
+    farCircleCLM N ψ = ∑' r : UnitRat, (farWeight N r:ℂ)*ψ (circlePoint r) := rfl
+
+theorem farCircleCLM_grouped (N : ℕ) (ψ : C(UnitCircle,ℂ)) :
+    farCircleCLM N ψ =
+      ∑' q : ℕ, if N<q then (atomDenominatorWeight (q:ℝ):ℂ) *
+        ∑ k : CoprimeGrid q, ψ (circlePoint (gridRatPoint k.val)) else 0 := by
+  classical
+  rw [farCircleCLM_apply]
+  let h : UnitRat → ℂ := fun r => (farWeight N r:ℂ)*ψ (circlePoint r)
+  have hv := coprimeGridEquiv.summable_iff.mpr (farCircleSummable N ψ)
+  have he := coprimeGridEquiv.tsum_eq h
+  change (∑' z : CoprimeGrids, (h ∘ coprimeGridEquiv) z) = (∑' r, h r) at he
+  change (∑' r, h r) = _
+  rw [← he,hv.tsum_sigma]
+  refine tsum_congr (fun q => ?_)
+  change (∑' k : CoprimeGrid q, (h ∘ coprimeGridEquiv) ⟨q,k⟩) = _
+  have ht (k : CoprimeGrid q) : (h ∘ coprimeGridEquiv) ⟨q,k⟩ =
+      if N<q then (atomDenominatorWeight (q:ℝ):ℂ) *
+        ψ (circlePoint (gridRatPoint k.val)) else 0 := by
+    have hd : (coprimeGridEquiv ⟨q,k⟩).val.den=q := by
+      simpa only [coprimeGridEquiv.symm_apply_apply] using
+        (gridEquiv_den (coprimeGridEquiv ⟨q,k⟩)).symm
+    simp only [Function.comp_apply,h,farWeight,hd]
+    split_ifs
+    · change (rationalAtomMass (gridRatPoint k.val):ℂ)*ψ (circlePoint (gridRatPoint k.val)) = _
+      rw [rationalAtomMass_coprime_grid_tan k.val k.property]
+      rfl
+    · simp
+  simp_rw [ht]
+  rw [tsum_fintype]
+  split_ifs <;> simp [Finset.mul_sum]
+
+#print axioms norm_farCircleCLM_le
+#print axioms farCircleCLM_grouped
+end Stein61DenominatorTail
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61AtomTail Stein61Arithmetic Filter MeasureTheory
+open scoped Topology BigOperators
+
+private local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+
+noncomputable def haarCircleLinear : C(UnitCircle,ℂ) →ₗ[ℂ] ℂ where
+  toFun ψ := ∫ x, ψ x ∂AddCircle.haarAddCircle
+  map_add' ψ χ := by
+    apply MeasureTheory.integral_add
+    · exact ψ.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    · exact χ.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  map_smul' c ψ := by
+    exact integral_smul c (fun x => ψ x)
+
+lemma norm_haarCircleLinear_le (ψ : C(UnitCircle,ℂ)) :
+    ‖haarCircleLinear ψ‖ ≤ 1*‖ψ‖ := by
+  change ‖∫ x, ψ x ∂AddCircle.haarAddCircle‖ ≤ 1*‖ψ‖
+  have hBound : ∀ᵐ x ∂(@AddCircle.haarAddCircle (1:ℝ) _), ‖ψ x‖ ≤ ‖ψ‖ :=
+    Eventually.of_forall ψ.norm_coe_le_norm
+  have h := MeasureTheory.norm_integral_le_of_norm_le_const hBound
+  simpa using h
+
+noncomputable def haarCircleCLM : C(UnitCircle,ℂ) →L[ℂ] ℂ :=
+  haarCircleLinear.mkContinuous 1 norm_haarCircleLinear_le
+
+lemma haarCircle_apply (ψ : C(UnitCircle,ℂ)) :
+    haarCircleCLM ψ = ∫ x, ψ x ∂AddCircle.haarAddCircle := rfl
+
+lemma haarCircle_fourier (m : ℤ) :
+    haarCircleCLM (fourier m) = if m=0 then 1 else 0 := by
+  rw [haarCircle_apply]
+  have h := (orthonormal_iff_ite.mp (@orthonormal_fourier (1:ℝ) _)) 0 m
+  rw [ContinuousMap.inner_toLp (@AddCircle.haarAddCircle (1:ℝ) _) (fourier 0) (fourier m)] at h
+  simpa only [fourier_zero,map_one,one_mul,mul_one,eq_comm] using h
+
+noncomputable def scaledFarCircleCLM (N : ℕ) : C(UnitCircle,ℂ) →L[ℂ] ℂ :=
+  (N:ℂ) • farCircleCLM N
+
+lemma norm_scaledFarCircleCLM_le (N : ℕ) :
+    ‖scaledFarCircleCLM N‖ ≤ (N:ℝ)*rationalDenominatorTail N := by
+  rw [scaledFarCircleCLM,norm_smul,Complex.norm_natCast]
+  exact mul_le_mul_of_nonneg_left (norm_farCircleCLM_le N) (Nat.cast_nonneg _)
+
+lemma eventually_norm_scaledFarCircleCLM :
+    ∀ᶠ N : ℕ in atTop, ‖scaledFarCircleCLM N‖ ≤ 1/(8*Real.pi)+1 := by
+  have h : ∀ᶠ N : ℕ in atTop, (N:ℝ)*rationalDenominatorTail N < 1/(8*Real.pi)+1 :=
+    rationalDenominatorTail_limit.eventually (Iio_mem_nhds (lt_add_one _))
+  filter_upwards [h] with N hN
+  exact (norm_scaledFarCircleCLM_le N).trans hN.le
+
+lemma farCircleCLM_fourier_zero (N : ℕ) : farCircleCLM N (fourier 0) =
+    (rationalDenominatorTail N:ℂ) := by
+  rw [farCircleCLM_apply]
+  simp only [fourier_zero,mul_one]
+  exact (Complex.ofReal_tsum (farWeight N)).symm
+
+lemma scaledFarCircleCLM_fourier_zero_tendsto :
+    Tendsto (fun N => scaledFarCircleCLM N (fourier 0)) atTop
+      (𝓝 ((1/(8*Real.pi) : ℝ):ℂ)) := by
+  have h := Complex.continuous_ofReal.continuousAt.tendsto.comp rationalDenominatorTail_limit
+  simpa only [Function.comp_def,Complex.ofReal_mul,Complex.ofReal_natCast,
+    scaledFarCircleCLM,smul_apply,smul_eq_mul,farCircleCLM_fourier_zero] using h
+
+#print axioms scaledFarCircleCLM_fourier_zero_tendsto
+#print axioms haarCircle_fourier
+end Stein61DenominatorTail
+/- SPDX-License-Identifier: MIT -/
+
+namespace FourierWeakTests
+
+open Filter
+open scoped Topology
+
+/-- Uniformly bounded continuous linear maps that converge on a family with dense
+linear span converge pointwise on the entire space. -/
+theorem tendsto_apply_of_tendsto_dense_span
+    {E F ι κ : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [NormedAddCommGroup F] [NormedSpace ℂ F]
+    {l : Filter ι} (L : ι → E →L[ℂ] F) (L₀ : E →L[ℂ] F)
+    (u : κ → E) (hDense : (Submodule.span ℂ (Set.range u)).topologicalClosure = ⊤)
+    (M : ℝ) (hM : ∀ᶠ i in l, ‖L i‖ ≤ M)
+    (h : ∀ k, Tendsto (fun i => L i (u k)) l (𝓝 (L₀ (u k)))) (f : E) :
+    Tendsto (fun i => L i f) l (𝓝 (L₀ f)) := by
+  have hs (v : E) (hv : v ∈ Submodule.span ℂ (Set.range u)) :
+      Tendsto (fun i => L i v) l (𝓝 (L₀ v)) := by
+    induction hv using Submodule.span_induction with
+    | mem x hx =>
+      obtain ⟨j, rfl⟩ := hx
+      exact h j
+    | zero => simpa only [map_zero] using (tendsto_const_nhds (x := (0 : F)))
+    | add x y hx hy hx' hy' => simpa only [map_add] using hx'.add hy'
+    | smul a x hx hx' => simpa only [map_smul] using hx'.const_smul a
+  have hcl : f ∈ closure (↑(Submodule.span ℂ (Set.range u)) : Set E) := by
+    change f ∈ (Submodule.span ℂ (Set.range u)).topologicalClosure
+    rw [hDense]
+    exact Submodule.mem_top
+  let K := max M 0 + ‖L₀‖ + 1
+  have hK : 0 < K := by
+    dsimp [K]
+    linarith [le_max_right M 0, norm_nonneg L₀]
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  obtain ⟨v, hv, hfv⟩ := Metric.mem_closure_iff.mp hcl (ε / (2*K)) (by positivity)
+  have hh := Metric.tendsto_nhds.mp (hs v hv) (ε/2) (by positivity)
+  filter_upwards [hh, hM] with i hi hiM
+  rw [dist_eq_norm] at hfv hi ⊢
+  have hop : ‖L i - L₀‖ ≤ K := by
+    refine (norm_sub_le _ _).trans ?_
+    dsimp [K]
+    linarith [le_max_left M 0]
+  have hbd : ‖(L i - L₀) (f - v)‖ < ε/2 := by
+    calc
+      _ ≤ ‖L i - L₀‖ * ‖f - v‖ := (L i - L₀).le_opNorm _
+      _ ≤ K * ‖f - v‖ := mul_le_mul_of_nonneg_right hop (norm_nonneg _)
+      _ < K * (ε/(2*K)) := mul_lt_mul_of_pos_left hfv hK
+      _ = ε/2 := by field_simp
+  have he : L i f - L₀ f = (L i - L₀) (f - v) + (L i v - L₀ v) := by
+    simp only [sub_apply, map_sub]
+    abel
+  rw [he]
+  exact (norm_add_le _ _).trans_lt (by linarith)
+
+/-- For the circle of any positive period, convergence of uniformly bounded
+complex linear functionals on every integral Fourier character suffices for
+convergence on all continuous complex tests. -/
+theorem tendsto_apply_of_tendsto_fourier
+    {T : ℝ} [Fact (0 < T)] {ι : Type*} {l : Filter ι}
+    (L : ι → C(AddCircle T, ℂ) →L[ℂ] ℂ)
+    (L₀ : C(AddCircle T, ℂ) →L[ℂ] ℂ)
+    (M : ℝ) (hM : ∀ᶠ i in l, ‖L i‖ ≤ M)
+    (h : ∀ k : ℤ, Tendsto (fun i => L i (fourier k)) l (𝓝 (L₀ (fourier k))))
+    (f : C(AddCircle T, ℂ)) :
+    Tendsto (fun i => L i f) l (𝓝 (L₀ f)) :=
+  tendsto_apply_of_tendsto_dense_span L L₀ fourier span_fourier_closure_eq_top M hM h f
+
+#print axioms tendsto_apply_of_tendsto_dense_span
+#print axioms tendsto_apply_of_tendsto_fourier
+
+end FourierWeakTests
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61AtomTail Stein61Arithmetic Stein61Ramanujan Filter MeasureTheory
+open scoped Topology BigOperators
+
+private local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+
+private theorem circlePoint_grid (q : ℕ) (k : Fin q) :
+    circlePoint (gridRatPoint k) = (((k.val:ℝ)/(q:ℝ)):UnitCircle) := by
+  unfold circlePoint
+  congr 1
+  change (((k.val:ℚ)/(q:ℚ):ℚ):ℝ) = _
+  push_cast
+  rfl
+
+private def natStrictTailEquiv (N : ℕ) : ℕ ≃ {q : ℕ // N<q} where
+  toFun j := ⟨N+1+j,by omega⟩
+  invFun q := q.val-(N+1)
+  left_inv j := by dsimp; omega
+  right_inv q := by apply Subtype.ext; have := q.property; dsimp; omega
+
+private theorem nat_tsum_strict_tail (N : ℕ) (f : ℕ → ℂ) :
+    (∑' q : ℕ, if N<q then f q else 0) = ∑' j : ℕ, f (N+1+j) := by
+  let T : Set ℕ := {q | N<q}
+  let E := natStrictTailEquiv N
+  have h : (∑' j : ℕ, f (E j).val) = ∑' q : T, f q.val :=
+    E.tsum_eq (fun q : {q : ℕ // N<q} => f q.val)
+  have h' : (∑' j : ℕ, f (E j).val) = ∑' j : ℕ, f (N+1+j) := rfl
+  rw [h',tsum_subtype T] at h
+  simpa only [Set.indicator_apply,T,Set.mem_ofPred_eq] using h.symm
+
+lemma farCircleCLM_fourier (N : ℕ) (m : ℤ) :
+    farCircleCLM N (fourier m) =
+      ∑' j : ℕ, (atomDenominatorWeight ((N+1+j:ℕ):ℝ):ℂ)*circleGridMode (N+1+j) m := by
+  rw [farCircleCLM_grouped]
+  simp_rw [circlePoint_grid]
+  exact nat_tsum_strict_tail N _
+
+private lemma atomDenominatorWeight_cube_compare (q : ℕ) (hq : 0<q) :
+    0 ≤ atomDenominatorWeight (q:ℝ) ∧ atomDenominatorWeight (q:ℝ) ≤ (Real.pi/36)/(q:ℝ)^3 := by
+  have hqR : 1 ≤ (q:ℝ) := by exact_mod_cast hq
+  have hp : 0 < (q:ℝ) := by exact_mod_cast hq
+  have hp3 : 0 < (q:ℝ)^3 := by positivity
+  obtain ⟨hL,hU⟩ := scaled_atomDenominatorWeight_bounds hqR
+  constructor
+  · exact (mul_nonneg_iff_of_pos_left hp3).mp ((by positivity : 0≤Real.pi/48).trans hL)
+  · apply (le_div_iff₀ hp3).mpr
+    rw [mul_comm]
+    refine hU.trans ?_
+    have hsq : 1 ≤ (q:ℝ)^2 := by nlinarith
+    have hd : Real.pi/(144*(q:ℝ)^2) ≤ Real.pi/144 :=
+      div_le_div_of_nonneg_left Real.pi_pos.le (by norm_num) (by nlinarith)
+    linarith
+
+theorem scaledFarCircleCLM_fourier_bound (N : ℕ) (m : ℤ) (hN : 1≤N) (hm : m≠0) :
+    ‖scaledFarCircleCLM N (fourier m)‖ ≤
+      Real.pi * (∑ d ∈ m.natAbs.divisors,(d:ℝ))/(72*N) := by
+  rw [scaledFarCircleCLM,smul_apply,smul_eq_mul,farCircleCLM_fourier]
+  have h := scaled_weighted_circleGridMode_tail_bound N m hN hm
+    (fun q => atomDenominatorWeight (q:ℝ)) (Real.pi/36) (by positivity)
+    atomDenominatorWeight_cube_compare
+  convert h using 1
+  ring
+
+private lemma scaledFarCircleCLM_fourier_nonzero_tendsto (m : ℤ) (hm : m≠0) :
+    Tendsto (fun N => scaledFarCircleCLM N (fourier m)) atTop (𝓝 0) := by
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  refine squeeze_zero' (g := fun N : ℕ => Real.pi * (∑ d ∈ m.natAbs.divisors,(d:ℝ))/(72*N))
+    (Eventually.of_forall (fun _ => norm_nonneg _)) ?_ ?_
+  · filter_upwards [eventually_ge_atTop (1:ℕ)] with N hN
+    exact scaledFarCircleCLM_fourier_bound N m hN hm
+  · have h := ((tendsto_const_nhds (x := Real.pi * ∑ d ∈ m.natAbs.divisors,(d:ℝ))).div_atTop
+      (tendsto_natCast_atTop_atTop.const_mul_atTop (show (0:ℝ)<72 by norm_num)))
+    exact h
+
+/-- High-denominator restriction of the actual limiting rational atom measure
+equidistributes after multiplying by the positive integer cutoff. -/
+theorem rationalHighDenominator_weak_tendsto (ψ : C(UnitCircle,ℂ)) :
+    Tendsto (fun N : ℕ => (N:ℂ)*(∑' r : UnitRat, (farWeight N r:ℂ)*ψ (circlePoint r)))
+      atTop (𝓝 (((1/(8*Real.pi):ℝ):ℂ) * ∫ x, ψ x ∂AddCircle.haarAddCircle)) := by
+  let a : ℂ := ((1/(8*Real.pi):ℝ):ℂ)
+  have h := FourierWeakTests.tendsto_apply_of_tendsto_fourier scaledFarCircleCLM
+    (a • haarCircleCLM) (1/(8*Real.pi)+1) eventually_norm_scaledFarCircleCLM ?_ ψ
+  · simpa only [scaledFarCircleCLM,smul_apply,smul_eq_mul,farCircleCLM_apply,haarCircle_apply] using h
+  · intro k
+    by_cases hk : k=0
+    · subst k
+      simpa [smul_apply,smul_eq_mul,haarCircle_fourier,a] using
+        scaledFarCircleCLM_fourier_zero_tendsto
+    · simpa only [smul_apply,smul_eq_mul,haarCircle_fourier,if_neg hk,mul_zero] using
+        scaledFarCircleCLM_fourier_nonzero_tendsto k hk
+
+#print axioms farCircleCLM_fourier
+#print axioms scaledFarCircleCLM_fourier_bound
+#print axioms rationalHighDenominator_weak_tendsto
+end Stein61DenominatorTail

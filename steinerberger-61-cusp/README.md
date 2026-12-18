@@ -192,6 +192,14 @@ For the totient contribution, splitting the Möbius index at `N` bounds the norm
 
 Run `sh replay-farey-quantitative.sh` to hash-check and strictly replay the exact joined source. The endpoint and its two quantitative precursors were checked with only standard Lean axioms.
 
+### The large-denominator atoms equidistribute
+
+Let `ν₍>N₎` be the restriction of the actual rational weak-limit atomic measure to points of reduced denominator greater than `N`. Then `N·ν₍>N₎` converges weakly to `1/(8π)` times uniform probability measure on the circle. The endpoint `Stein61DenominatorTail.rationalHighDenominator_weak_tendsto` states precisely convergence against every continuous complex-valued test on the unit circle. For a nonzero integer Fourier mode `m`, the normalized coefficient has absolute value at most `π σ₁(|m|)/(72N)` for every positive integer `N`, where `σ₁(k)` is the sum of the positive divisors of `k`.
+
+The proof groups by the actual reduced rational denominator. It evaluates the reduced-residue Fourier sums by Möbius inversion and complete geometric sums, uses the cubic atom bound on the nonconstant modes and the previously proved mass law at mode zero, and finally uses density of trigonometric polynomials. The argument is a standard [Ramanujan-sum](https://ramanujan.sirinudi.org/Volumes/published/ram21.pdf) equidistribution method applied to these specific atom weights; it is not a claim of a general number-theoretic novelty. The limit is weak, not total variation; the cutoff is applied after forming the limiting measure, not at a resolution growing with the original sample size.
+
+Replay using `sh replay-farey-equidistribution.sh`. The author and a separate reviewer checked the exact source (`ebd6002e4621c32b8fa5ef680333ecb77aebae266b372685e239e9b70a7380c9`) with warnings as errors and only standard axioms at the named endpoints.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.

@@ -1,0 +1,336 @@
+/- SPDX-License-Identifier: MIT -/
+open scoped BigOperators ArithmeticFunction.Moebius
+namespace Stein61Ramanujan
+noncomputable def wave (q m k : ℕ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I / q) ^ (m*k)
+noncomputable def mode (q m : ℕ) : ℂ :=
+  ∑ k ∈ (Finset.range q).filter (q.Coprime ·), wave q m k
+
+private theorem wave_mul (a b m k : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
+    wave (a*b) m (a*k) = wave b m k := by
+  simp only [wave, Nat.cast_mul]
+  rw [show m * (a*k) = a*(m*k) by ring, pow_mul, ← Complex.exp_nat_mul]
+  congr 2
+  field_simp
+
+private theorem all_wave (q m : ℕ) (hq : q ≠ 0) :
+    ∑ k ∈ Finset.range q, wave q m k = if q ∣ m then (q : ℂ) else 0 := by
+  simp only [wave, pow_mul]
+  let z := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / q)
+  change ∑ k ∈ Finset.range q, (z ^ m) ^ k = _
+  have hz : IsPrimitiveRoot z q := Complex.isPrimitiveRoot_exp q hq
+  split_ifs with h
+  · have he : z ^ m = 1 := (hz.pow_eq_one_iff_dvd m).mpr h
+    simp [he]
+  · have he : z ^ m ≠ 1 := fun h1 => h ((hz.pow_eq_one_iff_dvd m).mp h1)
+    have hpow : (z ^ m) ^ q = 1 := by
+      rw [← pow_mul, Nat.mul_comm, pow_mul, hz.pow_eq_one, one_pow]
+    have hsum := geom_sum_mul (z ^ m) q
+    rw [hpow, sub_self] at hsum
+    exact (mul_eq_zero.mp hsum).resolve_right (sub_ne_zero.mpr he)
+
+private theorem dvd_wave (q m d : ℕ) (hq : q ≠ 0) (hd : d ∣ q) :
+    ∑ k ∈ (Finset.range q).filter (d ∣ ·), wave q m k =
+      if q / d ∣ m then (↑(q/d) : ℂ) else 0 := by
+  have hd0 : d ≠ 0 := fun h => hq (zero_dvd_iff.mp (h ▸ hd))
+  have hh : d * (q/d) = q := Nat.mul_div_cancel' hd
+  have hdiv : q/d ≠ 0 := by
+    intro hz
+    exact hq (by simpa [hz] using hh.symm)
+  rw [← all_wave _ _ hdiv]
+  symm
+  refine Finset.sum_bij (fun k _ => d*k) ?_ ?_ ?_ ?_
+  · intro k hk
+    rw [Finset.mem_range] at hk
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (hh ▸ Nat.mul_lt_mul_of_pos_left hk (Nat.pos_of_ne_zero hd0)), dvd_mul_right d k⟩
+  · intro a _ b _ hab
+    exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd0) hab
+  · intro k hk
+    obtain ⟨hkr, j, rfl⟩ := Finset.mem_filter.mp hk
+    refine ⟨j, Finset.mem_range.mpr (Nat.lt_of_mul_lt_mul_left (a := d) ?_), rfl⟩
+    rw [hh]
+    exact Finset.mem_range.mp hkr
+  · intro k _
+    have h := wave_mul d (q/d) m k hd0 hdiv
+    rw [hh] at h
+    exact h.symm
+private theorem mob_indicator (q k : ℕ) (hq : q ≠ 0) :
+    (if q.Coprime k then (1 : ℂ) else 0) =
+      ∑ d ∈ q.divisors, if d ∣ k then ((μ d : ℤ) : ℂ) else 0 := by
+  rw [← Finset.sum_filter]
+  have hs : q.divisors.filter (· ∣ k) = (q.gcd k).divisors := by
+    ext d
+    simp only [Finset.mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
+    have hp : q.gcd k ≠ 0 := by
+      exact Nat.ne_of_gt (Nat.gcd_pos_of_pos_left _ (Nat.pos_of_ne_zero hq))
+    tauto
+  rw [hs]
+  have hx := congrArg (fun f : ArithmeticFunction ℂ => f (q.gcd k))
+    (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℂ))
+  rw [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply] at hx
+  exact hx.symm
+
+theorem mode_formula (q m : ℕ) (hq : q ≠ 0) :
+    mode q m = ∑ d ∈ q.divisors,
+      ((μ d : ℤ) : ℂ) * (if q/d ∣ m then (↑(q/d) : ℂ) else 0) := by
+  rw [mode, Finset.sum_filter]
+  trans ∑ k ∈ Finset.range q, ∑ d ∈ q.divisors,
+    (if d ∣ k then ((μ d : ℤ) : ℂ) else 0) * wave q m k
+  · apply Finset.sum_congr rfl
+    intro k _
+    rw [← Finset.sum_mul, ← mob_indicator _ _ hq]
+    split_ifs <;> simp
+  · rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro d hd
+    rw [← dvd_wave _ _ _ hq (Nat.mem_divisors.mp hd).1, Finset.sum_filter, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro k _
+    split_ifs <;> simp
+
+theorem mode_bound (q m : ℕ) (hq : q ≠ 0) (hm : m ≠ 0) :
+    ‖mode q m‖ ≤ ∑ d ∈ m.divisors, (d : ℝ) := by
+  rw [mode_formula _ _ hq]
+  let s := q.divisors.filter (fun d => q/d ∣ m)
+  have heq : (∑ d ∈ q.divisors,
+      ((μ d : ℤ) : ℂ) * (if q/d ∣ m then (↑(q/d) : ℂ) else 0)) =
+      ∑ d ∈ s, ((μ d : ℤ) : ℂ) * (↑(q/d) : ℂ) := by
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro d _
+    split_ifs <;> simp
+  rw [heq]
+  refine (norm_sum_le _ _).trans ?_
+  trans ∑ d ∈ s, ((q/d : ℕ) : ℝ)
+  · apply Finset.sum_le_sum
+    intro d _
+    rw [norm_mul, Complex.norm_natCast, Complex.norm_intCast]
+    have ha : |((μ d : ℤ) : ℝ)| ≤ 1 := by
+      exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := d))
+    simpa using mul_le_mul_of_nonneg_right ha (Nat.cast_nonneg (q/d))
+  · let t := s.image (q / ·)
+    have hs : ∑ d ∈ s, ((q/d : ℕ) : ℝ) = ∑ d ∈ t, (d : ℝ) := by
+      symm
+      apply Finset.sum_image
+      intro x hx y hy he
+      have hx' := (Nat.mem_divisors.mp (Finset.mem_filter.mp hx).1).1
+      have hy' := (Nat.mem_divisors.mp (Finset.mem_filter.mp hy).1).1
+      simpa only [Nat.div_div_self hx' hq, Nat.div_div_self hy' hq] using
+        congrArg (q / ·) he
+    rw [hs]
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro d hd
+      obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hd
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp he).2, hm⟩
+    · intro d _ _
+      positivity
+end Stein61Ramanujan
+
+#print axioms Stein61Ramanujan.mode_formula
+#print axioms Stein61Ramanujan.mode_bound
+
+namespace Stein61Ramanujan
+private theorem inv_cube_le_telescope {x : ℝ} (hx : 1 ≤ x) :
+    1/(x+1)^3 ≤ 1/(2*x^2) - 1/(2*(x+1)^2) := by
+  have hx0 : 0 < x := by linarith
+  have hx1 : 0 < x+1 := by linarith
+  field_simp [ne_of_gt hx0, ne_of_gt hx1]
+  nlinarith [sq_nonneg x]
+
+theorem sum_inv_cube_tail (N : ℕ) (hN : 1 ≤ N) :
+    Summable (fun k : ℕ => (1:ℝ)/((N+1+k:ℕ):ℝ)^3) ∧
+      (∑' k : ℕ, (1:ℝ)/((N+1+k:ℕ):ℝ)^3) ≤ 1/(2*(N:ℝ)^2) := by
+  have hn : (1:ℝ) ≤ N := by exact_mod_cast hN
+  let a := fun k : ℕ => (1:ℝ)/(2*((N+k:ℕ):ℝ)^2)
+  have hp (k : ℕ) : 0 ≤ (1:ℝ)/((N+1+k:ℕ):ℝ)^3 := by positivity
+  have hb (k : ℕ) : (1:ℝ)/((N+1+k:ℕ):ℝ)^3 ≤ a k - a (k+1) := by
+    have hk : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k
+    have h : (1:ℝ) ≤ (N:ℝ) + (k:ℝ) := by linarith
+    dsimp only [a]
+    push_cast
+    convert inv_cube_le_telescope h using 1 <;> ring
+  have hf (M : ℕ) : ∑ k ∈ Finset.range M, (1:ℝ)/((N+1+k:ℕ):ℝ)^3 ≤
+      1/(2*(N:ℝ)^2) := by
+    apply (Finset.sum_le_sum (fun k _ => hb k)).trans
+    have he : (∑ k ∈ Finset.range M, (a k - a (k+1))) = a 0 - a M := by
+      induction M with
+      | zero => simp
+      | succ M ih => rw [Finset.sum_range_succ, ih]; ring
+    rw [he]
+    have ha : 0 ≤ a M := by dsimp only [a]; positivity
+    dsimp only [a] at *
+    push_cast at *
+    rw [add_zero]
+    linarith
+  exact ⟨summable_of_sum_range_le hp hf, Real.tsum_le_of_sum_range_le hp hf⟩
+
+theorem scaled_weighted_mode_tail_bound
+    (N m : ℕ) (hN : 1 ≤ N) (hm : m ≠ 0) (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
+    (hw : ∀ q : ℕ, 0 < q → 0 ≤ w q ∧ w q ≤ C / (q:ℝ)^3) :
+    ‖(N : ℂ) * ∑' k : ℕ, (w (N+1+k) : ℂ) * mode (N+1+k) m‖ ≤
+      C * (∑ d ∈ m.divisors, (d : ℝ)) / (2 * N) := by
+  let A : ℝ := ∑ d ∈ m.divisors, (d : ℝ)
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  obtain ⟨hs, hb⟩ := sum_inv_cube_tail N hN
+  let f := fun k : ℕ => (w (N+1+k) : ℂ) * mode (N+1+k) m
+  have hp (k : ℕ) : ‖f k‖ ≤ (C*A) * ((1:ℝ)/((N+1+k:ℕ):ℝ)^3) := by
+    let q := N+1+k
+    have hq : 0 < q := by dsimp [q]; omega
+    change ‖(w q : ℂ) * mode q m‖ ≤ C*A * (1/(q:ℝ)^3)
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hw q hq).1]
+    calc
+      _ ≤ (C / (q:ℝ)^3) * A :=
+        mul_le_mul (hw q hq).2 (mode_bound q m (by omega) hm) (norm_nonneg _) (by positivity)
+      _ = _ := by ring
+  have hg := hs.mul_left (C*A)
+  have hsum : Summable (fun k => ‖f k‖) :=
+    hg.of_nonneg_of_le (fun _ => norm_nonneg _) hp
+  have hh := (norm_tsum_le_tsum_norm hsum).trans (hsum.tsum_le_tsum hp hg)
+  rw [tsum_mul_left] at hh
+  have hs' : ‖∑' k, f k‖ ≤ C*A * (1/(2*(N:ℝ)^2)) :=
+    hh.trans (mul_le_mul_of_nonneg_left hb (mul_nonneg hC hA))
+  rw [← show (∑' k : ℕ, (w (N+1+k) : ℂ) * mode (N+1+k) m) = ∑' k, f k by rfl,
+    norm_mul, Complex.norm_natCast]
+  change (N:ℝ) * ‖∑' k, f k‖ ≤ C*A / (2*N)
+  apply (mul_le_mul_of_nonneg_left hs' (Nat.cast_nonneg N)).trans_eq
+  have hn0 : (N:ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
+  field_simp
+end Stein61Ramanujan
+
+#print axioms Stein61Ramanujan.scaled_weighted_mode_tail_bound
+
+namespace Stein61Ramanujan
+theorem wave_exp (q m k : ℕ) :
+    wave q m k = Complex.exp (((2*Real.pi*(m:ℝ)*((k:ℝ)/(q:ℝ)) : ℝ) : ℂ) *
+      Complex.I) := by
+  rw [wave, ← Complex.exp_nat_mul]
+  congr 1
+  push_cast
+  ring
+
+theorem mode_real (q m : ℕ) :
+    (mode q m).re = ∑ k ∈ (Finset.range q).filter (q.Coprime ·),
+      Real.cos (2*Real.pi*(m:ℝ)*((k:ℝ)/(q:ℝ))) := by
+  simp only [mode, Complex.re_sum, wave_exp _ _ _, Complex.exp_ofReal_mul_I_re]
+
+theorem mode_imag (q m : ℕ) :
+    (mode q m).im = ∑ k ∈ (Finset.range q).filter (q.Coprime ·),
+      Real.sin (2*Real.pi*(m:ℝ)*((k:ℝ)/(q:ℝ))) := by
+  simp only [mode, Complex.im_sum, wave_exp _ _ _, Complex.exp_ofReal_mul_I_im]
+
+theorem mode_coprimeGrid (q m : ℕ) :
+    mode q m = ∑ k : {k : Fin q // q.Coprime k.val}, wave q m k.val := by
+  let e : {j : ℕ // j ∈ (Finset.range q).filter (q.Coprime ·)} ≃
+      {k : Fin q // q.Coprime k.val} :=
+    { toFun := fun j => ⟨⟨j.val, Finset.mem_range.mp (Finset.mem_filter.mp j.property).1⟩,
+        (Finset.mem_filter.mp j.property).2⟩
+      invFun := fun k => ⟨k.val.val, Finset.mem_filter.mpr
+        ⟨Finset.mem_range.mpr k.val.isLt, k.property⟩⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  rw [mode, Finset.sum_subtype _ (fun _ => Iff.rfl)]
+  exact Fintype.sum_equiv e _ _ (fun _ => rfl)
+
+end Stein61Ramanujan
+
+#print axioms Stein61Ramanujan.wave_exp
+#print axioms Stein61Ramanujan.mode_real
+#print axioms Stein61Ramanujan.mode_imag
+#print axioms Stein61Ramanujan.mode_coprimeGrid
+
+namespace Stein61Ramanujan
+theorem abs_mode_cos_coprimeGrid (q m : ℕ) (hq : q ≠ 0) (hm : m ≠ 0) :
+    |∑ k : {k : Fin q // q.Coprime k.val},
+      Real.cos (2*Real.pi*(m:ℝ)*((k.val.val:ℝ)/(q:ℝ)))| ≤
+        ∑ d ∈ m.divisors, (d : ℝ) := by
+  have he : (mode q m).re = ∑ k : {k : Fin q // q.Coprime k.val},
+      Real.cos (2*Real.pi*(m:ℝ)*((k.val.val:ℝ)/(q:ℝ))) := by
+    rw [mode_coprimeGrid]
+    simp only [Complex.re_sum, wave_exp, Complex.exp_ofReal_mul_I_re]
+  rw [← he]
+  exact (Complex.abs_re_le_norm _).trans (mode_bound _ _ hq hm)
+
+theorem abs_mode_sin_coprimeGrid (q m : ℕ) (hq : q ≠ 0) (hm : m ≠ 0) :
+    |∑ k : {k : Fin q // q.Coprime k.val},
+      Real.sin (2*Real.pi*(m:ℝ)*((k.val.val:ℝ)/(q:ℝ)))| ≤
+        ∑ d ∈ m.divisors, (d : ℝ) := by
+  have he : (mode q m).im = ∑ k : {k : Fin q // q.Coprime k.val},
+      Real.sin (2*Real.pi*(m:ℝ)*((k.val.val:ℝ)/(q:ℝ))) := by
+    rw [mode_coprimeGrid]
+    simp only [Complex.im_sum, wave_exp, Complex.exp_ofReal_mul_I_im]
+  rw [← he]
+  exact (Complex.abs_im_le_norm _).trans (mode_bound _ _ hq hm)
+end Stein61Ramanujan
+#print axioms Stein61Ramanujan.abs_mode_cos_coprimeGrid
+#print axioms Stein61Ramanujan.abs_mode_sin_coprimeGrid
+namespace Stein61Ramanujan
+open scoped ComplexConjugate
+noncomputable def circleGridMode (q : ℕ) (m : ℤ) : ℂ :=
+  ∑ k : {k : Fin q // q.Coprime k.val}, fourier m
+    ((((k.val.val:ℕ):ℝ)/(q:ℝ) : ℝ) : AddCircle (1:ℝ))
+
+theorem circleGridMode_nat (q m : ℕ) :
+    circleGridMode q (m:ℤ) = mode q m := by
+  rw [circleGridMode, mode_coprimeGrid]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [fourier_coe_apply, wave_exp]
+  push_cast
+  congr 1
+  ring
+
+theorem circleGridMode_neg (q : ℕ) (m : ℤ) :
+    circleGridMode q (-m) = conj (circleGridMode q m) := by
+  simp only [circleGridMode, fourier_neg, map_sum]
+
+theorem circleGridMode_bound (q : ℕ) (m : ℤ) (hq : q ≠ 0) (hm : m ≠ 0) :
+    ‖circleGridMode q m‖ ≤ ∑ d ∈ m.natAbs.divisors, (d : ℝ) := by
+  cases m with
+  | ofNat j =>
+    have hj : j ≠ 0 := fun h => hm (by simp [h])
+    change ‖circleGridMode q (j:ℤ)‖ ≤ ∑ d ∈ j.divisors, (d : ℝ)
+    rw [circleGridMode_nat]
+    exact mode_bound q j hq hj
+  | negSucc j =>
+    have hm' : Int.negSucc j = -((j+1:ℕ):ℤ) := rfl
+    rw [show (Int.negSucc j).natAbs = j+1 from rfl, hm',
+      circleGridMode_neg, Complex.norm_conj, circleGridMode_nat]
+    exact mode_bound _ _ hq (by omega)
+end Stein61Ramanujan
+#print axioms Stein61Ramanujan.circleGridMode_nat
+#print axioms Stein61Ramanujan.circleGridMode_neg
+#print axioms Stein61Ramanujan.circleGridMode_bound
+namespace Stein61Ramanujan
+theorem scaled_weighted_circleGridMode_tail_bound
+    (N : ℕ) (m : ℤ) (hN : 1 ≤ N) (hm : m ≠ 0) (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
+    (hw : ∀ q : ℕ, 0 < q → 0 ≤ w q ∧ w q ≤ C / (q:ℝ)^3) :
+    ‖(N : ℂ) * ∑' k : ℕ, (w (N+1+k) : ℂ) * circleGridMode (N+1+k) m‖ ≤
+      C * (∑ d ∈ m.natAbs.divisors, (d : ℝ)) / (2 * N) := by
+  let A : ℝ := ∑ d ∈ m.natAbs.divisors, (d : ℝ)
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  obtain ⟨hs, hb⟩ := sum_inv_cube_tail N hN
+  let f := fun k : ℕ => (w (N+1+k) : ℂ) * circleGridMode (N+1+k) m
+  have hp (k : ℕ) : ‖f k‖ ≤ (C*A) * ((1:ℝ)/((N+1+k:ℕ):ℝ)^3) := by
+    let q := N+1+k
+    have hq : 0 < q := by dsimp [q]; omega
+    change ‖(w q : ℂ) * circleGridMode q m‖ ≤ C*A * (1/(q:ℝ)^3)
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hw q hq).1]
+    calc
+      _ ≤ (C / (q:ℝ)^3) * A :=
+        mul_le_mul (hw q hq).2 (circleGridMode_bound q m (by omega) hm) (norm_nonneg _) (by positivity)
+      _ = _ := by ring
+  have hg := hs.mul_left (C*A)
+  have hsum : Summable (fun k => ‖f k‖) :=
+    hg.of_nonneg_of_le (fun _ => norm_nonneg _) hp
+  have hh := (norm_tsum_le_tsum_norm hsum).trans (hsum.tsum_le_tsum hp hg)
+  rw [tsum_mul_left] at hh
+  have hs' : ‖∑' k, f k‖ ≤ C*A * (1/(2*(N:ℝ)^2)) :=
+    hh.trans (mul_le_mul_of_nonneg_left hb (mul_nonneg hC hA))
+  rw [← show (∑' k : ℕ, (w (N+1+k) : ℂ) * circleGridMode (N+1+k) m) = ∑' k, f k by rfl,
+    norm_mul, Complex.norm_natCast]
+  change (N:ℝ) * ‖∑' k, f k‖ ≤ C*A / (2*N)
+  apply (mul_le_mul_of_nonneg_left hs' (Nat.cast_nonneg N)).trans_eq
+  have hn0 : (N:ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
+  field_simp
+end Stein61Ramanujan
+#print axioms Stein61Ramanujan.scaled_weighted_circleGridMode_tail_bound
