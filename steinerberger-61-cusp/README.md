@@ -94,6 +94,20 @@ for every n. The coefficient of Hₙ is strictly negative, including q=1. The ex
 
 The exact joined source was independently strictly replayed; all four new declarations use only standard axioms. Run `sh replay-weighted-prefix.sh` after the same pinned Mathlib setup.
 
+## Exact leading constant for the actual L¹ error
+
+`Stein61Rate.centered_error_eLpNorm_one_log_coefficient` proves that the L¹ norm of the difference between the actual centered function `G_n` and its almost-everywhere limit, taken on one period, is asymptotic to `C·log(n)/n`. The exact positive `C` is `centeredL1LogCoefficient`, defined by an explicit convergent sequence from finite factorial grids. In particular `C ≥ 1/(48π²)`.
+
+For `Q=M!`, each grid point `k/Q`, `0≤k<Q`, uses just the resonant modes `1≤m≤M` with `Q | m·k`. Form their sine sum with coefficients `1/[m(4m²−1)]`, and integrate its absolute value over a period. The sum of these integrals over the grid, divided by `π`, is `A_M`. The source proves
+
+```text
+C = (4/π) lim_M A_M,    |(π/4)C − A_M| ≤ 2/(2M+1).
+```
+
+The same positive constant governs the norm of the full actual centered error, not just its Fourier prefix. The proof combines one-sided local asymptotics, a period partition and the uniform Fourier tail. It is not a formal theorem giving an arithmetic closed form or numerical interval for `C`, nor an atomic weak-limit theorem for arbitrary test functions.
+
+The exact joined source was independently rebuilt under strict Lean; all 21 new printed endpoints use only standard axioms. With the pinned setup below, run `sh replay-actual-log-leading.sh`.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.

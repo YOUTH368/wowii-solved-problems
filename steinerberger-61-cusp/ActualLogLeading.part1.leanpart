@@ -1,0 +1,624 @@
+
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators ENNReal Topology
+
+noncomputable def selectedTailError (n : ℕ) (R : Finset ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ R, tailComponent n j x
+
+noncomputable def selectedOscillation (R : Finset ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ R, sineWeight j / ((j:ℝ)+1) * Real.sin (2*Real.pi*((j:ℝ)+1)*x)
+
+theorem selectedOscillation_continuous (R : Finset ℕ) :
+    Continuous (selectedOscillation R) := by
+  unfold selectedOscillation
+  exact continuous_finsetSum _ (fun _ _ => by fun_prop)
+
+theorem selectedOscillation_periodic (R : Finset ℕ) :
+    Function.Periodic (selectedOscillation R) 1 := by
+  intro x
+  unfold selectedOscillation
+  apply Finset.sum_congr rfl
+  intro j _
+  have hphase : 2*Real.pi*((j:ℝ)+1)*(x+1) =
+      2*Real.pi*((j:ℝ)+1)*x + ((j+1:ℕ):ℝ)*(2*Real.pi) := by push_cast; ring
+  rw [hphase, Real.sin_add_nat_mul_two_pi]
+
+theorem selectedTailError_mid_oscillation (n M : ℕ) (hn : 0 < n)
+    (R : Finset ℕ) (hR : R ⊆ Finset.range M)
+    (ε : ℝ) (hε : 1/(n:ℝ) ≤ ε) (hmε : (M:ℝ)*ε ≤ 1/2) :
+    |(∫ x in (1/(n:ℝ))..ε, |selectedTailError n R x|) -
+      (∫ x in (1/(n:ℝ))..ε,
+        |selectedOscillation R (((n:ℝ)+1/2)*x)|/(2*Real.pi*((n:ℝ)+1)*x))| ≤
+        ∑ j ∈ R, sineWeight j *
+          ((n:ℝ)/(8*((n:ℝ)+1)*((n:ℝ)+2)*((j:ℝ)+1)^2) +
+            Real.pi^2*((j:ℝ)+1)*ε^2/(48*((n:ℝ)+1))) := by
+  let a := 1/(n:ℝ)
+  let s := (n:ℝ)+1/2
+  let D := 2*Real.pi*((n:ℝ)+1)
+  let E := selectedTailError n R
+  let P := fun x => |selectedOscillation R (s*x)|/(D*x)
+  let Q := fun j : ℕ => localOscillationRemainder n ((j:ℝ)+1)
+  let B := fun j : ℕ => ((n:ℝ)/(8*((n:ℝ)+1)*((n:ℝ)+2)*((j:ℝ)+1)^2) +
+    Real.pi^2*((j:ℝ)+1)*ε^2/(48*((n:ℝ)+1)))
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hε0 : 0 < ε := ha.trans_le hε
+  have hD : 0 < D := by dsimp [D]; positivity
+  have hMbound (j : ℕ) (hj : j ∈ R) : (j:ℝ)+1 ≤ M := by
+    exact_mod_cast Nat.succ_le_of_lt (Finset.mem_range.mp (hR hj))
+  have hMε (j : ℕ) (hj : j ∈ R) : ((j:ℝ)+1)*ε ≤ 1/2 :=
+    (mul_le_mul_of_nonneg_right (hMbound j hj) hε0.le).trans hmε
+  have hQ (j : ℕ) (hj : j ∈ R) :=
+    localOscillationRemainder_integral n hn ((j:ℝ)+1) ε (by positivity) hε (hMε j hj)
+  have hS (j : ℕ) (hj : j ∈ R) (x : ℝ) (hx : x ∈ Icc a ε) :
+      0 < Real.sin (Real.pi*(((j:ℝ)+1)*x)) := by
+    have hx0 := ha.trans_le hx.1
+    have hx2 : ((j:ℝ)+1)*x ≤ 1/2 :=
+      (mul_le_mul_of_nonneg_left hx.2 (by positivity : (0:ℝ) ≤ (j:ℝ)+1)).trans (hMε j hj)
+    exact Real.sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith [Real.pi_pos])
+  have hiE : IntervalIntegrable (fun x => |E x|) volume a ε := by
+    apply IntervalIntegrable.abs
+    apply ContinuousOn.intervalIntegrable_of_Icc hε
+    unfold E selectedTailError tailComponent cosTailError
+    apply continuousOn_finsetSum
+    intro j hj
+    apply ContinuousOn.const_mul
+    apply ContinuousOn.add
+    · unfold cosHarmonic
+      fun_prop
+    · apply ContinuousOn.log
+      · fun_prop
+      · intro x hx
+        exact mul_ne_zero (by norm_num) (abs_ne_zero.mpr (hS j hj x hx).ne')
+  have hiP : IntervalIntegrable P volume a ε := by
+    apply ContinuousOn.intervalIntegrable_of_Icc hε
+    dsimp [P]
+    refine (((selectedOscillation_continuous R).comp (by fun_prop : Continuous fun x : ℝ => s*x)).abs.continuousOn).div
+      (by fun_prop) ?_
+    intro x hx
+    exact (mul_pos hD (ha.trans_le hx.1)).ne'
+  have hiQ (j : ℕ) (hj : j ∈ R) :
+      IntervalIntegrable (fun x => sineWeight j * Q j x) volume a ε :=
+    (hQ j hj).1.const_mul _
+  have hiQSum : IntervalIntegrable (fun x => ∑ j ∈ R, sineWeight j*Q j x) volume a ε := by
+    have hEq : (fun x => ∑ j ∈ R, sineWeight j*Q j x) =
+        (∑ j ∈ R, fun x => sineWeight j*Q j x) := by
+      funext x
+      rw [Finset.sum_apply]
+    rw [hEq]
+    exact IntervalIntegrable.sum R hiQ
+  have hpnt (x : ℝ) (hx : x ∈ Icc a ε) :
+      abs (|E x| - P x) ≤ ∑ j ∈ R, sineWeight j * Q j x := by
+    have hx0 := ha.trans_le hx.1
+    let L := selectedOscillation R (s*x)/(D*x)
+    have hpAbs : P x = |L| := by
+      dsimp [P,L]
+      rw [abs_div, abs_of_pos (mul_pos hD hx0)]
+    rw [hpAbs]
+    have he : E x-L = ∑ j ∈ R,
+      sineWeight j * (cosHarmonic n (((j:ℝ)+1)*x) +
+        Real.log (2*Real.sin (Real.pi*(((j:ℝ)+1)*x))) -
+        Real.sin (2*Real.pi*(((j:ℝ)+1)*x)*((n:ℝ)+1/2)) /
+          (2*((n:ℝ)+1)*(Real.pi*(((j:ℝ)+1)*x)))) := by
+      unfold E selectedTailError tailComponent cosTailError L selectedOscillation
+      rw [Finset.sum_div, ← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [abs_of_pos (hS j hj x hx), mul_sub]
+      congr 1
+      have hph : 2*Real.pi*((j:ℝ)+1)*(s*x) =
+          2*Real.pi*(((j:ℝ)+1)*x)*((n:ℝ)+1/2) := by dsimp [s]; ring
+      rw [hph]
+      have hj0 : (j:ℝ)+1 ≠ 0 := by positivity
+      have hn1 : (n:ℝ)+1 ≠ 0 := by positivity
+      dsimp [D]
+      field_simp [hj0,hn1,hx0.ne',Real.pi_ne_zero]
+    have hb : |E x-L| ≤ ∑ j ∈ R, sineWeight j * Q j x := by
+      rw [he]
+      exact (Finset.abs_sum_le_sum_abs _ _).trans_eq
+        (Finset.sum_congr rfl (fun j _ => by rw [abs_mul,abs_of_nonneg (sineWeight_nonneg j)]; rfl))
+    exact (abs_abs_sub_abs_le_abs_sub _ _).trans hb
+  change |(∫ x in a..ε, |E x|) - (∫ x in a..ε, P x)| ≤ _
+  rw [← intervalIntegral.integral_sub hiE hiP]
+  have hmid := integral_mono_on hε (hiE.sub hiP).abs hiQSum hpnt
+  have hh := (intervalIntegral.abs_integral_le_integral_abs (f := fun x => |E x| - P x) hε).trans hmid
+  rw [intervalIntegral.integral_finsetSum hiQ] at hh
+  have hu (j : ℕ) (hj : j ∈ R) :
+      (∫ x in a..ε, sineWeight j*Q j x) ≤ sineWeight j * B j := by
+    rw [intervalIntegral.integral_const_mul]
+    exact mul_le_mul_of_nonneg_left (hQ j hj).2 (sineWeight_nonneg j)
+  exact hh.trans (Finset.sum_le_sum hu)
+
+#print axioms selectedOscillation_periodic
+#print axioms selectedTailError_mid_oscillation
+end Stein61Rate
+
+namespace Stein61Rate
+open MeasureTheory intervalIntegral Set
+
+/-- Exact bounded remainder for logarithmically weighted integrals of a nonnegative periodic profile. -/
+theorem periodic_weighted_integer_error
+    (f : ℝ → ℝ) (hcont : Continuous f) (hper : Function.Periodic f 1)
+    (hnn : ∀ x, 0 ≤ f x) (a : ℝ) (ha : 0 < a) (N : ℕ) :
+    |(∫ x in a..(a+N), f x/x) - (∫ x in (0:ℝ)..1, f x) * Real.log ((a+N)/a)| ≤
+      (∫ x in (0:ℝ)..1, f x)*(1/a-1/(a+N)) := by
+  let μ := ∫ x in (0:ℝ)..1, f x
+  have hμ : 0 ≤ μ := intervalIntegral.integral_nonneg (by norm_num) fun x _ => hnn x
+  have hI {b c : ℝ} (hb : 0 < b) (hbc : b ≤ c) :
+      IntervalIntegrable (fun x => f x/x) volume b c :=
+    (((hcont.continuousOn).div continuousOn_id (fun _ hx => (hb.trans_le hx.1).ne')).intervalIntegrable_of_Icc hbc)
+  have hUnit (b : ℝ) (hb : 0 < b) :
+      |(∫ x in b..(b+1), f x/x) - μ*Real.log ((b+1)/b)| ≤ μ*(1/b-1/(b+1)) := by
+    have hbc : b ≤ b+1 := by linarith
+    have hb1 : 0 < b+1 := by positivity
+    have hJ : IntervalIntegrable (fun x : ℝ => μ/x) volume b (b+1) :=
+      ((continuous_const.continuousOn.div continuousOn_id (fun _ hx => (hb.trans_le hx.1).ne')).intervalIntegrable_of_Icc hbc)
+    have hper' := hper.intervalIntegral_add_eq b 0
+    rw [zero_add] at hper'
+    change (∫ x in b..b+1, f x)=μ at hper'
+    have hlow : μ/(b+1) ≤ ∫ x in b..(b+1), f x/x := by
+      have h := intervalIntegral.integral_mono_on hbc ((hcont.intervalIntegrable _ _).const_mul (1/(b+1)))
+        (hI hb hbc) (fun x hx => show (1/(b+1))*f x ≤ f x/x by
+          calc
+            _ ≤ (1/x)*f x :=
+              mul_le_mul_of_nonneg_right (one_div_le_one_div_of_le (hb.trans_le hx.1) hx.2) (hnn x)
+            _ = _ := by ring)
+      rw [intervalIntegral.integral_const_mul,hper'] at h
+      rw [show (1/(b+1))*μ = μ/(b+1) by ring] at h
+      exact h
+    have hup : (∫ x in b..(b+1), f x/x) ≤ μ/b := by
+      have h := intervalIntegral.integral_mono_on hbc (hI hb hbc)
+        ((hcont.intervalIntegrable _ _).const_mul (1/b)) (fun x hx => show f x/x ≤ (1/b)*f x by
+          calc
+            _ = (1/x)*f x := by ring
+            _ ≤ _ := mul_le_mul_of_nonneg_right (one_div_le_one_div_of_le hb hx.1) (hnn x))
+      rw [intervalIntegral.integral_const_mul,hper'] at h
+      rw [show (1/b)*μ = μ/b by ring] at h
+      exact h
+    have hlog : (∫ x in b..(b+1), μ/x) = μ*Real.log ((b+1)/b) := by
+      simp_rw [div_eq_mul_inv μ]
+      rw [intervalIntegral.integral_const_mul, integral_inv_of_pos hb hb1]
+    have hloLog : μ/(b+1) ≤ μ*Real.log ((b+1)/b) := by
+      rw [← hlog]
+      convert intervalIntegral.integral_mono_on hbc (continuous_const.intervalIntegrable _ _) hJ
+        (fun x hx => div_le_div_of_nonneg_left hμ (hb.trans_le hx.1) hx.2) using 1
+      simp
+    have hupLog : μ*Real.log ((b+1)/b) ≤ μ/b := by
+      rw [← hlog]
+      convert intervalIntegral.integral_mono_on hbc hJ (continuous_const.intervalIntegrable _ _)
+        (fun x hx => div_le_div_of_nonneg_left hμ hb hx.1) using 1
+      simp
+    rw [mul_sub, mul_one_div, mul_one_div, abs_le]
+    constructor <;> linarith
+  change |(∫ x in a..(a+N), f x/x)-μ*Real.log ((a+N)/a)| ≤ _
+  induction N with
+  | zero => simp [ha.ne']
+  | succ N ih =>
+      push_cast
+      rw [show a+((N:ℝ)+1)=a+(N:ℝ)+1 by ring, ← integral_add_adjacent_intervals
+        (hI ha (by linarith [Nat.cast_nonneg (α:=ℝ) N]))
+        (hI (by positivity : 0 < a+(N:ℝ)) (by linarith : a+(N:ℝ) ≤ a+(N:ℝ)+1))]
+      have hb : 0 < a+(N:ℝ) := by positivity
+      have hc : 0 < a+(N:ℝ)+1 := by positivity
+      have he : Real.log ((a+(N:ℝ)+1)/a) =
+          Real.log ((a+(N:ℝ))/a)+Real.log ((a+(N:ℝ)+1)/(a+(N:ℝ))) := by
+        rw [Real.log_div hc.ne' ha.ne',Real.log_div hb.ne' ha.ne',Real.log_div hc.ne' hb.ne']
+        ring
+      rw [he,mul_add,add_sub_add_comm]
+      exact (abs_add_le _ _).trans ((add_le_add ih (hUnit (a+N) hb)).trans_eq (by ring))
+
+#print axioms periodic_weighted_integer_error
+end Stein61Rate
+
+namespace Stein61Rate
+open MeasureTheory intervalIntegral Set
+
+/-- The logarithmic averaging remainder stays bounded also at a non-integer endpoint. -/
+theorem periodic_weighted_real_error
+    (f : ℝ → ℝ) (hcont : Continuous f) (hper : Function.Periodic f 1)
+    (hnn : ∀ x, 0 ≤ f x) (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) :
+    |(∫ x in a..b, f x/x) - (∫ x in (0:ℝ)..1, f x) * Real.log (b/a)| ≤
+      2*(∫ x in (0:ℝ)..1, f x)/a := by
+  let μ := ∫ x in (0:ℝ)..1, f x
+  have hμ : 0 ≤ μ := intervalIntegral.integral_nonneg (by norm_num) fun x _ => hnn x
+  let K := ⌊b-a⌋₊
+  let c := a+(K:ℝ)
+  have hac : a ≤ c := by dsimp [c]; linarith [Nat.cast_nonneg (α:=ℝ) K]
+  have hcb : c ≤ b := by dsimp [c]; linarith [(Nat.floor_le (sub_nonneg.mpr hab) : (⌊b-a⌋₊:ℝ) ≤ b-a)]
+  have hbc1 : b ≤ c+1 := by dsimp [c]; linarith [Nat.lt_floor_add_one (b-a)]
+  have hc := ha.trans_le hac
+  have hb := ha.trans_le hab
+  have hc1 : 0 < c+1 := by linarith
+  have hI {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) :
+      IntervalIntegrable (fun x => f x/x) volume u v :=
+    (((hcont.continuousOn).div continuousOn_id (fun _ hx => (hu.trans_le hx.1).ne')).intervalIntegrable_of_Icc huv)
+  have hMon {v w : ℝ} (hv : a ≤ v) (hvw : v ≤ w) :
+      (∫ x in a..v, f x/x) ≤ ∫ x in a..w, f x/x := by
+    rw [← integral_add_adjacent_intervals (hI ha hv) (hI (ha.trans_le hv) hvw)]
+    exact le_add_of_nonneg_right (intervalIntegral.integral_nonneg hvw
+      (fun x hx => div_nonneg (hnn x) (ha.le.trans (hv.trans hx.1))))
+  have hK0 := periodic_weighted_integer_error f hcont hper hnn a ha K
+  have hK1 := periodic_weighted_integer_error f hcont hper hnn a ha (K+1)
+  have hK0' : |(∫ x in a..c, f x/x)-μ*Real.log (c/a)| ≤ μ/a := by
+    change _ ≤ μ*(1/a-1/c) at hK0
+    exact hK0.trans (by rw [mul_sub,mul_one_div,mul_one_div]; linarith [div_nonneg hμ hc.le])
+  have hK1' : |(∫ x in a..c+1, f x/x)-μ*Real.log ((c+1)/a)| ≤ μ/a := by
+    have hcast : a+((K+1:ℕ):ℝ) = c+1 := by simp [c,add_assoc]
+    rw [hcast] at hK1
+    change _ ≤ μ*(1/a-1/(c+1)) at hK1
+    exact hK1.trans (by rw [mul_sub,mul_one_div,mul_one_div]; linarith [div_nonneg hμ hc1.le])
+  have hLag : μ*(Real.log (b/a)-Real.log (c/a)) ≤ μ/a := by
+    have h := Real.log_le_sub_one_of_pos (div_pos hb hc)
+    have hfrac : b/c-1 ≤ 1/c := by
+      rw [show b/c-1=(b-c)/c by field_simp [hc.ne']]
+      exact div_le_div_of_nonneg_right (by linarith) hc.le
+    have hlogeq : Real.log (b/a)-Real.log (c/a)=Real.log (b/c) := by
+      rw [Real.log_div hb.ne' ha.ne',Real.log_div hc.ne' ha.ne',Real.log_div hb.ne' hc.ne']
+      ring
+    rw [hlogeq]
+    have h1 := mul_le_mul_of_nonneg_left (h.trans (hfrac.trans (one_div_le_one_div_of_le ha hac))) hμ
+    rwa [mul_one_div] at h1
+  have hLead : μ*(Real.log ((c+1)/a)-Real.log (b/a)) ≤ μ/a := by
+    have h := Real.log_le_sub_one_of_pos (div_pos hc1 hb)
+    have hfrac : (c+1)/b-1 ≤ 1/b := by
+      rw [show (c+1)/b-1=(c+1-b)/b by field_simp [hb.ne']]
+      exact div_le_div_of_nonneg_right (by linarith) hb.le
+    have hlogeq : Real.log ((c+1)/a)-Real.log (b/a)=Real.log ((c+1)/b) := by
+      rw [Real.log_div hc1.ne' ha.ne',Real.log_div hb.ne' ha.ne',Real.log_div hc1.ne' hb.ne']
+      ring
+    rw [hlogeq]
+    have h1 := mul_le_mul_of_nonneg_left (h.trans (hfrac.trans (one_div_le_one_div_of_le ha hab))) hμ
+    rwa [mul_one_div] at h1
+  have hmono0 := hMon hac hcb
+  have hmono1 := hMon hab hbc1
+  have hLower := (abs_le.mp hK0').1
+  have hUpper := (abs_le.mp hK1').2
+  change |(∫ x in a..b, f x/x)-μ*Real.log (b/a)| ≤ 2*μ/a
+  rw [abs_le, show 2*μ/a = μ/a+μ/a by ring]
+  rw [mul_sub] at hLag hLead
+  constructor <;> linarith
+
+#print axioms periodic_weighted_real_error
+end Stein61Rate
+
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators ENNReal Topology
+
+noncomputable def selectedOscillationMean (R : Finset ℕ) : ℝ :=
+  ∫ x in (0:ℝ)..1, |selectedOscillation R x|
+
+theorem selectedOscillationMean_nonneg (R : Finset ℕ) : 0 ≤ selectedOscillationMean R :=
+  intervalIntegral.integral_nonneg (by norm_num) (fun _ _ => abs_nonneg _)
+
+private theorem selected_lead_integral_error (n : ℕ) (hn : 0 < n) (R : Finset ℕ)
+    (ε : ℝ) (hε : 1/(n:ℝ) ≤ ε) :
+    |(∫ x in (1/(n:ℝ))..ε,
+        |selectedOscillation R (((n:ℝ)+1/2)*x)|/(2*Real.pi*((n:ℝ)+1)*x)) -
+      (selectedOscillationMean R * Real.log ((n:ℝ)*ε))/(2*Real.pi*((n:ℝ)+1))| ≤
+      2*selectedOscillationMean R/(2*Real.pi*((n:ℝ)+1)) := by
+  let a := 1/(n:ℝ)
+  let s := (n:ℝ)+1/2
+  let D := 2*Real.pi*((n:ℝ)+1)
+  let μ := selectedOscillationMean R
+  let f := fun x => |selectedOscillation R x|
+  have hn0 : 0 < (n:ℝ) := by exact_mod_cast hn
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hD : 0 < D := by dsimp [D]; positivity
+  have hA : 0 < s*a := mul_pos hs ha
+  have hB : s*a ≤ s*ε := mul_le_mul_of_nonneg_left hε hs.le
+  have hA1 : 1 ≤ s*a := by
+    dsimp [a]
+    rw [mul_one_div]
+    exact (le_div_iff₀ hn0).2 (by dsimp [s]; linarith)
+  have hq : (s*ε)/(s*a) = (n:ℝ)*ε := by
+    dsimp only [a]
+    field_simp [hs.ne',hn0.ne']
+  have h := periodic_weighted_real_error f ((selectedOscillation_continuous R).abs)
+    ((selectedOscillation_periodic R).comp abs) (fun _ => abs_nonneg _) (s*a) (s*ε) hA hB
+  change |(∫ x in s*a..s*ε, f x/x)-μ*Real.log ((s*ε)/(s*a))| ≤ 2*μ/(s*a) at h
+  rw [hq] at h
+  have hB' : 2*μ/(s*a) ≤ 2*μ := by
+    apply (div_le_iff₀ hA).2
+    exact le_mul_of_one_le_right (by dsimp [μ]; positivity [selectedOscillationMean_nonneg R]) hA1
+  have hLead (x : ℝ) : f (s*x)/(D*x) = (s/D)*(f (s*x)/(s*x)) := by
+    by_cases hx : x=0
+    · simp [hx]
+    · field_simp [hs.ne',hD.ne',hx]
+  change |(∫ x in a..ε, f (s*x)/(D*x)) - μ*Real.log ((n:ℝ)*ε)/D| ≤ 2*μ/D
+  simp_rw [hLead]
+  rw [intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_comp_mul_left (fun x => f x/x) hs.ne',smul_eq_mul]
+  have he : s/D*s⁻¹ = 1/D := by field_simp [hs.ne']
+  rw [← mul_assoc, he, div_eq_mul_inv (μ * Real.log _), mul_comm (μ * Real.log _),
+    ← one_div, ← mul_sub, abs_mul, abs_of_pos (one_div_pos.mpr hD)]
+  exact (mul_le_mul_of_nonneg_left (h.trans hB') (one_div_nonneg.mpr hD.le)).trans_eq (by ring)
+
+private theorem selected_tailRemainder_le (n : ℕ) (hn : 0 < n) (R : Finset ℕ) (ε : ℝ) :
+    (∑ j ∈ R, sineWeight j *
+      ((n:ℝ)/(8*((n:ℝ)+1)*((n:ℝ)+2)*((j:ℝ)+1)^2) +
+       Real.pi^2*((j:ℝ)+1)*ε^2/(48*((n:ℝ)+1)))) ≤
+    (∑ j ∈ R, sineWeight j *
+      (1/(8*((j:ℝ)+1)^2) + Real.pi^2*((j:ℝ)+1)*ε^2/48))/(n:ℝ) := by
+  rw [Finset.sum_div]
+  apply Finset.sum_le_sum
+  intro j _
+  let m := (j:ℝ)+1
+  have hm : 0 < m := by dsimp [m]; positivity
+  have hn0 : 0 < (n:ℝ) := by exact_mod_cast hn
+  rw [mul_div_assoc (sineWeight j), add_div]
+  apply mul_le_mul_of_nonneg_left _ (sineWeight_nonneg j)
+  apply add_le_add
+  · apply (le_div_iff₀ hn0).2
+    rw [div_mul_eq_mul_div]
+    apply (div_le_div_iff₀ (by positivity) (by positivity)).2
+    have hprod : (n:ℝ)*n ≤ ((n:ℝ)+1)*((n:ℝ)+2) := by nlinarith
+    have h := mul_le_mul_of_nonneg_right hprod (show 0 ≤ 8*m^2 by positivity)
+    dsimp [m] at h
+    nlinarith
+  · rw [div_div]
+    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+    linarith
+
+/-- Exact logarithmic coefficient for the actual finite Fourier sum of the modes
+    that resonate at one point, on its right arc outside scale 1/n. -/
+theorem selectedTailError_mid_log_asymptotic (M : ℕ) (R : Finset ℕ)
+    (hR : R ⊆ Finset.range M) (ε : ℝ) (hε : 0 < ε) (hmε : (M:ℝ)*ε ≤ 1/2) :
+    Tendsto (fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) *
+      (∫ x in (1/(n:ℝ))..ε, |selectedTailError n R x|)) atTop
+      (nhds (selectedOscillationMean R/(2*Real.pi))) := by
+  let μ := selectedOscillationMean R
+  let A := (∑ j ∈ R, sineWeight j *
+      (1/(8*((j:ℝ)+1)^2) + Real.pi^2*((j:ℝ)+1)*ε^2/48)) + μ/Real.pi
+  have hN : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have hL := Real.tendsto_log_atTop.comp hN
+  have hO : Tendsto (fun n : ℕ => A/Real.log (n:ℝ)) atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop hL
+  let F : ℕ → ℝ := fun n => ((n:ℝ)/Real.log (n:ℝ)) *
+    (∫ x in (1/(n:ℝ))..ε, |selectedTailError n R x|)
+  let G : ℕ → ℝ := fun n => ((n:ℝ)/Real.log (n:ℝ)) *
+    ((μ * Real.log ((n:ℝ)*ε))/(2*Real.pi*((n:ℝ)+1)))
+  have he : ∀ᶠ n in atTop, |F n-G n| ≤ A/Real.log (n:ℝ) := by
+    filter_upwards [eventually_ge_atTop 2, hN.eventually_ge_atTop (1/ε)] with n hn hnε
+    have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+    have hn0 : (0:ℝ) < n := by linarith
+    have hl : 0 < Real.log (n:ℝ) := Real.log_pos hn1
+    have ha : 1/(n:ℝ) ≤ ε := by
+      apply (div_le_iff₀ hn0).2
+      rw [mul_comm]
+      exact (div_le_iff₀ hε).1 hnε
+    obtain hR1 := selectedTailError_mid_oscillation n M (by omega) R hR ε ha hmε
+    obtain hR2 := selected_lead_integral_error n (by omega) R ε ha
+    have hR3 : _ ≤ _ := selected_tailRemainder_le n (by omega) R ε
+    have hR4 : 2*μ/(2*Real.pi*((n:ℝ)+1)) ≤ (μ/Real.pi)/(n:ℝ) := by
+      rw [show 2*μ/(2*Real.pi*((n:ℝ)+1)) = (μ/Real.pi)/((n:ℝ)+1) by
+        field_simp [Real.pi_ne_zero, (show (n:ℝ)+1 ≠ 0 by positivity)]]
+      apply div_le_div_of_nonneg_left (div_nonneg (selectedOscillationMean_nonneg R) Real.pi_pos.le) hn0
+      linarith
+    have hh := (abs_sub_le _ _ _).trans (add_le_add hR1 hR2)
+    dsimp only [F,G]
+    rw [← mul_sub, abs_mul, abs_of_pos (div_pos hn0 hl)]
+    refine (mul_le_mul_of_nonneg_left (hh.trans (add_le_add hR3 hR4))
+      (div_nonneg hn0.le hl.le)).trans_eq ?_
+    rw [← add_div]
+    change ((n:ℝ)/Real.log (n:ℝ))*(A/(n:ℝ)) = A/Real.log (n:ℝ)
+    field_simp [hn0.ne',hl.ne']
+  have hT : Tendsto (fun n => |F n-G n|) atTop (nhds 0) :=
+    squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) he hO
+  have hRatio : Tendsto (fun n : ℕ => Real.log ((n:ℝ)*ε)/Real.log (n:ℝ)) atTop (nhds 1) := by
+    have ht : Tendsto (fun n : ℕ => Real.log ε/Real.log (n:ℝ)) atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop hL
+    rw [← add_zero (1:ℝ)]
+    apply (tendsto_const_nhds.add ht).congr'
+    filter_upwards [eventually_ge_atTop 2] with n hn
+    have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+    have hn0 : (0:ℝ) < n := by linarith
+    change _ = Real.log ((n:ℝ)*ε)/Real.log (n:ℝ)
+    rw [Real.log_mul hn0.ne' hε.ne', add_div, div_self (Real.log_pos hn1).ne']
+  have hG : Tendsto G atTop (nhds (μ/(2*Real.pi))) := by
+    have hN1 : Tendsto (fun n : ℕ => (n:ℝ)/((n:ℝ)+1)) atTop (nhds 1) :=
+      tendsto_natCast_div_add_atTop (1:ℝ)
+    have hh := (hN1.mul hRatio).const_mul (μ/(2*Real.pi))
+    simp only [mul_one] at hh
+    apply hh.congr'
+    filter_upwards [eventually_ge_atTop 2] with n hn
+    have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+    unfold G
+    field_simp [Real.pi_ne_zero, (Real.log_pos hn1).ne', (show (n:ℝ)+1 ≠ 0 by positivity)]
+  have hDiff : Tendsto (fun n => F n-G n) atTop (nhds 0) :=
+    tendsto_iff_dist_tendsto_zero.2 (by simpa only [Real.dist_eq,sub_zero] using hT)
+  change Tendsto F atTop (nhds (μ/(2*Real.pi)))
+  have hSum := hDiff.add hG
+  simp only [zero_add] at hSum
+  exact hSum.congr (fun n => sub_add_cancel _ _)
+
+#print axioms selectedTailError_mid_log_asymptotic
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology
+
+private theorem selected_near_pointwise (n j : ℕ) (hn : 0 < n) (hjn : 2*(j+1) ≤ n)
+    (x : ℝ) (hx : x ∈ Ioc (0:ℝ) (1/n)) :
+    |cosTailError n (((j:ℝ)+1)*x)| ≤ (logSinRateConst+2)*((n:ℝ)*x)^(-(1/2):ℝ) := by
+  let m := (j:ℝ)+1
+  have hm : 0 < m := by dsimp [m]; positivity
+  have hm1 : 1 ≤ m := by dsimp [m]; linarith [Nat.cast_nonneg (α:=ℝ) j]
+  have hn0 : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hJ : 2*m ≤ (n:ℝ) := by dsimp [m]; exact_mod_cast hjn
+  have hd : 0 < m*x := mul_pos hm hx.1
+  have hd2 : m*x ≤ 1/2 := by
+    have h1 : m*x ≤ m*(1/(n:ℝ)) := mul_le_mul_of_nonneg_left hx.2 hm.le
+    rw [mul_one_div] at h1
+    exact h1.trans ((div_le_iff₀ hn0).2 (by linarith))
+  have hh := cosHarmonic_logSin_power_envelope n hn (m*x) 1
+    ((circleGap_eq_on_half hd.le hd2).symm ▸ hd) zero_lt_one
+  have hv : (n:ℝ)*x ≤ 1 := by
+    simpa [hn0.ne'] using mul_le_mul_of_nonneg_left hx.2 hn0.le
+  have hv0 : 0 < (n:ℝ)*x := mul_pos hn0 hx.1
+  have hvm : (n:ℝ)*x ≤ (n:ℝ)*(m*x) :=
+    mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hx.1.le hm1) hn0.le
+  dsimp only at hh
+  rw [circleGap_eq_on_half hd.le hd2] at hh
+  simp only [Real.rpow_one, mul_one] at hh
+  by_cases h : (n:ℝ)*(m*x) ≤ 1
+  · rw [if_pos h] at hh
+    exact hh.trans (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_nonpos hv0 hvm (by norm_num)) (by linarith [logSinRateConst_nonneg]))
+  · rw [if_neg h] at hh
+    apply hh.trans
+    have h1 : ((n:ℝ)*(m*x))^(-(1:ℝ)) ≤ 1 := by
+      simpa using Real.rpow_le_rpow_of_nonpos zero_lt_one (le_of_not_ge h) (by norm_num : -(1:ℝ) ≤ 0)
+    have h2 : 1 ≤ ((n:ℝ)*x)^(-(1/2):ℝ) := by
+      simpa using Real.rpow_le_rpow_of_nonpos hv0 hv (by norm_num : -(1/2:ℝ) ≤ 0)
+    exact h1.trans (h2.trans (le_mul_of_one_le_left
+      (Real.rpow_nonneg hv0.le _) (by linarith [logSinRateConst_nonneg])))
+
+theorem selectedTailError_near_mass_bound (n M : ℕ) (hn : 0 < n) (hMn : 2*M ≤ n)
+    (R : Finset ℕ) (hR : R ⊆ Finset.range M) :
+    IntervalIntegrable (fun x => |selectedTailError n R x|) volume 0 (1/n) ∧
+    (∫ x in (0:ℝ)..(1/n), |selectedTailError n R x|) ≤
+      ((∑ j ∈ R, sineWeight j)*(logSinRateConst+2))*2/n := by
+  have hn0 : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hcut : 0 ≤ (1:ℝ)/n := by positivity
+  let K := (∑ j ∈ R, sineWeight j)*(logSinRateConst+2)
+  let L := fun x : ℝ => K*((n:ℝ)*x)^(-(1/2):ℝ)
+  let E := fun x => |selectedTailError n R x|
+  have hL : IntervalIntegrable L volume 0 (1/n) := by
+    have hh := (intervalIntegrable_rpow' (a := 0) (b := (n:ℝ)*(1/n))
+      (r := -(1/2:ℝ)) (by norm_num)).comp_mul_left (c := (n:ℝ))
+    have hh' : IntervalIntegrable (fun x : ℝ => ((n:ℝ)*x)^(-(1/2):ℝ)) volume 0 (1/n) := by
+      simpa [hn0.ne'] using hh
+    exact hh'.const_mul K
+  have hComp (x : ℝ) (hx : x ∈ Ioc (0:ℝ) (1/n)) : E x ≤ L x := by
+    unfold E selectedTailError
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    unfold L K
+    rw [mul_assoc, Finset.sum_mul]
+    apply Finset.sum_le_sum
+    intro j hj
+    unfold tailComponent
+    rw [abs_mul,abs_of_nonneg (sineWeight_nonneg j)]
+    have hjM : j+1 ≤ M := Nat.succ_le_of_lt (Finset.mem_range.mp (hR hj))
+    exact mul_le_mul_of_nonneg_left
+      (selected_near_pointwise n j hn (by omega) x hx) (sineWeight_nonneg j)
+  have hMe : Measurable E := by
+    unfold E selectedTailError
+    exact continuous_abs.measurable.comp (Finset.measurable_sum _ (fun j _ => measurable_tailComponent n j))
+  have hE : IntervalIntegrable E volume 0 (1/n) := by
+    apply hL.mono_fun' hMe.aestronglyMeasurable
+    rw [uIoc_of_le hcut]
+    filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Ioc : MeasurableSet (Ioc (0:ℝ) (1/n)))] with x hx
+    rw [Real.norm_of_nonneg (show 0 ≤ E x from abs_nonneg _)]
+    exact hComp x hx
+  refine ⟨hE, (integral_mono_on_of_le_Ioo hcut hE hL (fun x hx => hComp x ⟨hx.1,hx.2.le⟩)).trans_eq ?_⟩
+  unfold L
+  rw [intervalIntegral.integral_const_mul, rateNear_integral _ hn0]
+  ring
+
+#print axioms selectedTailError_near_mass_bound
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology
+
+theorem selectedTailError_right_log_asymptotic (M : ℕ) (R : Finset ℕ)
+    (hR : R ⊆ Finset.range M) (ε : ℝ) (hε : 0 < ε) (hmε : (M:ℝ)*ε ≤ 1/2) :
+    Tendsto (fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) *
+      (∫ x in (0:ℝ)..ε, |selectedTailError n R x|)) atTop
+      (nhds (selectedOscillationMean R/(2*Real.pi))) := by
+  let E := fun n : ℕ => fun x => |selectedTailError n R x|
+  let F := fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) * ∫ x in (0:ℝ)..(1/n), E n x
+  let G := fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) * ∫ x in (1/(n:ℝ))..ε, E n x
+  let K := (∑ j ∈ R, sineWeight j)*(logSinRateConst+2)*2
+  have hN : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have hL := Real.tendsto_log_atTop.comp hN
+  have hK : Tendsto (fun n : ℕ => K/Real.log (n:ℝ)) atTop (nhds 0) := tendsto_const_nhds.div_atTop hL
+  have hF : Tendsto F atTop (nhds 0) := by
+    apply squeeze_zero' ?_ ?_ hK
+    · filter_upwards [eventually_ge_atTop 2] with n hn
+      have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+      exact mul_nonneg (by positivity [Real.log_pos hn1])
+        (intervalIntegral.integral_nonneg (by positivity) (fun _ _ => abs_nonneg _))
+    · filter_upwards [eventually_ge_atTop (max 2 (2*M))] with n hn
+      have hnMn := (le_max_right 2 (2*M)).trans hn
+      have hn2 := (le_max_left 2 (2*M)).trans hn
+      have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+      have hn0 : (0:ℝ) < n := by linarith
+      have hl := Real.log_pos hn1
+      have hB := (selectedTailError_near_mass_bound n M (by omega) hnMn R hR).2
+      change F n ≤ K/Real.log (n:ℝ)
+      exact (mul_le_mul_of_nonneg_left hB (by positivity)).trans_eq (by
+        change ((n:ℝ)/Real.log (n:ℝ))*(K/n) = _
+        field_simp [hn0.ne',hl.ne'])
+  have hG : Tendsto G atTop (nhds (selectedOscillationMean R/(2*Real.pi))) :=
+    selectedTailError_mid_log_asymptotic M R hR ε hε hmε
+  have hh := hF.add hG
+  simp only [zero_add] at hh
+  apply hh.congr'
+  filter_upwards [eventually_ge_atTop (max 2 (2*M)), hN.eventually_ge_atTop (1/ε)] with n hn hnε
+  have hnMn := (le_max_right 2 (2*M)).trans hn
+  have hn2 := (le_max_left 2 (2*M)).trans hn
+  have hn0 : 0 < (n:ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have ha : 1/(n:ℝ) ≤ ε := by
+    apply (div_le_iff₀ hn0).2
+    rw [mul_comm]
+    exact (div_le_iff₀ hε).1 hnε
+  have hnear := (selectedTailError_near_mass_bound n M (by omega) hnMn R hR).1
+  have hmid : IntervalIntegrable (E n) volume (1/n) ε := by
+    apply IntervalIntegrable.abs
+    apply ContinuousOn.intervalIntegrable_of_Icc ha
+    unfold selectedTailError tailComponent cosTailError
+    apply continuousOn_finsetSum
+    intro j hj
+    apply ContinuousOn.const_mul
+    apply ContinuousOn.add
+    · unfold cosHarmonic
+      fun_prop
+    · apply ContinuousOn.log
+      · fun_prop
+      · intro x hx
+        have hm : 0 < (j:ℝ)+1 := by positivity
+        have hmx : 0 < ((j:ℝ)+1)*x := mul_pos hm ((one_div_pos.mpr hn0).trans_le hx.1)
+        have hjM : (j:ℝ)+1 ≤ M := by exact_mod_cast Nat.succ_le_of_lt (Finset.mem_range.mp (hR hj))
+        have hmx2 : ((j:ℝ)+1)*x ≤ 1/2 :=
+          ((mul_le_mul_of_nonneg_left hx.2 hm.le).trans
+            (mul_le_mul_of_nonneg_right hjM hε.le)).trans hmε
+        exact mul_ne_zero (by norm_num) (abs_ne_zero.mpr
+          (Real.sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith [Real.pi_pos])).ne')
+  change F n+G n = _
+  unfold F G
+  rw [← mul_add, integral_add_adjacent_intervals hnear hmid]
+
+theorem cosTailError_periodic (n : ℕ) : Function.Periodic (cosTailError n) 1 := by
+  intro x
+  unfold cosTailError
+  rw [cosHarmonic_periodic n, show Real.pi*(x+1) = Real.pi*x+Real.pi by ring,
+    Real.sin_add_pi,abs_neg]
+
+theorem cosTailError_even (n : ℕ) (x : ℝ) : cosTailError n (-x) = cosTailError n x := by
+  have hc : cosHarmonic n (-x) = cosHarmonic n x := by
+    rw [← cosHarmonic_periodic n (-x), show -x+1 = 1-x by ring, cosHarmonic_reflect]
+  unfold cosTailError
+  rw [hc, mul_neg, Real.sin_neg, abs_neg]
+
+theorem circleGap_near_lower {y z g : ℝ} (hg : 0 < g)
+    (hyg : g ≤ circleGap y) (hyz : |z-y| ≤ g/2) :
+    g/2 ≤ circleGap z := by
+  unfold circleGap at hyg ⊢
+  rw [le_min_iff] at hyg ⊢
+  unfold Int.fract at hyg ⊢
+  have h := abs_le.mp hyz
+  have he : ⌊z⌋ = ⌊y⌋ := Int.floor_eq_iff.2 ⟨by linarith [hyg.1], by linarith [hyg.2]⟩
+  rw [he]
+  constructor <;> linarith [hyg.1, hyg.2]
+
+#print axioms selectedTailError_right_log_asymptotic
+#print axioms cosTailError_periodic
+#print axioms circleGap_near_lower
+end Stein61Rate

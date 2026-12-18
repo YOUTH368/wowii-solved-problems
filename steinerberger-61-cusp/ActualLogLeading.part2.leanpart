@@ -1,0 +1,481 @@
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology
+
+/-- Phase separation on a one-sided arc: each selected resonance is shifted by an
+    exact integer, while the remaining frequencies stay uniformly away from the lattice. -/
+theorem prefixTailError_one_sided_log_asymptotic
+    (M : ℕ) (R : Finset ℕ) (hR : R ⊆ Finset.range M)
+    (c ε η : ℝ) (hε : 0 < ε) (hη : 0 < η) (hmε : (M:ℝ)*ε ≤ 1/2)
+    (σ : ℝ) (hσ : σ = 1 ∨ σ = -1)
+    (hres : ∀ j ∈ R, ∃ k : ℤ, ((j:ℝ)+1)*c = k)
+    (hoff : ∀ j ∈ Finset.range M \ R, ∀ x ∈ Icc (0:ℝ) ε,
+      η ≤ circleGap (((j:ℝ)+1)*(c+σ*x))) :
+    Tendsto (fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) *
+      (∫ x in (0:ℝ)..ε, |prefixTailError n M (c+σ*x)|)) atTop
+      (nhds (selectedOscillationMean R/(2*Real.pi))) := by
+  classical
+  let O := Finset.range M \ R
+  let E := fun n x => prefixTailError n M (c+σ*x)
+  let S := fun n => selectedTailError n R
+  let T := fun n x => ∑ j ∈ O, tailComponent n j (c+σ*x)
+  let K := ∑ j ∈ O, sineWeight j/(2*η)
+  have hp (n : ℕ) (j : ℕ) (hj : j ∈ R) (x : ℝ) :
+      tailComponent n j (c+σ*x) = tailComponent n j x := by
+    obtain ⟨k,hk⟩ := hres j hj
+    unfold tailComponent
+    rw [mul_add, hk, add_comm]
+    have h := (cosTailError_periodic n).int_mul k (((j:ℝ)+1)*(σ*x))
+    simp only [mul_one] at h
+    rw [h]
+    rcases hσ with hσ | hσ
+    · simp [hσ]
+    · rw [hσ, neg_one_mul, mul_neg, cosTailError_even]
+  have hs (n : ℕ) (x : ℝ) : E n x = S n x+T n x := by
+    unfold E S T selectedTailError prefixTailError
+    change (∑ j ∈ Finset.range M, tailComponent n j (c+σ*x)) = _
+    rw [← Finset.sum_sdiff hR, add_comm]
+    congr 1
+    exact Finset.sum_congr rfl (fun j hj => hp n j hj x)
+  have hfar (n : ℕ) (hn : 0 < n) (x : ℝ) (hx : x ∈ Icc (0:ℝ) ε) :
+      |T n x| ≤ K/((n:ℝ)+1) := by
+    unfold T K
+    rw [Finset.sum_div]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    apply Finset.sum_le_sum
+    intro j hj
+    let y := ((j:ℝ)+1)*(c+σ*x)
+    have hg : η ≤ circleGap y := hoff j hj x hx
+    have hb := (cosHarmonic_logSin_two_regimes n hn y (hη.trans_le hg)).1
+    change |cosTailError n y| ≤ 1/(2*circleGap y*((n+1:ℕ):ℝ)) at hb
+    change |sineWeight j*cosTailError n y| ≤ _
+    rw [abs_mul,abs_of_nonneg (sineWeight_nonneg j)]
+    have hn1 : 0 < (n:ℝ)+1 := by positivity
+    have hB : 1/(2*circleGap y*((n+1:ℕ):ℝ)) ≤ 1/(2*η*((n:ℝ)+1)) := by
+      push_cast
+      apply one_div_le_one_div_of_le (by positivity)
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hg (by norm_num)) hn1.le
+    exact (mul_le_mul_of_nonneg_left (hb.trans hB) (sineWeight_nonneg j)).trans_eq (by
+      rw [div_div,mul_one_div])
+  have hiT (n : ℕ) (hn : 0 < n) :
+      IntervalIntegrable (T n) volume 0 ε := by
+    have hc : IntervalIntegrable (fun _ : ℝ => K/((n:ℝ)+1)) volume 0 ε :=
+      intervalIntegrable_const
+    have hMe : Measurable (T n) := by
+      unfold T
+      exact Finset.measurable_sum _ (fun j _ => (measurable_tailComponent n j).comp (by fun_prop))
+    apply hc.mono_fun' hMe.aestronglyMeasurable
+    rw [uIoc_of_le hε.le]
+    filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Ioc : MeasurableSet (Ioc (0:ℝ) ε))] with x hx
+    rw [Real.norm_eq_abs]
+    exact hfar n hn x ⟨hx.1.le,hx.2⟩
+  let F := fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) *
+    (∫ x in (0:ℝ)..ε, |E n x|)
+  let G := fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) *
+    (∫ x in (0:ℝ)..ε, |S n x|)
+  have hN : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have hL := Real.tendsto_log_atTop.comp hN
+  have hK : 0 ≤ K := Finset.sum_nonneg fun j _ => div_nonneg (sineWeight_nonneg j) (by positivity)
+  have hBound : ∀ᶠ n in atTop, |F n-G n| ≤ (ε*K)/Real.log (n:ℝ) := by
+    filter_upwards [eventually_ge_atTop (max 2 (2*M)), hN.eventually_ge_atTop (1/ε)] with n hn hnε
+    have hnMn := (le_max_right 2 (2*M)).trans hn
+    have hn2 := (le_max_left 2 (2*M)).trans hn
+    have hnP : 0 < n := by omega
+    have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+    have hn0 : (0:ℝ) < n := by linarith
+    have hl := Real.log_pos hn1
+    have ha : 1/(n:ℝ) ≤ ε := by
+      apply (div_le_iff₀ hn0).2
+      rw [mul_comm]
+      exact (div_le_iff₀ hε).1 hnε
+    have hnear := (selectedTailError_near_mass_bound n M hnP hnMn R hR).1
+    have hmid : IntervalIntegrable (fun x => |S n x|) volume (1/n) ε := by
+      apply IntervalIntegrable.abs
+      apply ContinuousOn.intervalIntegrable_of_Icc ha
+      unfold S selectedTailError tailComponent cosTailError
+      apply continuousOn_finsetSum
+      intro j hj
+      apply ContinuousOn.const_mul
+      apply ContinuousOn.add
+      · unfold cosHarmonic
+        fun_prop
+      · apply ContinuousOn.log
+        · fun_prop
+        · intro x hx
+          have hm : 0 < (j:ℝ)+1 := by positivity
+          have hmx : 0 < ((j:ℝ)+1)*x := mul_pos hm ((one_div_pos.mpr hn0).trans_le hx.1)
+          have hjM : (j:ℝ)+1 ≤ M := by exact_mod_cast Nat.succ_le_of_lt (Finset.mem_range.mp (hR hj))
+          have hmx2 : ((j:ℝ)+1)*x ≤ 1/2 :=
+            ((mul_le_mul_of_nonneg_left hx.2 hm.le).trans
+              (mul_le_mul_of_nonneg_right hjM hε.le)).trans hmε
+          exact mul_ne_zero (by norm_num) (abs_ne_zero.mpr
+            (Real.sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith [Real.pi_pos])).ne')
+    have hSa : IntervalIntegrable (fun x => |S n x|) volume 0 ε := hnear.trans hmid
+    have hSi : IntervalIntegrable (S n) volume 0 ε := by
+      have hMe : Measurable (S n) := by
+        unfold S selectedTailError
+        exact Finset.measurable_sum _ (fun j _ => measurable_tailComponent n j)
+      apply hSa.mono_fun' hMe.aestronglyMeasurable
+      exact Eventually.of_forall fun _ => (Real.norm_eq_abs _).le
+    have hTi := hiT n hnP
+    have hEi : IntervalIntegrable (fun x => |E n x|) volume 0 ε := by
+      simp_rw [hs]
+      exact (hSi.add hTi).abs
+    have hD : |(∫ x in (0:ℝ)..ε, |E n x|) - (∫ x in (0:ℝ)..ε, |S n x|)| ≤
+        ε*(K/((n:ℝ)+1)) := by
+      rw [← intervalIntegral.integral_sub hEi hSa]
+      have hh := intervalIntegral.abs_integral_le_integral_abs (μ := volume) (f := fun x => |E n x|-|S n x|) hε.le
+      apply hh.trans
+      have hconst : (∫ _ : ℝ in 0..ε, K/((n:ℝ)+1)) = ε*(K/((n:ℝ)+1)) := by
+        rw [intervalIntegral.integral_const,sub_zero,smul_eq_mul]
+      rw [← hconst]
+      apply integral_mono_on hε.le (hEi.sub hSa).abs intervalIntegrable_const
+      intro x hx
+      have hdiff : |E n x-S n x| = |T n x| := by rw [hs,add_sub_cancel_left]
+      exact (abs_abs_sub_abs_le_abs_sub _ _).trans (hdiff.trans_le (hfar n hnP x hx))
+    unfold F G
+    rw [← mul_sub, abs_mul, abs_of_pos (div_pos hn0 hl)]
+    apply (mul_le_mul_of_nonneg_left hD (by positivity)).trans
+    have hb : K/((n:ℝ)+1) ≤ K/(n:ℝ) :=
+      div_le_div_of_nonneg_left hK hn0 (by linarith)
+    exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hb hε.le) (by positivity)).trans_eq (by
+      field_simp [hn0.ne',hl.ne'])
+  have hErr : Tendsto (fun n => |F n-G n|) atTop (nhds 0) :=
+    squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) hBound (tendsto_const_nhds.div_atTop hL)
+  have hDiff : Tendsto (fun n => F n-G n) atTop (nhds 0) :=
+    tendsto_iff_dist_tendsto_zero.2 (by simpa only [Real.dist_eq,sub_zero] using hErr)
+  have hG : Tendsto G atTop (nhds (selectedOscillationMean R/(2*Real.pi))) :=
+    selectedTailError_right_log_asymptotic M R hR ε hε hmε
+  change Tendsto F atTop (nhds (selectedOscillationMean R/(2*Real.pi)))
+  have hSum := hDiff.add hG
+  simp only [zero_add] at hSum
+  exact hSum.congr (fun n => sub_add_cancel _ _)
+
+#print axioms prefixTailError_one_sided_log_asymptotic
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology
+
+/-- Every nonzero distance-to-integer on the grid k/r is at least 1/r. -/
+theorem circleGap_natGrid_nonresonant (k r : ℕ) (hr : 0 < r) (hdiv : ¬ r ∣ k) :
+    1/(r:ℝ) ≤ circleGap ((k:ℝ)/r) := by
+  let z := k/r
+  let t := k%r
+  have hr0 : 0 < (r:ℝ) := by exact_mod_cast hr
+  have htn : 0 < t := Nat.pos_of_ne_zero (fun h => hdiv (Nat.dvd_of_mod_eq_zero h))
+  have htlt : t < r := Nat.mod_lt _ hr
+  have hT : (1:ℝ) ≤ t := by exact_mod_cast htn
+  have htR : (t:ℝ)+1 ≤ r := by exact_mod_cast Nat.succ_le_of_lt htlt
+  have hEq : (k:ℝ) = (t:ℝ)+(r:ℝ)*z := by
+    dsimp only [t,z]
+    exact_mod_cast (Nat.mod_add_div k r).symm
+  have hd : (k:ℝ)/r = (t:ℝ)/r+(z:ℤ) := by
+    rw [Int.cast_natCast, hEq]
+    field_simp [hr0.ne']
+  unfold circleGap
+  rw [hd,Int.fract_add_intCast,Int.fract_eq_self.mpr ⟨by positivity,
+    (div_lt_one hr0).2 (by linarith)⟩, le_min_iff]
+  constructor
+  · exact div_le_div_of_nonneg_right hT hr0.le
+  · rw [le_sub_iff_add_le, ← add_div]
+    exact (div_le_one hr0).2 (by linarith)
+
+noncomputable def gridResonant (M k : ℕ) : Finset ℕ :=
+  (Finset.range M).filter (fun j => M.factorial/(j+1) ∣ k)
+
+private theorem gridResonant_subset (M k : ℕ) : gridResonant M k ⊆ Finset.range M :=
+  Finset.filter_subset _ _
+
+private theorem grid_freq_eq (M j k : ℕ) (hj : j ∈ Finset.range M) :
+    ((j:ℝ)+1)*((k:ℝ)/(M.factorial:ℝ)) = (k:ℝ)/(M.factorial/(j+1):ℕ) := by
+  have hd : j+1 ∣ M.factorial := Nat.dvd_factorial (by omega)
+    (Nat.succ_le_of_lt (Finset.mem_range.mp hj))
+  have hq : (M.factorial:ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos M).ne'
+  have hm : (j:ℝ)+1 ≠ 0 := by positivity
+  rw [Nat.cast_div hd (by push_cast; exact hm)]
+  push_cast
+  field_simp [hm,hq]
+
+private theorem gridResonant_phase (M k : ℕ) (j : ℕ) (hj : j ∈ gridResonant M k) :
+    ∃ a : ℤ, ((j:ℝ)+1)*((k:ℝ)/(M.factorial:ℝ)) = a := by
+  have he := Finset.mem_filter.mp hj
+  have hdv : M.factorial/(j+1) ∣ k := he.2
+  have hm : j+1 ≤ M.factorial :=
+    Nat.le_of_dvd (Nat.factorial_pos M) (Nat.dvd_factorial (by omega)
+      (Nat.succ_le_of_lt (Finset.mem_range.mp he.1)))
+  have hr : 0 < M.factorial/(j+1) := Nat.div_pos hm (by omega)
+  refine ⟨((k/(M.factorial/(j+1)):ℕ):ℤ), ?_⟩
+  rw [grid_freq_eq M j k he.1, Int.cast_natCast, Nat.cast_div hdv (by exact_mod_cast hr.ne')]
+
+private theorem gridResonant_off_gap (M k j : ℕ) (hj : j ∈ Finset.range M \ gridResonant M k)
+    (σ : ℝ) (hσ : σ=1 ∨ σ= -1) (x : ℝ)
+    (hx : x ∈ Icc (0:ℝ) (1/(2*(M.factorial:ℝ)))) :
+    1/(2*(M.factorial:ℝ)) ≤
+      circleGap (((j:ℝ)+1)*((k:ℝ)/(M.factorial:ℝ)+σ*x)) := by
+  have hs := Finset.mem_sdiff.mp hj
+  have hnon : ¬ M.factorial/(j+1) ∣ k := fun hd => hs.2 (Finset.mem_filter.mpr ⟨hs.1,hd⟩)
+  have hd : j+1 ∣ M.factorial :=
+    Nat.dvd_factorial (by omega) (Nat.succ_le_of_lt (Finset.mem_range.mp hs.1))
+  have hr : 0 < M.factorial/(j+1) :=
+    Nat.div_pos (Nat.le_of_dvd (Nat.factorial_pos M) hd) (by omega)
+  have hQ : 0 < (M.factorial:ℝ) := by exact_mod_cast Nat.factorial_pos M
+  have hm : 0 < (j:ℝ)+1 := by positivity
+  have he : 1/((M.factorial/(j+1):ℕ):ℝ) = ((j:ℝ)+1)/(M.factorial:ℝ) := by
+    rw [Nat.cast_div hd (by push_cast; exact hm.ne')]
+    push_cast
+    field_simp [hm.ne',hQ.ne']
+  have hl := circleGap_natGrid_nonresonant k _ hr hnon
+  rw [he, ← grid_freq_eq M j k hs.1] at hl
+  let g := ((j:ℝ)+1)/(M.factorial:ℝ)
+  have hg : 0 < g := div_pos hm hQ
+  have harg : |((j:ℝ)+1)*((k:ℝ)/(M.factorial:ℝ)+σ*x) -
+      ((j:ℝ)+1)*((k:ℝ)/(M.factorial:ℝ))| ≤ g/2 := by
+    rw [show ((j:ℝ)+1)*((k:ℝ)/(M.factorial:ℝ)+σ*x) -
+      ((j:ℝ)+1)*((k:ℝ)/(M.factorial:ℝ)) = ((j:ℝ)+1)*σ*x by ring,
+      abs_mul,abs_mul,abs_of_pos hm,abs_of_nonneg hx.1]
+    have hσ1 : |σ| = 1 := by rcases hσ with h|h <;> simp [h]
+    rw [hσ1,mul_one]
+    exact (mul_le_mul_of_nonneg_left hx.2 hm.le).trans_eq (by unfold g; ring)
+  have hOut := circleGap_near_lower hg hl harg
+  exact (show 1/(2*(M.factorial:ℝ)) ≤ g/2 by
+    unfold g
+    rw [div_div, mul_comm (M.factorial:ℝ) 2]
+    exact div_le_div_of_nonneg_right (by linarith [Nat.cast_nonneg (α:=ℝ) j]) (by positivity)).trans hOut
+
+theorem prefixTailError_grid_halfcell_asymptotic (M k : ℕ) (σ : ℝ) (hσ : σ=1 ∨ σ= -1) :
+    Tendsto (fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) *
+      (∫ x in (0:ℝ)..(1/(2*(M.factorial:ℝ))),
+        |prefixTailError n M ((k:ℝ)/(M.factorial:ℝ)+σ*x)|)) atTop
+      (nhds (selectedOscillationMean (gridResonant M k)/(2*Real.pi))) := by
+  have hQ : 0 < (M.factorial:ℝ) := by exact_mod_cast Nat.factorial_pos M
+  have hε : 0 < 1/(2*(M.factorial:ℝ)) := by positivity
+  have hM : M ≤ M.factorial := Nat.self_le_factorial M
+  have hMR : (M:ℝ) ≤ (M.factorial:ℝ) := by exact_mod_cast hM
+  have hmε : (M:ℝ)*(1/(2*(M.factorial:ℝ))) ≤ 1/2 := by
+    rw [mul_one_div]
+    exact (div_le_iff₀ (by positivity)).2 (by linarith)
+  exact prefixTailError_one_sided_log_asymptotic M (gridResonant M k) (gridResonant_subset M k)
+    _ _ _ hε hε hmε σ hσ (gridResonant_phase M k) (fun j hj x hx => gridResonant_off_gap M k j hj σ hσ x hx)
+
+#print axioms circleGap_natGrid_nonresonant
+#print axioms prefixTailError_grid_halfcell_asymptotic
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology
+
+private theorem prefixTailError_periodic' (n M : ℕ) : Function.Periodic (prefixTailError n M) 1 := by
+  intro x
+  change (∑ j ∈ Finset.range M, tailComponent n j (x+1)) = _
+  apply Finset.sum_congr rfl
+  intro j _
+  unfold tailComponent
+  rw [mul_add,mul_one]
+  have h := (cosTailError_periodic n).int_mul ((j+1:ℕ):ℤ) (((j:ℝ)+1)*x)
+  push_cast at h
+  rw [mul_one] at h
+  rw [h]
+  rfl
+
+/-- Exact finite coefficient on one period, using M! only as a common partition. -/
+noncomputable def prefixGridCoefficient (M : ℕ) : ℝ :=
+  ∑ k ∈ Finset.range M.factorial, selectedOscillationMean (gridResonant M k)/Real.pi
+
+private theorem prefix_grid_partition (n M : ℕ) (hn : 2 ≤ n) :
+    (∫ x, |prefixTailError n M x| ∂unitLebesgue) =
+      ∑ k ∈ Finset.range M.factorial,
+        ((∫ x in (0:ℝ)..(1/(2*(M.factorial:ℝ))),
+          |prefixTailError n M ((k:ℝ)/(M.factorial:ℝ)-x)|) +
+         (∫ x in (0:ℝ)..(1/(2*(M.factorial:ℝ))),
+          |prefixTailError n M ((k:ℝ)/(M.factorial:ℝ)+x)|)) := by
+  let Q := M.factorial
+  let ε := 1/(2*(Q:ℝ))
+  let c := fun k : ℕ => (k:ℝ)/(Q:ℝ)
+  let a := fun k => c k-ε
+  let f := fun x => |prefixTailError n M x|
+  have hQ : 0 < (Q:ℝ) := by dsimp [Q]; exact_mod_cast Nat.factorial_pos M
+  have hp : Function.Periodic f 1 := (prefixTailError_periodic' n M).comp abs
+  have hi : IntervalIntegrable f volume 0 1 :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)).mpr (prefixTailError_integrable n hn M).abs
+  have hI (x y : ℝ) : IntervalIntegrable f volume x y := hp.intervalIntegrable₀ one_ne_zero hi x y
+  have has (k : ℕ) : a (k+1) = c k+ε := by
+    dsimp [a,c,ε]
+    push_cast
+    field_simp [hQ.ne']
+    ring
+  have ha0 : a 0 = -ε := by simp [a,c]
+  have haQ : a Q = -ε+1 := by simp [a,c,hQ.ne']; ring
+  have hS (k : ℕ) :
+      (∫ x in a k..a (k+1), f x) =
+        (∫ x in (0:ℝ)..ε, f (c k-x)) + (∫ x in (0:ℝ)..ε, f (c k+x)) := by
+    rw [intervalIntegral.integral_comp_sub_left, intervalIntegral.integral_comp_add_left,
+      sub_zero,add_zero, ← has]
+    exact (integral_add_adjacent_intervals (hI (a k) (c k)) (hI (c k) (a (k+1)))).symm
+  change (∫ x, f x ∂volume.restrict (Ioc 0 1)) =
+      ∑ k ∈ Finset.range Q, ((∫ x in (0:ℝ)..ε, f (c k-x)) + (∫ x in (0:ℝ)..ε, f (c k+x)))
+  rw [← intervalIntegral.integral_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+  have hh := hp.intervalIntegral_add_eq (-ε) 0
+  rw [zero_add] at hh
+  rw [← hh, ← haQ, ← ha0, ← intervalIntegral.sum_integral_adjacent_intervals
+      (fun k _ => hI (a k) (a (k+1)))]
+  exact Finset.sum_congr rfl (fun k _ => hS k)
+
+theorem prefixLogMoment_one_tendsto_grid (M : ℕ) :
+    Tendsto (prefixLogMoment (fun _ => 1) M) atTop (nhds (prefixGridCoefficient M)) := by
+  let ε := 1/(2*(M.factorial:ℝ))
+  let c := fun k : ℕ => (k:ℝ)/(M.factorial:ℝ)
+  let H := fun (σ : ℝ) (k n : ℕ) => ((n:ℝ)/Real.log (n:ℝ)) *
+    (∫ x in (0:ℝ)..ε, |prefixTailError n M (c k+σ*x)|)
+  let A := fun k => selectedOscillationMean (gridResonant M k)/(2*Real.pi)
+  have ht (k : ℕ) : Tendsto (fun n => H (-1) k n + H 1 k n) atTop (nhds (A k+A k)) :=
+    (prefixTailError_grid_halfcell_asymptotic M k (-1) (Or.inr rfl)).add
+      (prefixTailError_grid_halfcell_asymptotic M k 1 (Or.inl rfl))
+  have hf : (∑ k ∈ Finset.range M.factorial, (A k+A k)) = prefixGridCoefficient M := by
+    unfold prefixGridCoefficient
+    apply Finset.sum_congr rfl
+    intro k _
+    unfold A
+    field_simp [Real.pi_ne_zero]; ring
+  have hs := tendsto_finsetSum (Finset.range M.factorial) (fun k _ => ht k)
+  rw [hf] at hs
+  apply hs.congr'
+  filter_upwards [eventually_ge_atTop 2] with n hn
+  unfold prefixLogMoment
+  simp only [one_mul]
+  rw [prefix_grid_partition n M hn, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  unfold H
+  simp only [neg_one_mul,← sub_eq_add_neg,one_mul,mul_add,c,ε]
+
+#print axioms prefixLogMoment_one_tendsto_grid
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory Filter
+open scoped BigOperators Topology ENNReal
+
+private noncomputable def gridErrorBudget (M : ℕ) : ℝ :=
+  4 * (1/(2*(2*(M:ℝ)+1)))
+
+private theorem gridErrorBudget_tendsto : Tendsto gridErrorBudget atTop (nhds 0) := by
+  have hd : Tendsto (fun M : ℕ => (2:ℝ)*(2*(M:ℝ)+1)) atTop atTop := by
+    apply tendsto_atTop.2
+    intro b
+    filter_upwards [(tendsto_natCast_atTop_atTop (R:=ℝ)).eventually_ge_atTop (max 0 b)] with M hM
+    have h0 := (le_max_left (0:ℝ) b).trans hM
+    have hb := (le_max_right (0:ℝ) b).trans hM
+    linarith
+  change Tendsto (fun M : ℕ => 4 * (1/(2*(2*(M:ℝ)+1)))) atTop (nhds 0)
+  simpa only [one_div, mul_zero, Function.comp_def] using
+    (tendsto_inv_atTop_zero.comp hd).const_mul (4:ℝ)
+
+private theorem prefixGridCoefficient_cauchy : CauchySeq prefixGridCoefficient := by
+  have hψ : Measurable (fun _ : ℝ => (1:ℝ)) := measurable_const
+  have hC : ∀ᵐ x : ℝ ∂unitLebesgue, |(fun _ : ℝ => (1:ℝ)) x| ≤ 1 :=
+    Eventually.of_forall (by simp)
+  have ha := centered_log_moment_prefix_approximation (fun _ => 1) hψ zero_le_one hC
+  have hdist (M J : ℕ) :
+      |prefixGridCoefficient M-prefixGridCoefficient J| ≤ gridErrorBudget M+gridErrorBudget J := by
+    apply le_of_tendsto ((prefixLogMoment_one_tendsto_grid M).sub
+      (prefixLogMoment_one_tendsto_grid J)).abs
+    filter_upwards [ha] with n hn
+    have hM := hn M
+    have hJ := hn J
+    let F := (Real.pi/4) * centeredLogMoment (fun _ => 1) n
+    let P := prefixLogMoment (fun _ => 1) M n
+    let Q := prefixLogMoment (fun _ => 1) J n
+    change |P-Q| ≤ _
+    calc
+      _ ≤ |P-F|+|F-Q| := abs_sub_le _ _ _
+      _ ≤ _ := by
+        rw [abs_sub_comm P F]
+        unfold gridErrorBudget
+        simpa only [mul_one] using add_le_add hM hJ
+  apply Metric.cauchySeq_iff.2
+  intro ε hε
+  have hh := Metric.tendsto_atTop.1 gridErrorBudget_tendsto (ε/2) (by positivity)
+  obtain ⟨N,hN⟩ := hh
+  refine ⟨N, fun M hM J hJ => ?_⟩
+  rw [Real.dist_eq]
+  have hM' := hN M hM
+  have hJ' := hN J hJ
+  rw [Real.dist_eq,sub_zero] at hM' hJ'
+  linarith [hdist M J,le_abs_self (gridErrorBudget M), le_abs_self (gridErrorBudget J)]
+
+private theorem exists_prefixGridLimit : ∃ L : ℝ, Tendsto prefixGridCoefficient atTop (nhds L) :=
+  cauchySeq_tendsto_of_complete prefixGridCoefficient_cauchy
+
+/-- The limit of the explicitly summable prefix-grid coefficients. -/
+noncomputable def prefixGridLimit : ℝ := Classical.choose exists_prefixGridLimit
+
+theorem prefixGridCoefficient_tendsto :
+    Tendsto prefixGridCoefficient atTop (nhds prefixGridLimit) :=
+  Classical.choose_spec exists_prefixGridLimit
+
+/-- Exact full L¹ coefficient, with explicit convergent finite-grid approximations. -/
+noncomputable def centeredL1LogCoefficient : ℝ := (4/Real.pi)*prefixGridLimit
+
+private theorem centeredLogMoment_one_tendsto :
+    Tendsto (centeredLogMoment (fun _ => 1)) atTop (nhds centeredL1LogCoefficient) := by
+  have hC : ∀ᵐ x : ℝ ∂unitLebesgue, |(fun _ : ℝ => (1:ℝ)) x| ≤ 1 :=
+    Eventually.of_forall (by simp)
+  exact centered_log_moment_tendsto_of_prefix (fun _ => 1) measurable_const zero_le_one hC
+    prefixGridCoefficient prefixGridLimit prefixLogMoment_one_tendsto_grid prefixGridCoefficient_tendsto
+
+theorem prefixGridCoefficient_error (M : ℕ) :
+    |(Real.pi/4)*centeredL1LogCoefficient-prefixGridCoefficient M| ≤
+      4*(1/(2*(2*(M:ℝ)+1))) := by
+  have hC : ∀ᵐ x : ℝ ∂unitLebesgue, |(fun _ : ℝ => (1:ℝ)) x| ≤ 1 :=
+    Eventually.of_forall (by simp)
+  have h := ((centeredLogMoment_one_tendsto.const_mul (Real.pi/4)).sub
+    (prefixLogMoment_one_tendsto_grid M)).abs
+  apply le_of_tendsto h
+  filter_upwards [centered_log_moment_prefix_approximation (fun _ => 1)
+    measurable_const zero_le_one hC] with n hn
+  simpa only [mul_one] using hn M
+
+/-- Exact limit for the norm of the full centered sine error, not just its finite Fourier prefix. -/
+theorem centered_error_eLpNorm_one_log_coefficient :
+    Tendsto (fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) *
+      (eLpNorm (fun x : ℝ => centeredSine n x-rateLimit x) 1 unitLebesgue).toReal)
+      atTop (nhds centeredL1LogCoefficient) := by
+  apply centeredLogMoment_one_tendsto.congr
+  intro n
+  unfold centeredLogMoment
+  simp only [one_mul]
+  congr 1
+  rw [eLpNorm_one_eq_lintegral_enorm, ← integral_norm_eq_lintegral_enorm]
+  · simp only [Real.norm_eq_abs]
+  · apply Measurable.aestronglyMeasurable
+    have hr : Measurable rateLimit := by
+      unfold rateLimit
+      apply Measurable.const_mul
+      apply Measurable.tsum
+      intro j
+      fun_prop
+    apply Measurable.sub _ hr
+    unfold centeredSine
+    fun_prop
+
+theorem centeredL1LogCoefficient_positive_lower :
+    1/(48*Real.pi^2) ≤ centeredL1LogCoefficient := by
+  apply ge_of_tendsto centered_error_eLpNorm_one_log_coefficient
+  filter_upwards [eventually_ge_atTop 2, centered_error_eLpNorm_one_log_lower] with n hn hnL
+  have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+  have hn0 : 0 < (n:ℝ) := by linarith
+  have hl : 0 < Real.log (n:ℝ) := Real.log_pos hn1
+  calc
+    _ = ((n:ℝ)/Real.log (n:ℝ)) * ((Real.log (n:ℝ)/(n:ℝ))/(48*Real.pi^2)) := by
+      field_simp [Real.pi_ne_zero,hn0.ne',hl.ne']
+    _ ≤ _ := mul_le_mul_of_nonneg_left hnL (by positivity)
+
+#print axioms prefixGridCoefficient_tendsto
+#print axioms prefixGridCoefficient_error
+#print axioms centered_error_eLpNorm_one_log_coefficient
+#print axioms centeredL1LogCoefficient_positive_lower
+end Stein61Rate
