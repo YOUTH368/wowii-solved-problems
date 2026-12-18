@@ -1,0 +1,649 @@
+/- SPDX-License-Identifier: MIT -/
+
+namespace Wowii384b.Kernel
+open Finset SimpleGraph
+open scoped BigOperators
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+omit [Fintype V] in
+/-- Ten candidates supply forty-five pairs. Thirteen rows of size at most
+three collectively forbid at most thirty-nine of the pairs. -/
+theorem odd_p3_select_pair_avoids_small_rows
+    {W : Type*} [DecidableEq W] (C : Finset V) (D : Finset W) (R : W → Finset V)
+    (hC : 10≤C.card) (hD : D.card≤13) (hR : ∀ i∈D, (R i).card≤3) :
+    ∃ E : Finset V, E⊆C ∧ E.card=2 ∧ ∀ i∈D, ¬ E⊆R i := by
+  classical
+  let F := D.biUnion (fun i=> (R i).powersetCard 2)
+  have hFc : F.card≤39 := by
+    calc
+      F.card ≤ ∑ i∈D, ((R i).powersetCard 2).card := card_biUnion_le
+      _ ≤ ∑ _i∈D,3 := sum_le_sum (fun i hi => by
+        rw [card_powersetCard]
+        exact (Nat.choose_le_choose 2 (hR i hi)).trans_eq (by decide))
+      _ ≤ 39 := by simp; omega
+  have hCc : 45≤(C.powersetCard 2).card := by
+    rw [card_powersetCard]
+    exact (by decide : 45≤(10:ℕ).choose 2).trans (Nat.choose_le_choose 2 hC)
+  obtain ⟨E,hEC,hEF⟩ : ∃ E∈C.powersetCard 2, E∉F := by
+    by_contra! hNo
+    have hh := card_le_card (show C.powersetCard 2 ⊆ F from hNo)
+    omega
+  obtain ⟨hSub,hEc⟩ := mem_powersetCard.mp hEC
+  exact ⟨E,hSub,hEc,fun i hi hER => hEF (mem_biUnion.mpr ⟨i,hi,mem_powersetCard.mpr ⟨hER,hEc⟩⟩)⟩
+
+/-- The clean P3 terminal omission exchange. The candidates may be any ten
+opposite vertices seeing both the retained center c and the retained w. -/
+theorem odd_p3_clean_terminal_omit_exchange
+    (G : SimpleGraph V) (P C : Finset V) (x y w t c : V)
+    (hP : P.card≤13) (hwP : w∈P)
+    (hF : Fails G)
+    (hA : CanOmit G (P∪{x,y}))
+    (hAc : (P∪({x,y} : Finset V)).card+1 = ((countSet G).card+1)/2)
+    (hRow : ∀ r∈P, 3≤((cutNbrs G r)\(P∪{x,y})).card)
+    (hT : t∉P∪({x,y} : Finset V)) (hCtr : c∉P∪({x,y} : Finset V))
+    (hTC : t∉C) (hCC : c∉C)
+    (hDis : Disjoint C (P∪{x,y})) (hC : 10≤C.card)
+    (hCand : ∀ a∈C, G.Adj a w ∧ G.Adj a c ∧ ¬G.Adj x a)
+    (hYw : G.Adj y w) (hYt : G.Adj y t) : False := by
+  classical
+  let A := P∪({x,y} : Finset V)
+  let R (v : V) := cutNbrs G v\A
+  let D := P.filter (fun v => (R v).card=3)
+  obtain ⟨E,hEC,hEc,hAvoid⟩ := odd_p3_select_pair_avoids_small_rows C D R hC
+    ((card_filter_le _ _).trans hP) (by
+      intro i hi
+      exact (mem_filter.mp hi).2.le)
+  let O := A.erase w∪E
+  have hwA : w∈A := mem_union_left _ hwP
+  have hwO : w∉O := fun h=>(mem_union.mp h).elim
+    (fun h' => (mem_erase.mp h').1 rfl)
+    (fun he => Finset.disjoint_left.mp hDis (hEC he) hwA)
+  have htO : t∉O := fun h=>(mem_union.mp h).elim (fun h'=>hT (mem_erase.mp h').2)
+    (fun he=>hTC (hEC he))
+  have hcO : c∉O := fun h=>(mem_union.mp h).elim (fun h'=>hCtr (mem_erase.mp h').2)
+    (fun he=>hCC (hEC he))
+  have hDisO : Disjoint (A.erase w) E := hDis.symm.mono (erase_subset _ _) hEC
+  have hOc : O.card=((countSet G).card+1)/2 := by
+    change (A.erase w∪E).card=_
+    rw [card_union_of_disjoint hDisO,card_erase_of_mem hwA,hEc]
+    have hPos := card_pos.mpr ⟨w,hwA⟩
+    change A.card+1=_ at hAc
+    omega
+  have hKeep (v u : V) (h : u∈R v\E) : u∉O ∧ G.Adj v u := by
+    obtain ⟨hr,he⟩ := mem_sdiff.mp h
+    obtain ⟨hna,ha⟩ := mem_sdiff.mp hr
+    exact ⟨fun h' => (mem_union.mp h').elim (fun hh=>ha (mem_erase.mp hh).2) he,
+      mem_cutNbrs.mp hna⟩
+  apply hF
+  refine ⟨O,?_,by rw [hOc]⟩
+  intro v hv
+  rcases mem_union.mp hv with hvA | hvE
+  · rcases mem_union.mp (mem_erase.mp hvA).2 with hp|hxy
+    · have h3 : 3≤(R v).card := hRow v hp
+      have hLoss : (R v∩E).card≤2 := (card_le_card inter_subset_right).trans_eq hEc
+      have hSum := card_sdiff_add_card_inter (R v) E
+      have hKeepTwo : 1 < (R v\E).card := by
+        by_cases he : (R v).card=3
+        · have hf : v∈D := mem_filter.mpr ⟨hp,he⟩
+          have hNo : (R v∩E).card≠2 := by
+            intro hEq
+            have hSub : R v∩E=E :=
+              eq_of_subset_of_card_le inter_subset_right (by rw [hEc,hEq])
+            apply hAvoid v hf
+            rw [←hSub]
+            exact inter_subset_left
+          omega
+        · omega
+      obtain ⟨u,hu,z,hz,huz⟩ := one_lt_card.mp hKeepTwo
+      exact ⟨u,z,(hKeep v u hu).1,(hKeep v z hz).1,huz,(hKeep v u hu).2,(hKeep v z hz).2⟩
+    · rcases ((by simpa only [mem_insert,mem_singleton] using hxy) : v=x∨v=y) with rfl|rfl
+      · obtain ⟨u,z,hu,hz,huz,ha,hb⟩ := hA v (mem_union_right _ (mem_insert_self _ _))
+        have hU : u∈R v\E := mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨mem_cutNbrs.mpr ha,hu⟩,
+          fun he=>(hCand u (hEC he)).2.2 ha⟩
+        have hZ : z∈R v\E := mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨mem_cutNbrs.mpr hb,hz⟩,
+          fun he=>(hCand z (hEC he)).2.2 hb⟩
+        exact ⟨u,z,(hKeep v u hU).1,(hKeep v z hZ).1,huz,ha,hb⟩
+      · exact ⟨w,t,hwO,htO,fun he=>hT (he ▸ hwA),hYw,hYt⟩
+  · obtain ⟨hw,hc,_⟩ := hCand v (hEC hvE)
+    exact ⟨w,c,hwO,hcO,fun he=>hCtr (he ▸ hwA),hw,hc⟩
+
+#print axioms odd_p3_select_pair_avoids_small_rows
+#print axioms odd_p3_clean_terminal_omit_exchange
+/-- A fixed side on 13 vertices with at most one exception to internal
+degree at most one is a star whenever it reaches 12 internal edges. -/
+theorem odd_p3_fixed_13_edge_twelve_has_universal_center
+    (G : SimpleGraph V) (Q X : Finset V)
+    (hQ : Q.card=13) (hX : X⊆Q) (hXc : X.card≤1)
+    (hEdges : (oddEdgePairs G Q).card=12)
+    (hDeg : ∀ z∈Q\X, (cutNbrs G z ∩ Q).card≤1) :
+    ∃ c ∈ Q, ∀ q∈Q.erase c, G.Adj q c := by
+  classical
+  obtain ⟨c,hc,hXs⟩ : ∃ c∈Q, X⊆{c} := by
+    by_cases hx : X.card=0
+    · obtain ⟨q,hq⟩ := card_pos.mp (by rw [hQ]; decide : 0<Q.card)
+      exact ⟨q,hq,by rw [card_eq_zero.mp hx]; exact empty_subset _⟩
+    · obtain ⟨c,hXeq⟩ := card_eq_one.mp (by omega : X.card=1)
+      exact ⟨c,hX (hXeq.symm ▸ mem_singleton_self c),by rw [hXeq]⟩
+  let W := Q.erase c
+  let K := cutNbrs G c∩W
+  let L := W\K
+  have hWc : W.card=12 := by change (Q.erase c).card=12; rw [card_erase_of_mem hc,hQ]
+  have hAll (v : V) (hv : v∈W) : (cutNbrs G v∩Q).card≤1 := by
+    obtain ⟨hne,hvQ⟩ := mem_erase.mp hv
+    exact hDeg v (mem_sdiff.mpr ⟨hvQ,fun hx=>hne (mem_singleton.mp (hXs hx))⟩)
+  have hN (v u : V) (hv : v∈W) (hu : u∈W) (ha : G.Adj v u) : v∈L := by
+    refine mem_sdiff.mpr ⟨hv,?_⟩
+    intro hVK
+    have hvc : G.Adj v c := (mem_cutNbrs.mp (mem_inter.mp hVK).1).symm
+    have hTwo : 2≤(cutNbrs G v∩Q).card := one_lt_card.mpr
+      ⟨u,mem_inter.mpr ⟨mem_cutNbrs.mpr ha,(mem_erase.mp hu).2⟩,
+      c,mem_inter.mpr ⟨mem_cutNbrs.mpr hvc,hc⟩,(mem_erase.mp hu).1⟩
+    have h1 := hAll v hv
+    omega
+  have hE : oddEdgePairs G W=oddEdgePairs G L := by
+    ext e
+    constructor
+    · intro he
+      obtain ⟨v,u,hv,hu,ha,rfl⟩ := (odd_mem_edgePairs G _ _).mp he
+      exact (odd_mem_edgePairs G _ _).mpr ⟨v,u,hN v u hv hu ha,hN u v hu hv ha.symm,ha,rfl⟩
+    · intro he
+      obtain ⟨v,u,hv,hu,ha,rfl⟩ := (odd_mem_edgePairs G _ _).mp he
+      exact (odd_mem_edgePairs G _ _).mpr ⟨v,u,(mem_sdiff.mp hv).1,(mem_sdiff.mp hu).1,ha,rfl⟩
+  have hQeq : ({c}:Finset V)∪W=Q := by simp [W,hc]
+  have hDis : Disjoint ({c}:Finset V) W := Finset.disjoint_left.mpr
+    (by intro x hx; rw [mem_singleton.mp hx]; exact notMem_erase _ _)
+  have hZ : (oddEdgePairs G ({c}:Finset V)).card=0 := by
+    have h := odd_edgePairs_card_le_choose G ({c}:Finset V)
+    rw [card_singleton] at h
+    exact Nat.eq_zero_of_le_zero h
+  have hDecomp := odd_edgePairs_card_union G {c} W hDis
+  rw [hQeq,hEdges,hZ,hE,sum_singleton] at hDecomp
+  change 12=0+(oddEdgePairs G L).card+K.card at hDecomp
+  have hLc : L.card=W.card-K.card := card_sdiff_of_subset inter_subset_right
+  have hMatch := odd_degree_one_edges_double_card_le G L (by
+    intro v hv
+    have hs : cutNbrs G v∩L ⊆ cutNbrs G v∩Q :=
+      inter_subset_inter Subset.rfl (sdiff_subset.trans (erase_subset _ _))
+    exact (card_le_card hs).trans (hAll v (mem_sdiff.mp hv).1))
+  have hWCard : W.card≤K.card := by omega
+  have hEqKW : K=W := eq_of_subset_of_card_le (show K ⊆ W from inter_subset_right) hWCard
+  have hW : W ⊆ K := hEqKW.symm.le
+  exact ⟨c,hc,fun q hq=>(mem_cutNbrs.mp (mem_inter.mp (hW hq)).1).symm⟩
+
+#print axioms odd_p3_fixed_13_edge_twelve_has_universal_center
+private theorem odd_p3_fixed_13_edge_cap
+    (G : SimpleGraph V) (Q X : Finset V)
+    (hQ : Q.card=13) (hX : X⊆Q) (hXc : X.card≤1)
+    (hDeg : ∀ z∈Q\X, (cutNbrs G z ∩ Q).card≤1) :
+    (oddEdgePairs G Q).card≤12 := by
+  classical
+  obtain ⟨c,hc,hXs⟩ : ∃ c∈Q, X⊆{c} := by
+    by_cases hx : X.card=0
+    · obtain ⟨q,hq⟩ := card_pos.mp (by rw [hQ]; decide : 0<Q.card)
+      exact ⟨q,hq,by rw [card_eq_zero.mp hx]; exact empty_subset _⟩
+    · obtain ⟨c,hXeq⟩ := card_eq_one.mp (by omega : X.card=1)
+      exact ⟨c,hX (hXeq.symm ▸ mem_singleton_self c),by rw [hXeq]⟩
+  have h := odd_edgePairs_charge_low_degree G Q {c} (singleton_subset_iff.mpr hc) 1 (by
+    intro v hv
+    exact hDeg v (mem_sdiff.mpr ⟨(mem_sdiff.mp hv).1,fun h=> (mem_sdiff.mp hv).2 (hXs h)⟩))
+  simpa [hQ] using h
+
+/-- Exact quantitative saturation of a clean constrained high at rank 28.
+Unlike prior loose cap arguments, the opposite fixed neighbor pool is
+intersected with the actual neighborhood before counting. -/
+theorem odd_p3_clean_constrained_cap_and_saturation
+    (G : SimpleGraph V) (P Q M : Finset V) (w : V)
+    (hQ : Q.card=13) (hPQ : Disjoint P Q) (hPM : Disjoint P M) (hQM : Disjoint Q M)
+    (hEQ : (oddEdgePairs G Q).card≤12)
+    (hMQ : ∀ m∈M, (cutNbrs G m∩Q).card≤2)
+    (hH : highVertices G=(P∪Q)∪M)
+    (hBudget : ∑ l∈(cutNbrs G w\highVertices G), ((cutNbrs G l).card-1)≤1)
+    (hRole : ((cutNbrs G w∩P).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+      ((cutNbrs G w∩P).card≤1 ∧ (cutNbrs G w∩M).card≤1))
+    (hStrong : (cutNbrs G w∩P).card=1 → ∀ m∈cutNbrs G w∩M, (cutNbrs G m∩Q).card≤1) :
+    triangleCount G w≤28 ∧ (triangleCount G w=28 →
+      (cutNbrs G w∩P).card=1 ∧ (cutNbrs G w∩M).card=1 ∧
+      Q⊆cutNbrs G w ∧ (oddEdgePairs G Q).card=12) := by
+  classical
+  let NP := cutNbrs G w∩P
+  let NQ := cutNbrs G w∩Q
+  let NM := cutNbrs G w∩M
+  let L := cutNbrs G w\highVertices G
+  have hD : Disjoint (NP∪NM) NQ := disjoint_union_left.mpr
+    ⟨hPQ.mono inter_subset_right inter_subset_right,hQM.symm.mono inter_subset_right inter_subset_right⟩
+  have hD2 : Disjoint NP NM := hPM.mono inter_subset_right inter_subset_right
+  have hCover : cutNbrs G w ⊆ ((NP∪NM)∪NQ)∪L := by
+    intro z hz
+    by_cases hh : z∈highVertices G
+    · rw [hH] at hh
+      rcases mem_union.mp hh with hpq|hm
+      · rcases mem_union.mp hpq with hp|hq
+        · exact mem_union_left _ (mem_union_left _ (mem_union_left _ (mem_inter.mpr ⟨hz,hp⟩)))
+        · exact mem_union_left _ (mem_union_right _ (mem_inter.mpr ⟨hz,hq⟩))
+      · exact mem_union_left _ (mem_union_left _ (mem_union_right _ (mem_inter.mpr ⟨hz,hm⟩)))
+    · exact mem_union_right _ (mem_sdiff.mpr ⟨hz,hh⟩)
+  have hCap := odd_triangle_count_high_partition_cap G w (NP∪NM) NQ L hD hCover hBudget
+  rw [sum_union hD2] at hCap
+  have hEsub : oddEdgePairs G NQ ⊆ oddEdgePairs G Q := by
+    intro e he
+    obtain ⟨a,b,ha,hb,hab,rfl⟩ := (odd_mem_edgePairs G _ _).mp he
+    exact (odd_mem_edgePairs G _ _).mpr ⟨a,b,(mem_inter.mp ha).2,(mem_inter.mp hb).2,hab,rfl⟩
+  have hE := card_le_card hEsub
+  have hQup : NQ.card≤13 := (card_le_card inter_subset_right).trans_eq hQ
+  have hsum₁ : (∑ x∈NP,(cutNbrs G x∩NQ).card)≤NP.card*NQ.card := by
+    calc
+      _ ≤ ∑ _x∈NP,NQ.card := sum_le_sum (fun _ _=>card_le_card inter_subset_right)
+      _ = _ := by simp
+  have hsum₂a : (∑ x∈NM,(cutNbrs G x∩NQ).card)≤NM.card*2 := by
+    calc
+      _ ≤ ∑ _x∈NM,2 := sum_le_sum (fun x hx=>
+        (card_le_card (inter_subset_inter Subset.rfl inter_subset_right)).trans (hMQ x (mem_inter.mp hx).2))
+      _ = _ := by simp
+  have hsum₂b (h1 : NP.card=1) : (∑ x∈NM,(cutNbrs G x∩NQ).card)≤NM.card := by
+    calc
+      _ ≤ ∑ _x∈NM,1 := sum_le_sum (fun x hx=>
+        (card_le_card (inter_subset_inter Subset.rfl inter_subset_right)).trans (hStrong h1 x hx))
+      _ = _ := by simp
+  have hRole' : (NP.card=0 ∧ NM.card≤2) ∨ (NP.card≤1 ∧ NM.card≤1) := hRole
+  have hsmall : (NP∪NM).card≤2 := by
+    rw [card_union_of_disjoint hD2]
+    rcases hRole' with h|h <;> omega
+  have heSmall : (oddEdgePairs G (NP∪NM)).card≤1 :=
+    (odd_edgePairs_card_le_choose G _).trans ((Nat.choose_le_choose 2 hsmall).trans_eq (by decide))
+  by_cases hd : NP.card=1
+  · have hsum₂ := hsum₂b hd
+    have hm : NM.card≤1 := by rcases hRole' with h|h <;> omega
+    rw [hd,Nat.one_mul] at hsum₁
+    refine ⟨by omega,fun he=>?_⟩
+    have hNQc : NQ.card=Q.card := by omega
+    have hNQeq : NQ=Q := eq_of_subset_of_card_le inter_subset_right hNQc.ge
+    have hNM : NM.card=1 := by omega
+    have hEQ' : (oddEdgePairs G Q).card=12 := by omega
+    exact ⟨hd,hNM,fun z hz=>(mem_inter.mp (hNQeq.symm ▸ hz)).1,hEQ'⟩
+  · have h0 : NP.card=0 := by rcases hRole' with h|h <;> omega
+    have hm : NM.card≤2 := by rcases hRole' with h|h <;> omega
+    rw [h0,Nat.zero_mul] at hsum₁
+    refine ⟨by omega,fun he=>?_⟩
+    omega
+
+#print axioms odd_p3_clean_constrained_cap_and_saturation
+
+private theorem odd_p3_exchange_from_saturated_row
+    (G : SimpleGraph V) (P Q M : Finset V) (t x y w : V)
+    (hP : P.card=13) (hQ : Q.card=13)
+    (hPQ : Disjoint P Q) (hPM : Disjoint P M) (hQM : Disjoint Q M)
+    (htM : t∈M) (hxM : x∈M) (hyM : y∈M) (htx : t≠x) (hty : t≠y) (hxy : x≠y)
+    (hw : w∈P) (hyw : G.Adj y w) (hyt : G.Adj y t)
+    (hWQ : Q⊆cutNbrs G w) (hxQ : (cutNbrs G x∩Q).card≤2)
+    (hStar : ∃ c∈Q, ∀ q∈Q.erase c, G.Adj q c)
+    (htCount : (countSet G).card=31) (hF : Fails G)
+    (hA : CanOmit G (P∪{x,y}))
+    (hRow : ∀ r∈P, 3≤((cutNbrs G r)\(P∪{x,y})).card) : False := by
+  classical
+  obtain ⟨c,hc,hCtr⟩ := hStar
+  let C := Q.erase c \ cutNbrs G x
+  have hC : 10≤ C.card := by
+    have hEq := card_sdiff_add_card_inter (Q.erase c) (cutNbrs G x)
+    rw [card_erase_of_mem hc,hQ] at hEq
+    have hLoss : ((Q.erase c) ∩ cutNbrs G x).card≤2 :=
+      (card_le_card (fun z hz=>mem_inter.mpr ⟨(mem_inter.mp hz).2,
+        (mem_erase.mp (mem_inter.mp hz).1).2⟩)).trans hxQ
+    change C.card + _ = 12 at hEq
+    omega
+  have hT : t∉P∪({x,y}:Finset V) := by
+    intro he
+    rcases mem_union.mp he with hp|hxy'
+    · exact Finset.disjoint_left.mp hPM hp htM
+    · rcases ((by simpa only [mem_insert,mem_singleton] using hxy') : t=x∨t=y) with h|h
+      · exact htx h
+      · exact hty h
+  have hXM : ({x,y}:Finset V) ⊆ M := insert_subset_iff.mpr ⟨hxM,singleton_subset_iff.mpr hyM⟩
+  have hDA : Disjoint Q (P∪({x,y}:Finset V)) :=
+    disjoint_union_right.mpr ⟨hPQ.symm,hQM.mono_right hXM⟩
+  have hCtrA : c∉P∪({x,y}:Finset V) := Finset.disjoint_left.mp hDA hc
+  have hCC : c∉C := fun he=>(mem_erase.mp (mem_sdiff.mp he).1).1 rfl
+  have hSubC : C⊆Q := (sdiff_subset : C ⊆ Q.erase c).trans (erase_subset c Q)
+  have hTC : t∉C := fun he=>Finset.disjoint_left.mp hQM (hSubC he) htM
+  have hAc : (P∪({x,y}:Finset V)).card+1=((countSet G).card+1)/2 := by
+    rw [card_union_of_disjoint (hPM.mono_right hXM),hP,card_pair hxy,htCount]
+  exact odd_p3_clean_terminal_omit_exchange G P C x y w t c (by omega) hw hF hA hAc
+    hRow hT hCtrA hTC hCC (hDA.mono_left hSubC) hC
+    (fun a ha=>⟨(mem_cutNbrs.mp (hWQ (hSubC ha))).symm,hCtr a (mem_sdiff.mp ha).1,
+      fun he=>(mem_sdiff.mp ha).2 (mem_cutNbrs.mpr he)⟩) hyw hyt
+
+/-- Complete conditional clean P3 terminal from the four-cut structural
+roles and arithmetic hypotheses, with both orientation possibilities. -/
+theorem odd_p3_clean_projected_frame_impossible
+    (G : SimpleGraph V) (P Q M XP XQ : Finset V) (t x y : V)
+    (hP : P.card=13) (hQ : Q.card=13) (hPQ : Disjoint P Q)
+    (hPM : Disjoint P M) (hQM : Disjoint Q M)
+    (hXP : XP⊆P) (hXQ : XQ⊆Q) (hXPc : XP.card≤1) (hXQc : XQ.card≤1)
+    (htM : t∈M) (hxM : x∈M) (hyM : y∈M) (htx : t≠x) (hty : t≠y) (hxy : x≠y)
+    (hxt : G.Adj x t) (hyt : G.Adj y t)
+    (hmP : ∀ m∈M, (cutNbrs G m∩P).card≤2)
+    (hmQ : ∀ m∈M, (cutNbrs G m∩Q).card≤2)
+    (hxP : (cutNbrs G x∩P).card≤1) (hyQ : (cutNbrs G y∩Q).card≤1)
+    (hmτ : ∀ m∈M, triangleCount G m≤5)
+    (hRP : ∀ w∈P\XP,
+      ((cutNbrs G w∩P).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+      ((cutNbrs G w∩P).card≤1 ∧ (cutNbrs G w∩M).card≤1))
+    (hRQ : ∀ w∈Q\XQ,
+      ((cutNbrs G w∩Q).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+      ((cutNbrs G w∩Q).card≤1 ∧ (cutNbrs G w∩M).card≤1))
+    (hPS : ∀ w∈P\XP, (cutNbrs G w∩P).card=1 → cutNbrs G w∩M⊆{y})
+    (hQS : ∀ w∈Q\XQ, (cutNbrs G w∩Q).card=1 → cutNbrs G w∩M⊆{x})
+    (hH : highVertices G=(P∪Q)∪M) (hh : (highVertices G).card=29)
+    (hInj : Set.InjOn (triangleCount G) (highVertices G : Set V))
+    (hMin : ∀ w∈highVertices G, 2≤triangleCount G w)
+    (hBudget : ∀ w∈highVertices G, ∑ l∈(cutNbrs G w\highVertices G), ((cutNbrs G l).card-1)≤1)
+    (htCount : (countSet G).card=31) (hF : Fails G)
+    (hAP : CanOmit G (P∪{x,y})) (hAQ : CanOmit G (Q∪{x,y}))
+    (hRowP : ∀ r∈P, 3≤((cutNbrs G r)\(P∪{x,y})).card)
+    (hRowQ : ∀ r∈Q, 3≤((cutNbrs G r)\(Q∪{x,y})).card) : False := by
+  classical
+  have hDegP (w : V) (hw : w∈P\XP) : (cutNbrs G w∩P).card≤1 := by
+    rcases hRP w hw with h|h <;> omega
+  have hDegQ (w : V) (hw : w∈Q\XQ) : (cutNbrs G w∩Q).card≤1 := by
+    rcases hRQ w hw with h|h <;> omega
+  have hEP := odd_p3_fixed_13_edge_cap G P XP hP hXP hXPc hDegP
+  have hEQ := odd_p3_fixed_13_edge_cap G Q XQ hQ hXQ hXQc hDegQ
+  have hPH (w : V) (hw : w∈P) : w∈highVertices G :=
+    hH.symm ▸ mem_union_left _ (mem_union_left _ hw)
+  have hQH (w : V) (hw : w∈Q) : w∈highVertices G :=
+    hH.symm ▸ mem_union_left _ (mem_union_right _ hw)
+  have hH' : highVertices G=(Q∪P)∪M := by rw [union_comm Q P]; exact hH
+  have hCapP (w : V) (hw : w∈P\XP) := odd_p3_clean_constrained_cap_and_saturation
+    G P Q M w hQ hPQ hPM hQM hEQ hmQ hH (hBudget w (hPH _ (mem_sdiff.mp hw).1))
+    (hRP w hw) (fun h m hm=>by have hmy := mem_singleton.mp (hPS w hw h hm); rw [hmy]; exact hyQ)
+  have hCapQ (w : V) (hw : w∈Q\XQ) := odd_p3_clean_constrained_cap_and_saturation
+    G Q P M w hP hPQ.symm hQM hPM hEP hmP hH' (hBudget w (hQH _ (mem_sdiff.mp hw).1))
+    (hRQ w hw) (fun h m hm=>by have hmx := mem_singleton.mp (hQS w hw h hm); rw [hmx]; exact hxP)
+  have hSat : ∃ w∈(P\XP)∪(Q\XQ), triangleCount G w=28 := by
+    by_contra! hNo
+    have hSub : (highVertices G).filter (fun w=>27<triangleCount G w) ⊆ XP∪XQ := by
+      intro w hw
+      obtain ⟨hwh,htw⟩ := mem_filter.mp hw
+      rw [hH] at hwh
+      rcases mem_union.mp hwh with hpq|hm
+      · rcases mem_union.mp hpq with hp|hq
+        · by_cases he : w∈XP
+          · exact mem_union_left _ he
+          · have hn := mem_sdiff.mpr ⟨hp,he⟩
+            exact (hNo w (mem_union_left _ hn) (by have h := (hCapP w hn).1; omega)).elim
+        · by_cases he : w∈XQ
+          · exact mem_union_right _ he
+          · have hn := mem_sdiff.mpr ⟨hq,he⟩
+            exact (hNo w (mem_union_right _ hn) (by have h := (hCapQ w hn).1; omega)).elim
+      · have h := hmτ w hm
+        omega
+    have hBound := odd_distinct_high_heavy_card (highVertices G) (triangleCount G) 27 hInj hMin
+    rw [hh] at hBound
+    have hUc := (card_le_card hSub).trans (card_union_le XP XQ)
+    omega
+  obtain ⟨w,hw,hτ⟩ := hSat
+  rcases mem_union.mp hw with hP'|hQ'
+  · obtain ⟨hD,hm,hW,hE⟩ := (hCapP w hP').2 hτ
+    have hyw : G.Adj y w := by
+      obtain ⟨m,hmN⟩ := card_pos.mp (by rw [hm]; decide : 0 < (cutNbrs G w∩M).card)
+      have he := mem_singleton.mp (hPS w hP' hD hmN)
+      exact he ▸ (mem_cutNbrs.mp (mem_inter.mp hmN).1).symm
+    exact odd_p3_exchange_from_saturated_row G P Q M t x y w hP hQ hPQ hPM hQM htM hxM hyM
+      htx hty hxy (mem_sdiff.mp hP').1 hyw hyt hW (hmQ x hxM)
+      (odd_p3_fixed_13_edge_twelve_has_universal_center G Q XQ hQ hXQ hXQc hE hDegQ)
+      htCount hF hAP hRowP
+  · obtain ⟨hD,hm,hW,hE⟩ := (hCapQ w hQ').2 hτ
+    have hxw : G.Adj x w := by
+      obtain ⟨m,hmN⟩ := card_pos.mp (by rw [hm]; decide : 0 < (cutNbrs G w∩M).card)
+      have he := mem_singleton.mp (hQS w hQ' hD hmN)
+      exact he ▸ (mem_cutNbrs.mp (mem_inter.mp hmN).1).symm
+    have hAQ' : CanOmit G (Q∪{y,x}) := by rw [pair_comm]; exact hAQ
+    have hRowQ' : ∀ r∈Q, 3≤((cutNbrs G r)\(Q∪{y,x})).card := by rw [pair_comm]; exact hRowQ
+    exact odd_p3_exchange_from_saturated_row G Q P M t y x w hQ hP hPQ.symm hQM hPM htM hyM hxM
+      hty htx hxy.symm (mem_sdiff.mp hQ').1 hxw hxt hW (hmP y hyM)
+      (odd_p3_fixed_13_edge_twelve_has_universal_center G P XP hP hXP hXPc hE hDegP)
+      htCount hF hAQ' hRowQ'
+
+#print axioms odd_p3_clean_projected_frame_impossible
+
+/-- A genuine maximum cut projected onto its large high side and its
+complete effective-fragile list, including any low-neighbor effects. -/
+def OddP3CleanCut (G : SimpleGraph V) (A T : Finset V) : Prop :=
+  ∃ (c : V → Bool) (q : Bool), (∀ f, cutScore G f≤cutScore G c) ∧
+    highSide G c q=A ∧ oddEffectiveFragile G c q=T
+
+private theorem odd_p3_clean_cut_omit_and_rows
+    (G : SimpleGraph V) (A T : Finset V) (h : OddP3CleanCut G A T) :
+    CanOmit G A ∧ ∀ v∈A, v∉T → 3≤((cutNbrs G v)\A).card := by
+  obtain ⟨c,q,hMax,hSide,hT⟩ := h
+  have hA : CanOmit G A := hSide ▸ highSide_omit G c hMax q
+  refine ⟨hA,fun v hv hn=>?_⟩
+  obtain ⟨a,b,ha,hb,hab,hva,hvb⟩ := hA v hv
+  have hTwo : 2≤((cutNbrs G v)\A).card :=
+    one_lt_card.mpr ⟨a,mem_sdiff.mpr ⟨mem_cutNbrs.mpr hva,ha⟩,
+      b,mem_sdiff.mpr ⟨mem_cutNbrs.mpr hvb,hb⟩,hab⟩
+  have hN2 : ((cutNbrs G v)\A).card≠2 := by
+    intro he
+    apply hn
+    rw [←hT]
+    exact mem_filter.mpr ⟨hSide.symm ▸ hv,hSide.symm ▸ he⟩
+  omega
+
+private theorem odd_p3_clean_small_cut_capacity
+    (G : SimpleGraph V) (A S T : Finset V) (h : OddP3CleanCut G A T)
+    (hA : A.card+1=((countSet G).card+1)/2) (hF : Fails G)
+    (hD : Disjoint A S) {w : V} (hw : w∈S)
+    (hAvoid : ∀ v∈T, ¬G.Adj w v) :
+    (cutNbrs G w∩S).card≤1 := by
+  by_contra hn
+  obtain ⟨u,hu,v,hv,huv⟩ := one_lt_card.mp (by omega : 1<(cutNbrs G w∩S).card)
+  obtain ⟨huN,huS⟩ := mem_inter.mp hu
+  obtain ⟨hvN,hvS⟩ := mem_inter.mp hv
+  have ha := mem_cutNbrs.mp huN
+  have hb := mem_cutNbrs.mp hvN
+  obtain ⟨hO,hRows⟩ := odd_p3_clean_cut_omit_and_rows G A T h
+  exact odd_regular_add_one_failure G A hO hF hA
+    (fun he=>Finset.disjoint_left.mp hD he hw) (fun he=>Finset.disjoint_left.mp hD he huS)
+    (fun he=>Finset.disjoint_left.mp hD he hvS) ha.ne.symm hb.ne.symm huv ha hb
+    (fun r hr ha=>hRows r hr (fun ht=>hAvoid r ht ha.symm))
+
+private theorem odd_p3_small_singleton_role
+    (G : SimpleGraph V) (S M : Finset V) (w a b : V)
+    (hD : Disjoint S M) (ha : a∈M)
+    (hCap : (cutNbrs G w∩(S∪{a})).card≤1)
+    (hMobile : cutNbrs G w∩M⊆{a,b}) :
+    (((cutNbrs G w∩S).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+      ((cutNbrs G w∩S).card≤1 ∧ (cutNbrs G w∩M).card≤1)) ∧
+    ((cutNbrs G w∩S).card=1 → cutNbrs G w∩M⊆{b}) := by
+  classical
+  have hs : (cutNbrs G w∩S).card≤1 :=
+    (card_le_card (inter_subset_inter Subset.rfl (subset_union_left : S ⊆ S∪{a}))).trans hCap
+  have hN (hOne : (cutNbrs G w∩S).card=1) : a∉cutNbrs G w := by
+    intro hh
+    have haNS : a∉cutNbrs G w∩S := fun he=>Finset.disjoint_left.mp hD (mem_inter.mp he).2 ha
+    have hAS : insert a (cutNbrs G w∩S) ⊆ cutNbrs G w∩(S∪{a}) := by
+      intro v hv
+      rcases mem_insert.mp hv with rfl|hv
+      · exact mem_inter.mpr ⟨hh,mem_union_right _ (mem_singleton_self _)⟩
+      · exact mem_inter.mpr ⟨(mem_inter.mp hv).1,mem_union_left _ (mem_inter.mp hv).2⟩
+    have he := card_le_card hAS
+    rw [card_insert_of_notMem haNS,hOne] at he
+    omega
+  have hSub (hOne : (cutNbrs G w∩S).card=1) : cutNbrs G w∩M⊆{b} := by
+    intro z hz
+    exact (mem_insert.mp (hMobile hz)).resolve_left (fun he=>hN hOne (he ▸ (mem_inter.mp hz).1))
+  refine ⟨?_,hSub⟩
+  by_cases hOne : (cutNbrs G w∩S).card=1
+  · exact Or.inr ⟨hs,(card_le_card (hSub hOne)).trans_eq (card_singleton _)⟩
+  · have hCard := (card_le_card hMobile).trans (card_insert_le a {b})
+    rw [card_singleton] at hCard
+    exact Or.inl ⟨by omega,by omega⟩
+
+/-- Clean P3 graph profile, now starting with four actual projected
+maximum cuts with only the stated effective fragile lists. The canonical
+split-low budget is derived from one of those cuts. -/
+theorem odd_p3_canonical_clean_four_cuts_impossible
+    (G : SimpleGraph V) (hc : G.Connected) (hShape : CanonicalShape G)
+    (hn : Fintype.card V=33) (htCount : (countSet G).card=31) (hh : (highVertices G).card=29)
+    (P Q : Finset V) (t x y : V)
+    (hP : P.card=13) (hQ : Q.card=13) (hPQ : Disjoint P Q)
+    (hPM : Disjoint P {t,x,y}) (hQM : Disjoint Q {t,x,y})
+    (htx : t≠x) (hty : t≠y) (hxy : x≠y)
+    (hxt : G.Adj x t) (hyt : G.Adj y t)
+    (hmP : ∀ m∈({t,x,y}:Finset V), (cutNbrs G m∩P).card≤2)
+    (hmQ : ∀ m∈({t,x,y}:Finset V), (cutNbrs G m∩Q).card≤2)
+    (hxP : (cutNbrs G x∩P).card≤1) (hyQ : (cutNbrs G y∩Q).card≤1)
+    (hmτ : ∀ m∈({t,x,y}:Finset V), triangleCount G m≤5)
+    (hH : highVertices G=(P∪Q)∪{t,x,y})
+    (hCt : OddP3CleanCut G (Q∪{x,y}) {x})
+    (hCtx : OddP3CleanCut G (P∪{t,x}) {t,x})
+    (hCx : OddP3CleanCut G (Q∪{t,y}) {t,y})
+    (hCxy : OddP3CleanCut G (P∪{x,y}) {y})
+    (hF : Fails G) : False := by
+  classical
+  let M : Finset V := {t,x,y}
+  let XP := P.filter (fun w=>G.Adj w x ∧ (G.Adj w t ∨ G.Adj w y))
+  let XQ := Q.filter (fun w=>G.Adj w y ∧ (G.Adj w t ∨ G.Adj w x))
+  have hXP : XP⊆P := filter_subset _ _
+  have hXQ : XQ⊆Q := filter_subset _ _
+  have hXPc : XP.card≤1 := (card_le_card (show XP ⊆ cutNbrs G x∩P from by
+    intro w hw
+    obtain ⟨hwm,hwa⟩ := mem_filter.mp hw
+    exact mem_inter.mpr ⟨mem_cutNbrs.mpr hwa.1.symm,hwm⟩)).trans hxP
+  have hXQc : XQ.card≤1 := (card_le_card (show XQ ⊆ cutNbrs G y∩Q from by
+    intro w hw
+    obtain ⟨hwm,hwa⟩ := mem_filter.mp hw
+    exact mem_inter.mpr ⟨mem_cutNbrs.mpr hwa.1.symm,hwm⟩)).trans hyQ
+  have hDisj (S T I J : Finset V) (hST : Disjoint S T)
+      (hSM : Disjoint S M) (hTM : Disjoint T M)
+      (hI : I⊆M) (hJ : J⊆M) (hIJ : Disjoint I J) :
+      Disjoint (S∪I) (T∪J) := disjoint_union_left.mpr
+    ⟨disjoint_union_right.mpr ⟨hST,hSM.mono_right hJ⟩,
+     disjoint_union_right.mpr ⟨hTM.symm.mono_left hI,hIJ⟩⟩
+  have hxyM : ({x,y}:Finset V) ⊆ M := by simp [M]
+  have htxM : ({t,x}:Finset V) ⊆ M := by simp [M]
+  have htyM : ({t,y}:Finset V) ⊆ M := by simp [M]
+  have htM : t∈M := by simp [M]
+  have hxM : x∈M := by simp [M]
+  have hyM : y∈M := by simp [M]
+  have hSize (S I : Finset V) (hSM : Disjoint S M) (hI : I⊆M)
+      (hS : S.card=13) (hIc : I.card=2) :
+      (S∪I).card=15 := by rw [card_union_of_disjoint (hSM.mono_right hI),hS,hIc]
+  have hAt : (Q∪({x,y}:Finset V)).card=15 := hSize Q _ hQM hxyM hQ (card_pair hxy)
+  have hAx : (Q∪({t,y}:Finset V)).card=15 := hSize Q _ hQM htyM hQ (card_pair hty)
+  have hAtx : (P∪({t,x}:Finset V)).card=15 := hSize P _ hPM htxM hP (card_pair htx)
+  have hAxy : (P∪({x,y}:Finset V)).card=15 := hSize P _ hPM hxyM hP (card_pair hxy)
+  have hPt (w : V) (hw : w∈P) (hnx : ¬G.Adj w x) : (cutNbrs G w∩(P∪{t})).card≤1 := by
+    apply odd_p3_clean_small_cut_capacity G (Q∪{x,y}) (P∪{t}) {x} hCt
+      (by rw [hAt,htCount]) hF
+      (hDisj Q P _ _ hPQ.symm hQM hPM hxyM (singleton_subset_iff.mpr htM) (by
+        simp [disjoint_singleton_right,htx,hty])) (mem_union_left _ hw)
+    intro a ha
+    rw [mem_singleton.mp ha]
+    exact hnx
+  have hPx (w : V) (hw : w∈P) (hnt : ¬G.Adj w t) (hny : ¬G.Adj w y) :
+      (cutNbrs G w∩(P∪{x})).card≤1 := by
+    apply odd_p3_clean_small_cut_capacity G (Q∪{t,y}) (P∪{x}) {t,y} hCx
+      (by rw [hAx,htCount]) hF
+      (hDisj Q P _ _ hPQ.symm hQM hPM htyM (singleton_subset_iff.mpr hxM) (by
+        simp [disjoint_singleton_right,htx.symm,hxy])) (mem_union_left _ hw)
+    intro a ha
+    rcases ((by simpa only [mem_insert,mem_singleton] using ha) : a=t∨a=y) with rfl|rfl
+    · exact hnt
+    · exact hny
+  have hQtx (w : V) (hw : w∈Q) (hnt : ¬G.Adj w t) (hnx : ¬G.Adj w x) :
+      (cutNbrs G w∩(Q∪{y})).card≤1 := by
+    apply odd_p3_clean_small_cut_capacity G (P∪{t,x}) (Q∪{y}) {t,x} hCtx
+      (by rw [hAtx,htCount]) hF
+      (hDisj P Q _ _ hPQ hPM hQM htxM (singleton_subset_iff.mpr hyM) (by
+        simp [disjoint_singleton_right,hty.symm,hxy.symm])) (mem_union_left _ hw)
+    intro a ha
+    rcases ((by simpa only [mem_insert,mem_singleton] using ha) : a=t∨a=x) with rfl|rfl
+    · exact hnt
+    · exact hnx
+  have hQxy (w : V) (hw : w∈Q) (hny : ¬G.Adj w y) :
+      (cutNbrs G w∩(Q∪{t})).card≤1 := by
+    apply odd_p3_clean_small_cut_capacity G (P∪{x,y}) (Q∪{t}) {y} hCxy
+      (by rw [hAxy,htCount]) hF
+      (hDisj P Q _ _ hPQ hPM hQM hxyM (singleton_subset_iff.mpr htM) (by
+        simp [disjoint_singleton_right,htx,hty])) (mem_union_left _ hw)
+    intro a ha
+    rw [mem_singleton.mp ha]
+    exact hny
+  have hPairSub (w a b : V) (h : ∀ z∈cutNbrs G w∩M, z=a∨z=b) :
+      cutNbrs G w∩M⊆{a,b} := by
+    intro z hz
+    simpa only [mem_insert,mem_singleton] using h z hz
+  have hRP' (w : V) (hw : w∈P\XP) :
+      (((cutNbrs G w∩P).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+       ((cutNbrs G w∩P).card≤1 ∧ (cutNbrs G w∩M).card≤1)) ∧
+      ((cutNbrs G w∩P).card=1 → cutNbrs G w∩M⊆{y}) := by
+    obtain ⟨hp,hn⟩ := mem_sdiff.mp hw
+    by_cases hx : G.Adj w x
+    · have hh : ¬G.Adj w t ∧ ¬G.Adj w y := by
+        simpa [XP,hp,hx] using hn
+      exact odd_p3_small_singleton_role G P M w x y hPM hxM (hPx w hp hh.1 hh.2)
+        (hPairSub w x y (by
+          intro a ha
+          obtain ⟨haN,haM⟩ := mem_inter.mp ha
+          rcases ((by simpa only [M,mem_insert,mem_singleton] using haM) : a=t∨a=x∨a=y) with rfl|rfl|rfl
+          · exact (hh.1 (mem_cutNbrs.mp haN)).elim
+          · exact Or.inl rfl
+          · exact Or.inr rfl))
+    · exact odd_p3_small_singleton_role G P M w t y hPM htM (hPt w hp hx)
+        (hPairSub w t y (by
+          intro a ha
+          obtain ⟨haN,haM⟩ := mem_inter.mp ha
+          rcases ((by simpa only [M,mem_insert,mem_singleton] using haM) : a=t∨a=x∨a=y) with rfl|rfl|rfl
+          · exact Or.inl rfl
+          · exact (hx (mem_cutNbrs.mp haN)).elim
+          · exact Or.inr rfl))
+  have hRQ' (w : V) (hw : w∈Q\XQ) :
+      (((cutNbrs G w∩Q).card=0 ∧ (cutNbrs G w∩M).card≤2) ∨
+       ((cutNbrs G w∩Q).card≤1 ∧ (cutNbrs G w∩M).card≤1)) ∧
+      ((cutNbrs G w∩Q).card=1 → cutNbrs G w∩M⊆{x}) := by
+    obtain ⟨hq,hn⟩ := mem_sdiff.mp hw
+    by_cases hy : G.Adj w y
+    · have hh : ¬G.Adj w t ∧ ¬G.Adj w x := by
+        simpa [XQ,hq,hy] using hn
+      exact odd_p3_small_singleton_role G Q M w y x hQM hyM (hQtx w hq hh.1 hh.2)
+        (hPairSub w y x (by
+          intro a ha
+          obtain ⟨haN,haM⟩ := mem_inter.mp ha
+          rcases ((by simpa only [M,mem_insert,mem_singleton] using haM) : a=t∨a=x∨a=y) with rfl|rfl|rfl
+          · exact (hh.1 (mem_cutNbrs.mp haN)).elim
+          · exact Or.inr rfl
+          · exact Or.inl rfl))
+    · exact odd_p3_small_singleton_role G Q M w t x hQM htM (hQxy w hq hy)
+        (hPairSub w t x (by
+          intro a ha
+          obtain ⟨haN,haM⟩ := mem_inter.mp ha
+          rcases ((by simpa only [M,mem_insert,mem_singleton] using haM) : a=t∨a=x∨a=y) with rfl|rfl|rfl
+          · exact Or.inl rfl
+          · exact Or.inr rfl
+          · exact (hy (mem_cutNbrs.mp haN)).elim))
+  obtain ⟨_,hMin,hInj⟩ := canonical_high_two_below_count G hShape (by omega) (by omega)
+  have hBudget : ∀ w∈highVertices G,
+      ∑ l∈(cutNbrs G w\highVertices G), ((cutNbrs G l).card-1)≤1 := by
+    obtain ⟨c,q,hMax,hSide,_⟩ := hCt
+    obtain ⟨a,b,L,hL,_,ha,hb,hAs,hBs,_,hN,_⟩ :=
+      odd_order33_t31_h29_disjoint_split_supports G hc hShape hn hh htCount hF c hMax q
+        (hSide.symm ▸ hAt)
+    exact (odd_order33_t31_h29_split_neighborhood_cover G hShape hn htCount hh c q
+      a b L ha hb hL hAs hBs hN).2
+  obtain ⟨hAP,hRowsP⟩ := odd_p3_clean_cut_omit_and_rows G _ _ hCxy
+  obtain ⟨hAQ,hRowsQ⟩ := odd_p3_clean_cut_omit_and_rows G _ _ hCt
+  have hRowP (r : V) (hr : r∈P) : 3≤((cutNbrs G r)\(P∪{x,y})).card :=
+    hRowsP r (mem_union_left _ hr)
+      (fun he=>Finset.disjoint_left.mp hPM hr ((mem_singleton.mp he).symm ▸ hyM))
+  have hRowQ (r : V) (hr : r∈Q) : 3≤((cutNbrs G r)\(Q∪{x,y})).card :=
+    hRowsQ r (mem_union_left _ hr)
+      (fun he=>Finset.disjoint_left.mp hQM hr ((mem_singleton.mp he).symm ▸ hxM))
+  exact odd_p3_clean_projected_frame_impossible G P Q M XP XQ t x y hP hQ hPQ hPM hQM
+    hXP hXQ hXPc hXQc htM hxM hyM htx hty hxy hxt hyt hmP hmQ hxP hyQ hmτ
+    (fun w hw=>(hRP' w hw).1) (fun w hw=>(hRQ' w hw).1)
+    (fun w hw=>(hRP' w hw).2) (fun w hw=>(hRQ' w hw).2)
+    hH hh hInj hMin hBudget htCount hF hAP hAQ hRowP hRowQ
+
+#print axioms odd_p3_canonical_clean_four_cuts_impossible
+
+end Wowii384b.Kernel
