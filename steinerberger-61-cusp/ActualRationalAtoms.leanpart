@@ -1,0 +1,483 @@
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology ENNReal
+
+abbrev UnitRat := ↥(Ico (0:ℚ) 1)
+
+def gridRatPoint {q : ℕ} (k : Fin q) : UnitRat :=
+  ⟨(k.val:ℚ)/(q:ℚ), by
+    have hq : 0 < (q:ℚ) := by exact_mod_cast (Nat.zero_lt_of_lt k.isLt)
+    exact ⟨by positivity, (div_lt_one hq).2 (by exact_mod_cast k.isLt)⟩⟩
+
+theorem gridRatPoint_injective (q : ℕ) : Function.Injective (@gridRatPoint q) := by
+  intro i j hij
+  have hq : (q:ℚ) ≠ 0 := by exact_mod_cast (Nat.zero_lt_of_lt i.isLt).ne'
+  have h : (i.val:ℚ)/(q:ℚ) = (j.val:ℚ)/(q:ℚ) := congrArg Subtype.val hij
+  have e := (div_left_inj' hq).1 h
+  exact Fin.ext (by exact_mod_cast e)
+
+private theorem gridRatPoint_real {q : ℕ} (k : Fin q) :
+    ((gridRatPoint k).val : ℝ) = (k.val:ℝ)/(q:ℝ) := by
+  change (((k.val:ℚ)/(q:ℚ):ℚ):ℝ) = _
+  push_cast
+  rfl
+
+def rationalResonance {m : ℕ} (r : UnitRat) : Prop :=
+  ∃ j : Fin m, gridRatPoint j = r
+
+private theorem gridRatPoint_refine {m q : ℕ} (hd : m ∣ q) (hQ : 0 < q)
+    (i : Fin m) : ∃ k : Fin q, gridRatPoint i = gridRatPoint k := by
+  have hm : 0 < m := Nat.zero_lt_of_lt i.isLt
+  have hr : 0 < q/m := Nat.div_pos (Nat.le_of_dvd hQ hd) hm
+  have heq : m*(q/m) = q := Nat.mul_div_cancel' hd
+  refine ⟨⟨i.val*(q/m), (Nat.mul_lt_mul_of_pos_right i.isLt hr).trans_le heq.le⟩, ?_⟩
+  apply Subtype.ext
+  change (i.val:ℚ)/(m:ℚ) = ((i.val*(q/m):ℕ):ℚ)/(q:ℚ)
+  have hmQ : (m:ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hqQ : (q:ℚ) ≠ 0 := by exact_mod_cast hQ.ne'
+  rw [Nat.cast_mul, Nat.cast_div hd hmQ]
+  field_simp [hmQ,hqQ]
+
+private theorem resonance_refinement_iff {m q : ℕ} (hd : m ∣ q) (hm : 0 < m)
+    (k : Fin q) :
+    rationalResonance (m:=m) (gridRatPoint k) ↔ q/m ∣ k.val := by
+  have hQ : 0 < q := Nat.zero_lt_of_lt k.isLt
+  have hr : 0 < q/m := Nat.div_pos (Nat.le_of_dvd hQ hd) hm
+  have heq : m*(q/m) = q := Nat.mul_div_cancel' hd
+  have hmQ : (m:ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hqQ : (q:ℚ) ≠ 0 := by exact_mod_cast hQ.ne'
+  constructor
+  · rintro ⟨i,hi⟩
+    have h : (i.val:ℚ)/(m:ℚ) = (k.val:ℚ)/(q:ℚ) := congrArg Subtype.val hi
+    have he : (k.val:ℚ) = (i.val:ℚ)*((q/m:ℕ):ℚ) := by
+      rw [Nat.cast_div hd hmQ]
+      field_simp [hmQ,hqQ] at h ⊢
+      linarith
+    exact ⟨i.val, by exact_mod_cast (he.trans (mul_comm _ _))⟩
+  · intro hk
+    let i0 := k.val/(q/m)
+    have hki : i0*(q/m) = k.val := Nat.div_mul_cancel hk
+    have him : i0 < m := by
+      by_contra! hh
+      have h0 := Nat.mul_le_mul_right (q/m) hh
+      rw [heq,hki] at h0
+      exact (not_le_of_gt k.isLt) h0
+    refine ⟨⟨i0,him⟩, Subtype.ext ?_⟩
+    change (i0:ℚ)/(m:ℚ) = (k.val:ℚ)/(q:ℚ)
+    have hh : (i0:ℚ)*((q/m:ℕ):ℚ) = k.val := by exact_mod_cast hki
+    rw [Nat.cast_div hd hmQ] at hh
+    field_simp [hmQ,hqQ] at hh ⊢
+    linarith
+
+noncomputable def rationalGridSet (q : ℕ) : Finset UnitRat :=
+  Finset.univ.image (@gridRatPoint q)
+
+private theorem mem_rationalGridSet (q : ℕ) (r : UnitRat) :
+    r ∈ rationalGridSet q ↔ rationalResonance (m:=q) r := by
+  classical
+  simp [rationalGridSet,rationalResonance]
+
+noncomputable def modeAmplitude (j : ℕ) : ℝ := sineWeight j/((j:ℝ)+1)
+
+private theorem modeAmplitude_nonneg (j : ℕ) : 0 ≤ modeAmplitude j :=
+  div_nonneg (sineWeight_nonneg j) (by positivity)
+
+private theorem modeAmplitude_le_weight (j : ℕ) : modeAmplitude j ≤ sineWeight j := by
+  unfold modeAmplitude
+  exact div_le_self (sineWeight_nonneg j) (by linarith [Nat.cast_nonneg (α:=ℝ) j])
+
+private theorem summable_modeAmplitude : Summable modeAmplitude :=
+  summable_sineWeight.of_nonneg_of_le modeAmplitude_nonneg modeAmplitude_le_weight
+
+noncomputable def atomMajorantTerm (j : ℕ) (r : UnitRat) : ℝ := by
+  classical
+  exact if rationalResonance (m:=j+1) r then modeAmplitude j else 0
+
+private theorem atomMajorantTerm_nonneg (j : ℕ) (r : UnitRat) : 0 ≤ atomMajorantTerm j r := by
+  unfold atomMajorantTerm
+  split_ifs
+  · exact modeAmplitude_nonneg j
+  · exact le_rfl
+
+private theorem atomMajorantTerm_sum (j : ℕ) :
+    Summable (atomMajorantTerm j) ∧ (∑' r, atomMajorantTerm j r) = sineWeight j := by
+  classical
+  have hout (r : UnitRat) (h : r ∉ rationalGridSet (j+1)) : atomMajorantTerm j r = 0 := by
+    have he : ¬ rationalResonance (m:=j+1) r := fun hr => h ((mem_rationalGridSet _ _).2 hr)
+    rw [atomMajorantTerm,if_neg he]
+  constructor
+  · exact summable_of_ne_finset_zero hout
+  · rw [tsum_eq_sum hout,rationalGridSet,Finset.sum_image (gridRatPoint_injective _).injOn]
+    have he (i : Fin (j+1)) : atomMajorantTerm j (gridRatPoint i) = modeAmplitude j := by
+      have hr : rationalResonance (m:=j+1) (gridRatPoint i) := ⟨i,rfl⟩
+      rw [atomMajorantTerm,if_pos hr]
+    simp_rw [he]
+    simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_add,
+      Nat.cast_one,modeAmplitude]
+    have h : (j:ℝ)+1 ≠ 0 := by positivity
+    field_simp [h]
+
+noncomputable def atomMajorant (r : UnitRat) : ℝ := ∑' j, atomMajorantTerm j r
+
+private theorem atomMajorant_summable : Summable atomMajorant := by
+  let f : ℕ × UnitRat → ℝ := fun p => atomMajorantTerm p.1 p.2
+  have hp : Summable f :=
+    (summable_prod_of_nonneg (show 0 ≤ f from fun p => atomMajorantTerm_nonneg p.1 p.2)).2
+      ⟨fun j => (atomMajorantTerm_sum j).1, by
+        dsimp only [f]
+        simp_rw [(atomMajorantTerm_sum _).2]
+        exact summable_sineWeight⟩
+  let g : UnitRat × ℕ → ℝ := fun p => atomMajorantTerm p.2 p.1
+  have hG : Summable g := (Equiv.prodComm UnitRat ℕ).summable_iff.mpr hp
+  exact ((summable_prod_of_nonneg (show 0 ≤ g from fun p => atomMajorantTerm_nonneg p.2 p.1)).1 hG).2
+
+#print axioms circleGap_natGrid_nonresonant
+#print axioms atomMajorant_summable
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology ENNReal
+
+noncomputable def atomMode (j : ℕ) (r : UnitRat) (x : ℝ) : ℝ :=
+  atomMajorantTerm j r * Real.sin (2*Real.pi*((j:ℝ)+1)*x)
+
+private theorem atomMode_bound (j : ℕ) (r : UnitRat) (x : ℝ) :
+    ‖atomMode j r x‖ ≤ atomMajorantTerm j r := by
+  rw [Real.norm_eq_abs,atomMode,abs_mul,abs_of_nonneg (atomMajorantTerm_nonneg _ _)]
+  exact mul_le_of_le_one_right (atomMajorantTerm_nonneg _ _) (abs_le.mpr
+    ⟨Real.neg_one_le_sin _,Real.sin_le_one _⟩)
+
+private theorem atomMajorantTerm_summable (r : UnitRat) : Summable (fun j => atomMajorantTerm j r) := by
+  apply summable_modeAmplitude.of_nonneg_of_le (fun j => atomMajorantTerm_nonneg j r)
+  intro j
+  unfold atomMajorantTerm
+  split_ifs
+  · exact le_rfl
+  · exact modeAmplitude_nonneg j
+
+noncomputable def atomProfile (r : UnitRat) (x : ℝ) : ℝ := ∑' j, atomMode j r x
+
+noncomputable def atomPrefixProfile (M : ℕ) (r : UnitRat) (x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range M, atomMode j r x
+
+private theorem atomPrefixProfile_continuous (M : ℕ) (r : UnitRat) :
+    Continuous (atomPrefixProfile M r) := by
+  unfold atomPrefixProfile atomMode
+  exact continuous_finsetSum _ (fun _ _ => by fun_prop)
+
+private theorem atomPrefixProfile_bound (M : ℕ) (r : UnitRat) (x : ℝ) :
+    |atomPrefixProfile M r x| ≤ atomMajorant r := by
+  unfold atomPrefixProfile atomMajorant
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  have h : (∑ j ∈ Finset.range M, |atomMode j r x|) ≤
+      ∑ j ∈ Finset.range M, atomMajorantTerm j r := by
+    apply Finset.sum_le_sum
+    intro j _
+    simpa only [Real.norm_eq_abs] using atomMode_bound j r x
+  exact h.trans ((atomMajorantTerm_summable r).sum_le_tsum _ (fun j _ => atomMajorantTerm_nonneg j r))
+
+private theorem atomProfile_continuous (r : UnitRat) : Continuous (atomProfile r) :=
+  continuous_tsum (fun j => by unfold atomMode; fun_prop) (atomMajorantTerm_summable r)
+    (fun j x => atomMode_bound j r x)
+
+/-- The normalized rational atom, before multiplication by the original Fourier factor 4/π. -/
+noncomputable def rationalAtomCoefficient (r : UnitRat) : ℝ :=
+  (∫ x in (0:ℝ)..1, |atomProfile r x|)/Real.pi
+
+/-- Mass of the rational atom in the weak limit of the actual normalized absolute error. -/
+noncomputable def rationalAtomMass (r : UnitRat) : ℝ := (4/Real.pi)*rationalAtomCoefficient r
+
+noncomputable def rationalAtomPrefixCoefficient (M : ℕ) (r : UnitRat) : ℝ :=
+  (∫ x in (0:ℝ)..1, |atomPrefixProfile M r x|)/Real.pi
+
+theorem rationalAtomPrefixCoefficient_tendsto (r : UnitRat) :
+    Tendsto (fun M : ℕ => rationalAtomPrefixCoefficient M r) atTop
+      (nhds (rationalAtomCoefficient r)) := by
+  let _ : IsFiniteMeasure unitLebesgue := by
+    unfold unitLebesgue
+    apply isFiniteMeasure_restrict.2
+    rw [Real.volume_Ioc]
+    exact ENNReal.ofReal_ne_top
+  have hu : Tendsto (fun M : ℕ => ∫ x, |atomPrefixProfile M r x| ∂unitLebesgue)
+      atTop (nhds (∫ x, |atomProfile r x| ∂unitLebesgue)) := by
+    apply MeasureTheory.tendsto_integral_of_dominated_convergence (fun _ => atomMajorant r)
+    · intro M
+      exact (atomPrefixProfile_continuous M r).abs.measurable.aestronglyMeasurable
+    · exact integrable_const _
+    · intro M
+      exact Eventually.of_forall (fun x => by
+        rw [Real.norm_eq_abs, abs_abs]
+        exact atomPrefixProfile_bound M r x)
+    · exact Eventually.of_forall (fun x => by
+        have hh : Summable (fun j => atomMode j r x) :=
+          (atomMajorantTerm_summable r).of_norm_bounded (fun j => atomMode_bound j r x)
+        exact hh.hasSum.tendsto_sum_nat.abs)
+  simpa only [rationalAtomPrefixCoefficient,rationalAtomCoefficient,unitLebesgue,
+    intervalIntegral.integral_of_le (show (0:ℝ) ≤ 1 by norm_num)] using hu.div_const Real.pi
+
+private theorem rationalAtomPrefixCoefficient_nonneg (M : ℕ) (r : UnitRat) :
+    0 ≤ rationalAtomPrefixCoefficient M r :=
+  div_nonneg (intervalIntegral.integral_nonneg (by norm_num) (fun _ _ => abs_nonneg _)) Real.pi_pos.le
+
+theorem rationalAtomCoefficient_nonneg (r : UnitRat) : 0 ≤ rationalAtomCoefficient r :=
+  ge_of_tendsto (rationalAtomPrefixCoefficient_tendsto r)
+    (Eventually.of_forall (fun M => rationalAtomPrefixCoefficient_nonneg M r))
+
+theorem rationalAtomMass_nonneg (r : UnitRat) : 0 ≤ rationalAtomMass r :=
+  mul_nonneg (by positivity) (rationalAtomCoefficient_nonneg r)
+
+private theorem rationalAtomPrefixCoefficient_bound (M : ℕ) (r : UnitRat) :
+    rationalAtomPrefixCoefficient M r ≤ atomMajorant r/Real.pi := by
+  have hL : IntervalIntegrable (fun x => |atomPrefixProfile M r x|) volume 0 1 :=
+    (atomPrefixProfile_continuous M r).abs.intervalIntegrable 0 1
+  have h := intervalIntegral.integral_mono_on (μ:=volume) (by norm_num : (0:ℝ) ≤ 1) hL
+    (intervalIntegrable_const (c:=atomMajorant r)) (fun x _ => atomPrefixProfile_bound M r x)
+  simp only [intervalIntegral.integral_const,sub_zero,one_smul] at h
+  exact div_le_div_of_nonneg_right h Real.pi_pos.le
+
+private theorem rationalAtomCoefficient_bound (r : UnitRat) :
+    rationalAtomCoefficient r ≤ atomMajorant r/Real.pi :=
+  le_of_tendsto (rationalAtomPrefixCoefficient_tendsto r)
+    (Eventually.of_forall (fun M => rationalAtomPrefixCoefficient_bound M r))
+
+theorem rationalAtomMass_summable : Summable rationalAtomMass := by
+  have hB : Summable (fun r => (4/Real.pi)*(atomMajorant r/Real.pi)) :=
+    (atomMajorant_summable.div_const _).mul_left _
+  exact hB.of_nonneg_of_le rationalAtomMass_nonneg (fun r =>
+    mul_le_mul_of_nonneg_left (rationalAtomCoefficient_bound r) (by positivity))
+
+private theorem rationalAtomPrefixCoefficient_support (M : ℕ) (r : UnitRat)
+    (hr : r ∉ rationalGridSet M.factorial) :
+    rationalAtomPrefixCoefficient M r = 0 := by
+  have hP : atomPrefixProfile M r = 0 := by
+    funext x
+    unfold atomPrefixProfile
+    change (∑ j ∈ Finset.range M, atomMode j r x) = 0
+    apply Finset.sum_eq_zero
+    intro j hj
+    have hd := Nat.dvd_factorial (m:=j+1) (by omega)
+      (Nat.succ_le_of_lt (Finset.mem_range.mp hj))
+    have hnon : ¬ rationalResonance (m:=j+1) r := by
+      rintro ⟨k,hk⟩
+      obtain ⟨i,hi⟩ := gridRatPoint_refine hd (Nat.factorial_pos M) k
+      exact hr ((mem_rationalGridSet _ _).2 ⟨i,hi.symm.trans hk⟩)
+    simp [atomMode,atomMajorantTerm,hnon]
+  simp [rationalAtomPrefixCoefficient,hP]
+
+private theorem gridAtomPrefixProfile_eq (M : ℕ) (k : Fin M.factorial) :
+    atomPrefixProfile M (gridRatPoint k) = selectedOscillation (gridResonant M k.val) := by
+  classical
+  funext x
+  unfold atomPrefixProfile selectedOscillation gridResonant
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hd := Nat.dvd_factorial (m:=j+1) (by omega)
+    (Nat.succ_le_of_lt (Finset.mem_range.mp hj))
+  simp only [atomMode,atomMajorantTerm,resonance_refinement_iff hd (by omega) k]
+  split_ifs
+  · rfl
+  · simp
+
+private theorem prefixGridTestCoefficient_eq_atom_prefix (ψ : ℝ → ℝ) (M : ℕ) :
+    prefixGridTestCoefficient ψ M =
+      ∑' r : UnitRat, ψ (r.val:ℝ)*rationalAtomPrefixCoefficient M r := by
+  classical
+  have hout (r : UnitRat) (hr : r ∉ rationalGridSet M.factorial) :
+      ψ (r.val:ℝ)*rationalAtomPrefixCoefficient M r = 0 :=
+    mul_eq_zero_of_right _ (rationalAtomPrefixCoefficient_support M r hr)
+  rw [tsum_eq_sum hout,rationalGridSet,Finset.sum_image (gridRatPoint_injective _).injOn]
+  have hFn (k : Fin M.factorial) :
+      ψ ((gridRatPoint k).val:ℝ)*rationalAtomPrefixCoefficient M (gridRatPoint k) =
+      ψ ((k.val:ℝ)/(M.factorial:ℝ))*selectedOscillationMean (gridResonant M k.val)/Real.pi := by
+    rw [gridRatPoint_real,rationalAtomPrefixCoefficient,gridAtomPrefixProfile_eq,
+      selectedOscillationMean,mul_div_assoc]
+  rw [show (∑ k : Fin M.factorial, ψ ((gridRatPoint k).val:ℝ)*
+      rationalAtomPrefixCoefficient M (gridRatPoint k)) =
+      ∑ k : Fin M.factorial, ψ ((k.val:ℝ)/(M.factorial:ℝ))*
+        selectedOscillationMean (gridResonant M k.val)/Real.pi by
+    exact Finset.sum_congr rfl (fun k _ => hFn k)]
+  let f : ℕ → ℝ := fun k => ψ ((k:ℝ)/(M.factorial:ℝ))*
+    selectedOscillationMean (gridResonant M k)/Real.pi
+  change (∑ k ∈ Finset.range M.factorial, f k) = ∑ k : Fin M.factorial, f k.val
+  exact (Fin.sum_univ_eq_sum_range f M.factorial).symm
+
+theorem prefixGridTestCoefficient_tendsto_atom_sum
+    (ψ : ℝ → ℝ) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ x ∈ Icc (0:ℝ) 1, |ψ x| ≤ C) :
+    Tendsto (prefixGridTestCoefficient ψ) atTop
+      (nhds (∑' r : UnitRat, ψ (r.val:ℝ)*rationalAtomCoefficient r)) := by
+  have hB : Summable (fun r => C*(atomMajorant r/Real.pi)) :=
+    (atomMajorant_summable.div_const _).mul_left _
+  have hdom (M : ℕ) (r : UnitRat) :
+      ‖ψ (r.val:ℝ)*rationalAtomPrefixCoefficient M r‖ ≤ C*(atomMajorant r/Real.pi) := by
+    have hr : (r.val:ℝ) ∈ Icc (0:ℝ) 1 := by
+      exact ⟨by exact_mod_cast r.property.1,by exact_mod_cast r.property.2.le⟩
+    rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg (rationalAtomPrefixCoefficient_nonneg M r)]
+    exact mul_le_mul (hC _ hr) (rationalAtomPrefixCoefficient_bound M r)
+      (rationalAtomPrefixCoefficient_nonneg M r) hC0
+  have h := tendsto_tsum_of_dominated_convergence hB
+    (fun r => (rationalAtomPrefixCoefficient_tendsto r).const_mul (ψ (r.val:ℝ)))
+    (Eventually.of_forall hdom)
+  exact h.congr (fun M => (prefixGridTestCoefficient_eq_atom_prefix ψ M).symm)
+
+/-- Actual weak concentration on the circle: the normalized full error tested against
+    any continuous period-one function converges to the absolutely summable rational atoms. -/
+theorem centered_log_moment_weak_rational_atoms (ψ : ℝ → ℝ) (hψ : Continuous ψ)
+    (hper : Function.Periodic ψ 1) :
+    Tendsto (centeredLogMoment ψ) atTop
+      (nhds (∑' r : UnitRat, ψ (r.val:ℝ)*rationalAtomMass r)) := by
+  obtain ⟨C0,hC0⟩ := (isCompact_Icc (a := (0:ℝ)) (b:=1)).bddAbove_image hψ.abs.continuousOn
+  let C := max C0 0
+  have hCb : ∀ x ∈ Icc (0:ℝ) 1, |ψ x| ≤ C :=
+    fun x hx => (hC0 ⟨x,hx,rfl⟩).trans (le_max_left _ _)
+  have hC : ∀ᵐ x ∂unitLebesgue, |ψ x| ≤ C := by
+    unfold unitLebesgue
+    filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Ioc : MeasurableSet (Ioc (0:ℝ) 1))] with x hx
+    exact hCb x ⟨hx.1.le,hx.2⟩
+  have hT := centered_log_moment_tendsto_of_prefix ψ hψ.measurable (le_max_right _ _) hC
+    (prefixGridTestCoefficient ψ) _ (prefixLogMoment_tendsto_grid_test ψ hψ hper)
+    (prefixGridTestCoefficient_tendsto_atom_sum ψ (le_max_right _ _) hCb)
+  simp only [rationalAtomMass,mul_left_comm (ψ _), tsum_mul_left] at *
+  exact hT
+
+theorem rationalAtom_test_summable (ψ : ℝ → ℝ) (hψ : Continuous ψ) :
+    Summable (fun r : UnitRat => ψ (r.val:ℝ)*rationalAtomMass r) := by
+  obtain ⟨C,hC⟩ := (isCompact_Icc (a := (0:ℝ)) (b:=1)).bddAbove_image hψ.abs.continuousOn
+  apply (rationalAtomMass_summable.mul_left C).of_norm_bounded
+  intro r
+  have hr : (r.val:ℝ) ∈ Icc (0:ℝ) 1 := by
+    exact ⟨by exact_mod_cast r.property.1,by exact_mod_cast r.property.2.le⟩
+  rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg (rationalAtomMass_nonneg r)]
+  exact mul_le_mul_of_nonneg_right (hC ⟨_,hr,rfl⟩) (rationalAtomMass_nonneg r)
+
+#print axioms rationalAtom_test_summable
+
+#print axioms rationalAtomMass_summable
+#print axioms centered_log_moment_weak_rational_atoms
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology ENNReal
+
+private theorem rationalResonance_some (r : UnitRat) :
+    ∃ j : ℕ, rationalResonance (m:=j+1) r := by
+  let q := r.val
+  let d := q.den
+  have hd : 0 < d := Rat.den_pos q
+  have hdq : 0 < (d:ℚ) := by exact_mod_cast hd
+  have hq : (q.num:ℚ)/(d:ℚ) = q := Rat.num_div_den q
+  have hnum : 0 ≤ q.num := Rat.num_nonneg.mpr r.property.1
+  have hq1 : q < 1 := r.property.2
+  have he := Int.toNat_of_nonneg hnum
+  have ht : q.num.toNat < d := by
+    have htQ : (q.num:ℚ) < (d:ℚ) := (div_lt_one hdq).1 (by rwa [hq])
+    have htZ : q.num < (d:ℤ) := by exact_mod_cast htQ
+    exact (Int.toNat_lt hnum).2 htZ
+  have hd1 : d-1+1=d := by omega
+  refine ⟨d-1, ?_⟩
+  rw [hd1]
+  refine ⟨⟨q.num.toNat,ht⟩, Subtype.ext ?_⟩
+  change (q.num.toNat:ℚ)/(d:ℚ) = q
+  have heQ : (q.num.toNat:ℚ) = (q.num:ℚ) := by exact_mod_cast he
+  rwa [heQ]
+
+private theorem integral_cos_int' (k : ℤ) :
+    (∫ x in (0:ℝ)..1, Real.cos (2*Real.pi*(k:ℝ)*x)) = if k=0 then 1 else 0 := by
+  by_cases hk : k=0
+  · simp [hk]
+  have hk0 : (k:ℝ) ≠ 0 := by exact_mod_cast hk
+  rw [if_neg hk, intervalIntegral.integral_comp_mul_left Real.cos
+    (mul_ne_zero (by positivity : 2*Real.pi ≠ 0) hk0)]
+  simp only [mul_zero,mul_one,smul_eq_mul,_root_.integral_cos,Real.sin_zero,sub_zero]
+  have h := Real.sin_int_mul_pi (2*k)
+  push_cast at h
+  rw [show 2*Real.pi*(k:ℝ) = 2*(k:ℝ)*Real.pi by ring,h,mul_zero]
+
+private theorem integral_sin_mode_cross (i j : ℕ) :
+    (∫ x in (0:ℝ)..1, Real.sin (2*Real.pi*((i:ℝ)+1)*x)*
+        Real.sin (2*Real.pi*((j:ℝ)+1)*x)) = if i=j then 1/2 else 0 := by
+  let d : ℤ := (i:ℤ)-(j:ℤ)
+  let p : ℤ := (i:ℤ)+(j:ℤ)+2
+  have he (x : ℝ) : Real.sin (2*Real.pi*((i:ℝ)+1)*x)*Real.sin (2*Real.pi*((j:ℝ)+1)*x) =
+      (1/2)*(Real.cos (2*Real.pi*(d:ℝ)*x)-Real.cos (2*Real.pi*(p:ℝ)*x)) := by
+    rw [show 2*Real.pi*(d:ℝ)*x = 2*Real.pi*((i:ℝ)+1)*x-2*Real.pi*((j:ℝ)+1)*x by
+      dsimp [d]; push_cast; ring,
+      show 2*Real.pi*(p:ℝ)*x = 2*Real.pi*((i:ℝ)+1)*x+2*Real.pi*((j:ℝ)+1)*x by
+      dsimp [p]; push_cast; ring,
+      Real.cos_sub, Real.cos_add]
+    ring
+  simp_rw [he]
+  rw [intervalIntegral.integral_const_mul]
+  have hi (k : ℤ) : IntervalIntegrable (fun x : ℝ => Real.cos (2*Real.pi*(k:ℝ)*x)) volume 0 1 :=
+    (show Continuous (fun x : ℝ => Real.cos (2*Real.pi*(k:ℝ)*x)) by fun_prop).intervalIntegrable 0 1
+  rw [intervalIntegral.integral_sub (hi d) (hi p), integral_cos_int', integral_cos_int']
+  have hp : p ≠ 0 := by unfold p; omega
+  rw [if_neg hp]
+  by_cases h : i=j
+  · have hd : d=0 := by unfold d; omega
+    simp [hd,h]
+  · have hd : d≠0 := by unfold d; omega
+    simp [hd,h]
+
+private theorem atomPrefix_fourier_exact (M j : ℕ) (r : UnitRat) (hM : j < M)
+    (hj : rationalResonance (m:=j+1) r) :
+    (∫ x in (0:ℝ)..1, atomPrefixProfile M r x * Real.sin (2*Real.pi*((j:ℝ)+1)*x)) =
+      modeAmplitude j/2 := by
+  simp only [atomPrefixProfile, Finset.sum_mul]
+  have hI (i : ℕ) : IntervalIntegrable (fun x => atomMode i r x * Real.sin (2*Real.pi*((j:ℝ)+1)*x)) volume 0 1 := by
+    apply Continuous.intervalIntegrable
+    unfold atomMode
+    fun_prop
+  rw [intervalIntegral.integral_finsetSum (fun i _ => hI i)]
+  have he (i : ℕ) :
+      (∫ x in (0:ℝ)..1, atomMode i r x * Real.sin (2*Real.pi*((j:ℝ)+1)*x)) =
+        if i=j then modeAmplitude j/2 else 0 := by
+    simp_rw [atomMode,mul_assoc (atomMajorantTerm i r)]
+    rw [intervalIntegral.integral_const_mul,integral_sin_mode_cross]
+    split_ifs with h
+    · subst i
+      rw [atomMajorantTerm,if_pos hj,mul_one_div]
+    · simp
+  simp_rw [he]
+  simp [Finset.mem_range.mpr hM]
+
+/-- Every rational point of the circle has strictly positive mass. -/
+theorem rationalAtomMass_positive (r : UnitRat) : 0 < rationalAtomMass r := by
+  obtain ⟨j,hj⟩ := rationalResonance_some r
+  have hamp : 0 < modeAmplitude j := by
+    unfold modeAmplitude sineWeight
+    have hj : 0 ≤ (j:ℝ) := Nat.cast_nonneg j
+    have hden : 0 < 4*((j:ℝ)+1)^2-1 := by nlinarith [sq_nonneg (j:ℝ)]
+    positivity
+  have hLow : modeAmplitude j/(2*Real.pi) ≤ rationalAtomCoefficient r := by
+    apply ge_of_tendsto (rationalAtomPrefixCoefficient_tendsto r)
+    filter_upwards [eventually_gt_atTop j] with M hM
+    have hi : IntervalIntegrable (fun x => atomPrefixProfile M r x *
+      Real.sin (2*Real.pi*((j:ℝ)+1)*x)) volume 0 1 :=
+      ((atomPrefixProfile_continuous M r).mul (by fun_prop)).intervalIntegrable 0 1
+    have hA : IntervalIntegrable (fun x => |atomPrefixProfile M r x|) volume 0 1 :=
+      (atomPrefixProfile_continuous M r).abs.intervalIntegrable 0 1
+    have he := atomPrefix_fourier_exact M j r hM hj
+    have h := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ) ≤ 1) hi hA (fun x _ => by
+      refine (le_abs_self _).trans ?_
+      rw [abs_mul]
+      exact mul_le_of_le_one_right (abs_nonneg _) (abs_le.mpr ⟨Real.neg_one_le_sin _,Real.sin_le_one _⟩))
+    rw [he] at h
+    unfold rationalAtomPrefixCoefficient
+    rw [← div_div]
+    exact div_le_div_of_nonneg_right h Real.pi_pos.le
+  unfold rationalAtomMass
+  exact mul_pos (by positivity) ((div_pos hamp (by positivity : (0:ℝ)<2*Real.pi)).trans_le hLow)
+
+theorem rationalAtomMass_total : (∑' r : UnitRat, rationalAtomMass r) = centeredL1LogCoefficient := by
+  have h₁ := centered_log_moment_weak_rational_atoms (fun _ => 1) continuous_const (fun _ => rfl)
+  simp only [one_mul] at h₁
+  exact tendsto_nhds_unique h₁ centeredLogMoment_one_tendsto
+
+#print axioms rationalAtomMass_positive
+#print axioms rationalAtomMass_total
+end Stein61Rate

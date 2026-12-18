@@ -108,6 +108,14 @@ The same positive constant governs the norm of the full actual centered error, n
 
 The exact joined source was independently rebuilt under strict Lean; all 21 new printed endpoints use only standard axioms. With the pinned setup below, run `sh replay-actual-log-leading.sh`.
 
+## Weak concentration on rational points
+
+For every continuous real period-one test function `ψ`, `Stein61Rate.centered_log_moment_weak_rational_atoms` proves that integrating the actual absolute centered error against `ψ` on one period, then multiplying by `n/log n`, converges to the absolutely summable series `Σ_{r∈ℚ∩[0,1)} ψ(r)·mass(r)`. Thus on the circle the limiting mass is carried by rational points. The original error is the difference between `G_n` and its almost-everywhere log-sine limit.
+
+The weight `mass(r)` is `4/π²` times the period mean of the absolute value of the resonant sine profile whose frequencies are the positive integers `m` with `m·r` integral and coefficients `1/[m(4m²−1)]`. The source proves every `mass(r)` is positive, the total is finite, and the sum of all weights equals the exact L¹ leading coefficient above. Periodic tests combine the two sides of the seam. This is a weak-limit statement on the circle, not convergence in total variation, a result for arbitrary discontinuous tests, or a totient/zeta evaluation of the total.
+
+The exact full source was independently compiled in strict Lean; the printed endpoints use only standard axioms. With the pinned setup below, run `sh replay-actual-rational-atoms.sh`.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.

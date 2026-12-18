@@ -1,0 +1,348 @@
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology ENNReal
+
+private theorem prefixTailError_intervalIntegrable' (n : ℕ) (hn : 2 ≤ n) (M : ℕ)
+    (a b : ℝ) : IntervalIntegrable (fun x => |prefixTailError n M x|) volume a b := by
+  have hi : IntervalIntegrable (fun x => |prefixTailError n M x|) volume 0 1 :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)).mpr
+      (prefixTailError_integrable n hn M).abs
+  exact ((prefixTailError_periodic' n M).comp abs).intervalIntegrable₀ one_ne_zero hi a b
+
+private theorem prefixTranslated_integrable (n : ℕ) (hn : 2 ≤ n) (M : ℕ)
+    (c ε σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :
+    IntervalIntegrable (fun x => |prefixTailError n M (c+σ*x)|) volume 0 ε := by
+  rcases hσ with hσ | hσ
+  · rw [hσ]
+    simpa only [one_mul,sub_self,add_sub_cancel_left] using
+      (prefixTailError_intervalIntegrable' n hn M c (c+ε)).comp_add_left c
+  · rw [hσ]
+    simpa only [neg_one_mul,← sub_eq_add_neg,sub_self,sub_sub_cancel] using
+      (prefixTailError_intervalIntegrable' n hn M c (c-ε)).comp_sub_left c
+
+private theorem two_arc_integral_bound {f g : ℝ → ℝ} {B δ κ C : ℝ}
+    (hδ : 0 ≤ δ) (hδB : δ ≤ B) (hκ : 0 ≤ κ)
+    (hf : IntervalIntegrable f volume 0 B) (hfn : ∀ x, 0 ≤ f x)
+    (hg : Continuous g) (hnear : ∀ x ∈ Icc (0:ℝ) δ, g x ≤ κ)
+    (hfar : ∀ x ∈ Icc δ B, g x ≤ C) :
+    (∫ x in (0:ℝ)..B, f x*g x) ≤ κ*(∫ x in (0:ℝ)..B, f x) +
+      C*(∫ x in δ..B, f x) := by
+  have hI {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ B) :
+      IntervalIntegrable f volume a b := by
+    apply hf.mono_set
+    rw [uIcc_of_le hab,uIcc_of_le (hδ.trans hδB)]
+    exact Icc_subset_Icc ha hb
+  have hJ {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ B) :
+      IntervalIntegrable (fun x => f x*g x) volume a b :=
+    (hI ha hab hb).mul_continuousOn hg.continuousOn
+  have hInt {a b U : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ B)
+      (hU : ∀ x ∈ Icc a b, g x ≤ U) :
+      (∫ x in a..b, f x*g x) ≤ U*(∫ x in a..b, f x) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply integral_mono_on hab (hJ ha hab hb) ((hI ha hab hb).const_mul U)
+    intro x hx
+    rw [mul_comm (f x)]
+    exact mul_le_mul_of_nonneg_right (hU x hx) (hfn x)
+  have h₁ := hInt (a:=0) (b:=δ) le_rfl hδ hδB hnear
+  have h₂ := hInt (a:=δ) (b:=B) hδ hδB le_rfl hfar
+  rw [← integral_add_adjacent_intervals (hJ le_rfl hδ hδB) (hJ hδ hδB le_rfl),
+    ← integral_add_adjacent_intervals (hI le_rfl hδ hδB) (hI hδ hδB le_rfl)]
+  have hN := mul_nonneg hκ (intervalIntegral.integral_nonneg (μ:=volume) hδB (fun x _ => hfn x))
+  linarith
+
+private theorem one_sided_weighted_criterion
+    (f : ℕ → ℝ → ℝ) (s : ℕ → ℝ) (B L : ℝ) (hB : 0 < B) (hL : 0 ≤ L)
+    (hs : ∀ᶠ n in atTop, 0 ≤ s n)
+    (hf : ∀ᶠ n in atTop, IntervalIntegrable (f n) volume 0 B)
+    (hfn : ∀ n x, 0 ≤ f n x)
+    (ht : ∀ δ : ℝ, 0 < δ → δ ≤ B →
+      Tendsto (fun n => s n * (∫ x in (0:ℝ)..δ, f n x)) atTop (nhds L))
+    (ψ : ℝ → ℝ) (hψ : Continuous ψ) :
+    Tendsto (fun n => s n * (∫ x in (0:ℝ)..B, ψ x*f n x)) atTop (nhds (ψ 0*L)) := by
+  let g := fun x => |ψ x-ψ 0|
+  let K := L+1
+  let S := fun n => ∫ x in (0:ℝ)..B, f n x
+  let X := fun n => ∫ x in (0:ℝ)..B, f n x*(ψ x-ψ 0)
+  have hK : 0 < K := by dsimp [K]; linarith
+  have hg : Continuous g := (hψ.sub continuous_const).abs
+  obtain ⟨C0,hC0⟩ := (isCompact_Icc (a := (0:ℝ)) (b:=B)).bddAbove_image hg.continuousOn
+  let C := max C0 0
+  have hC : 0 ≤ C := le_max_right _ _
+  have hCg (x : ℝ) (hx : x ∈ Icc (0:ℝ) B) : g x ≤ C :=
+    (hC0 ⟨x,hx,rfl⟩).trans (le_max_left _ _)
+  have hT : Tendsto (fun n => s n*S n) atTop (nhds L) := ht B hB le_rfl
+  have hBd : ∀ᶠ n in atTop, s n*S n ≤ K := by
+    filter_upwards [Metric.tendsto_nhds.1 hT 1 zero_lt_one] with n hn
+    rw [Real.dist_eq] at hn
+    exact (by dsimp [K]; linarith [(abs_lt.mp hn).2] : s n*S n ≤ K)
+  have hX : Tendsto (fun n => s n*X n) atTop (nhds 0) := by
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    let κ := ε/(4*K)
+    let ρ := ε/(4*(C+1))
+    have hκ : 0 < κ := by dsimp [κ]; positivity
+    have hρ : 0 < ρ := by dsimp [ρ]; positivity
+    have hh : ContinuousAt ψ 0 := hψ.continuousAt
+    obtain ⟨r,hr,hψr⟩ := Metric.continuousAt_iff.1 hh κ hκ
+    let δ := min B (r/2)
+    have hδ : 0 < δ := lt_min hB (by positivity)
+    have hδB : δ ≤ B := min_le_left _ _
+    have hnear (x : ℝ) (hx : x ∈ Icc (0:ℝ) δ) : g x ≤ κ := by
+      have hd : dist x 0 < r := by
+        rw [Real.dist_eq,sub_zero,abs_of_nonneg hx.1]
+        exact (hx.2.trans (min_le_right _ _)).trans_lt (by linarith)
+      have hp := hψr hd
+      rw [Real.dist_eq] at hp
+      exact hp.le
+    let Y := fun n => ∫ x in δ..B, f n x
+    have hY : Tendsto (fun n => s n*Y n) atTop (nhds 0) := by
+      have htδ := ht δ hδ hδB
+      have hh := hT.sub htδ
+      simp only [sub_self] at hh
+      apply hh.congr'
+      filter_upwards [hf] with n hi
+      have hi₁ : IntervalIntegrable (f n) volume 0 δ := by
+        apply hi.mono_set
+        rw [uIcc_of_le hδ.le,uIcc_of_le hB.le]
+        exact Icc_subset_Icc le_rfl hδB
+      have hi₂ : IntervalIntegrable (f n) volume δ B := by
+        apply hi.mono_set
+        rw [uIcc_of_le hδB,uIcc_of_le hB.le]
+        exact Icc_subset_Icc hδ.le le_rfl
+      change s n*S n-s n*(∫ x in (0:ℝ)..δ, f n x) = s n*Y n
+      unfold S Y
+      rw [← integral_add_adjacent_intervals hi₁ hi₂]
+      ring
+    filter_upwards [hf,hs,hBd,Metric.tendsto_nhds.1 hY ρ hρ] with n hi hsn hUn hAway
+    have hFar : s n*Y n ≤ ρ := by
+      rw [Real.dist_eq,sub_zero] at hAway
+      exact (le_abs_self _).trans hAway.le
+    have hb := two_arc_integral_bound hδ.le hδB hκ.le hi (hfn n) hg hnear
+      (fun x hx => hCg x ⟨hδ.le.trans hx.1,hx.2⟩)
+    have hAbs : |X n| ≤ κ*S n+C*Y n := by
+      unfold X
+      refine (intervalIntegral.abs_integral_le_integral_abs hB.le).trans ?_
+      simp_rw [abs_mul,abs_of_nonneg (hfn n _)]
+      exact hb
+    rw [Real.dist_eq,sub_zero,abs_mul,abs_of_nonneg hsn]
+    have hCB : C*ρ ≤ ε/4 := by
+      dsimp [ρ]
+      apply (le_div_iff₀ (by norm_num : (0:ℝ)<4)).2
+      rw [show C*(ε/(4*(C+1)))*4 = (C/(C+1))*ε by
+        have hne : C+1 ≠ 0 := by positivity
+        field_simp [hne]]
+      exact mul_le_of_le_one_left hε.le ((div_le_one (by positivity)).2 (by linarith))
+    have hk : κ*K = ε/4 := by dsimp [κ]; field_simp [hK.ne']
+    calc
+      _ ≤ s n*(κ*S n+C*Y n) := mul_le_mul_of_nonneg_left hAbs hsn
+      _ = κ*(s n*S n)+C*(s n*Y n) := by ring
+      _ ≤ κ*K+C*ρ := add_le_add (mul_le_mul_of_nonneg_left hUn hκ.le) (mul_le_mul_of_nonneg_left hFar hC)
+      _ < ε := by linarith
+  have hh := hX.add (hT.const_mul (ψ 0))
+  simp only [zero_add] at hh
+  apply hh.congr'
+  filter_upwards [hf] with n hi
+  have hP := hi.mul_continuousOn hψ.continuousOn
+  have hI : X n = (∫ x in (0:ℝ)..B, ψ x*f n x)-ψ 0*S n := by
+    unfold X S
+    simp_rw [mul_sub, mul_comm (f n _) (ψ 0)]
+    rw [intervalIntegral.integral_sub hP (hi.const_mul (ψ 0)), intervalIntegral.integral_const_mul]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro x _
+    ring
+  rw [hI]
+  ring
+
+/-- Continuously tested localization of the actual finite prefix on one half-cell. -/
+theorem prefixTailError_grid_halfcell_weak (M k : ℕ) (σ : ℝ) (hσ : σ = 1 ∨ σ = -1)
+    (ψ : ℝ → ℝ) (hψ : Continuous ψ) :
+    Tendsto (fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ)) *
+      (∫ x in (0:ℝ)..(1/(2*(M.factorial:ℝ))),
+        ψ ((k:ℝ)/(M.factorial:ℝ)+σ*x) * |prefixTailError n M ((k:ℝ)/(M.factorial:ℝ)+σ*x)|))
+      atTop (nhds (ψ ((k:ℝ)/(M.factorial:ℝ)) *
+      (selectedOscillationMean (gridResonant M k)/(2*Real.pi)))) := by
+  let c := (k:ℝ)/(M.factorial:ℝ)
+  let B := 1/(2*(M.factorial:ℝ))
+  let L := selectedOscillationMean (gridResonant M k)/(2*Real.pi)
+  let f := fun (n : ℕ) x => |prefixTailError n M (c+σ*x)|
+  let s := fun n : ℕ => ((n:ℝ)/Real.log (n:ℝ))
+  let Ψ := fun x => ψ (c+σ*x)
+  have hQ : 0 < (M.factorial:ℝ) := by exact_mod_cast Nat.factorial_pos M
+  have hB : 0 < B := by unfold B; positivity
+  have hL : 0 ≤ L := div_nonneg (selectedOscillationMean_nonneg _) (by positivity)
+  have hs : ∀ᶠ n in atTop, 0 ≤ s n := by
+    filter_upwards [eventually_ge_atTop 2] with n hn
+    have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+    unfold s
+    positivity [Real.log_pos hn1]
+  have hi : ∀ᶠ n in atTop, IntervalIntegrable (f n) volume 0 B := by
+    filter_upwards [eventually_ge_atTop 2] with n hn
+    exact prefixTranslated_integrable n hn M c B σ hσ
+  have hM : (M:ℝ) ≤ (M.factorial:ℝ) := by exact_mod_cast Nat.self_le_factorial M
+  have hMB : (M:ℝ)*B ≤ 1/2 := by
+    dsimp [B]
+    rw [mul_one_div]
+    exact (div_le_iff₀ (by positivity)).2 (by linarith)
+  have ht (δ : ℝ) (hδ : 0 < δ) (hδB : δ ≤ B) :
+      Tendsto (fun n => s n * (∫ x in (0:ℝ)..δ, f n x)) atTop (nhds L) := by
+    apply prefixTailError_one_sided_log_asymptotic M (gridResonant M k) (gridResonant_subset M k)
+      c δ B hδ hB ((mul_le_mul_of_nonneg_left hδB (by positivity)).trans hMB) σ hσ (gridResonant_phase M k)
+    intro j hj x hx
+    exact gridResonant_off_gap M k j hj σ hσ x ⟨hx.1,hx.2.trans hδB⟩
+  have hΨ : Continuous Ψ := hψ.comp (by fun_prop)
+  have hh := one_sided_weighted_criterion f s B L hB hL hs hi (fun _ _ => abs_nonneg _) ht Ψ hΨ
+  simpa only [Ψ,mul_zero,add_zero] using hh
+
+#print axioms prefixTailError_grid_halfcell_weak
+end Stein61Rate
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory intervalIntegral Set Filter
+open scoped BigOperators Topology ENNReal
+
+/-- The prefix mass tested on the circle is a finite grid of point evaluations. -/
+noncomputable def prefixGridTestCoefficient (ψ : ℝ → ℝ) (M : ℕ) : ℝ :=
+  ∑ k ∈ Finset.range M.factorial,
+    ψ ((k:ℝ)/(M.factorial:ℝ))*selectedOscillationMean (gridResonant M k)/Real.pi
+
+private theorem prefix_grid_test_partition
+    (n M : ℕ) (hn : 2 ≤ n) (ψ : ℝ → ℝ) (hψ : Continuous ψ)
+    (hper : Function.Periodic ψ 1) :
+    (∫ x, ψ x * |prefixTailError n M x| ∂unitLebesgue) =
+      ∑ k ∈ Finset.range M.factorial,
+        ((∫ x in (0:ℝ)..(1/(2*(M.factorial:ℝ))),
+          ψ ((k:ℝ)/(M.factorial:ℝ)-x)*|prefixTailError n M ((k:ℝ)/(M.factorial:ℝ)-x)|) +
+         (∫ x in (0:ℝ)..(1/(2*(M.factorial:ℝ))),
+          ψ ((k:ℝ)/(M.factorial:ℝ)+x)*|prefixTailError n M ((k:ℝ)/(M.factorial:ℝ)+x)|)) := by
+  let Q := M.factorial
+  let ε := 1/(2*(Q:ℝ))
+  let c := fun k : ℕ => (k:ℝ)/(Q:ℝ)
+  let a := fun k => c k-ε
+  let f := fun x => ψ x*|prefixTailError n M x|
+  have hQ : 0 < (Q:ℝ) := by dsimp [Q]; exact_mod_cast Nat.factorial_pos M
+  have hp : Function.Periodic f 1 := hper.mul ((prefixTailError_periodic' n M).comp abs)
+  have hI (x y : ℝ) : IntervalIntegrable f volume x y := by
+    simpa only [f,mul_comm] using
+      (prefixTailError_intervalIntegrable' n hn M x y).mul_continuousOn hψ.continuousOn
+  have has (k : ℕ) : a (k+1) = c k+ε := by
+    dsimp [a,c,ε]
+    push_cast
+    field_simp [hQ.ne']
+    ring
+  have ha0 : a 0 = -ε := by simp [a,c]
+  have haQ : a Q = -ε+1 := by simp [a,c,hQ.ne']; ring
+  have hS (k : ℕ) :
+      (∫ x in a k..a (k+1), f x) =
+        (∫ x in (0:ℝ)..ε, f (c k-x)) + (∫ x in (0:ℝ)..ε, f (c k+x)) := by
+    rw [intervalIntegral.integral_comp_sub_left, intervalIntegral.integral_comp_add_left,
+      sub_zero,add_zero, ← has]
+    exact (integral_add_adjacent_intervals (hI (a k) (c k)) (hI (c k) (a (k+1)))).symm
+  change (∫ x, f x ∂volume.restrict (Ioc 0 1)) =
+      ∑ k ∈ Finset.range Q, ((∫ x in (0:ℝ)..ε, f (c k-x)) + (∫ x in (0:ℝ)..ε, f (c k+x)))
+  rw [← intervalIntegral.integral_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+  have hh := hp.intervalIntegral_add_eq (-ε) 0
+  rw [zero_add] at hh
+  rw [← hh, ← haQ, ← ha0, ← intervalIntegral.sum_integral_adjacent_intervals
+      (fun k _ => hI (a k) (a (k+1)))]
+  exact Finset.sum_congr rfl (fun k _ => hS k)
+
+theorem prefixLogMoment_tendsto_grid_test
+    (ψ : ℝ → ℝ) (hψ : Continuous ψ) (hper : Function.Periodic ψ 1) (M : ℕ) :
+    Tendsto (prefixLogMoment ψ M) atTop (nhds (prefixGridTestCoefficient ψ M)) := by
+  let ε := 1/(2*(M.factorial:ℝ))
+  let c := fun k : ℕ => (k:ℝ)/(M.factorial:ℝ)
+  let H := fun (σ : ℝ) (k n : ℕ) => ((n:ℝ)/Real.log (n:ℝ)) *
+    (∫ x in (0:ℝ)..ε, ψ (c k+σ*x)*|prefixTailError n M (c k+σ*x)|)
+  let A := fun k => ψ (c k)*(selectedOscillationMean (gridResonant M k)/(2*Real.pi))
+  have ht (k : ℕ) : Tendsto (fun n => H (-1) k n + H 1 k n) atTop (nhds (A k+A k)) :=
+    (prefixTailError_grid_halfcell_weak M k (-1) (Or.inr rfl) ψ hψ).add
+      (prefixTailError_grid_halfcell_weak M k 1 (Or.inl rfl) ψ hψ)
+  have hf : (∑ k ∈ Finset.range M.factorial, (A k+A k)) = prefixGridTestCoefficient ψ M := by
+    unfold prefixGridTestCoefficient
+    apply Finset.sum_congr rfl
+    intro k _
+    unfold A c
+    field_simp [Real.pi_ne_zero]; ring
+  have hs := tendsto_finsetSum (Finset.range M.factorial) (fun k _ => ht k)
+  rw [hf] at hs
+  apply hs.congr'
+  filter_upwards [eventually_ge_atTop 2] with n hn
+  unfold prefixLogMoment
+  rw [prefix_grid_test_partition n M hn ψ hψ hper, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  unfold H
+  simp only [neg_one_mul,← sub_eq_add_neg,one_mul,mul_add,c,ε]
+
+theorem prefixGridTestCoefficient_cauchy (ψ : ℝ → ℝ) (hψ : Continuous ψ)
+    (hper : Function.Periodic ψ 1) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ᵐ x ∂unitLebesgue, |ψ x| ≤ C) :
+    CauchySeq (prefixGridTestCoefficient ψ) := by
+  have ha := centered_log_moment_prefix_approximation ψ hψ.measurable hC0 hC
+  let D := fun M : ℕ => C*gridErrorBudget M
+  have hD : Tendsto D atTop (nhds 0) := by
+    simpa only [D,mul_zero] using gridErrorBudget_tendsto.const_mul C
+  have hd (M J : ℕ) :
+      |prefixGridTestCoefficient ψ M-prefixGridTestCoefficient ψ J| ≤ D M+D J := by
+    apply le_of_tendsto ((prefixLogMoment_tendsto_grid_test ψ hψ hper M).sub
+      (prefixLogMoment_tendsto_grid_test ψ hψ hper J)).abs
+    filter_upwards [ha] with n hn
+    let F := (Real.pi/4) * centeredLogMoment ψ n
+    let P := prefixLogMoment ψ M n
+    let Q := prefixLogMoment ψ J n
+    change |P-Q| ≤ _
+    calc
+      _ ≤ |P-F|+|F-Q| := abs_sub_le _ _ _
+      _ ≤ _ := by
+        rw [abs_sub_comm P F]
+        dsimp only [D,gridErrorBudget]
+        simpa only [← mul_assoc,mul_comm C 4] using add_le_add (hn M) (hn J)
+  apply Metric.cauchySeq_iff.2
+  intro ε hε
+  obtain ⟨N,hN⟩ := Metric.tendsto_atTop.1 hD (ε/2) (by positivity)
+  refine ⟨N, fun M hM J hJ => ?_⟩
+  rw [Real.dist_eq]
+  have hM' := hN M hM
+  have hJ' := hN J hJ
+  rw [Real.dist_eq,sub_zero] at hM' hJ'
+  linarith [hd M J,le_abs_self (D M),le_abs_self (D J)]
+
+/-- Weak tested limit on the circle, with the exact limiting finite-grid formula and
+    a uniform truncation estimate per test. -/
+theorem centered_log_moment_weak_grid (ψ : ℝ → ℝ) (hψ : Continuous ψ)
+    (hper : Function.Periodic ψ 1) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ᵐ x ∂unitLebesgue, |ψ x| ≤ C) :
+    ∃ L : ℝ,
+      Tendsto (prefixGridTestCoefficient ψ) atTop (nhds L) ∧
+      Tendsto (centeredLogMoment ψ) atTop (nhds ((4/Real.pi)*L)) ∧
+      ∀ M : ℕ, |L-prefixGridTestCoefficient ψ M| ≤ 4*C*(1/(2*(2*(M:ℝ)+1))) := by
+  obtain ⟨L,hL⟩ := cauchySeq_tendsto_of_complete (prefixGridTestCoefficient_cauchy ψ hψ hper hC0 hC)
+  have hFull := centered_log_moment_tendsto_of_prefix ψ hψ.measurable hC0 hC
+    (prefixGridTestCoefficient ψ) L (prefixLogMoment_tendsto_grid_test ψ hψ hper) hL
+  refine ⟨L, hL, hFull, fun M => ?_⟩
+  have hh := ((hFull.const_mul (Real.pi/4)).sub (prefixLogMoment_tendsto_grid_test ψ hψ hper M)).abs
+  rw [show (Real.pi/4)*((4/Real.pi)*L) = L by field_simp [Real.pi_ne_zero]] at hh
+  apply le_of_tendsto hh
+  filter_upwards [centered_log_moment_prefix_approximation ψ hψ.measurable hC0 hC] with n hn
+  exact hn M
+
+theorem centered_log_moment_weak_grid_bounded (ψ : ℝ → ℝ) (hψ : Continuous ψ)
+    (hper : Function.Periodic ψ 1) :
+    ∃ L : ℝ, Tendsto (prefixGridTestCoefficient ψ) atTop (nhds L) ∧
+      Tendsto (centeredLogMoment ψ) atTop (nhds ((4/Real.pi)*L)) := by
+  obtain ⟨C0,hC0⟩ := (isCompact_Icc (a := (0:ℝ)) (b:=1)).bddAbove_image hψ.abs.continuousOn
+  let C := max C0 0
+  have hC : ∀ᵐ x ∂unitLebesgue, |ψ x| ≤ C := by
+    unfold unitLebesgue
+    filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Ioc : MeasurableSet (Ioc (0:ℝ) 1))] with x hx
+    exact (hC0 ⟨x,⟨hx.1.le,hx.2⟩,rfl⟩).trans (le_max_left _ _)
+  obtain ⟨L,hL,hT,_⟩ := centered_log_moment_weak_grid ψ hψ hper (le_max_right _ _) hC
+  exact ⟨L,hL,hT⟩
+
+#print axioms prefixLogMoment_tendsto_grid_test
+#print axioms prefixGridTestCoefficient_cauchy
+#print axioms centered_log_moment_weak_grid
+#print axioms centered_log_moment_weak_grid_bounded
+end Stein61Rate
