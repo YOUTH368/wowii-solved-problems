@@ -1,0 +1,187 @@
+
+namespace Stein61Rate
+open Stein61 Stein61Fourier Stein61Global Stein61AlmostEverywhere MeasureTheory Filter
+open scoped BigOperators ENNReal Topology
+
+theorem scaledCentered_eq_prefix_add_omitted (n : ℕ) (hn : 2 ≤ n) (M : ℕ) :
+    (fun x => -(Real.pi/4) * (centeredSine n x - rateLimit x)) =ᵐ[unitLebesgue]
+      (fun x => prefixTailError n M x + omittedTailError n M x) := by
+  have hnorm : (∑' j : ℕ, eLpNorm (tailComponent n j) 1 unitLebesgue) ≠ ∞ := by
+    simpa only [add_zero] using ((tailComponent_tsum_norm_upper n hn 0).trans_lt
+      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)).ne
+  have hs := summable_norm_of_tsum_eLpNorm_ne_top (p:=1) le_rfl
+    (fun j => (measurable_tailComponent n j).aestronglyMeasurable) hnorm
+  filter_upwards [ae_centeredSine_error_eq_tail_series n (by omega), hs] with x hx hxs
+  have hsplit := hxs.of_norm.sum_add_tsum_nat_add M
+  change centeredSine n x - rateLimit x = -(4/Real.pi) *
+    (∑' j : ℕ, tailComponent n j x) at hx
+  change -(Real.pi/4) * (centeredSine n x - rateLimit x) =
+    (∑ j ∈ Finset.range M, tailComponent n j x) + ∑' j : ℕ, tailComponent n (j+M) x
+  rw [hx, hsplit]
+  field_simp [Real.pi_ne_zero]
+
+private theorem integrable_omitted (n : ℕ) (hn : 2 ≤ n) (M : ℕ) :
+    Integrable (omittedTailError n M) unitLebesgue :=
+  (memLp_one_iff_integrable).mp ⟨
+    (Measurable.tsum fun j => measurable_tailComponent n (j+M)).aestronglyMeasurable,
+    (omittedTailError_one_upper n hn M).trans_lt
+      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)⟩
+
+private theorem integral_abs_omitted_le (n : ℕ) (hn : 2 ≤ n) (M : ℕ) :
+    (∫ x, |omittedTailError n M x| ∂unitLebesgue) ≤
+      (1/(2*(2*(M:ℝ)+1))) * scalarOneMomentBound n := by
+  have hh := ENNReal.toReal_mono
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top).ne
+    (omittedTailError_one_upper n hn M)
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
+    ENNReal.toReal_ofReal (scalarOneMomentBound_nonneg n hn)] at hh
+  rw [eLpNorm_one_eq_lintegral_enorm] at hh
+  simp_rw [← Real.norm_eq_abs]
+  rw [integral_norm_eq_lintegral_enorm (integrable_omitted n hn M).aestronglyMeasurable]
+  exact hh
+
+private theorem integral_bounded_test_abs_moment_diff {f g d ψ : ℝ → ℝ} {C : ℝ}
+    (hf : Integrable f unitLebesgue) (hg : Integrable g unitLebesgue)
+    (hd : Integrable d unitLebesgue)
+    (hs : f =ᵐ[unitLebesgue] fun x => g x + d x)
+    (hψ : Measurable ψ)
+    (hC : ∀ᵐ x ∂unitLebesgue, |ψ x| ≤ C) :
+    |(∫ x, ψ x * |f x| ∂unitLebesgue) - (∫ x, ψ x * |g x| ∂unitLebesgue)| ≤
+      C * ∫ x, |d x| ∂unitLebesgue := by
+  have hi {u : ℝ → ℝ} (hu : Integrable u unitLebesgue) :
+      Integrable (fun x => ψ x * |u x|) unitLebesgue := by
+    apply (hu.abs.const_mul C).mono' (hψ.aestronglyMeasurable.mul hu.abs.aestronglyMeasurable)
+    filter_upwards [hC] with x hx
+    change ‖ψ x * |u x|‖ ≤ C * |u x|
+    rw [Real.norm_eq_abs, abs_mul, abs_abs]
+    exact mul_le_mul_of_nonneg_right hx (abs_nonneg _)
+  have hif := hi hf
+  have hig := hi hg
+  rw [← MeasureTheory.integral_sub hif hig, ← MeasureTheory.integral_const_mul]
+  apply abs_integral_le_integral_abs.trans
+  apply integral_mono_ae (hif.sub hig).abs (hd.abs.const_mul C)
+  filter_upwards [hs, hC] with x hx hxC
+  simp only [Pi.sub_apply, hx]
+  rw [← mul_sub, abs_mul]
+  have htr : abs (|g x + d x| - |g x|) ≤ |d x| := by
+    simpa only [add_sub_cancel_left] using abs_abs_sub_abs_le_abs_sub (g x+d x) (g x)
+  exact (mul_le_mul_of_nonneg_left htr (abs_nonneg _)).trans
+    (mul_le_mul_of_nonneg_right hxC (abs_nonneg _))
+
+theorem centered_weighted_abs_prefix_error (n : ℕ) (hn : 2 ≤ n) (M : ℕ)
+    (ψ : ℝ → ℝ) (hψ : Measurable ψ) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ᵐ x ∂unitLebesgue, |ψ x| ≤ C) :
+    |(Real.pi/4) * (∫ x, ψ x * |centeredSine n x - rateLimit x| ∂unitLebesgue)
+      - (∫ x, ψ x * |prefixTailError n M x| ∂unitLebesgue)| ≤
+      C * ((1/(2*(2*(M:ℝ)+1))) * scalarOneMomentBound n) := by
+  have hg := prefixTailError_integrable n hn M
+  have hd := integrable_omitted n hn M
+  have hs := scaledCentered_eq_prefix_add_omitted n hn M
+  have hf := (hg.add hd).congr hs.symm
+  have hh := integral_bounded_test_abs_moment_diff hf hg hd hs hψ hC
+  have he : (∫ x, ψ x * |-(Real.pi/4) * (centeredSine n x-rateLimit x)| ∂unitLebesgue) =
+      (Real.pi/4) * ∫ x, ψ x * |centeredSine n x-rateLimit x| ∂unitLebesgue := by
+    rw [← MeasureTheory.integral_const_mul]
+    refine integral_congr_ae (ae_of_all _ fun x => ?_)
+    dsimp only
+    rw [abs_mul, abs_neg, abs_of_nonneg (by positivity : 0 ≤ Real.pi/4)]
+    ring
+  rw [he] at hh
+  exact hh.trans (mul_le_mul_of_nonneg_left (integral_abs_omitted_le n hn M) hC0)
+
+#print axioms scaledCentered_eq_prefix_add_omitted
+#print axioms centered_weighted_abs_prefix_error
+
+noncomputable def centeredLogMoment (ψ : ℝ → ℝ) (n : ℕ) : ℝ :=
+  ((n:ℝ)/Real.log (n:ℝ)) *
+    (∫ x, ψ x * |centeredSine n x-rateLimit x| ∂unitLebesgue)
+
+noncomputable def prefixLogMoment (ψ : ℝ → ℝ) (M n : ℕ) : ℝ :=
+  ((n:ℝ)/Real.log (n:ℝ)) * ∫ x, ψ x * |prefixTailError n M x| ∂unitLebesgue
+
+/-- Uniform bound for the difference of the scaled full and finite-prefix tested masses. -/
+theorem centered_log_moment_prefix_approximation (ψ : ℝ → ℝ)
+    (hψ : Measurable ψ) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ᵐ x ∂unitLebesgue, |ψ x| ≤ C) :
+    ∀ᶠ n : ℕ in atTop, ∀ M : ℕ,
+      |(Real.pi/4) * centeredLogMoment ψ n - prefixLogMoment ψ M n| ≤
+        4*C*(1/(2*(2*(M:ℝ)+1))) := by
+  have ht : Tendsto (fun n : ℕ => Real.log (n:ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_ge_atTop 2, ht.eventually_ge_atTop (2*(logSinRateConst+2))] with n hn hl
+  intro M
+  have hn0 : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hn1 : (1:ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+  have hl0 : 0 < Real.log (n:ℝ) := Real.log_pos hn1
+  have hS : scalarOneMomentBound n ≤ 4*(Real.log (n:ℝ)/n) := by
+    unfold scalarOneMomentBound
+    calc
+      _ = (4*(logSinRateConst+2)+2*Real.log (n:ℝ))/n := by field_simp; ring
+      _ ≤ (4*Real.log (n:ℝ))/n := div_le_div_of_nonneg_right (by linarith) hn0.le
+      _ = _ := by ring
+  have hH := centered_weighted_abs_prefix_error n hn M ψ hψ hC0 hC
+  let δ : ℝ := 1/(2*(2*(M:ℝ)+1))
+  have hδ : 0 ≤ δ := by positivity
+  have hScale : 0 ≤ (n:ℝ)/Real.log (n:ℝ) := div_nonneg hn0.le hl0.le
+  unfold centeredLogMoment prefixLogMoment
+  rw [mul_left_comm (Real.pi/4), ← mul_sub, abs_mul, abs_of_nonneg hScale]
+  calc
+    _ ≤ ((n:ℝ)/Real.log (n:ℝ)) * (C*(δ*scalarOneMomentBound n)) :=
+      mul_le_mul_of_nonneg_left hH hScale
+    _ ≤ ((n:ℝ)/Real.log (n:ℝ)) * (C*(δ*(4*(Real.log (n:ℝ)/n)))) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hS hδ) hC0) hScale
+    _ = _ := by dsimp [δ]; field_simp [hl0.ne', hn0.ne']
+
+private theorem tendsto_of_prefix_approx {F A : ℕ → ℝ} {P : ℕ → ℕ → ℝ} {L : ℝ}
+    {D : ℕ → ℝ} (hD : Tendsto D atTop (nhds 0))
+    (ht : ∀ M, ∀ᶠ n in atTop, dist (F n) (P M n) ≤ D M)
+    (hP : ∀ M, Tendsto (P M) atTop (nhds (A M)))
+    (hA : Tendsto A atTop (nhds L)) :
+    Tendsto F atTop (nhds L) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  have hp : 0 < ε/3 := by positivity
+  obtain ⟨M, hM⟩ := ((Metric.tendsto_nhds.mp hD (ε/3) hp).and
+    (Metric.tendsto_nhds.mp hA (ε/3) hp)).exists
+  have hDM : D M < ε/3 := by
+    rw [Real.dist_eq, sub_zero] at hM
+    exact (le_abs_self _).trans_lt hM.1
+  filter_upwards [ht M, Metric.tendsto_nhds.mp (hP M) (ε/3) hp] with n h1 h2
+  have h := dist_triangle4 (F n) (P M n) (A M) L
+  linarith [hM.2]
+
+/-- The remaining finite-prefix atom computations suffice for the limit of the full tested mass. -/
+theorem centered_log_moment_tendsto_of_prefix (ψ : ℝ → ℝ)
+    (hψ : Measurable ψ) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ᵐ x ∂unitLebesgue, |ψ x| ≤ C)
+    (A : ℕ → ℝ) (L : ℝ)
+    (hP : ∀ M, Tendsto (prefixLogMoment ψ M) atTop (nhds (A M)))
+    (hA : Tendsto A atTop (nhds L)) :
+    Tendsto (centeredLogMoment ψ) atTop (nhds ((4/Real.pi)*L)) := by
+  let D := fun M : ℕ => 4*C*(1/(2*(2*(M:ℝ)+1)))
+  have hden : Tendsto (fun M : ℕ => (2:ℝ)*(2*(M:ℝ)+1)) atTop atTop := by
+    apply tendsto_atTop.2
+    intro b
+    filter_upwards [(tendsto_natCast_atTop_atTop (R:=ℝ)).eventually_ge_atTop (max 0 b)] with M hM
+    have h0 := (le_max_left (0:ℝ) b).trans hM
+    have hb := (le_max_right (0:ℝ) b).trans hM
+    linarith
+  have hD : Tendsto D atTop (nhds 0) := by
+    have hh := tendsto_inv_atTop_zero.comp hden
+    simpa only [D, one_div, mul_zero, Function.comp_def] using hh.const_mul (4*C)
+  have hF : Tendsto (fun n => (Real.pi/4)*centeredLogMoment ψ n) atTop (nhds L) := by
+    apply tendsto_of_prefix_approx hD ?_ hP hA
+    intro M
+    filter_upwards [centered_log_moment_prefix_approximation ψ hψ hC0 hC] with n hn
+    rw [Real.dist_eq]
+    exact hn M
+  have hh := hF.const_mul (4/Real.pi)
+  convert hh using 1
+  funext n
+  field_simp [Real.pi_ne_zero]
+
+#print axioms centered_log_moment_prefix_approximation
+#print axioms centered_log_moment_tendsto_of_prefix
+
+end Stein61Rate

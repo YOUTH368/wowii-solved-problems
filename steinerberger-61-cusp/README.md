@@ -88,6 +88,12 @@ For reduced p/q with natural p and positive q, there is a constant C depending o
 ```
 for every n. The coefficient of Hₙ is strictly negative, including q=1. The exact Lean theorem is `Stein61Rational.rational_global_centered_rate`. This quantitative statement uses the rational residue mean and a summation-by-parts tail bound. It refines the pointwise divergence at rationals without asserting a rate at irrational points.
 
+## From finite Fourier prefixes to the whole scaled error
+
+`WeightedPrefixBridge.leanpart` gives a uniform tail estimate for replacing the normalized absolute centered error on one period by its first `M` weighted Fourier modes. It applies after integrating against any bounded measurable test. The transfer theorem says that if the finite-prefix tested limits exist and their values converge as `M` increases, the full tested error has that limit. It does not establish the finite-prefix limits, identify atomic weights, or give the exact leading L¹ coefficient.
+
+The exact joined source was independently strictly replayed; all four new declarations use only standard axioms. Run `sh replay-weighted-prefix.sh` after the same pinned Mathlib setup.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.
