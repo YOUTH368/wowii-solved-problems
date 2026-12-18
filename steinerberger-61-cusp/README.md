@@ -211,6 +211,17 @@ This compares with uniform measure of the **same mass**. To compare with `1/(8π
 
 The proof combines the signed-mode estimate with three integrations by parts, absolute uniform convergence of the Fourier series and the exact divisor identity `Σₘ₌₁∞ σ₁(m)/m³ = ζ(2)ζ(3)`. The endpoint is `Stein61DenominatorTail.highDenominator_periodic_C3_discrepancy`. Run `sh replay-farey-smooth-discrepancy.sh` to replay the exact independently verified source, SHA-256 `a7b02f0d450a7dfddeda721d3160a9c51cace3be46cb94fa445ba0fa91885b64`.
 
+### Two derivatives also suffice for an explicit bound
+
+For the same high-denominator tail and its own mass, all period-one `C²` tests `g : ℝ → ℂ` satisfy, for integer `N ≥ 1`,
+```text
+|∫ g d(N·ν₍>N₎) − N·T(N) ∫₀¹ g(x) dx|
+  ≤ π³ ∫₀¹ |g''(x)| dx / (1296N).
+```
+The two-derivative proof retains the gcd in the Ramanujan bound, sums the nonzero signed frequency terms jointly with the denominator tail, and applies the result to the uniformly convergent Fourier series of the test. It does not claim an optimal coefficient or a bound for the finite original trigonometric sums. The comparison to fixed-mass uniform measure again adds the separate mass error for a test of nonzero mean.
+
+Exact endpoint: `Stein61DenominatorTail.highDenominator_periodic_C2_discrepancy`. Run `sh replay-farey-c2-discrepancy.sh` to verify exact SHA-256 `ee9f2350235e05935f01fc00a9aa52b1dcceb301a35fe216e5590e5bd2bd5944` with warnings as errors. The author and a separate reviewer independently checked and replayed the complete source.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.

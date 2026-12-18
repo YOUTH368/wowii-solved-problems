@@ -1,0 +1,635 @@
+
+open scoped BigOperators
+namespace Stein61Smooth2
+noncomputable def gcdMajor (q m : ℕ) : ℝ :=
+  ∑ d ∈ (q.gcd m).divisors, (d:ℝ)
+noncomputable def invDivSum (q : ℕ) : ℝ :=
+  ∑ d ∈ q.divisors, (1:ℝ)/(d:ℝ)
+
+theorem gcdMajor_eq (q m : ℕ) (hq : q ≠ 0) :
+    gcdMajor q m = ∑ d ∈ q.divisors, if d∣m then (d:ℝ) else 0 := by
+  rw [gcdMajor, ← Finset.sum_filter]
+  congr 1
+  ext d
+  simp only [Finset.mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
+  have hn : q.gcd m ≠ 0 := Nat.ne_of_gt (Nat.gcd_pos_of_pos_left _ (Nat.pos_of_ne_zero hq))
+  tauto
+
+private theorem zeta2_pNat : HasSum (fun n : ℕ+ => (1:ℝ)/(n.val:ℝ)^2) (Real.pi^2/6) := by
+  have h := hasSum_zeta_two.summable.tsum_eq_zero_add
+  rw [hasSum_zeta_two.tsum_eq] at h
+  have ht : (∑' n : ℕ+, (1:ℝ)/(n.val:ℝ)^2) = Real.pi^2/6 := by
+    rw [tsum_pnat_eq_tsum_succ (f := fun n : ℕ => (1:ℝ)/(n:ℝ)^2)]
+    simpa using h.symm
+  exact ht ▸ (hasSum_zeta_two.summable.subtype (fun n : ℕ => 0<n)).hasSum
+
+theorem hasSum_divisible_invSquare (d : ℕ) (hd : 0 < d) :
+    HasSum (fun m : ℕ+ => if d∣m.val then (d:ℝ)/(m.val:ℝ)^2 else 0)
+      ((1/(d:ℝ))*(Real.pi^2/6)) := by
+  let g : ℕ+ → ℝ := fun k => (1/(d:ℝ)) * (1/(k.val:ℝ)^2)
+  let f : ℕ+ → ℝ := fun m => if d∣m.val then (d:ℝ)/(m.val:ℝ)^2 else 0
+  let i : ℕ+ → ℕ+ := fun k => ⟨d*k.val,Nat.mul_pos hd k.pos⟩
+  have hi : Function.Injective i := by
+    intro a b h
+    apply Subtype.ext
+    exact Nat.mul_left_cancel hd (congrArg (fun u : ℕ+ => u.val) h)
+  have heq (k : ℕ+) : f (i k) = g k := by
+    change (if d∣d*k.val then (d:ℝ)/((d*k.val:ℕ):ℝ)^2 else 0) = _
+    rw [if_pos (dvd_mul_right d k.val),Nat.cast_mul]
+    dsimp only [g]
+    have hdn : (d:ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+    have hkn : (k.val:ℝ) ≠ 0 := by exact_mod_cast k.pos.ne'
+    field_simp [hdn,hkn]
+  have ht : (∑' m, f m) = ∑' k, g k := by
+    apply tsum_eq_tsum_of_ne_zero_bij (fun a => i a.val)
+    · intro a b h
+      exact Subtype.ext (hi h)
+    · intro m hm
+      have hdv : d∣m.val := by
+        by_contra hn
+        exact hm (if_neg hn)
+      obtain ⟨k,hk⟩ := hdv
+      have hk0 : 0 < k := by
+        by_contra! hh
+        have hzero : k=0 := by omega
+        simp only [hzero, mul_zero] at hk
+        exact m.pos.ne' hk
+      let u : ℕ+ := ⟨k,hk0⟩
+      refine ⟨⟨u,?_⟩,Subtype.ext hk.symm⟩
+      have hp : 0 < g u := by dsimp only [g]; positivity
+      exact hp.ne'
+    · intro k
+      exact heq _
+  have hg := zeta2_pNat.mul_left (1/(d:ℝ))
+  have hf : Summable f := by
+    have hdom : Summable (fun m : ℕ+ => (d:ℝ) * (1/(m.val:ℝ)^2)) := zeta2_pNat.summable.mul_left (d:ℝ)
+    apply hdom.of_nonneg_of_le
+    · intro m
+      by_cases h : d ∣ m.val
+      · rw [show f m = (d:ℝ)/(m.val:ℝ)^2 from if_pos h]
+        positivity
+      · rw [show f m = 0 from if_neg h]
+    · intro m
+      by_cases h : d∣m.val
+      · simp only [f,h,if_true]
+        rw [div_eq_mul_one_div (d:ℝ) ((m.val:ℝ)^2)]
+      · simp only [f,h,if_false]; positivity
+  exact (ht.trans hg.tsum_eq) ▸ hf.hasSum
+
+theorem hasSum_gcdMajor_invSquare (q : ℕ) (hq : q ≠ 0) :
+    HasSum (fun m : ℕ+ => gcdMajor q m.val/(m.val:ℝ)^2)
+      ((Real.pi^2/6) * invDivSum q) := by
+  have hf (d : ℕ) (hd : d∈q.divisors) :=
+    hasSum_divisible_invSquare d (Nat.pos_of_dvd_of_pos (Nat.mem_divisors.mp hd).1 (Nat.pos_of_ne_zero hq))
+  have hs := hasSum_sum (s := q.divisors) hf
+  have he (m : ℕ+) : gcdMajor q m.val/(m.val:ℝ)^2 =
+      ∑ d ∈ q.divisors, if d∣m.val then (d:ℝ)/(m.val:ℝ)^2 else 0 := by
+    rw [gcdMajor_eq q _ hq, Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro d _
+    split_ifs <;> simp
+  convert hs using 1
+  · funext m
+    exact he m
+  · rw [invDivSum,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro d _
+    ring
+end Stein61Smooth2
+#print axioms Stein61Smooth2.hasSum_gcdMajor_invSquare
+namespace Stein61Ramanujan
+open scoped BigOperators ArithmeticFunction.Moebius
+theorem mode_gcd_bound (q m : ℕ) (hq : q ≠ 0) :
+    ‖mode q m‖ ≤ Stein61Smooth2.gcdMajor q m := by
+  rw [Stein61Smooth2.gcdMajor]
+  rw [mode_formula _ _ hq]
+  let s := q.divisors.filter (fun d => q/d ∣ m)
+  have heq : (∑ d ∈ q.divisors,
+      ((μ d : ℤ) : ℂ) * (if q/d ∣ m then (↑(q/d) : ℂ) else 0)) =
+      ∑ d ∈ s, ((μ d : ℤ) : ℂ) * (↑(q/d) : ℂ) := by
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro d _
+    split_ifs <;> simp
+  rw [heq]
+  refine (norm_sum_le _ _).trans ?_
+  trans ∑ d ∈ s, ((q/d : ℕ) : ℝ)
+  · apply Finset.sum_le_sum
+    intro d _
+    rw [norm_mul, Complex.norm_natCast, Complex.norm_intCast]
+    have ha : |((μ d : ℤ) : ℝ)| ≤ 1 := by
+      exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := d))
+    simpa using mul_le_mul_of_nonneg_right ha (Nat.cast_nonneg (q/d))
+  · let t := s.image (q / ·)
+    have hs : ∑ d ∈ s, ((q/d : ℕ) : ℝ) = ∑ d ∈ t, (d : ℝ) := by
+      symm
+      apply Finset.sum_image
+      intro x hx y hy he
+      have hx' := (Nat.mem_divisors.mp (Finset.mem_filter.mp hx).1).1
+      have hy' := (Nat.mem_divisors.mp (Finset.mem_filter.mp hy).1).1
+      simpa only [Nat.div_div_self hx' hq, Nat.div_div_self hy' hq] using
+        congrArg (q / ·) he
+    rw [hs]
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro d hd
+      obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hd
+      obtain ⟨heq,hem⟩ := Finset.mem_filter.mp he
+      exact Nat.mem_divisors.mpr ⟨Nat.dvd_gcd (Nat.div_dvd_of_dvd (Nat.mem_divisors.mp heq).1) hem,
+        Nat.ne_of_gt (Nat.gcd_pos_of_pos_left _ (Nat.pos_of_ne_zero hq))⟩
+    · intro d _ _
+      positivity
+
+theorem circleGridMode_gcd_bound (q : ℕ) (m : ℤ) (hq : q ≠ 0) :
+    ‖circleGridMode q m‖ ≤ Stein61Smooth2.gcdMajor q m.natAbs := by
+  cases m with
+  | ofNat j =>
+    change ‖circleGridMode q (j:ℤ)‖ ≤ Stein61Smooth2.gcdMajor q j
+    rw [circleGridMode_nat]
+    exact mode_gcd_bound q j hq
+  | negSucc j =>
+    have hm' : Int.negSucc j = -((j+1:ℕ):ℤ) := rfl
+    rw [show (Int.negSucc j).natAbs = j+1 from rfl, hm',
+      circleGridMode_neg, Complex.norm_conj, circleGridMode_nat]
+    exact mode_gcd_bound q _ hq
+end Stein61Ramanujan
+#print axioms Stein61Ramanujan.circleGridMode_gcd_bound
+
+namespace Stein61Smooth2
+noncomputable def cubeMultipleTail (N : ℕ) (d : ℕ+) : ℝ :=
+  ∑' k : ℕ+, if N < d.val*k.val then (1:ℝ)/(k.val:ℝ)^3 else 0
+
+private theorem summable_invCube_nat : Summable (fun k : ℕ => (1:ℝ)/(k:ℝ)^3) :=
+  Real.summable_one_div_nat_pow.mpr (by decide)
+
+theorem cubeMultipleTail_eq (N : ℕ) (d : ℕ+) :
+    cubeMultipleTail N d = ∑' k : ℕ, (1:ℝ)/((N/d.val+1+k:ℕ):ℝ)^3 := by
+  let K := N/d.val
+  let f := fun k : ℕ => if K<k+1 then (1:ℝ)/((k+1:ℕ):ℝ)^3 else 0
+  have hf : Summable f := by
+    have h : Summable (fun k : ℕ => (1:ℝ)/((k+1:ℕ):ℝ)^3) :=
+      summable_invCube_nat.comp_injective Nat.succ_injective
+    refine h.of_nonneg_of_le ?_ ?_
+    · intro k
+      change 0 ≤ if K<k+1 then _ else _
+      split_ifs <;> positivity
+    · intro k
+      change (if K<k+1 then (1:ℝ)/((k+1:ℕ):ℝ)^3 else 0) ≤ (1:ℝ)/((k+1:ℕ):ℝ)^3
+      split_ifs
+      · rfl
+      · positivity
+  have he : cubeMultipleTail N d = ∑' k, f k := by
+    unfold cubeMultipleTail
+    rw [tsum_pnat_eq_tsum_succ (f := fun k : ℕ => if N<d.val*k then (1:ℝ)/(k:ℝ)^3 else 0)]
+    apply tsum_congr
+    intro k
+    simp only [f,K,Nat.div_lt_iff_lt_mul d.pos,mul_comm d.val (k+1)]
+  rw [he, ← hf.sum_add_tsum_nat_add K]
+  have hz : (∑ i ∈ Finset.range K, f i) = 0 := by
+    apply Finset.sum_eq_zero
+    intro i hi
+    rw [Finset.mem_range] at hi
+    exact if_neg (by omega)
+  rw [hz,zero_add]
+  apply tsum_congr
+  intro k
+  have h : K < k+K+1 := by omega
+  simp only [f,h,if_true]
+  rw [show k + K + 1 = K + 1 + k by omega]
+
+theorem cubeMultipleTail_le (N : ℕ) (hN : 0<N) (d : ℕ+) :
+    cubeMultipleTail N d ≤ 2*(d.val:ℝ)^2/(N:ℝ)^2 := by
+  let K := N/d.val
+  have hDN : N < (K+1)*d.val := (Nat.div_lt_iff_lt_mul d.pos).mp (by omega)
+  have hNr : 0 < (N:ℝ) := by exact_mod_cast hN
+  have hdr : 0 < (d.val:ℝ) := by exact_mod_cast d.pos
+  rw [cubeMultipleTail_eq]
+  change (∑' k : ℕ, (1:ℝ)/((K+1+k:ℕ):ℝ)^3) ≤ _
+  by_cases hK : K=0
+  · have hNd : (N:ℝ) < (d.val:ℝ) := by exact_mod_cast (show N < d.val by simpa [hK] using hDN)
+    have h1 : (∑' k : ℕ, (1:ℝ)/((0+1+k:ℕ):ℝ)^3) ≤ 2 := by
+      let h : ℕ → ℝ := fun k => 1/((0+1+k:ℕ):ℝ)^3
+      have hh : Summable h := summable_invCube_nat.comp_injective (by intro a b hab; omega)
+      rw [show (∑' k : ℕ, (1:ℝ)/((0+1+k:ℕ):ℝ)^3) = ∑' k, h k by rfl, hh.tsum_eq_zero_add]
+      have hb := (Stein61Ramanujan.sum_inv_cube_tail 1 (by decide)).2
+      have hc (k : ℕ) : h (k+1) = (1:ℝ)/((1+1+k:ℕ):ℝ)^3 := by
+        dsimp only [h]
+        rw [show 0+1+(k+1) = 1+1+k by omega]
+      simp_rw [hc]
+      have hh0 : h 0 = 1 := by norm_num [h]
+      rw [hh0]
+      have hb' : (∑' k : ℕ, (1:ℝ)/((1+1+k:ℕ):ℝ)^3) ≤ (1/2:ℝ) := by
+        convert hb using 1
+        norm_num
+      linarith
+    rw [hK]
+    apply h1.trans
+    apply (le_div_iff₀ (sq_pos_of_pos hNr)).mpr
+    nlinarith [mul_nonneg (sub_nonneg.mpr hNd.le) (show 0 ≤ (d.val:ℝ)+N by positivity)]
+  · have hK1 : 1≤K := Nat.one_le_iff_ne_zero.mpr hK
+    apply (Stein61Ramanujan.sum_inv_cube_tail K hK1).2.trans
+    have hKr : 1 ≤ (K:ℝ) := by exact_mod_cast hK1
+    have hr : (N:ℝ)<((K:ℝ)+1)*(d.val:ℝ) := by exact_mod_cast hDN
+    have hh : (N:ℝ) ≤ 2*(K:ℝ)*(d.val:ℝ) := hr.le.trans (by
+      apply mul_le_mul_of_nonneg_right _ hdr.le
+      linarith)
+    have hs : (N:ℝ)^2 ≤ (2*(K:ℝ)*(d.val:ℝ))^2 := by gcongr
+    apply (div_le_div_iff₀ (by positivity) (sq_pos_of_pos hNr)).mpr
+    nlinarith only [hs]
+end Stein61Smooth2
+#print axioms Stein61Smooth2.cubeMultipleTail_le
+
+namespace Stein61Smooth2
+noncomputable def invDivCubeTail (N : ℕ) (q : ℕ+) : ℝ :=
+  if N<q.val then invDivSum q.val/(q.val:ℝ)^3 else 0
+
+set_option maxHeartbeats 700000 in
+theorem summable_invDivCubeTail_and_bound (N : ℕ) (hN : 0 < N) :
+    Summable (invDivCubeTail N) ∧
+    (∑' q : ℕ+, invDivCubeTail N q) ≤ (2/(N:ℝ)^2)*(Real.pi^2/6) := by
+  let a : ℕ+ → ℝ := fun n => 1/(n.val:ℝ)^4
+  let b : ℕ+ → ℝ := fun n => 1/(n.val:ℝ)^3
+  let F : ℕ+×ℕ+ → ℝ := fun z => if N<z.1.val*z.2.val then a z.1*b z.2 else 0
+  have ha : Summable a := (Real.summable_one_div_nat_pow.mpr (by decide : 1<4)).subtype (fun n : ℕ => 0<n)
+  have hb : Summable b := summable_invCube_nat.subtype (fun n : ℕ => 0<n)
+  have hd : Summable (fun z : ℕ+×ℕ+ => a z.1*b z.2) :=
+    summable_mul_of_summable_norm ha.norm hb.norm
+  have hF : Summable F := by
+    refine hd.of_nonneg_of_le ?_ ?_
+    · intro z
+      dsimp only [F,a,b]
+      split_ifs <;> positivity
+    · intro z
+      dsimp only [F]
+      split_ifs
+      · rfl
+      · dsimp only [a,b]; positivity
+  have hs := sigmaAntidiagonalEquivProd.summable_iff.mpr hF
+  have hrow (q : ℕ+) :
+      (∑' x : q.val.divisorsAntidiagonal,
+        (F ∘ sigmaAntidiagonalEquivProd) ⟨q,x⟩) = invDivCubeTail N q := by
+    have he (x : q.val.divisorsAntidiagonal) :
+        (F ∘ sigmaAntidiagonalEquivProd) ⟨q,x⟩ =
+        if N<q.val then (1/(x.val.1:ℝ))/(q.val:ℝ)^3 else 0 := by
+      let v := divisorsAntidiagonalFactors q x
+      have hv : v.1.val*v.2.val=q.val := divisorsAntidiagonalFactors_eq x
+      change (if N<v.1.val*v.2.val then a v.1*b v.2 else 0) = _
+      rw [hv]
+      split_ifs
+      · have hv' : (v.1.val:ℝ)*(v.2.val:ℝ)=(q.val:ℝ) := by exact_mod_cast hv
+        change (1/(v.1.val:ℝ)^4)*(1/(v.2.val:ℝ)^3) = (1/(v.1.val:ℝ))/(q.val:ℝ)^3
+        rw [← hv']
+        have hp1 : 0 < (v.1.val:ℝ) := by exact_mod_cast v.1.pos
+        have hp2 : 0 < (v.2.val:ℝ) := by exact_mod_cast v.2.pos
+        field_simp
+      · rfl
+    simp_rw [he]
+    by_cases hq : N<q.val
+    · simp only [hq,if_true,invDivCubeTail]
+      rw [tsum_fintype,Finset.univ_eq_attach,
+        q.val.divisorsAntidiagonal.sum_attach (fun x : ℕ×ℕ => (1/(x.1:ℝ))/(q.val:ℝ)^3),
+        Nat.sum_divisorsAntidiagonal (fun i _ => (1/(i:ℝ))/(q.val:ℝ)^3),
+        invDivSum,Finset.sum_div]
+    · simp [hq,invDivCubeTail]
+  refine ⟨hs.sigma.congr hrow,?_⟩
+  have hinner (d : ℕ+) : (∑' k : ℕ+, F (d,k)) = a d * cubeMultipleTail N d := by
+    unfold cubeMultipleTail
+    rw [← tsum_mul_left]
+    apply tsum_congr
+    intro k
+    by_cases hk : N<d.val*k.val
+    · simp [F,hk,b]
+    · simp [F,hk]
+  have hprod : (∑' q : ℕ+, invDivCubeTail N q) = ∑' d : ℕ+, a d * cubeMultipleTail N d := by
+    have hh := hs.tsum_sigma
+    simp_rw [hrow] at hh
+    rw [← hh]
+    change (∑' z, F (sigmaAntidiagonalEquivProd z)) = _
+    rw [sigmaAntidiagonalEquivProd.tsum_eq, hF.tsum_prod]
+    simp_rw [hinner]
+  rw [hprod]
+  have hD : Summable (fun d : ℕ+ => a d * cubeMultipleTail N d) := hF.prod.congr hinner
+  have hZ := zeta2_pNat.mul_left (2/(N:ℝ)^2)
+  have hpt (d : ℕ+) :
+      a d * cubeMultipleTail N d ≤ (2/(N:ℝ)^2)*(1/(d.val:ℝ)^2) := by
+    apply (mul_le_mul_of_nonneg_left (cubeMultipleTail_le N hN d) (by dsimp [a]; positivity)).trans_eq
+    dsimp only [a]
+    have hd0 : (d.val:ℝ) ≠ 0 := by exact_mod_cast d.pos.ne'
+    field_simp [hd0]
+  exact (hD.tsum_le_tsum hpt hZ.summable).trans_eq hZ.tsum_eq
+end Stein61Smooth2
+#print axioms Stein61Smooth2.summable_invDivCubeTail_and_bound
+
+namespace Stein61Smooth2
+noncomputable def signedGcdInvSquare (q : ℕ) (m : ℤ) : ℝ :=
+  gcdMajor q m.natAbs/(m.natAbs:ℝ)^2
+
+theorem hasSum_signedGcdInvSquare (q : ℕ) (hq : q ≠ 0) :
+    HasSum (signedGcdInvSquare q) (2*((Real.pi^2/6)*invDivSum q)) := by
+  have hp := hasSum_gcdMajor_invSquare q hq
+  have hs : Summable (signedGcdInvSquare q) := by
+    apply summable_int_iff_summable_nat_and_neg.mpr
+    change (Summable fun n : ℕ => signedGcdInvSquare q (n:ℤ)) ∧
+      (Summable fun n : ℕ => signedGcdInvSquare q (-(n:ℤ)))
+    have h : Summable fun n : ℕ => gcdMajor q n/(n:ℝ)^2 :=
+      summable_pnat_iff_summable_nat.mp hp.summable
+    exact ⟨by simpa [signedGcdInvSquare] using h, by simpa [signedGcdInvSquare] using h⟩
+  have he : (signedGcdInvSquare q).Even := by intro m; simp [signedGcdInvSquare]
+  have h := tsum_int_eq_zero_add_two_mul_tsum_pnat he hs
+  have h0 : signedGcdInvSquare q 0=0 := by simp [signedGcdInvSquare]
+  have hT : (∑' m : ℕ+, signedGcdInvSquare q (m:ℤ)) =
+      (Real.pi^2/6)*invDivSum q := by simpa [signedGcdInvSquare] using hp.tsum_eq
+  rw [h0,zero_add,hT] at h
+  exact (show (∑' n : ℤ, signedGcdInvSquare q n)=2*((Real.pi^2/6)*invDivSum q) from by
+    simpa only [nsmul_eq_mul,Nat.cast_ofNat] using h) ▸ hs.hasSum
+
+noncomputable def jointKernel (N : ℕ) (v : ℕ+ × ℤ) : ℝ :=
+  if N<v.1.val then ((1:ℝ)/(v.1.val:ℝ)^3)*signedGcdInvSquare v.1.val v.2 else 0
+
+theorem jointKernel_nonneg (N : ℕ) (v : ℕ+ × ℤ) : 0≤jointKernel N v := by
+  unfold jointKernel signedGcdInvSquare gcdMajor
+  split_ifs <;> positivity
+
+theorem jointKernel_row (N : ℕ) (q : ℕ+) :
+    HasSum (fun m : ℤ => jointKernel N (q,m)) ((2*(Real.pi^2/6))*invDivCubeTail N q) := by
+  by_cases hq : N<q.val
+  · have h := (hasSum_signedGcdInvSquare q.val q.pos.ne').mul_left (1/(q.val:ℝ)^3)
+    simp only [jointKernel,hq,if_true,invDivCubeTail]
+    have hx : 2*(Real.pi^2/6)*(invDivSum q.val/(q.val:ℝ)^3) =
+        (1/(q.val:ℝ)^3)*(2*((Real.pi^2/6)*invDivSum q.val)) := by ring
+    rw [hx]
+    exact h
+  · simp [jointKernel,invDivCubeTail,hq,hasSum_zero]
+
+theorem summable_jointKernel_and_bound (N : ℕ) (hN : 0<N) :
+    Summable (jointKernel N) ∧
+      (∑' v : ℕ+ × ℤ, jointKernel N v) ≤
+        (4/(N:ℝ)^2)*(Real.pi^2/6)^2 := by
+  obtain ⟨hS,hB⟩ := summable_invDivCubeTail_and_bound N hN
+  have h := (summable_prod_of_nonneg (jointKernel_nonneg N)).mpr
+    ⟨fun q => (jointKernel_row N q).summable, by
+      simp_rw [(jointKernel_row N _).tsum_eq]
+      exact hS.mul_left _⟩
+  refine ⟨h,?_⟩
+  rw [h.tsum_prod]
+  simp_rw [(jointKernel_row N _).tsum_eq]
+  rw [tsum_mul_left]
+  apply (mul_le_mul_of_nonneg_left hB (by positivity)).trans_eq
+  ring
+end Stein61Smooth2
+#print axioms Stein61Smooth2.summable_jointKernel_and_bound
+
+namespace Stein61Smooth2
+
+set_option maxHeartbeats 1000000 in
+theorem tsum_cut_pNat_eq_shift {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+    (N : ℕ) (f : ℕ → E)
+    (hs : Summable (fun q : ℕ+ => if N<q.val then f q.val else 0)) :
+    (∑' q : ℕ+, if N<q.val then f q.val else 0) = ∑' k : ℕ, f (N+1+k) := by
+  let g := fun k : ℕ => if N<k+1 then f (k+1) else 0
+  have hg : Summable g := by
+    have hh : Summable (fun q : ℕ => if N<q then f q else 0) :=
+      (summable_pnat_iff_summable_nat (f := fun q : ℕ => if N<q then f q else 0)).mp hs
+    exact hh.comp_injective Nat.succ_injective
+  rw [tsum_pnat_eq_tsum_succ (f := fun q : ℕ => if N<q then f q else 0)]
+  change (∑' k : ℕ, g k) = _
+  rw [← hg.sum_add_tsum_nat_add N]
+  have hz : (∑ k ∈ Finset.range N, g k) = 0 := by
+    apply Finset.sum_eq_zero
+    intro k hk
+    rw [Finset.mem_range] at hk
+    exact if_neg (by omega)
+  rw [hz,zero_add]
+  apply tsum_congr
+  intro k
+  have h : N<k+N+1 := by omega
+  simp only [g,h,if_true]
+  rw [show k+N+1=N+1+k by omega]
+
+theorem norm_weightedShiftedCircleMode_div_sq_le (N : ℕ) (hN : 0<N)
+    (m : ℤ) (w : ℕ → ℝ) (C : ℝ) (hC : 0≤C)
+    (hw : ∀ q : ℕ+, 0≤w q.val ∧ w q.val≤C/(q.val:ℝ)^3) :
+    ‖(N:ℂ)*(∑' k : ℕ, (w (N+1+k):ℂ) *
+      Stein61Ramanujan.circleGridMode (N+1+k) m)‖/(m.natAbs:ℝ)^2 ≤
+        ((N:ℝ)*C)*(∑' q : ℕ+, jointKernel N (q,m)) := by
+  let f := fun q : ℕ => (w q:ℂ) * Stein61Ramanujan.circleGridMode q m / ((m.natAbs:ℕ):ℂ)^2
+  let u := fun q : ℕ+ => if N<q.val then f q.val else 0
+  have hj := (Equiv.prodComm ℤ ℕ+).summable_iff.mpr (summable_jointKernel_and_bound N hN).1
+  have hjm : Summable (fun q : ℕ+ => jointKernel N (q,m)) := hj.prod_factor m
+  have hdom (q : ℕ+) : ‖u q‖ ≤ C*jointKernel N (q,m) := by
+    by_cases hq : N<q.val
+    · rw [show u q=f q.val from if_pos hq, show jointKernel N (q,m) =
+          (1/(q.val:ℝ)^3)*signedGcdInvSquare q.val m from if_pos hq]
+      rw [show f q.val = (w q.val:ℂ) * Stein61Ramanujan.circleGridMode q.val m /
+            ((m.natAbs:ℕ):ℂ)^2 from rfl,
+        norm_div,norm_mul,norm_pow,Complex.norm_natCast,Complex.norm_real,
+        Real.norm_eq_abs,abs_of_nonneg (hw q).1]
+      have hb := Stein61Ramanujan.circleGridMode_gcd_bound q.val m q.pos.ne'
+      have hp : 0 ≤ ((m.natAbs:ℕ):ℝ)^2 := by positivity
+      calc
+        _ ≤ ((C/(q.val:ℝ)^3)*gcdMajor q.val m.natAbs)/(m.natAbs:ℝ)^2 :=
+          div_le_div_of_nonneg_right
+            (mul_le_mul (hw q).2 hb (norm_nonneg _) (div_nonneg hC (by positivity))) hp
+        _ = _ := by unfold signedGcdInvSquare; ring
+    · rw [show u q=0 from if_neg hq, show jointKernel N (q,m)=0 from if_neg hq]
+      simp
+  have hnorm := (hjm.mul_left C).of_nonneg_of_le (fun q => norm_nonneg (u q)) hdom
+  have hu := hnorm.of_norm_bounded (f := u) (fun _ => le_rfl)
+  have hb := (norm_tsum_le_tsum_norm hnorm).trans (hnorm.tsum_le_tsum hdom (hjm.mul_left C))
+  rw [tsum_mul_left, tsum_cut_pNat_eq_shift N f hu] at hb
+  change ‖∑' k : ℕ, (w (N+1+k):ℂ) * Stein61Ramanujan.circleGridMode (N+1+k) m /
+      ((m.natAbs:ℕ):ℂ)^2‖ ≤ _ at hb
+  rw [tsum_div_const, norm_div, norm_pow, Complex.norm_natCast] at hb
+  rw [norm_mul, Complex.norm_natCast, mul_div_assoc, mul_assoc]
+  exact mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg N)
+end Stein61Smooth2
+#print axioms Stein61Smooth2.norm_weightedShiftedCircleMode_div_sq_le
+
+namespace Stein61Smooth
+open MeasureTheory AddCircle
+open scoped Interval
+local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+theorem coeff_norm_le_secondDeriv (f f1 f2 : Test) (m : ℤ) (hm : m ≠ 0)
+    (h1 : ∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x)
+    (h2 : ∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x) :
+    ‖fourierCoeff f m‖ ≤ (∫ x in (0:ℝ)..1, ‖liftR f2 x‖) /
+      (2*Real.pi*(m.natAbs:ℝ))^2 := by
+  rw [coeff_step f f1 m hm h1, coeff_step f1 f2 m hm h2]
+  have hnorm : ‖(2 * (Real.pi : ℂ) * Complex.I * (m:ℂ))⁻¹‖ =
+      (2 * Real.pi * (m.natAbs:ℝ))⁻¹ := by
+    rw [norm_inv, norm_mul, norm_mul, norm_mul, Complex.norm_I, mul_one,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos, Complex.norm_intCast]
+    norm_num [← Int.cast_abs]
+  simp only [norm_mul (a := _⁻¹), hnorm]
+  rw [div_eq_mul_inv, ← inv_pow]
+  calc
+    _ = (2 * Real.pi * (m.natAbs:ℝ))⁻¹ ^ 2 * ‖fourierCoeff f2 m‖ := by ring
+    _ ≤ (2 * Real.pi * (m.natAbs:ℝ))⁻¹ ^ 2 * (∫ x in (0:ℝ)..1, ‖liftR f2 x‖) :=
+      mul_le_mul_of_nonneg_left (coeff_norm_le f2 m) (by positivity)
+    _ = _ := by rw [mul_comm]
+
+theorem coeff_summable_C2 (f f1 f2 : Test)
+    (h1 : ∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x)
+    (h2 : ∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x) :
+    Summable (fourierCoeff f) := by
+  let B := (∫ x in (0:ℝ)..1, ‖liftR f2 x‖) / (2*Real.pi)^2
+  have hs := Real.summable_abs_int_rpow (b := 2) (by norm_num)
+  have he (m : ℤ) : |(m:ℝ)| ^ (-(2:ℝ)) = ((m.natAbs:ℝ)^2)⁻¹ := by
+    rw [Real.rpow_neg (abs_nonneg _), show (2:ℝ) = ((2:ℕ):ℝ) by norm_num,
+      Real.rpow_natCast, ← Int.cast_abs]
+    simp
+  simp_rw [he] at hs
+  apply (hs.mul_left B).of_norm_bounded_eventually
+  filter_upwards [Filter.eventually_cofinite_ne (0:ℤ)] with m hm
+  have h := coeff_norm_le_secondDeriv f f1 f2 m hm h1 h2
+  simpa only [B, mul_pow, div_eq_mul_inv, mul_inv_rev, mul_assoc, mul_comm, mul_left_comm] using h
+
+
+/-- Quantitative Fourier transfer for a linear functional killing constants. -/
+theorem norm_disc_invSquare (f f1 f2 : Test) (L : Test →L[ℂ] ℂ)
+    (h1 : ∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x)
+    (h2 : ∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x)
+    (w : ℤ → ℝ) (w0 : w 0 = 0)
+    (hL0 : L (fourier 0) = 0) (hL : ∀ m, ‖L (fourier m)‖ ≤ w m)
+    (S : ℝ) (hs : HasSum (fun m : ℤ => w m / (m.natAbs:ℝ)^2) S) :
+    ‖L f‖ ≤ ((∫ x in (0:ℝ)..1, ‖liftR f2 x‖)/(2*Real.pi)^2) * S := by
+  let B := (∫ x in (0:ℝ)..1, ‖liftR f2 x‖) / (2*Real.pi)^2
+  let g := fun m : ℤ => fourierCoeff f m * L (fourier m)
+  have hgs : HasSum g (L f) := by
+    simpa only [g, map_smul, smul_eq_mul] using
+      L.hasSum (hasSum_fourier_series_of_summable (coeff_summable_C2 f f1 f2 h1 h2))
+  have hf (m : ℤ) : ‖g m‖ ≤ B * (w m / (m.natAbs:ℝ)^2) := by
+    by_cases hm : m = 0
+    · subst m
+      simp [g, hL0, w0]
+    · dsimp only [g]
+      rw [norm_mul]
+      have h := coeff_norm_le_secondDeriv f f1 f2 m hm h1 h2
+      calc
+        _ ≤ ((∫ x in (0:ℝ)..1, ‖liftR f2 x‖)/(2*Real.pi*(m.natAbs:ℝ))^2) * w m :=
+          mul_le_mul h (hL m) (norm_nonneg _) (div_nonneg (intervalIntegral.integral_nonneg (by norm_num) (fun _ _ => norm_nonneg _)) (by positivity))
+        _ = _ := by dsimp only [B]; rw [mul_pow]; ring
+  have hmaj := hs.mul_left B
+  have hnorm := hmaj.summable.of_nonneg_of_le (fun m => norm_nonneg (g m)) hf
+  rw [← hgs.tsum_eq]
+  exact (norm_tsum_le_tsum_norm hnorm).trans ((hnorm.tsum_le_tsum hf hmaj.summable).trans_eq hmaj.tsum_eq)
+
+theorem exists_circleDerivativesC2 (f : Test) (h : ContDiff ℝ 2 (liftR f)) :
+    ∃ f1 f2 : Test,
+      (∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x) ∧
+      (∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x) ∧
+      liftR f2 = iteratedDeriv 2 (liftR f) := by
+  let g := liftR f
+  let F (n : ℕ) (hn : n ≤ 2) : Test :=
+    fromPeriodic (iteratedDeriv n g) (h.continuous_iteratedDeriv n (by exact_mod_cast hn))
+      (periodic_iteratedDeriv (periodicLift_liftR f) n)
+  have hb (n : ℕ) (hn : n ≤ 2) : liftR (F n hn) = iteratedDeriv n g :=
+    liftR_fromPeriodic _ _ _
+  have hd (n : ℕ) (hn : n < 2) (x : ℝ) :
+      HasDerivAt (iteratedDeriv n g) (iteratedDeriv (n+1) g x) x := by
+    rw [iteratedDeriv_succ]
+    exact ((h.differentiable_iteratedDeriv n (by exact_mod_cast hn)) x).hasDerivAt
+  refine ⟨F 1 (by decide), F 2 (by decide), ?_, ?_, hb 2 (by decide)⟩
+  · rw [hb _ (by decide)]
+    intro x
+    simpa [g] using hd 0 (by decide) x
+  · rw [hb _ (by decide), hb _ (by decide)]
+    exact hd 1 (by decide)
+
+
+end Stein61Smooth
+#print axioms Stein61Smooth.norm_disc_invSquare
+#print axioms Stein61Smooth.exists_circleDerivativesC2
+
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61Smooth Stein61Smooth2 Stein61AtomTail MeasureTheory
+open scoped Interval
+local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+
+theorem summable_smoothDiscrepancy_gridMode_invSquare (N : ℕ) (hN : 1≤N) :
+    Summable (fun m : ℤ => ‖smoothDiscrepancyCLM N (fourier m)‖/(m.natAbs:ℝ)^2) ∧
+    (∑' m : ℤ, ‖smoothDiscrepancyCLM N (fourier m)‖/(m.natAbs:ℝ)^2) ≤
+      Real.pi^5/(324*(N:ℝ)) := by
+  let D : ℝ := (N:ℝ)*(Real.pi/36)
+  let f := fun m : ℤ => ‖smoothDiscrepancyCLM N (fourier m)‖/(m.natAbs:ℝ)^2
+  let g := fun m : ℤ => ∑' q : ℕ+, jointKernel N (q,m)
+  obtain ⟨hj,hjB⟩ := summable_jointKernel_and_bound N (Nat.pos_of_ne_zero (by omega))
+  have hj' := (Equiv.prodComm ℤ ℕ+).summable_iff.mpr hj
+  have hG : Summable g := hj'.prod
+  have hGB : (∑' m, g m) ≤ (4/(N:ℝ)^2)*(Real.pi^2/6)^2 := by
+    change (∑' m : ℤ, ∑' q : ℕ+, (jointKernel N ∘ Equiv.prodComm ℤ ℕ+) (m,q)) ≤ _
+    rw [← hj'.tsum_prod]
+    exact ((Equiv.prodComm ℤ ℕ+).tsum_eq (jointKernel N)).le.trans hjB
+  have hfg (m : ℤ) : f m ≤ D*g m := by
+    by_cases hm : m=0
+    · subst m
+      have hf0 : f 0=0 := by simp [f]
+      have hg0 : g 0=0 := by simp [g,jointKernel,signedGcdInvSquare]
+      simp [hf0,hg0]
+    · have hh := norm_weightedShiftedCircleMode_div_sq_le N (by omega) m
+        (fun q => atomDenominatorWeight (q:ℝ)) (Real.pi/36) (by positivity)
+        (fun q => atomDenominatorWeight_cube_compare q.val q.pos)
+      simpa only [f,D,g,smoothDiscrepancyCLM,sub_apply,smul_apply,smul_eq_mul,
+        haarCircle_fourier,if_neg hm,mul_zero,sub_zero,scaledFarCircleCLM,farCircleCLM_fourier] using hh
+  have hf := (hG.mul_left D).of_nonneg_of_le (fun m => by dsimp only [f]; positivity) hfg
+  refine ⟨hf,?_⟩
+  change (∑' m, f m) ≤ _
+  have hb := hf.tsum_le_tsum hfg (hG.mul_left D)
+  rw [tsum_mul_left] at hb
+  apply (hb.trans (mul_le_mul_of_nonneg_left hGB (by dsimp only [D]; positivity))).trans_eq
+  have hn0 : (N:ℝ) ≠ 0 := by exact_mod_cast (show N≠0 by omega)
+  dsimp only [D]
+  field_simp [hn0]
+  ring
+
+theorem highDenominator_C2_discrepancy (N : ℕ) (hN : 1≤N)
+    (f : Test) (hf : ContDiff ℝ 2 (liftR f)) :
+    ‖(N:ℂ) * (∑' r : UnitRat, (farWeight N r:ℂ) * f (circlePoint r)) -
+      ((N:ℂ)*(rationalDenominatorTail N:ℂ)) * (∫ x, f x ∂AddCircle.haarAddCircle)‖ ≤
+      (∫ x in (0:ℝ)..1, ‖iteratedDeriv 2 (liftR f) x‖) * Real.pi^3/(1296*N) := by
+  obtain ⟨f1,f2,h1,h2,hval⟩ := exists_circleDerivativesC2 f hf
+  let L := smoothDiscrepancyCLM N
+  let w := fun m : ℤ => ‖L (fourier m)‖
+  have h0 : L (fourier 0) = 0 := by
+    simp only [L,smoothDiscrepancyCLM,sub_apply,smul_apply,smul_eq_mul,
+      haarCircle_fourier,if_pos,mul_one,scaledFarCircleCLM,farCircleCLM_fourier_zero,sub_self]
+  have hw : w 0 = 0 := by simp [w,h0]
+  obtain ⟨hs,hb⟩ := summable_smoothDiscrepancy_gridMode_invSquare N hN
+  let B := ∫ x in (0:ℝ)..1, ‖iteratedDeriv 2 (liftR f) x‖
+  have hB : 0≤B := intervalIntegral.integral_nonneg (by norm_num) (fun _ _ => norm_nonneg _)
+  have hh := norm_disc_invSquare f f1 f2 L h1 h2 w hw h0 (fun m=>le_rfl) _ hs.hasSum
+  rw [hval] at hh
+  have heq : B/(2*Real.pi)^2 * (Real.pi^5/(324*(N:ℝ))) =
+      B*Real.pi^3/(1296*N) := by
+    have hn0 : (N:ℝ) ≠ 0 := by exact_mod_cast (show N≠0 by omega)
+    field_simp [hn0,Real.pi_ne_zero]
+    ring
+  have he : ‖L f‖ ≤ B*Real.pi^3/(1296*N) :=
+    (hh.trans (mul_le_mul_of_nonneg_left hb (div_nonneg hB (by positivity)))).trans_eq heq
+  simpa only [L,smoothDiscrepancyCLM,sub_apply,smul_apply,smul_eq_mul,
+    scaledFarCircleCLM,farCircleCLM_apply,haarCircle_apply,B] using he
+end Stein61DenominatorTail
+#print axioms Stein61DenominatorTail.summable_smoothDiscrepancy_gridMode_invSquare
+#print axioms Stein61DenominatorTail.highDenominator_C2_discrepancy
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61Smooth MeasureTheory
+open scoped Interval
+local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+
+/-- Real-line test function formulation, with Haar normalized as the period-one integral. -/
+theorem highDenominator_periodic_C2_discrepancy (N : ℕ) (hN : 1 ≤ N)
+    (g : ℝ → ℂ) (hg : ContDiff ℝ 2 g) (hp : Function.Periodic g 1) :
+    ‖(N:ℂ) * (∑' r : UnitRat, (farWeight N r:ℂ) * g (r.val:ℝ)) -
+      ((N:ℂ)*(rationalDenominatorTail N:ℂ)) * (∫ x in (0:ℝ)..1, g x)‖ ≤
+      (∫ x in (0:ℝ)..1, ‖iteratedDeriv 2 g x‖) * Real.pi^3/(1296*N) := by
+  let f := fromPeriodic g hg.continuous hp
+  have hf : liftR f = g := liftR_fromPeriodic _ _ _
+  have hμ : (∫ x, f x ∂AddCircle.haarAddCircle) = ∫ x in (0:ℝ)..1, g x := by
+    have h := fourierCoeff_eq_intervalIntegral (T := 1) f 0 0
+    simp only [fourierCoeff, neg_zero, fourier_zero, one_smul, one_div, inv_one, zero_add] at h
+    simpa only [← hf, liftR] using h
+  have hpoint (r : UnitRat) : f (circlePoint r) = g (r.val:ℝ) :=
+    congrFun hf _
+  have hc : ContDiff ℝ 2 (liftR f) := by rw [hf]; exact hg
+  simpa only [hpoint, hμ, hf] using highDenominator_C2_discrepancy N hN f hc
+end Stein61DenominatorTail
+#print axioms Stein61DenominatorTail.highDenominator_periodic_C2_discrepancy
