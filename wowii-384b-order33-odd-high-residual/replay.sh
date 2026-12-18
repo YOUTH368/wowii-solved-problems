@@ -16,10 +16,10 @@ cat OddOrder33PairedExclusion.part1.lean OddOrder33PairedExclusion.part2.lean Od
 cat OddOrder33RepeatedBReduction.part1.lean OddOrder33RepeatedBReduction.part2.lean > "$D/OddOrder33RepeatedBReduction.lean"
 cat OddAOnlyFinal.part1.lean OddAOnlyFinal.part2.lean > "$D/OddAOnlyFinal.lean"
 cat OddT33BothClean.part1.lean OddT33BothClean.part2.lean > "$D/OddT33BothClean.lean"
-cp CanonicalDegreeThreeRanks33.lean OddSplitForcesFragile.lean OddFragileBudget.lean OddT33CleanBranching.lean OddAOnlyFrame.lean OddAOnlyOrdinaryCases.lean OddAOnlyTiedCases.lean OddAOnlySingleTie.lean OddAOnlySingleTieAllLarge.lean OddAOnlyReduction.lean OddOrder33SupportGeometry.lean OddT33FragileCap.lean OddOrdinaryFreshBound.lean OddOrdinaryTwoFreshBound.lean MODULE_SHA256SUMS "$D/"
+cp CanonicalDegreeThreeRanks33.lean OddSplitForcesFragile.lean OddFragileBudget.lean OddT33CleanBranching.lean OddAOnlyFrame.lean OddAOnlyOrdinaryCases.lean OddAOnlyTiedCases.lean OddAOnlySingleTie.lean OddAOnlySingleTieAllLarge.lean OddAOnlyReduction.lean OddOrder33SupportGeometry.lean OddT33FragileCap.lean OddOrdinaryFreshBound.lean OddOrdinaryTwoFreshBound.lean OddTwoIdenticalRows.lean MODULE_SHA256SUMS "$D/"
 (cd "$D" && sha256sum -c MODULE_SHA256SUMS)
 lp="$(cd "$b37" && lake env printenv LEAN_PATH)"
 lean_bin="$(cd "$b37" && lake env which lean)"
-for mod in CanonicalDegreeThreeRanks33 Order33T31Close OddSplitForcesFragile OddFragileBudget OddTripleCanonicalExclusion OddOrder33PairedExclusion OddOrder33RepeatedBReduction OddT33CleanBranching OddAOnlyFrame OddAOnlyOrdinaryCases OddAOnlyTiedCases OddAOnlySingleTie OddAOnlySingleTieAllLarge OddAOnlyReduction OddAOnlyFinal OddOrder33SupportGeometry OddT33BothClean OddT33FragileCap OddOrdinaryFreshBound OddOrdinaryTwoFreshBound; do
+for mod in CanonicalDegreeThreeRanks33 Order33T31Close OddSplitForcesFragile OddFragileBudget OddTripleCanonicalExclusion OddOrder33PairedExclusion OddOrder33RepeatedBReduction OddT33CleanBranching OddAOnlyFrame OddAOnlyOrdinaryCases OddAOnlyTiedCases OddAOnlySingleTie OddAOnlySingleTieAllLarge OddAOnlyReduction OddAOnlyFinal OddOrder33SupportGeometry OddT33BothClean OddT33FragileCap OddOrdinaryFreshBound OddOrdinaryTwoFreshBound OddTwoIdenticalRows; do
   LEAN_PATH="$D:$even33:$res33:$b33:$b34:$b35:$b36:$b37:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --root="$D" -o "$D/$mod.olean" "$D/$mod.lean"
 done
