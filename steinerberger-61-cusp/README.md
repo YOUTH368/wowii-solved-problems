@@ -116,6 +116,18 @@ The weight `mass(r)` is `4/π²` times the period mean of the absolute value of 
 
 The exact full source was independently compiled in strict Lean; the printed endpoints use only standard axioms. With the pinned setup below, run `sh replay-actual-rational-atoms.sh`.
 
+## Arithmetic formula for each atom and the total
+
+For a reduced rational `k/q` on one period, the atom weight depends only on its positive denominator `q`: `rationalAtomMass_coprime_grid_odd` proves it equals
+
+```text
+(8/π³) Σ_{j≥1, j odd} 1 / [q j² (4(qj)²−1)].
+```
+
+The proof reindexes resonant modes by `m=qj`, evaluates the absolute mean using the sign of the full sine profile on each half-period, and groups the absolutely summable atoms by their unique reduced denominators. There are `φ(q)` atoms in denominator `q`, including the zero point at `q=1`. Thus `Stein61Rate.centeredL1LogCoefficient_totient_odd` identifies the actual leading coefficient `C` as the convergent sum of the displayed weight multiplied by `φ(q)` over `q≥1`. It is not a ζ-function simplification or a certified decimal interval.
+
+The exact 18 printed endpoints were independently replayed with warnings as errors; only standard axioms are used. Run `sh replay-actual-totient-odd.sh` with the pinned setup below.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.
