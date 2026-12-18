@@ -31,6 +31,8 @@ Public staging for results with a complete mathematical argument, strict Lean ch
 | [Steinerberger §28: exact middle-odd scalar certificates](steinerberger-28-middle-odd-scalar/) | Unique roots and stationary points of explicit scalar formulas for odd dimensions 13–31; not a geometric optimizer theorem. |
 | [Steinerberger §28: exact shells in odd dimensions 13–31](steinerberger-28-middle-odd/) | Sharp extended variance at every fixed positive volume, with unique optimal shells and certified ratios in ten odd dimensions. |
 | [Steinerberger §28: exact shells in even dimensions 10–32](steinerberger-28-middle-even/) | Sharp extended variance at every fixed positive volume and a unique optimal shell in twelve even dimensions. |
+| [Steinerberger §28: all-dimensional proof index](STEINERBERGER-28.md) | Sharp fixed-volume distance variance and the unique optimal shape in every positive integer dimension, with exact replay links. |
+| [Steinerberger §28: sharp series value in dimension at least 33](steinerberger-28-ge33-explicit/) | Exact convergent series at the unique stationary radius ratio, with a full Borel attainment and classification theorem. |
 | [Steinerberger §28: canonical shell in dimension at least 33](steinerberger-28-ge33-canonical/) | At each finite positive volume, every optimum agrees up to translation and null sets with the very same positive-hole shell. |
 | [Steinerberger §61: cusp profiles, global limit and maxima](steinerberger-61-cusp/) | Uniform cusp profile and critical exceptions, global log-sine limit, L¹ convergence, and convergence of centered maximum values. |
 
