@@ -1,0 +1,216 @@
+/- SPDX-License-Identifier: MIT -/
+
+noncomputable section
+open scoped Topology
+namespace Stein61AtomClosed
+
+theorem hasSum_real_recip_quad {x : ℝ} (hx : 0 < x) (h1 : x < 1) :
+    HasSum (fun n : ℕ => 1 / (((n : ℝ) + 1)^2 - x^2))
+      ((1 / x - Real.pi * Real.cot (Real.pi*x)) / (2*x)) := by
+  have hz : (x : ℂ) ∈ Complex.integerComplement := by
+    rw [Complex.mem_integerComplement_iff]
+    rintro ⟨k,hk⟩
+    have hh : (k : ℝ) = x := by
+      simpa using congrArg Complex.re hk
+    have hpos : 0 < k := by exact_mod_cast (hh.symm ▸ hx)
+    have hlt : k < 1 := by exact_mod_cast (hh.symm ▸ h1)
+    omega
+  have hc : HasSum (fun n : ℕ =>
+    1 / ((x : ℂ) - ((n : ℂ)+1)) + 1 / ((x : ℂ)+((n : ℂ)+1)))
+    ((Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ)*(x : ℂ)) - 1/(x : ℂ)) := by
+    rw [cot_series_rep' hz]
+    exact (summable_cotTerm hz).hasSum
+  have hcast := hc.mapL Complex.reCLM
+  have hc' : HasSum (fun n : ℕ => 1/(x-((n:ℝ)+1)) + 1/(x+((n:ℝ)+1)))
+      (Real.pi * Real.cot (Real.pi*x) - 1/x) := by
+    simpa only [Complex.reCLM_apply, ← Complex.ofReal_natCast, ← Complex.ofReal_one,
+      ← Complex.ofReal_add, ← Complex.ofReal_sub, ← Complex.ofReal_mul,
+      ← Complex.ofReal_div, ← Complex.ofReal_cot, Complex.ofReal_re] using hcast
+  have hsm := hc'.mul_left (-(2*x)⁻¹)
+  have he : (fun n : ℕ => 1 / (((n : ℝ) + 1)^2 - x^2)) =
+      (fun n : ℕ => -(2*x)⁻¹ * (1/(x-((n:ℝ)+1)) + 1/(x+((n:ℝ)+1)))) := by
+    funext n
+    have hn : x < (n:ℝ)+1 := by have h := Nat.cast_nonneg (α := ℝ) n; linarith
+    have hp : 0 < x + ((n:ℝ)+1) := by linarith
+    have hd : 0 < ((n:ℝ)+1)^2-x^2 := by nlinarith
+    field_simp [hx.ne', (sub_ne_zero.mpr hn.ne), hp.ne', hd.ne']
+    ring
+  have hv : (1/x - Real.pi * Real.cot (Real.pi*x)) / (2*x) =
+      -(2*x)⁻¹ * (Real.pi * Real.cot (Real.pi*x) - 1/x) := by
+    rw [div_eq_mul_inv]
+    ring
+  rw [he,hv]
+  exact hsm
+
+private lemma cot_difference {x : ℝ} (hx : 0 < x) (h1 : x < 1) :
+    Real.cot (Real.pi*x/2) - 2 * Real.cot (Real.pi*x) = Real.tan (Real.pi*x/2) := by
+  let y := Real.pi*x/2
+  have hp := Real.pi_pos
+  have hy0 : 0 < y := by dsimp [y]; positivity
+  have hy1 : y < Real.pi/2 := by dsimp [y]; nlinarith
+  have hs : Real.sin y ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi hy0 (by linarith)).ne'
+  have hc : Real.cos y ≠ 0 := (Real.cos_pos_of_mem_Ioo ⟨by linarith,hy1⟩).ne'
+  change Real.cot y - 2 * Real.cot (Real.pi*x) = Real.tan y
+  rw [show Real.pi*x = 2*y by dsimp [y]; ring]
+  rw [Real.cot_eq_cos_div_sin, Real.cot_eq_cos_div_sin, Real.tan_eq_sin_div_cos,
+    Real.sin_two_mul, Real.cos_two_mul]
+  field_simp [hs,hc]
+  nlinarith [Real.sin_sq_add_cos_sq y]
+
+theorem hasSum_odd_recip_quad {x : ℝ} (hx : 0 < x) (h1 : x < 1) :
+    HasSum (fun n : ℕ => 1 / ((2*(n:ℝ)+1)^2-x^2))
+      ((Real.pi/(4*x)) * Real.tan (Real.pi*x/2)) := by
+  let f : ℕ → ℝ := fun n => 1 / (((n : ℝ) + 1)^2 - x^2)
+  have hf := hasSum_real_recip_quad hx h1
+  have he : Summable (fun k : ℕ => f (2*k)) :=
+    hf.summable.comp_injective (by intro i j h; omega)
+  have ho : Summable (fun k : ℕ => f (2*k+1)) :=
+    hf.summable.comp_injective (by intro i j h; change 2*i+1=2*j+1 at h; omega)
+  have heven := (hasSum_real_recip_quad (x:=x/2) (by linarith) (by linarith)).mul_left (1/4)
+  have hfodd (k : ℕ) : f (2*k+1) = (1/4) * (1 / (((k:ℝ)+1)^2-(x/2)^2)) := by
+    unfold f
+    push_cast
+    rw [show (2*(k:ℝ)+1+1)^2-x^2=4*(((k:ℝ)+1)^2-(x/2)^2) by ring]
+    rw [one_div_mul_one_div]
+  have ht := tsum_even_add_odd he ho
+  rw [hf.tsum_eq] at ht
+  simp_rw [hfodd] at ht
+  rw [heven.tsum_eq] at ht
+  have hc := cot_difference hx h1
+  have hv : ((1 / x - Real.pi * Real.cot (Real.pi*x)) / (2*x)) -
+      (1/4) * ((1/(x/2) - Real.pi * Real.cot (Real.pi*(x/2))) / (2*(x/2))) =
+      (Real.pi/(4*x)) * Real.tan (Real.pi*x/2) := by
+    rw [show Real.pi*(x/2)=Real.pi*x/2 by ring, ← hc]
+    field_simp [hx.ne']
+    ring
+  have hesum : (∑' k : ℕ, f (2*k)) = (Real.pi/(4*x))*Real.tan (Real.pi*x/2) := by linarith [hv,ht]
+  have out : (fun n : ℕ => 1 / ((2*(n:ℝ)+1)^2-x^2)) = fun n : ℕ => f (2*n) := by
+    funext n
+    simp [f]
+  rw [out,← hesum]
+  exact he.hasSum
+
+theorem hasSum_odd_basel :
+    HasSum (fun n : ℕ => 1 / (2*(n:ℝ)+1)^2) (Real.pi^2/8) := by
+  let f : ℕ → ℝ := fun n => 1/((n:ℝ)^2)
+  have hf : HasSum f (Real.pi^2/6) := hasSum_zeta_two
+  have he : Summable (fun n : ℕ => f (2*n)) :=
+    hf.summable.comp_injective (by intro i j h; change 2*i=2*j at h; omega)
+  have ho : Summable (fun n : ℕ => f (2*n+1)) :=
+    hf.summable.comp_injective (by intro i j h; change 2*i+1=2*j+1 at h; omega)
+  have ht := tsum_even_add_odd he ho
+  rw [hf.tsum_eq] at ht
+  have heq (n : ℕ) : f (2*n)= (1/4) * f n := by
+    unfold f
+    push_cast
+    rw [mul_pow, show (2:ℝ)^2=4 by norm_num, one_div_mul_one_div]
+  simp_rw [heq] at ht
+  rw [(hf.mul_left (1/4)).tsum_eq] at ht
+  have hodd : ∑' n : ℕ, f (2*n+1) = Real.pi^2/8 := by linarith
+  have heo : (fun n : ℕ => 1/(2*(n:ℝ)+1)^2) = (fun n : ℕ => f (2*n+1)) := by
+    funext n
+    simp [f]
+  rw [heo,← hodd]
+  exact ho.hasSum
+
+theorem hasSum_odd_rational_atom_factor {q : ℝ} (hq : 1 ≤ q) :
+    HasSum (fun n : ℕ => 1 / (q*(2*(n:ℝ)+1)^2*(4*(q*(2*(n:ℝ)+1))^2-1)))
+      ((Real.pi/2)*Real.tan (Real.pi/(4*q))-Real.pi^2/(8*q)) := by
+  let x := 1/(2*q)
+  have hq₀ : 0 < q := by linarith
+  have h₀ : 0 < x := by dsimp [x]; positivity
+  have h₁ : x < 1 := by dsimp [x]; apply (div_lt_one (by positivity)).mpr; linarith
+  have h := ((hasSum_odd_recip_quad h₀ h₁).sub hasSum_odd_basel).mul_left (1/q)
+  have he (n : ℕ) : 1 / (q*(2*(n:ℝ)+1)^2*(4*(q*(2*(n:ℝ)+1))^2-1)) =
+      (1/q) * (1/((2*(n:ℝ)+1)^2-x^2)-1/(2*(n:ℝ)+1)^2) := by
+    let j := 2*(n:ℝ)+1
+    have hj : 1 ≤ j := by dsimp [j]; have := Nat.cast_nonneg (α := ℝ) n; linarith
+    have hjp : 0 < j := by linarith
+    have hqj : 1 ≤ q*j := one_le_mul_of_one_le_of_one_le hq hj
+    have hqj' : 0 < 4*(q*j)^2-1 := by nlinarith
+    change 1/(q*j^2*(4*(q*j)^2-1)) = (1/q)*(1/(j^2-x^2)-1/j^2)
+    have hs : x^2 = 1/(4*q^2) := by dsimp [x]; ring
+    have hA : j^2-x^2 = (4*(q*j)^2-1)/(4*q^2) := by
+      rw [hs]
+      field_simp [hq₀.ne']
+    rw [hA]
+    field_simp [hq₀.ne', hjp.ne', hqj'.ne']
+    have hd : q ^ 2*j^2*4-1 ≠ 0 := by
+      rw [show q ^ 2*j^2*4-1 = 4*(q*j)^2-1 by ring]
+      exact hqj'.ne'
+    field_simp [hd]
+    ring
+  have hv : (1/q) * ((Real.pi/(4*x))*Real.tan (Real.pi*x/2)-Real.pi^2/8) =
+      (Real.pi/2)*Real.tan (Real.pi/(4*q))-Real.pi^2/(8*q) := by
+    have ht : Real.pi*x/2=Real.pi/(4*q) := by
+      dsimp [x]
+      field_simp [hq₀.ne']
+      ring
+    rw [ht]
+    dsimp [x]
+    field_simp [hq₀.ne']
+    ring
+  simp_rw [he,← hv]
+  exact h
+
+#print axioms hasSum_odd_recip_quad
+#print axioms hasSum_odd_rational_atom_factor
+end Stein61AtomClosed
+namespace Stein61Rate
+open Stein61Arithmetic
+
+theorem resonant_odd_series_tan {q : ℕ} (hq : 0 < q) :
+    (8/Real.pi^3)*(∑' j : ℕ, if j%2=0 then resonantSineWeight q j/((j:ℝ)+1) else 0) =
+      (4/Real.pi^2)*Real.tan (Real.pi/(4*(q:ℝ))) - 1/(Real.pi*(q:ℝ)) := by
+  have hq1 : 1 ≤ (q:ℝ) := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hq.ne')
+  let f : ℕ → ℝ := fun j => if j%2=0 then resonantSineWeight q j/((j:ℝ)+1) else 0
+  have hEven (j : ℕ) : f (2*j) =
+      1 / ((q:ℝ)*(2*(j:ℝ)+1)^2*(4*((q:ℝ)*(2*(j:ℝ)+1))^2-1)) := by
+    simp only [f, Nat.mul_mod_right, if_pos]
+    rw [resonantSineWeight_formula,div_div,div_div]
+    push_cast
+    ring_nf
+  have hOdd (j : ℕ) : f (2*j+1) = 0 := by
+    simp only [f, if_neg (show (2*j+1)%2 ≠ 0 by omega)]
+  have hS := Stein61AtomClosed.hasSum_odd_rational_atom_factor hq1
+  have heS : Summable (fun j : ℕ => f (2*j)) := by simpa only [hEven] using hS.summable
+  have hoS : Summable (fun j : ℕ => f (2*j+1)) := by simp only [hOdd,summable_zero]
+  have ht := tsum_even_add_odd heS hoS
+  simp_rw [hEven,hOdd,tsum_zero,add_zero,hS.tsum_eq] at ht
+  change (8/Real.pi^3)*(∑' j, f j) = _
+  rw [← ht]
+  have hq0 : (q:ℝ) ≠ 0 := by positivity
+  field_simp [Real.pi_ne_zero,hq0]
+  ring
+
+theorem rationalAtomMass_coprime_grid_tan {q : ℕ} (k : Fin q) (hcop : q.Coprime k.val) :
+    rationalAtomMass (gridRatPoint k) =
+      (4/Real.pi^2)*Real.tan (Real.pi/(4*(q:ℝ))) - 1/(Real.pi*(q:ℝ)) := by
+  rw [rationalAtomMass_coprime_grid_odd k hcop,resonant_odd_series_tan (Nat.zero_lt_of_lt k.isLt)]
+
+theorem centeredL1LogCoefficient_totient_tan_hasSum :
+    HasSum (fun q : ℕ => (q.totient:ℝ) *
+      ((4/Real.pi^2)*Real.tan (Real.pi/(4*(q:ℝ))) - 1/(Real.pi*(q:ℝ))))
+      centeredL1LogCoefficient := by
+  have hf : (fun q : ℕ => (8/Real.pi^3)*((q.totient:ℝ) *
+      (∑' j : ℕ, if j%2=0 then resonantSineWeight q j/((j:ℝ)+1) else 0))) =
+    (fun q : ℕ => (q.totient:ℝ) *
+      ((4/Real.pi^2)*Real.tan (Real.pi/(4*(q:ℝ))) - 1/(Real.pi*(q:ℝ)))) := by
+    funext q
+    by_cases hq : q = 0
+    · simp [hq]
+    · rw [← resonant_odd_series_tan (Nat.pos_of_ne_zero hq)]
+      ring
+  rw [← hf]
+  exact centeredL1LogCoefficient_totient_hasSum
+
+theorem centeredL1LogCoefficient_totient_tan :
+    centeredL1LogCoefficient =
+      ∑' q : ℕ, (q.totient:ℝ) *
+        ((4/Real.pi^2)*Real.tan (Real.pi/(4*(q:ℝ))) - 1/(Real.pi*(q:ℝ))) :=
+  centeredL1LogCoefficient_totient_tan_hasSum.tsum_eq.symm
+
+#print axioms resonant_odd_series_tan
+#print axioms rationalAtomMass_coprime_grid_tan
+#print axioms centeredL1LogCoefficient_totient_tan
+end Stein61Rate

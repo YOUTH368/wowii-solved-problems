@@ -156,6 +156,16 @@ with error at most `1/(384N²)` for positive integer `N`. Switching to the sum t
 
 For the exact ten new endpoints, run `sh replay-mesoscopic.sh`. Both source and argument were independently checked and all endpoints use only standard axioms.
 
+## Elementary formula for the rational weights
+
+At the reduced point `k/q`, including `0/1`, the weight of the actual weak-limit atom simplifies to
+```text
+w(q) = (4/π²) tan(π/(4q)) − 1/(πq).
+```
+The leading constant for the actual whole L¹ error is also `C = Σ_(q≥1) φ(q) w(q)`. These statements refine the odd-mode expression and the ζ series above; they do not claim an elementary closed form for the total. The proof combines the classical cotangent partial fractions already in Mathlib, subtraction of the even terms, the odd Basel sum, and the exact link to the actual rational atom and its denominator. The concentration limit itself is still the weak limit with continuous period-one test functions established in the earlier source.
+
+The new endpoints, including `Stein61Rate.rationalAtomMass_coprime_grid_tan` and `Stein61Rate.centeredL1LogCoefficient_totient_tan`, use only standard axioms. Run `sh replay-actual-atom-tan.sh` to replay the independently checked exact source.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.
