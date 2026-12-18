@@ -5,7 +5,7 @@ Suppose a real, nonconstant, periodic C¹ function `f` has `N` derivative zeros 
 ```text
 N^r (∫|f−c|^p)^(1/Q) (∫|f'|^q)^(1/q) ≥ V^(r+1) / (2^r(r+1)).
 ```
-The constant is optimal. The Lean proof constructs genuine periodic C¹ counterexamples to every larger coefficient, for every prescribed positive period, with exactly two critical points per period and center zero. The code also gives the corresponding bounds for supplied weakly monotone partitions, and formalizes the known derivative-supremum endpoint and its sharpness. For `p<1`, the displayed power moment is not a norm.
+The constant is optimal. The Lean proof constructs genuine periodic C¹ counterexamples to every larger coefficient, for every prescribed positive period, with any prescribed positive even number of critical points on the half-open period and center zero. The specified period need not be the least period. The code also gives the corresponding bounds for supplied weakly monotone partitions, and formalizes the known derivative-supremum endpoint and its sharpness. For `p<1`, the displayed power moment is not a norm.
 
 **Why the constant is exact.** On each monotone interval, the chain rule turns the weighted variation into an integral over the range. The smallest `|u−c|^r` moment of an interval of given length occurs at its centered placement. Summing, Jensen and Hölder give the bound. For sharpness use smooth approximations to the triangular wave and a positive periodic change of time depending on its value. The transform keeps the two critical points and optimizes the two moments in a two-stage limit. The proof does not claim equality is attained by a C¹ function. [A short mathematical proof](proof.md) gives the estimate and an alternative near-extremizer construction.
 
@@ -13,7 +13,7 @@ The constant is optimal. The Lean proof constructs genuine periodic C¹ countere
 
 [Fushuai Jiang, Theorems 1.1 and 2.7](https://arxiv.org/abs/2608.04639) already established the exponent family with implicit constants and also works with the sign-change count. [Scott Schubr, Theorems 3.1 and 3.3](https://research.luminaryoddities.org/LO-2026-0584/v/1) already gives the exact supremum-derivative coefficient for `p≥1` and the directional higher-dimensional analogue. This package's focus is the explicit **optimal finite-q** coefficient with Lean verification. It is not a claim to have first solved [Steinerberger's historical exponent question](https://arxiv.org/abs/1803.08011), to improve Jiang's counting convention, or to solve a higher-dimensional conjecture. No historical priority claim is made.
 
-Main Lean declarations: `Steinerberger26.periodic_critical_count_holder` and `Steinerberger26.periodic_holder_coefficient_optimal_at_period`. The construction with exactly two critical points proves optimality of the common coefficient; the code does not include the paper-only extension of this construction to each prescribed even critical count.
+Main Lean declarations: `Steinerberger26.periodic_critical_count_holder` and `Steinerberger26.periodic_holder_coefficient_optimal_even_count`. Dilation of the two-critical-point function, with an exact half-open period count and exact moment rescaling, preserves sharpness for every prescribed positive even count.
 
 ## Replay
 
