@@ -27,10 +27,21 @@ cat "$D/OddDegreeFourReachableOne.lean" > "$D/OddD4ActualMobileCapLevels.lean"
 printf '\n' >> "$D/OddD4ActualMobileCapLevels.lean"
 cat OddD4ActualMobileCapLevels.suffix.lean >> "$D/OddD4ActualMobileCapLevels.lean"
 cat OddT33BothCleanSmallFourEdges.part1.lean OddT33BothCleanSmallFiveEdges.part2.lean OddT33BothCleanSmallFiveEdges.part3.lean OddT33BothCleanSmallFiveEdges.part4.lean OddT33BothCleanSmallFiveEdges.part5.lean > "$D/OddT33BothCleanSmallFiveEdges.lean"
+cat "$D/OddDegreeFourReachableOne.lean" > "$D/OddD4ActualFourCutCap.lean"
+printf '\n' >> "$D/OddD4ActualFourCutCap.lean"
+cat OddD4ActualFourProjection.suffix.lean >> "$D/OddD4ActualFourCutCap.lean"
+printf '\n' >> "$D/OddD4ActualFourCutCap.lean"
+cat OddD4ActualP4Projection.part1.lean OddD4ActualP4Projection.part2.lean >> "$D/OddD4ActualFourCutCap.lean"
+printf '\n' >> "$D/OddD4ActualFourCutCap.lean"
+cat OddD4ActualAtMostThree.suffix.lean >> "$D/OddD4ActualFourCutCap.lean"
+printf '\n' >> "$D/OddD4ActualFourCutCap.lean"
+cat OddD4ActualThreeMobileNonclique.suffix.lean >> "$D/OddD4ActualFourCutCap.lean"
+printf '\n' >> "$D/OddD4ActualFourCutCap.lean"
+cat OddD4ActualAtMostFourCuts.suffix.lean >> "$D/OddD4ActualFourCutCap.lean"
 cp CanonicalDegreeThreeRanks33.lean OddSplitForcesFragile.lean OddFragileBudget.lean OddT33CleanBranching.lean OddAOnlyFrame.lean OddAOnlyOrdinaryCases.lean OddAOnlyTiedCases.lean OddAOnlySingleTie.lean OddAOnlySingleTieAllLarge.lean OddAOnlyReduction.lean OddOrder33SupportGeometry.lean OddT33FragileCap.lean OddOrdinaryFreshBound.lean OddOrdinaryTwoFreshBound.lean OddTwoIdenticalRows.lean OddLowRetargetBlocker.lean OddT33SplitThreeBranching.lean OddT33SplitFourBranching.lean OddOrdinaryRetainedMark.lean OddOneOrdinaryExclusion.lean OddOneLargeOrdinaryExclusion.lean OddTwoOrdinaryDifferentMarks.lean OddT33CleanSmallTwoEdges.lean OddSingleD4FreshBound.lean MODULE_SHA256SUMS "$D/"
 (cd "$D" && sha256sum -c MODULE_SHA256SUMS)
 lp="$(cd "$b37" && lake env printenv LEAN_PATH)"
 lean_bin="$(cd "$b37" && lake env which lean)"
-for mod in CanonicalDegreeThreeRanks33 Order33T31Close OddSplitForcesFragile OddFragileBudget OddTripleCanonicalExclusion OddOrder33PairedExclusion OddOrder33RepeatedBReduction OddT33CleanBranching OddAOnlyFrame OddAOnlyOrdinaryCases OddAOnlyTiedCases OddAOnlySingleTie OddAOnlySingleTieAllLarge OddAOnlyReduction OddAOnlyFinal OddOrder33SupportGeometry OddT33BothClean OddT33FragileCap OddOrdinaryFreshBound OddOrdinaryTwoFreshBound OddTwoIdenticalRows OddLowRetargetBlocker OddT33SplitThreeBranching OddT33SplitFourBranching OddOrdinaryRetainedMark OddOneOrdinaryExclusion OddOneLargeOrdinaryExclusion OddTwoOrdinaryDifferentMarks OddTwoOrdinaryOverlapExclusion OddOrdinaryCaseClosed OddT33CleanSmallTwoEdges OddSingleD4FreshBound OddSingleD4MixedReduction OddDegreeFourReachableOne OddSingleD4TriangleRefinedFresh OddT33BothCleanSmallFourEdges OddD4ActualMobileCapLevels OddT33BothCleanSmallFiveEdges; do
+for mod in CanonicalDegreeThreeRanks33 Order33T31Close OddSplitForcesFragile OddFragileBudget OddTripleCanonicalExclusion OddOrder33PairedExclusion OddOrder33RepeatedBReduction OddT33CleanBranching OddAOnlyFrame OddAOnlyOrdinaryCases OddAOnlyTiedCases OddAOnlySingleTie OddAOnlySingleTieAllLarge OddAOnlyReduction OddAOnlyFinal OddOrder33SupportGeometry OddT33BothClean OddT33FragileCap OddOrdinaryFreshBound OddOrdinaryTwoFreshBound OddTwoIdenticalRows OddLowRetargetBlocker OddT33SplitThreeBranching OddT33SplitFourBranching OddOrdinaryRetainedMark OddOneOrdinaryExclusion OddOneLargeOrdinaryExclusion OddTwoOrdinaryDifferentMarks OddTwoOrdinaryOverlapExclusion OddOrdinaryCaseClosed OddT33CleanSmallTwoEdges OddSingleD4FreshBound OddSingleD4MixedReduction OddDegreeFourReachableOne OddSingleD4TriangleRefinedFresh OddT33BothCleanSmallFourEdges OddD4ActualMobileCapLevels OddT33BothCleanSmallFiveEdges OddD4ActualFourCutCap; do
   LEAN_PATH="$D:$even33:$res33:$b33:$b34:$b35:$b36:$b37:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --root="$D" -o "$D/$mod.olean" "$D/$mod.lean"
 done
