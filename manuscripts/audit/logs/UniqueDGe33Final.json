@@ -1,0 +1,1 @@
+{"module": "UniqueDGe33Final", "sha256": "fab9c8baddc631e978ba4d3490faaf12c098305328c2ca74f7646f811464c346", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "UniqueDGe33Final.olean", "UniqueDGe33Final.lean"], "exit": 0, "seconds": 42.7}

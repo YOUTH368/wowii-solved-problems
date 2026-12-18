@@ -1,0 +1,1 @@
+{"module": "HyperPadding", "sha256": "5e31b6ff7c2b6975bbea51fc523895adaca4184ed8a77eb640e968d9c9936d4b", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperPadding.olean", "HyperPadding.lean"], "exit": 0, "seconds": 18.5}

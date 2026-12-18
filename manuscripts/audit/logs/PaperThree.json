@@ -1,0 +1,1 @@
+{"module": "PaperThree", "sha256": "7d62fadcceff2058e8e5b9fe168a2504f00f7d9bc4dc2a064f268eaab27b233b", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperThree.olean", "PaperThree.lean"], "exit": 0, "seconds": 30.2}

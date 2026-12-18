@@ -1,0 +1,1 @@
+{"module": "UniqueDGe33Borel", "sha256": "2c4c6a46b25fd206c6aeaf6564147c0114d4803ae4853a98172cc2e392eaa042", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "UniqueDGe33Borel.olean", "UniqueDGe33Borel.lean"], "exit": 0, "seconds": 29.0}

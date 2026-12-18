@@ -1,0 +1,1 @@
+{"module": "UniqueMomentBase", "sha256": "88fbdc2df8f3a0f8dff2cd0b3624f644ca12265e5478d5d6e24dc7b656e76f5a", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "UniqueMomentBase.olean", "UniqueMomentBase.lean"], "exit": 0, "seconds": 91.6}

@@ -1,0 +1,1 @@
+{"module": "PNTConsequences", "sha256": "56ef5855f7c657345c303198230385db14c7d7f28453aafcb9c7c55c3f4d7bb5", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTConsequences.olean", "PNTConsequences.lean"], "exit": 0, "seconds": 18.0}

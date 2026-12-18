@@ -1,0 +1,449 @@
+
+namespace DistanceVariancePolar
+open scoped Pointwise
+
+variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+
+def antipodalSphere (x : sphere (0:E) 1) : sphere (0:E) 1 :=
+  ⟨-x.1, by rw [mem_sphere_zero_iff_norm, norm_neg]; exact mem_sphere_zero_iff_norm.mp x.2⟩
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E] in
+theorem measurable_antipodalSphere : Measurable (antipodalSphere E) :=
+  measurable_subtype_coe.neg.subtype_mk
+
+omit [Nontrivial E] in
+theorem sphereLaw_antipodal :
+    (sphereLaw E).map (antipodalSphere E) = sphereLaw E := by
+  unfold sphereLaw
+  rw [Measure.map_smul]
+  congr 1
+  ext U hU
+  rw [Measure.map_apply (measurable_antipodalSphere E) hU,
+    Measure.toSphere_apply' volume ((measurable_antipodalSphere E) hU),
+    Measure.toSphere_apply' volume hU]
+  let A : Set E := Ioo (0:ℝ) 1 • ((Subtype.val : sphere (0:E) 1 → E) '' U)
+  have hA : Ioo (0:ℝ) 1 • ((Subtype.val : sphere (0:E) 1 → E) '' (antipodalSphere E ⁻¹' U)) =
+      (fun x : E => -x) ⁻¹' A := by
+    ext z
+    constructor
+    · intro hz
+      obtain ⟨r,hr,y,⟨x,hx,rfl⟩,rfl⟩ := hz
+      change -(r • x.1) ∈ A
+      exact ⟨r,hr,-x.1,⟨antipodalSphere E x,hx,rfl⟩,by simp⟩
+    · intro hz
+      change -z ∈ A at hz
+      obtain ⟨r,hr,y,⟨x,hx,rfl⟩,hz⟩ := hz
+      refine ⟨r,hr,-x.1,⟨antipodalSphere E x, ?_, rfl⟩,?_⟩
+      · change antipodalSphere E (antipodalSphere E x) ∈ U
+        have hh : antipodalSphere E (antipodalSphere E x) = x := by ext; simp [antipodalSphere]
+        rwa [hh]
+      · change r • (-x.1) = z
+        change r • x.1 = -z at hz
+        rw [smul_neg, hz, neg_neg]
+  rw [hA, (Measure.measurePreserving_neg (volume : Measure E)).measure_preimage_emb measurableEmbedding_neg]
+
+noncomputable def sphereAmbientLaw : Measure E :=
+  (sphereLaw E).map (Subtype.val : sphere (0:E) 1 → E)
+
+theorem sphereAmbientLaw_probability : IsProbabilityMeasure (sphereAmbientLaw E) := by
+  let _ := sphereLaw_probability E
+  exact (sphereLaw E).isProbabilityMeasure_map measurable_subtype_coe.aemeasurable
+
+omit [Nontrivial E] in
+theorem sphereAmbientLaw_ae_unit : ∀ᵐ x ∂sphereAmbientLaw E, ‖x‖=1 := by
+  rw [sphereAmbientLaw, ae_map_iff measurable_subtype_coe.aemeasurable]
+  · exact Filter.Eventually.of_forall fun x : sphere (0:E) 1 => mem_sphere_zero_iff_norm.mp x.2
+  · exact measurableSet_eq_fun continuous_norm.measurable measurable_const
+
+omit [Nontrivial E] in
+theorem sphereAmbientLaw_centered : (∫ x : E, x ∂sphereAmbientLaw E) = 0 := by
+  let σ := sphereAmbientLaw E
+  have hMap : σ.map (fun x : E => -x) = σ := by
+    unfold σ sphereAmbientLaw
+    rw [Measure.map_map measurable_neg measurable_subtype_coe,
+      show (fun x : E => -x) ∘ (Subtype.val : sphere (0:E) 1 → E) = Subtype.val ∘ antipodalSphere E from rfl,
+      ← Measure.map_map measurable_subtype_coe (measurable_antipodalSphere E), sphereLaw_antipodal]
+  have hh := congrArg (fun μ : Measure E => ∫ x : E, x ∂μ) hMap
+  rw [measurableEmbedding_neg.integral_map (fun x : E => x)] at hh
+  change (∫ x : E, -x ∂σ) = (∫ x : E, x ∂σ) at hh
+  rw [integral_neg] at hh
+  let b := ∫ x : E, x ∂σ
+  have he : -b=b := hh
+  have hb : (2:ℝ) • b = 0 := by
+    rw [two_smul]
+    nth_rw 2 [← he]
+    exact add_neg_cancel b
+  exact (smul_eq_zero.mp hb).resolve_left (by norm_num)
+
+#print axioms sphereAmbientLaw_centered
+end DistanceVariancePolar
+
+namespace DistanceVariancePolar
+open scoped Pointwise
+
+theorem map_positive_restrict_coe {u v : ℝ} (hu : 0 ≤ u) :
+    (((volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ)).restrict
+      ((Subtype.val : PositiveReal → ℝ) ⁻¹' Icc u v)).map (Subtype.val : PositiveReal → ℝ) =
+    volume.restrict (Icc u v) := by
+  ext S hS
+  rw [Measure.map_apply measurable_subtype_coe hS,
+    Measure.restrict_apply (measurable_subtype_coe hS), ← preimage_inter,
+    ← Measure.map_apply measurable_subtype_coe (hS.inter measurableSet_Icc),
+    map_comap_subtype_coe measurableSet_Ioi,
+    Measure.restrict_apply (hS.inter measurableSet_Icc), Measure.restrict_apply hS]
+  apply measure_inter_conull'
+  exact measure_mono_null (t := ({0} : Set ℝ)) (fun x hx => by
+    have h₀ : 0 ≤ x := hu.trans hx.1.2.1
+    have h₁ : x ≤ 0 := le_of_not_gt hx.2
+    exact Set.mem_singleton_iff.mpr (le_antisymm h₁ h₀)) (measure_singleton 0)
+
+variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+
+noncomputable def reconstructReal (q : sphere (0:E) 1 × ℝ) : E :=
+  (q.2^((Module.finrank ℝ E : ℝ)⁻¹)) • q.1.1
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E] in
+theorem continuous_reconstructReal : Continuous (reconstructReal E) := by
+  unfold reconstructReal
+  have hc := Real.continuous_rpow_const (q := ((Module.finrank ℝ E : ℝ)⁻¹)) (by positivity)
+  exact (hc.comp continuous_snd).smul (continuous_subtype_val.comp continuous_fst)
+
+theorem map_reconstructReal_shell {u v : ℝ} (hu : 0 ≤ u) :
+    ((sphereLaw E).prod (volume.restrict (Icc u v))).map (reconstructReal E) =
+      (((volume : Measure E) (ball 0 1))⁻¹ • (volume : Measure E)).restrict (volumeShell E u v) := by
+  let _ := sphereLaw_probability E
+  let I := ((Subtype.val : PositiveReal → ℝ) ⁻¹' Icc u v)
+  let D := ((volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ)).restrict I
+  let H := Prod.map (id : sphere (0:E) 1 → sphere (0:E) 1) (Subtype.val : PositiveReal → ℝ)
+  have hD : SigmaFinite D := by
+    have h := positive_volume_sigmaFinite
+    unfold D
+    infer_instance
+  have hH : Measurable H := measurable_id.prodMap measurable_subtype_coe
+  have hp : ((sphereLaw E).prod D).map H = (sphereLaw E).prod (volume.restrict (Icc u v)) := by
+    unfold H
+    rw [← Measure.map_prod_map _ _ measurable_id measurable_subtype_coe, Measure.map_id]
+    congr 1
+    exact map_positive_restrict_coe hu
+  rw [← hp, Measure.map_map (continuous_reconstructReal E).measurable hH]
+  exact map_reconstructPoint_restricted E
+
+/-- Single-shell averages in the volume coordinate, with no derivative
+under the distance integral. -/
+theorem integral_shell_volumeCoordinate {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v)
+    (f : E → ℝ) (hf : Measurable f)
+    (hI : Integrable (f ∘ reconstructReal E) ((sphereLaw E).prod (volume.restrict (Icc u v)))) :
+    (∫ x : E, f x ∂(((volume : Measure E) (ball 0 1))⁻¹ • (volume : Measure E)).restrict (volumeShell E u v)) =
+      ∫ s : ℝ in u..v, ∫ ω : sphere (0:E) 1, f (s^((Module.finrank ℝ E : ℝ)⁻¹) • ω.1) ∂sphereLaw E := by
+  let _ := sphereLaw_probability E
+  rw [← map_reconstructReal_shell E hu,
+      integral_map (continuous_reconstructReal E).measurable.aemeasurable hf.aestronglyMeasurable]
+  change (∫ p, (f ∘ reconstructReal E) p ∂(sphereLaw E).prod (volume.restrict (Icc u v))) = _
+  rw [integral_prod_symm _ hI, intervalIntegral.integral_of_le huv,
+    ← restrict_Ioc_eq_restrict_Icc]
+  rfl
+
+#print axioms map_reconstructReal_shell
+#print axioms integral_shell_volumeCoordinate
+end DistanceVariancePolar
+
+namespace DistanceVariancePolar
+open MeasureTheory Set
+open scoped ENNReal
+
+/-- Fubini for continuous functions on two ordered real intervals. -/
+theorem intervalIntegral_swap_continuous {a b c d : ℝ}
+    (hab : a ≤ b) (hcd : c ≤ d) (g : ℝ×ℝ → ℝ) (hg : Continuous g) :
+    (∫ x : ℝ in a..b, ∫ y : ℝ in c..d, g (x,y)) =
+      ∫ y : ℝ in c..d, ∫ x : ℝ in a..b, g (x,y) := by
+  have hcompact : IsCompact (Icc a b ×ˢ Icc c d) := isCompact_Icc.prod isCompact_Icc
+  have h : IntegrableOn g (Icc a b ×ˢ Icc c d) := hg.continuousOn.integrableOn_compact hcompact
+  have h' := h.mono_set (show Ioc a b ×ˢ Ioc c d ⊆ Icc a b ×ˢ Icc c d
+    from Set.prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
+  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] at h'
+  simp only [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd]
+  exact integral_integral_swap h'
+
+/-- First moment obtained by differentiating a moving interval with
+continuous integrand evaluated at two endpoints. -/
+theorem moving_interval_hasDerivAt (f : ℝ → ℝ) (hf : Continuous f) (u : ℝ) :
+    HasDerivAt (fun z : ℝ => ∫ s : ℝ in z..z+1, f s) (f (u+1)-f u) u := by
+  let F (z : ℝ) := ∫ s : ℝ in (0:ℝ)..z, f s
+  have hF (z : ℝ) : HasDerivAt F (f z) z :=
+    intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable _ _)
+      (hf.stronglyMeasurableAtFilter _ _) hf.continuousAt
+  have h : HasDerivAt (fun z : ℝ => F (z+1)-F z) (f (u+1)-f u) u := by
+    have h₁ := (hF (u+1)).comp u ((hasDerivAt_id u).add_const 1)
+    change HasDerivAt ((F ∘ (fun x : ℝ => x+1))-F) (f (u+1)-f u) u
+    simpa only [one_mul,mul_one,id_eq] using h₁.sub (hF u)
+  convert h using 1
+  funext z
+  unfold F
+  rw [intervalIntegral.integral_interval_sub_left (hf.intervalIntegrable 0 _) (hf.intervalIntegrable 0 _)]
+
+#print axioms intervalIntegral_swap_continuous
+#print axioms moving_interval_hasDerivAt
+end DistanceVariancePolar
+
+namespace DistanceVariancePolar
+open VarianceCut
+
+variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+
+/-- Shell volume measure, normalized by the unit-ball volume, but not
+the shell length. Its mass is exactly the length in volume coordinates. -/
+noncomputable def volumeShellMeasure (u v : ℝ) : Measure E :=
+  (((volume : Measure E) (ball 0 1))⁻¹ • (volume : Measure E)).restrict (volumeShell E u v)
+
+theorem volumeShellMeasure_mass {u v : ℝ} (hu : 0 ≤ u) :
+    volumeShellMeasure E u v univ = ENNReal.ofReal (v-u) := by
+  let _ := sphereLaw_probability E
+  rw [volumeShellMeasure, ← map_reconstructReal_shell E hu,
+    Measure.map_apply (continuous_reconstructReal E).measurable MeasurableSet.univ,
+    preimage_univ, ← univ_prod_univ, Measure.prod_prod, measure_univ, one_mul,
+    Measure.restrict_apply_univ, Real.volume_Icc]
+
+theorem volumeShellMeasure_one_centered {u : ℝ} (hu : 0 ≤ u) :
+    CenteredCappedLaw (((volume : Measure E) (ball 0 1))⁻¹) (volumeShellMeasure E u (u+1)) := by
+  let d := Module.finrank ℝ E
+  let R : ℝ := (u+1)^((d:ℝ)⁻¹)
+  have hd : 0 < d := Module.finrank_pos
+  have hR : 0 < R := by unfold R; positivity
+  apply symmetric_cap_restrict_feasible _ _ (volumeShell_measurable E u (u+1)) R
+  · intro x hx
+    have hRpow : R^d = u+1 := Real.rpow_inv_natCast_pow (by positivity) hd.ne'
+    apply (pow_le_pow_iff_left₀ (norm_nonneg _) hR.le hd.ne').mp
+    rw [hRpow]
+    exact hx.2
+  · intro x
+    simp only [volumeShell,mem_ofPred_eq,norm_neg]
+  · rw [← Measure.restrict_apply_univ, ← volumeShellMeasure,
+      volumeShellMeasure_mass E hu]
+    norm_num
+
+theorem integral_shell_volumeCoordinate_continuous {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v)
+    (f : E → ℝ) (hf : Continuous f) :
+    (∫ x : E, f x ∂volumeShellMeasure E u v) =
+      ∫ s : ℝ in u..v, ∫ ω : sphere (0:E) 1, f (s^((Module.finrank ℝ E : ℝ)⁻¹) • ω.1) ∂sphereLaw E := by
+  let _ := sphereLaw_probability E
+  let : CompactSpace (sphere (0:E) 1) := isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
+  apply integral_shell_volumeCoordinate E hu huv f hf.measurable
+  rw [← Measure.restrict_univ (μ := sphereLaw E), Measure.prod_restrict]
+  exact (hf.comp (continuous_reconstructReal E)).continuousOn.integrableOn_compact
+    (isCompact_univ.prod isCompact_Icc)
+
+
+/-- The spherical angular integral is Lipschitz in the vector and scalar
+radius before composition with the real-power radius. -/
+theorem spherePotential_lipschitz :
+    LipschitzWith 2 (fun p : E×ℝ =>
+      ∫ η : sphere (0:E) 1, ‖p.1-p.2 • η.1‖ ∂sphereLaw E) := by
+  let _ := sphereLaw_probability E
+  let f (p : E×ℝ) (η : sphere (0:E) 1) := ‖p.1-p.2 • η.1‖
+  have hi (p : E×ℝ) : Integrable (f p) (sphereLaw E) := by
+    apply (integrable_const (‖p.1‖+‖p.2‖)).mono' (by unfold f; fun_prop)
+    exact Filter.Eventually.of_forall fun η => by
+      rw [Real.norm_of_nonneg (norm_nonneg _)]
+      exact (norm_sub_le _ _).trans_eq (by rw [norm_smul, mem_sphere_zero_iff_norm.mp η.2,mul_one])
+  apply LipschitzWith.of_dist_le_mul
+  intro p q
+  simp only [dist_eq_norm, NNReal.coe_ofNat]
+  rw [← integral_sub (hi p) (hi q)]
+  have hN : (sphereLaw E).real univ = 1 := by simp [measureReal_def]
+  have hb : ∀ᵐ η ∂sphereLaw E, ‖f p η-f q η‖ ≤ 2*‖p-q‖ := by
+    refine Filter.Eventually.of_forall (fun η => ?_)
+    have hh : (p.1-p.2 • η.1) - (q.1-q.2 • η.1) =
+        (p.1-q.1)-(p.2-q.2) • η.1 := by module
+    calc
+      ‖f p η-f q η‖ ≤ ‖(p.1-p.2 • η.1)-(q.1-q.2 • η.1)‖ := by
+        simpa only [f,Real.norm_eq_abs] using abs_norm_sub_norm_le _ _
+      _ ≤ ‖p.1-q.1‖+‖p.2-q.2‖ := by
+        rw [hh]
+        exact (norm_sub_le _ _).trans_eq
+          (by rw [norm_smul,mem_sphere_zero_iff_norm.mp η.2,mul_one])
+      _ ≤ 2*‖p-q‖ := by
+        rw [Prod.norm_def, Prod.fst_sub,Prod.snd_sub,two_mul]
+        exact add_le_add (le_max_left _ _) (le_max_right _ _)
+  exact (norm_integral_le_of_norm_le_const hb).trans_eq (by rw [hN,mul_one])
+
+/-- Angular pair distance averaged over the product sphere, expressed as
+a kernel in the two radial volume coordinates. -/
+noncomputable def angularVolumeKernel (s t : ℝ) : ℝ :=
+  ∫ ω : sphere (0:E) 1, ∫ η : sphere (0:E) 1,
+    ‖s^((Module.finrank ℝ E : ℝ)⁻¹) • ω.1-t^((Module.finrank ℝ E : ℝ)⁻¹) • η.1‖ ∂sphereLaw E ∂sphereLaw E
+
+theorem shell_pair_mean_volume_coordinates {u : ℝ} (hu : 0 ≤ u) :
+    innerSpaceMean (volumeShellMeasure E u (u+1)) (volumeShellMeasure E u (u+1)) =
+        ∫ s in u..u+1, ∫ t in u..u+1, angularVolumeKernel E s t := by
+  let μ := volumeShellMeasure E u (u+1)
+  let d := Module.finrank ℝ E
+  have hμ := volumeShellMeasure_one_centered E hu
+  let _ := hμ.probability
+  let _ := sphereLaw_probability E
+  have hc : Continuous (distancePotential μ) := (potential_lipschitz μ hμ.firstMoment).continuous
+  change innerSpaceMean μ μ = _
+  rw [← potential_integral μ μ hμ.firstMoment hμ.firstMoment]
+  rw [integral_shell_volumeCoordinate_continuous E hu (by linarith : u ≤ u+1) _ hc]
+  have he (s : ℝ) (ω : sphere (0:E) 1) :
+      distancePotential μ (s^((d:ℝ)⁻¹) • ω.1) =
+        ∫ t : ℝ in u..u+1, ∫ η : sphere (0:E) 1,
+          ‖s^((d:ℝ)⁻¹) • ω.1-t^((d:ℝ)⁻¹) • η.1‖ ∂sphereLaw E := by
+    exact integral_shell_volumeCoordinate_continuous E hu (by linarith)
+      _ (continuous_norm.comp (continuous_const.sub continuous_id))
+  apply intervalIntegral.integral_congr
+  intro s _
+  change (∫ ω : sphere (0:E) 1, distancePotential μ (s^((d:ℝ)⁻¹) • ω.1) ∂sphereLaw E) = _
+  rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall (fun ω => he s ω))]
+  simp_rw [intervalIntegral.integral_of_le (by linarith : u ≤ u+1)]
+  have hsC : Continuous (fun q : sphere (0:E) 1 × ℝ =>
+      ∫ η : sphere (0:E) 1, ‖s^((d:ℝ)⁻¹) • q.1.1-q.2^((d:ℝ)⁻¹) • η.1‖ ∂sphereLaw E) := by
+    have hLip := spherePotential_lipschitz E
+    let H (q : sphere (0:E) 1 × ℝ) : E×ℝ := (s^((d:ℝ)⁻¹) • q.1.1,q.2^((d:ℝ)⁻¹))
+    have hH : Continuous H := by
+      unfold H
+      apply Continuous.prodMk
+      · fun_prop
+      · exact (Real.continuous_rpow_const (by positivity)).comp continuous_snd
+    exact hLip.continuous.comp hH
+  let f (q : sphere (0:E) 1 × ℝ) :=
+    ∫ η : sphere (0:E) 1, ‖s^((d:ℝ)⁻¹) • q.1.1-q.2^((d:ℝ)⁻¹) • η.1‖ ∂sphereLaw E
+  have hI : Integrable f ((sphereLaw E).prod (volume.restrict (Ioc u (u+1)))) := by
+    let : CompactSpace (sphere (0:E) 1) := isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
+    rw [← Measure.restrict_univ (μ := sphereLaw E), Measure.prod_restrict]
+    apply IntegrableOn.mono_set (t := (univ : Set (sphere (0:E) 1)) ×ˢ Icc u (u+1)) _ (Set.prod_mono Subset.rfl Ioc_subset_Icc_self)
+    exact hsC.continuousOn.integrableOn_compact (isCompact_univ.prod isCompact_Icc)
+  exact integral_integral_swap hI
+
+end DistanceVariancePolar
+
+#print axioms DistanceVariancePolar.shell_pair_mean_volume_coordinates
+
+namespace DistanceVariancePolar
+open Asymptotics
+open scoped Interval
+
+noncomputable def unitWindow (f : ℝ → ℝ) (u : ℝ) : ℝ := ∫ s in u..u+1, f s
+
+noncomputable def boundaryIncrement (f : ℝ → ℝ) (u h : ℝ) : ℝ :=
+  (∫ s in u+1..u+1+h, f s)-(∫ s in u..u+h, f s)
+
+theorem unitWindow_increment (f : ℝ → ℝ) (hf : Continuous f) (u h : ℝ) :
+    unitWindow f (u+h)-unitWindow f u = boundaryIncrement f u h := by
+  let P (t : ℝ) := ∫ s in (0:ℝ)..t, f s
+  have he (a b : ℝ) : (∫ s in a..b, f s) = P b-P a :=
+    (intervalIntegral.integral_interval_sub_left (hf.intervalIntegrable 0 b)
+      (hf.intervalIntegrable 0 a)).symm
+  unfold unitWindow boundaryIncrement
+  simp_rw [he, show u+h+1=u+1+h by ring]
+  ring
+
+theorem boundaryIncrement_sub (f g : ℝ → ℝ) (hf : Continuous f) (hg : Continuous g) (u h : ℝ) :
+    boundaryIncrement (f-g) u h = boundaryIncrement f u h-boundaryIncrement g u h := by
+  unfold boundaryIncrement
+  simp only [Pi.sub_apply, intervalIntegral.integral_sub (hf.intervalIntegrable _ _)
+    (hg.intervalIntegrable _ _)]
+  ring
+
+theorem norm_boundaryIncrement_le (f : ℝ → ℝ) (u h C : ℝ) (hh : |h|≤1)
+    (hbound : ∀ s ∈ Icc (u-1) (u+2), ‖f s‖ ≤ C) :
+    ‖boundaryIncrement f u h‖ ≤ 2*C*|h| := by
+  have hlow := (abs_le.mp hh).1
+  have hhi := (abs_le.mp hh).2
+  have hb₀ (s : ℝ) (hs : s ∈ Ι u (u+h)) : ‖f s‖ ≤ C := by
+    apply hbound
+    exact ⟨(le_min (by linarith) (by linarith)).trans hs.1.le,
+      hs.2.trans (max_le (by linarith) (by linarith))⟩
+  have hb₁ (s : ℝ) (hs : s ∈ Ι (u+1) (u+1+h)) : ‖f s‖ ≤ C := by
+    apply hbound
+    exact ⟨(le_min (by linarith) (by linarith)).trans hs.1.le,
+      hs.2.trans (max_le (by linarith) (by linarith))⟩
+  have h₀ := intervalIntegral.norm_integral_le_of_norm_le_const hb₀
+  have h₁ := intervalIntegral.norm_integral_le_of_norm_le_const hb₁
+  rw [show u+h-u=h by ring] at h₀
+  rw [show u+1+h-(u+1)=h by ring] at h₁
+  unfold boundaryIncrement
+  exact (norm_sub_le _ _).trans ((add_le_add h₁ h₀).trans_eq (by ring))
+
+theorem continuous_unitWindow_kernel (K : ℝ×ℝ → ℝ) (hK : Continuous K) (u : ℝ) :
+    Continuous (fun s : ℝ => unitWindow (fun t : ℝ => K (s,t)) u) := by
+  have h := continuous_parametric_integral_of_continuous
+    (μ := (volume : Measure ℝ)) (f := fun s t : ℝ => K (s,t)) hK (isCompact_Icc (a := u) (b := u+1))
+  simpa only [unitWindow, intervalIntegral.integral_of_le (show u ≤ u+1 by linarith),
+    restrict_Ioc_eq_restrict_Icc] using h
+
+noncomputable def kernelWindow (K : ℝ×ℝ → ℝ) (x y : ℝ) : ℝ :=
+  unitWindow (fun s => unitWindow (fun t => K (s,t)) y) x
+
+theorem kernelWindow_comm {K : ℝ×ℝ → ℝ} (hK : Continuous K)
+    (hSym : ∀ s t : ℝ, K (s,t)=K (t,s)) (a b : ℝ) :
+    kernelWindow K a b = kernelWindow K b a := by
+  unfold kernelWindow unitWindow
+  rw [intervalIntegral_swap_continuous (show a ≤ a+1 by linarith) (show b ≤ b+1 by linarith) K hK]
+  simp_rw [hSym]
+
+/-- Moving-box derivative for a symmetric continuous kernel. No derivative
+of the kernel is required: the term with two moving boundaries is O(h²). -/
+theorem kernelWindow_diagonal_hasDerivAt {K : ℝ×ℝ → ℝ}
+    (hK : Continuous K) (hSym : ∀ s t : ℝ, K (s,t)=K (t,s)) (u : ℝ) :
+    HasDerivAt (fun x : ℝ => kernelWindow K x x)
+      (2*(unitWindow (fun t => K (u+1,t)) u-unitWindow (fun t => K (u,t)) u)) u := by
+  let F (v s : ℝ) := unitWindow (fun t => K (s,t)) v
+  let M (v : ℝ) := kernelWindow K v v
+  let A (v : ℝ) := 2*kernelWindow K v u
+  let Z (h : ℝ) := boundaryIncrement (F (u+h)-F u) u h
+  have hF (v : ℝ) : Continuous (F v) := continuous_unitWindow_kernel K hK v
+  have hident (h : ℝ) :
+      (M (u+h)-A (u+h))-(M u-A u)=Z h := by
+    have h1 := unitWindow_increment (F (u+h)) (hF (u+h)) u h
+    have h2 := unitWindow_increment (F u) (hF u) u h
+    change kernelWindow K (u+h) (u+h)-kernelWindow K u (u+h) = _ at h1
+    change kernelWindow K (u+h) u-kernelWindow K u u = _ at h2
+    rw [kernelWindow_comm hK hSym u (u+h)] at h1
+    unfold M A Z
+    rw [boundaryIncrement_sub _ _ (hF (u+h)) (hF u), ← h1, ← h2]
+    ring
+  let I := Icc (u-1) (u+2)
+  have hcompact : IsCompact ((fun z : ℝ×ℝ => ‖K z‖) '' (I ×ˢ I)) :=
+    (isCompact_Icc.prod isCompact_Icc).image hK.norm
+  obtain ⟨C,hC⟩ := hcompact.bddAbove
+  have hib : ∀ s ∈ I, ∀ t ∈ I, ‖K (s,t)‖ ≤ C := by
+    intro s hs t ht
+    exact hC (mem_image_of_mem _ ⟨hs,ht⟩)
+  have hz : Z =O[𝓝 0] (fun h : ℝ => h^2) := by
+    apply Asymptotics.IsBigO.of_bound (4*C)
+    have hneigh : Ioo (-1:ℝ) 1 ∈ 𝓝 (0:ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
+    filter_upwards [hneigh] with h hh
+    have hh' : |h|≤1 := abs_le.mpr ⟨hh.1.le,hh.2.le⟩
+    have hbd : ∀ s ∈ I, ‖(F (u+h)-F u) s‖ ≤ 2*C*|h| := by
+      intro s hs
+      have hc : Continuous (fun t : ℝ => K (s,t)) := hK.comp (by fun_prop)
+      have he := unitWindow_increment (fun t => K (s,t)) hc u h
+      change F (u+h) s-F u s = _ at he
+      simp only [Pi.sub_apply,he]
+      exact norm_boundaryIncrement_le _ _ _ _ hh' (hib s hs)
+    have hres := norm_boundaryIncrement_le (F (u+h)-F u) u h _ hh' hbd
+    unfold Z
+    rw [norm_pow, Real.norm_eq_abs, Real.norm_eq_abs] 
+    have hEq : 2*(2*C*|h|)*|h|=4*C*|h|^2 := by
+      ring
+    rwa [hEq] at hres
+  have hsmall := hz.trans_isLittleO (isLittleO_pow_pow (𝕜 := ℝ) (show 1 < (2:ℕ) by decide))
+  have hder0 : HasDerivAt (fun x => M x-A x) 0 u := by
+    apply hasDerivAt_iff_isLittleO_nhds_zero.2
+    simp only [smul_zero,sub_zero,pow_one] at hsmall ⊢
+    exact hsmall.congr (fun h => (hident h).symm) (fun _ => rfl)
+  have hderA := (moving_interval_hasDerivAt (F u) (hF u) u).const_mul (2:ℝ)
+  have hder := hder0.add hderA
+  have he : (fun x => M x - A x) + (fun y => 2 * ∫ s in y..y+1, F u s) = M := by
+    funext v
+    change (M v-A v)+A v = M v
+    ring
+  rw [he, zero_add] at hder
+  exact hder
+
+#print axioms kernelWindow_diagonal_hasDerivAt
+end DistanceVariancePolar
+

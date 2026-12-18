@@ -1,0 +1,1 @@
+{"module": "Dim7Borel", "sha256": "a359fb3627e3df7deeaabedd541859e6cefa2a562f50a3a60fbe8d56594b91b2", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "Dim7Borel.olean", "Dim7Borel.lean"], "exit": 0, "seconds": 39.3}

@@ -1,0 +1,1 @@
+{"module": "PaperTwo", "sha256": "e7ef339dfebfd02ca3e0fa1f444a989e46d53dff34abeff7e3a2803bcb5eebc3", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperTwo.olean", "PaperTwo.lean"], "exit": 0, "seconds": 27.9}

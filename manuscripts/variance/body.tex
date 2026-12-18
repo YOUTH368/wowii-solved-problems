@@ -1,0 +1,187 @@
+\section{Introduction}
+Let \(X,Y\) be independent random points with uniform distribution on a
+Lebesgue measurable set \(\Omega\subset\mathbb R^d\) of finite positive
+volume \(v\). Concentrating the mass near its centroid lowers the
+second moment of the distance. It can also lower the mean distance,
+which enters the variance with the opposite sign after squaring.
+In Section~28 of \emph{Some open problems},
+Steinerberger~\cite{Steinerberger} asks for the sharp lower bound on
+this variance and whether an optimizing region must be convex.
+
+We allow unbounded regions and write
+\[
+ \mathcal V(\Omega)=\inf_{a\in\mathbb R}\mathbb E(|X-Y|-a)^2 .
+\]
+A Borel hull of the same volume differs from the original set
+only on a null set. Restricting Lebesgue measure to either set
+therefore gives the same uniform law after normalization.
+For square-integrable distances the expression
+equals the variance, by completing the square in \(a\). It is infinite
+otherwise. Dilation by a factor \(s>0\) multiplies
+\(\mathcal V\) by \(s^2\) and volume by \(s^d\). Write \(\omega_d\) for the volume of the unit
+ball and \(m_d\) for its mean pair distance.
+
+\begin{theorem}\label{thm:main}
+For every \(d\ge1\) there is a sharp \(c_d>0\) such that
+\(\mathcal V(\Omega)\ge c_d v^{2/d}\), with equality attained at
+every prescribed volume.
+\begin{enumerate}
+\item For \(1\le d\le4\) the minimizers are precisely the balls,
+up to null sets and translation. In these dimensions,
+\[
+ c_d=\omega_d^{-2/d}\left(\frac{2d}{d+2}-m_d^2\right),\qquad
+ (m_1,m_2,m_3,m_4)=
+ \left(\frac23,\frac{128}{45\pi},\frac{36}{35},\frac{16384}{4725\pi}\right).
+\]
+\item For \(d\ge5\) every minimizer agrees almost everywhere with a
+translate of a shell \(\{x:a<|x|<b\}\), where \(0<a<b\).
+No minimizer agrees almost everywhere with a convex set. The sharp
+constant is given by the one-variable minimum \eqref{eq:scalar}.
+\end{enumerate}
+\end{theorem}
+
+In particular the infimum over measurable sets is attained even
+among bounded open connected regions. Indeed, the boundary spheres
+are null, and an open shell in dimension at least two is the continuous image of the product
+of its open radial interval and the connected unit sphere under
+\((r,\xi)\mapsto r\xi\). The second part classifies the
+geometry of the optimizers but leaves the optimal radius ratio implicit.
+
+\subsection{Relation to other variational problems}
+Hammersley~\cite{Hammersley} studied the distance distribution in a
+ball. Bak\'o--Szab\'o and Fodor~\cite{Bako} treat prescribed shells.
+Our first task is to derive the shape of a minimizing region without
+assuming any radial structure. A useful link with interaction energies
+for a law with finite second moment is the identity
+\[
+ \mathbb E(|X-Y|-a)^2
+ = \mathcal V_\mu + (D(\mu)-a)^2,
+ \qquad \mathcal V_\mu=\mathbb E|X-Y|^2-D(\mu)^2,
+\]
+where \(D(\mu)=\mathbb E|X-Y|\) and \(X,Y\) are independent with law
+\(\mu\). This gives a mechanical interpretation. Consider a continuum of
+unit total mass with a maximum density and a quadratic spring energy
+between every pair of particles. Let all springs share a rest length
+\(a\) that is free to adjust. For each such mass distribution the unique
+optimal rest length is its mean pair distance. Eliminating this scalar
+variable gives precisely the variance functional. At fixed positive
+\(a\) the pair potential has a quadratic attraction and a linear
+repulsion. Burchard, Choksi, and Topaloglu~\cite{BCT} study
+relaxation to bounded densities for competing interaction potentials.
+For the free rest length, replacing the minimization over \(a\)
+by a single prescribed interaction would require knowing the optimal
+mean distance in advance. At a prescribed second moment, maximizing the
+mean distance is also related to the Riesz energy problem studied by
+Hertrich et al.~\cite{Hertrich}. A measure supported on a sphere,
+useful for that comparison, is excluded by our density bound.
+
+\subsection{Strategy}
+We prove existence in a relaxed problem and recover symmetry by
+averaging a probability law with one of its rotations. In dimensions
+at least four the first variation selects an interval of squared
+radii. To decide whether this interval starts at zero, we use the
+distance potential of the unit ball. In dimensions two through four,
+bounds on this potential control competitors close to the ball in
+second moment. A bound independent of the density cap handles distant
+competitors. Dimension four requires a quantitative curvature estimate
+to bridge the two ranges. From dimension five on, transferring a small
+amount of mass away from the center already improves the ball.
+
+\input{shell}
+\input{ball}
+\input{hole}
+
+\section*{Proof of Theorem~\ref{thm:main}}
+The line follows from Proposition~\ref{prop:line}.
+Section~\ref{sec:ball} gives uniqueness for centered laws in dimensions
+two through four, and the ball is itself an admissible set.
+In higher dimensions Theorem~\ref{thm:shell} and
+Section~\ref{sec:hole} give the asserted classification.
+The minimum is positive by Lemma~\ref{lem:equidistant}, since
+an absolutely continuous law has positive mean distance.
+For a unit ball the radial law has density \(r\mapsto d\,r^{d-1}\) on
+\((0,1)\), where \(d\) denotes the dimension. Its mean squared
+radius is \(d/(d+2)\). For \(d=1\) the uniform law on \((-1,1)\)
+has mean distance \(2/3\) by the quantile formula. Thus the unit-ball
+values in the first part follow from \eqref{eq:pairmoments} and
+\eqref{eq:means}. In every dimension the dilation
+\((v/\omega_d)^{1/d}\) transfers a minimizer of volume \(\omega_d\)
+to volume \(v\), and the inverse dilation transfers every equality
+case back.
+
+\section*{Formalization and reproducibility}
+The public Lean development~\cite{Lean} records the relaxed existence
+and shell theorems, the fixed-volume results through dimension four,
+and the positive inner radius theorem for \(d\ge5\). The project
+directories use the prefix \nolinkurl{steinerberger-28-} with suffixes
+\nolinkurl{shell}, \nolinkurl{planar}, \nolinkurl{dim3},
+\nolinkurl{dim4}, and \nolinkurl{positive-hole}. Each gives the exact
+formal statements and build instructions. The supplemental files
+\nolinkurl{PaperCompact} and \nolinkurl{PaperAttain} prove existence
+by weak convergence with a variable scalar coordinate.
+\nolinkurl{PaperVariation} treats the free rest length and general
+competitors. \nolinkurl{PaperRegions} covers Borel representatives,
+connected regions and the endpoint \(t=0\).
+\nolinkurl{PaperSharp} gives the positive sharp constant and
+attainment at every volume for \(d\ge5\).
+\nolinkurl{PaperInterval} evaluates the interval mean.
+\nolinkurl{PaperLine} treats the quantile identity and the sharp
+second-moment comparison. The files \nolinkurl{PaperTwo},
+\nolinkurl{PaperThree} and \nolinkurl{PaperFour} prove the strict
+comparisons for centered competitors in their respective dimensions.
+\nolinkurl{PaperSphere} derives the four-dimensional spherical height
+law for continuous tests and the exact mean chord length.
+The file \nolinkurl{PaperBoundary} proves the relation between
+the boundary potential and the mean distance in the ball. It connects
+the geometric test at the center to the dimension recurrence.
+The remaining supplemental files treat the scalar minimum, its
+volume scaling, the spherical average and the contact equation.
+The certificates apply to the stated Lean propositions. Some auxiliary
+calculations use different representations in the text and in Lean.
+
+\disclosure
+
+\begin{thebibliography}{9}
+\bibitem{Bako}
+A.~Bak\'o--Szab\'o and F.~Fodor, \emph{On the distribution of the
+distance of pairs of random points from a spherical shell}, ALEA Lat.
+Am. J. Probab. Math. Stat., 23 (2026), pp.~567--582,
+\url{https://doi.org/10.30757/ALEA.v23-21}.
+\bibitem{BCT}
+A.~Burchard, R.~Choksi, and I.~Topaloglu, \emph{Nonlocal shape
+optimization via interactions of attractive and repulsive potentials},
+Indiana Univ. Math. J., 67 (2018), pp.~375--395,
+\url{https://doi.org/10.1512/iumj.2018.67.6234}.
+\bibitem{Hammersley}
+J.~M.~Hammersley, \emph{The distribution of distance in a hypersphere},
+Ann. Math. Statist., 21 (1950), pp.~447--452,
+\url{https://doi.org/10.1214/aoms/1177729805}.
+\bibitem{Hertrich}
+J.~Hertrich, M.~Gr\"af, R.~Beinert, and G.~Steidl,
+\emph{Wasserstein steepest descent flows of discrepancies with Riesz
+kernels}, J. Math. Anal. Appl., 531 (2024), 127829,
+\url{https://doi.org/10.1016/j.jmaa.2023.127829}.
+\bibitem{LaHayeZizler}
+R.~La Haye and P.~Zizler, \emph{The Gini mean difference and variance},
+METRON, 77 (2019), pp.~43--52,
+\url{https://doi.org/10.1007/s40300-019-00149-2}.
+\bibitem{Lyons}
+R.~Lyons, \emph{Distance covariance in metric spaces},
+Ann. Probab., 41 (2013), pp.~3284--3305,
+\url{https://doi.org/10.1214/12-AOP803}.
+\bibitem{Steinerberger}
+S.~Steinerberger, \emph{Some open problems}, March 31, 2026,
+Section~28, Geometric probability,
+\url{https://faculty.washington.edu/steinerb/openproblems.pdf}.
+\bibitem{Lean}
+YOUTH368, \emph{Steinerberger Section 28}, mathematical notes
+and Lean formalizations, 2026,
+\url{https://github.com/YOUTH368/wowii-solved-problems/tree/e1c5c5b7ebe4a0e426d2e387aac4384ddfef48ef}.
+The present paper adapts the CC BY 4.0 notes with changes to the
+proofs and presentation.
+\bibitem{Canonical}
+YOUTH368, \emph{Canonical shells and optimal radius ratios},
+projects \nolinkurl{dim5-exact}, \nolinkurl{dim7} and
+\nolinkurl{ge33-canonical} under the same prefix, 2026,
+\url{https://github.com/YOUTH368/wowii-solved-problems/tree/fbcbff3250f9da87ffb37dcb782a7266f9bcd812}.
+\end{thebibliography}

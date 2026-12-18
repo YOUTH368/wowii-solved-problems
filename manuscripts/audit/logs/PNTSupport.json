@@ -1,0 +1,1 @@
+{"module": "PNTSupport", "sha256": "0f88968176552801b8b6c7839dca2b037e4a1a7eba06ec49b85c03dd343bf992", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTSupport.olean", "PNTSupport.lean"], "exit": 0, "seconds": 14.7}

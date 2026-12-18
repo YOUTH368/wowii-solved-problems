@@ -1,0 +1,1 @@
+{"module": "HyperCube", "sha256": "14a7831242d2779ce2e399f77df5626147ab4992ebb8204b73d51c2bbf1ac347", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperCube.olean", "HyperCube.lean"], "exit": 0, "seconds": 16.8}

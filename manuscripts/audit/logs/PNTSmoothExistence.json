@@ -1,0 +1,1 @@
+{"module": "PNTSmoothExistence", "sha256": "8eed13bf3123178ebeef4c9b2dbfb7911f5e1a1942c5f27178e358060dc782a4", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTSmoothExistence.olean", "PNTSmoothExistence.lean"], "exit": 0, "seconds": 17.8}

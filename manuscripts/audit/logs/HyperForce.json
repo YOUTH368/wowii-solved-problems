@@ -1,0 +1,1 @@
+{"module": "HyperForce", "sha256": "e48fd46461f3ed2bdd487e407f644f8d9bf5369d524cd1eb2aae80203d4d37b9", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperForce.olean", "HyperForce.lean"], "exit": 0, "seconds": 14.8}

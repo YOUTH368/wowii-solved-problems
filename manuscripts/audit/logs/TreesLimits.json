@@ -1,0 +1,1 @@
+{"module": "TreesLimits", "sha256": "c51411b0a2700b339adbc4df0046700b23ff36a5529b28dbde44a2e02d2a6d6e", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesLimits.olean", "TreesLimits.lean"], "exit": 0, "seconds": 16.1}

@@ -1,0 +1,3 @@
+'PaperSphere.sphere_height_monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperSphere.sphere_four_height_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperSphere.exact_mean' depends on axioms: [propext, Classical.choice, Quot.sound]

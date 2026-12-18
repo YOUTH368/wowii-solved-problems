@@ -1,0 +1,27 @@
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\foreach \b/\x in {3/0,4/2.6,5/5.2,9/7.8}{
+ \begin{scope}[shift={(\x,0)}]
+  \ifnum\b>3
+   \draw[very thick] (0,0)--(1.32,0) (0,1.12)--(1.32,1.12);
+  \fi
+  \ifnum\b>4
+   \draw[very thick] (0,0)--(0,1.12) (1.32,0)--(1.32,1.12);
+  \fi
+  \ifnum\b>8
+   \draw[thick] (0,0)--(1.32,1.12) (1.32,0)--(0,1.12);
+  \fi
+  \foreach \a/\c/\str/\pos in {0/0/00/left,1.32/0/10/right,0/1.12/01/left,1.32/1.12/11/right}{
+   \fill (\a,\c) circle (2.1pt) node[\pos=1pt] {$\str$};
+  }
+  \node at (.66,-.52) {$b=\b$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The four realizations for cycle lengths $4$ and $5$.
+Horizontal moves cost four deletions and vertical moves cost five.
+At budget five every pair is connected, but opposite corners
+first become adjacent at budget nine.}
+\label{fig:budgets}
+\end{figure}

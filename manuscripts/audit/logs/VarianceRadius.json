@@ -1,0 +1,1 @@
+{"module": "VarianceRadius", "sha256": "ca21529828361f8f0a0e77fb6633f210b834e5ac97ebfadbd7ae938af501c81f", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "VarianceRadius.olean", "VarianceRadius.lean"], "exit": 0, "seconds": 29.0}

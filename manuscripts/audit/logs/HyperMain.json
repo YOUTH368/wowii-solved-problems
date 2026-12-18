@@ -1,0 +1,1 @@
+{"module": "HyperMain", "sha256": "e85e949761452c663cc69931c2b6222341777773ccae2ab7019a5bd03cd7deed", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperMain.olean", "HyperMain.lean"], "exit": 0, "seconds": 13.9}

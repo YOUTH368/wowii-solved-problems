@@ -1,0 +1,2 @@
+'VarianceDSeven.volume_integral_unit_ball_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.sphere_seven_height_integral' depends on axioms: [propext, Classical.choice, Quot.sound]

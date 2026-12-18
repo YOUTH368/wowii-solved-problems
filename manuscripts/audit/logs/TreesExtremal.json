@@ -1,0 +1,1 @@
+{"module": "TreesExtremal", "sha256": "770b23261c142abd3514be6eef0d6f8914fd94e84d8b0f8588fbdd8d6bbc39af", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesExtremal.olean", "TreesExtremal.lean"], "exit": 0, "seconds": 21.5}

@@ -1,0 +1,4 @@
+'PaperTwo.strict_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperTwo.estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_disk_potential_minus_quadratic_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_normalized_disk_optimality' depends on axioms: [propext, Classical.choice, Quot.sound]

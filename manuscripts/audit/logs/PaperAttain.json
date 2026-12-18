@@ -1,0 +1,1 @@
+{"module": "PaperAttain", "sha256": "9fbdfe7bea2d0e8c3c796abc266fbee7fc59d857b9c94210303294e84843690b", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperAttain.olean", "PaperAttain.lean"], "exit": 0, "seconds": 24.3}

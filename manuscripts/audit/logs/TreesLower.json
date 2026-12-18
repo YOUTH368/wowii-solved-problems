@@ -1,0 +1,1 @@
+{"module": "TreesLower", "sha256": "11a136b854384b8daf67ca09967d976f238f3208c527a95b03e783db31195f75", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesLower.olean", "TreesLower.lean"], "exit": 0, "seconds": 20.5}

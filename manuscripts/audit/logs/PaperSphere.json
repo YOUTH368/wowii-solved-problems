@@ -1,0 +1,1 @@
+{"module": "PaperSphere", "sha256": "7a28cd636020af961f2683779859af22cc9d99d68faed8f954f6f83d6063c537", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperSphere.olean", "PaperSphere.lean"], "exit": 0, "seconds": 27.3}

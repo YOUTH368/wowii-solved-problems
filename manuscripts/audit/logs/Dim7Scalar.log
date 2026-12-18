@@ -1,0 +1,4 @@
+'VarianceDSeven.shell_derivative_polynomial_unique_root_bracket' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDSeven.shellVarianceScalarSeven_deriv_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

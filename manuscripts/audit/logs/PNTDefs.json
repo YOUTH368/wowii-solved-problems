@@ -1,0 +1,1 @@
+{"module": "PNTDefs", "sha256": "a0d30aaba30f93e7b7d7cd24b4cc2dad3144349071d2b5688130cd846b75c4d0", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTDefs.olean", "PNTDefs.lean"], "exit": 0, "seconds": 15.4}

@@ -1,0 +1,507 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Two simple graphs on the same vertex set with the same degree at each
+vertex can be transformed into one another by repeatedly replacing two
+edges with two nonedges while preserving degrees
+\cite{FHM,Behrens}. For uniform hypergraphs, the answer depends on
+which intermediate objects are allowed. Kocay and Li \cite{KocayLi}
+studied exchanges in uniformity three. Behrens et al.\
+\cite[Section~3]{Behrens} explained the role of intermediate edges
+of multiplicity greater than one and established connectivity in the
+multihypergraph setting for arbitrary uniformity. For simple
+$k$-uniform hypergraphs, they exhibited a degree sequence for which
+exchanges of fewer than $k$ edges do not suffice
+\cite[Proposition~3.2]{Behrens}.
+
+Ferrara and Reiniger \cite[Question~1]{REGS} asked whether exchanging
+$k$ edges at a time suffices. Behrens et al.\
+\cite[Problem~3.3]{Behrens} asked more generally how many exchange
+types are needed to connect the realizations of every $k$-graphic
+sequence. For each fixed $k\geq 3$, we construct examples in which
+the minimum switch size grows linearly with the number of vertices.
+The obstruction persists when we pass to isomorphism classes.
+
+\subsection{Definitions and results}
+
+Let $V$ be a finite set and let $k$ be a positive integer. A simple $k$-uniform hypergraph on $V$ is a
+subset $H$ of $\binom{V}{k}$. Write $d_H(v)$ for the number of edges
+containing $v$. The \emph{fiber} of a degree vector $d$ indexed by
+$V$ is the set
+\[
+   \mathcal F_k(d)=
+   \bigl\{H\subseteq \tbinom{V}{k} : d_H(v)=d(v)
+                \text{ for every }v\in V\bigr\}.
+\]
+All its members have the same number of edges. For $H,H'$ in this
+fiber put
+\[
+   \delta(H,H')=|H\setminus H'|=|H'\setminus H|.
+\]
+A switch of size $s$ deletes $s$ edges and inserts $s$ distinct
+nonedges, leaving all vertex degrees unchanged. Thus two distinct
+members admit a direct switch of size at most $b$ precisely when
+$\delta(H,H')\leq b$. For an integer $b\geq 0$, denote the graph
+of these adjacencies by $\mathcal G_b(d)$, suppressing $k$.
+
+We also consider the quotient graph on isomorphism classes. Two
+distinct classes are adjacent if some representatives admit a
+switch. This allows arbitrary relabeling between switches. Each
+switch must preserve the degree at each vertex in the labeling used
+for that switch. A common relabeling of its two endpoints restores
+the prescribed indexing of $d$ without changing its size.
+
+\begin{theorem}\label{thm:two}
+For every $k\geq 3$ and $r\geq 3$ there is a degree vector on
+$3r+k-3$ vertices with exactly two simple $k$-uniform realizations
+$H_0,H_1$. They are nonisomorphic and
+$\delta(H_0,H_1)=r$. For $k=3$ all vertex degrees are distinct.
+In both the labeled and the quotient graph, connectivity holds
+exactly for $b\geq r$.
+\end{theorem}
+
+For instance, no sequence of switches of size at most three connects the two
+realizations of the following degree vector in uniformity three,
+listed in the order of the construction:
+\begin{equation}\label{eq:small}
+ (35,30,23,27,\;37,39,41,46,\;10,12,14,19).
+\end{equation}
+The obstruction involves only four edges on each side of the
+exchange. The other $107$ edges are forced by the degree vector.
+
+A more general construction realizes a prescribed list of such
+obstructions simultaneously. Write $[q]=\{1,\ldots,q\}$.
+
+\begin{theorem}\label{thm:cube}
+Fix $k\geq3$, $q\geq1$ and integers $r_j\geq3$ for $j\in[q]$.
+Put $R=\sum_{j=1}^q r_j$. There is a degree vector $d$ on
+$3R+k-3$ vertices with the following properties.
+\begin{enumerate}
+\item The members of $\mathcal F_k(d)$ can be indexed bijectively
+by $x\in\{0,1\}^q$. They are pairwise nonisomorphic. In uniformity
+three all vertex degrees are distinct.
+\item For any two indices $x,y$,
+\begin{equation}\label{eq:metric}
+    \delta(H_x,H_y)=\sum_{\{j\in[q] : x_j\ne y_j\}} r_j .
+\end{equation}
+\item In both versions of $\mathcal G_b(d)$ the number of connected
+components is $2^{|\{j:r_j>b\}|}$. Two vertices lie in the same
+component precisely when their indices agree on every coordinate
+of weight greater than $b$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:two} is the case $q=1$.
+Here $\delta$ counts the cost of a single exchange, whereas the
+component statement allows paths of arbitrary length. For example,
+when $(r_1,r_2)=(4,5)$, the four realizations have four components
+for $b<4$, two for $b=4$, and one for $b\geq5$. A direct exchange
+between opposite corners still costs nine deletions (Figure~\ref{fig:budgets}).
+\input{budgets}
+
+\subsection{Relation to earlier constructions}
+
+The proof uses the weight argument of Behrens et al.\
+\cite[Proposition~3.2]{Behrens}. Their array has rows and columns
+of size $k$, and the exchange between these two families also
+has size $k$. A related reduction of Deza et al.\ \cite{Deza}
+encodes a partition into zero-sum triples as a prescribed degree
+vector by including all positive triples. Hubai et al.\ \cite{Hubai}
+used this reduction to obtain a nine-vertex example with exactly
+two realizations at exchange size three. They also gave an example
+for tripartite hypergraphs.
+
+Here the nonzero weights force a common set of edges, and the
+zero triples encode the two directions around a cycle. Its length
+can be chosen independently of the uniformity. When we use several
+cycles, the weights also rule out all zero triples joining different
+cycles. This is important because taking a disjoint union of
+hypergraphs alone does not constrain other realizations to respect
+the proposed partition. A strict comparison of vertex degrees
+then shows that every coordinate remains visible up to isomorphism.
+
+\section{A prescribed set of zero triples}
+\label{sec:zero}
+
+We first work in uniformity three. For a real weight function $w$
+on $V$, set $w(e)=\sum_{v\in e}w(v)$ and let $P$ and $Z$ be the
+sets of triples of positive and zero weight, respectively. A
+perfect matching is a family of disjoint triples covering $V$.
+
+\begin{lemma}\label{lem:force}
+If $Z$ has a perfect matching and $d(v)=d_P(v)+1$ for each $v$,
+then the members of $\mathcal F_3(d)$ are precisely the families
+$P\cup M$ with $M$ a perfect matching in $Z$.
+\end{lemma}
+
+\begin{proof}
+Every such $P\cup M$ has the required degrees. For any $H$ in
+the fiber, counting each vertex weight once per incident edge gives
+\[
+ \sum_{e\in H} w(e)=\sum_{v\in V}w(v)d(v)
+   =\sum_{e\in P\cup M}w(e)=\sum_{e\in P}w(e).
+\]
+The difference between the last and first sums is the sum of the
+weights of all omitted positive triples plus the absolute weights
+of all included negative triples. Simplicity ensures that a positive
+triple contributes at most once. Both terms must vanish. Thus
+$P\subseteq H\subseteq P\cup Z$, and each vertex belongs to
+exactly one edge of $H\setminus P$.
+\end{proof}
+
+Let $I=\{0,\ldots,R-1\}$. Choose a permutation $\sigma$ of $I$
+whose cycles $C_1,\ldots,C_q$ have lengths $r_1,\ldots,r_q$.
+In particular $\sigma$ has no fixed points or two-cycles.
+Take three disjoint sets of vertices $a_i,b_i,c_i$, indexed
+by $i\in I$ in each set. Set $y_i=3^i$ and choose an integer
+$L>6\max_i y_i$. Assign weights
+\begin{equation}\label{eq:weights}
+\begin{aligned}
+ w(a_i)&=L-y_i-y_{\sigma(i)},\\
+ w(b_i)&=3L+y_i,\\
+ w(c_i)&=-4L+y_i.
+\end{aligned}
+\end{equation}
+The powers of three record unordered pairs of indices without
+carries. In particular, for any $i,j,s,t\in I$,
+\begin{equation}\label{eq:digits}
+ y_i+y_j=y_s+y_t\quad\Longleftrightarrow\quad
+ (i=s,\ j=t)\ \text{or}\ (i=t,\ j=s).
+\end{equation}
+This includes the possibility that the two indices on one side
+coincide.
+
+\begin{lemma}\label{lem:zero}
+The vertex weights are pairwise distinct. The triples in $Z$ are
+exactly
+\[
+ U_i=\{a_i,b_i,c_{\sigma(i)}\},\qquad
+ W_i=\{a_i,b_{\sigma(i)},c_i\}\qquad (i\in I).
+\]
+Any two distinct triples of $Z$ meet in at most one vertex.
+\end{lemma}
+
+\begin{proof}
+The three weight ranges are disjoint, and within the second and
+third ranges distinctness follows from distinctness of the $y_i$.
+In the first range use \eqref{eq:digits} and the fact that the
+pairs $\{i,\sigma(i)\}$ are distinct. A repeated pair would
+give a two-cycle.
+
+In the weight of a triple the terms independent of $L$ have sum
+of absolute value less than $L$. Hence a zero triple must use
+three coefficients from $\{1,3,-4\}$ summing to zero. The only
+possibility uses each once. For a triple $\{a_i,b_j,c_\ell\}$
+the remaining equation is $y_j+y_\ell=y_i+y_{\sigma(i)}$.
+By \eqref{eq:digits} its solutions give $U_i$ and $W_i$.
+
+A pair containing $a_i$ is in at most one of these two triples.
+For a pair $b_j,c_\ell$ the unordered pair $\{j,\ell\}$ determines
+$i$ if a solution exists, and the order of $j,\ell$ determines
+the triple. No zero triple contains two vertices of one class.
+\end{proof}
+
+\begin{lemma}\label{lem:matchings}
+There are exactly $2^q$ perfect matchings in $Z$. Each is
+obtained by choosing, independently on every cycle $C_j$, all
+the $U_i$ on that cycle or all the $W_i$ on it.
+\end{lemma}
+
+\begin{proof}
+A matching covering $a_i$ chooses exactly one of $U_i$ and $W_i$.
+Write $\varepsilon_i=0$ for the first choice and $1$ for the second.
+The number of selected triples at $b_i$ is
+$1-\varepsilon_i+\varepsilon_{\sigma^{-1}(i)}$. Setting this
+number equal to one makes the choices constant on each cycle.
+Conversely, for a constant choice on a cycle, the selected triples
+cover all its vertices exactly once since $\sigma$ permutes the
+indices of the cycle. This also checks the vertices $c_i$.
+\end{proof}
+
+\section{Degrees, isomorphisms, and switch costs}
+\label{sec:proof}
+
+\begin{lemma}\label{lem:strict}
+For every $H$ in the fiber of Lemma~\ref{lem:force} constructed
+using \eqref{eq:weights}, if $w(u)<w(v)$ then $d_H(u)<d_H(v)$.
+\end{lemma}
+
+\begin{proof}
+Edges containing both vertices contribute equally to both degrees.
+For each pair $T\subseteq V\setminus\{u,v\}$, if $T\cup\{u\}$
+is present then it has nonnegative weight, so $T\cup\{v\}$ has
+positive weight and is present. We need just one pair for which
+only the latter triple is present.
+
+There is a unique unselected zero triple $e$ through $u$ and a
+unique selected zero triple $f$ through $v$, since every vertex
+is in exactly two zero triples. If $v\notin e$, take
+$T=e\setminus\{u\}$, as replacing $u$ by $v$ increases the weight
+to a positive value. If $u\notin f$, take $T=f\setminus\{v\}$,
+as replacing $v$ by $u$ makes the weight negative. At least one
+of these cases holds. Otherwise the distinct zero triples $e,f$
+share $u$ and $v$, contrary to Lemma~\ref{lem:zero}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cube}]
+For $k=3$, let $M_x$ be the matching of Lemma~\ref{lem:matchings}
+with choice $x_j$ on cycle $C_j$, and put $H_x=P\cup M_x$.
+Lemma~\ref{lem:force} gives precisely the stated fiber. Changing
+the choice on $C_j$ replaces $r_j$ distinct triples, and changes
+on different cycles involve disjoint lists of triples. This proves
+\eqref{eq:metric}. By Lemmas~\ref{lem:zero} and~\ref{lem:strict}
+the degrees are pairwise distinct. As all the $H_x$ have the same
+degree at each vertex, an isomorphism between two of them would
+have to fix every vertex.
+
+For $k>3$, take a set $D$ of $k-3$ new vertices and replace every
+triple $e$ by $e\cup D$. Let $m$ be the common number of edges
+before this operation. Extend the degree vector by giving each
+new vertex degree $m$. Its degree sum is $km$, so every realization
+has $m$ edges. Consequently every edge contains all of $D$.
+Deleting $D$ from each edge recovers a unique member of the
+three-uniform fiber, and the correspondence preserves $\delta$.
+Every original vertex misses at least one edge of $M_x$, as
+$R\geq3$. Thus $D$ consists exactly of the vertices of degree $m$.
+Any isomorphism preserves $D$ setwise and induces an isomorphism
+of the original realizations. This proves the first two assertions
+in every uniformity.
+
+Each isomorphism class has a single representative in our indexed
+fiber. In particular, any quotient adjacency can be realized between
+these representatives by applying the same relabeling to the two
+ends of a switch. By \eqref{eq:metric} a step of size at most $b$
+cannot change a coordinate of weight greater than $b$. All other
+coordinates can be changed one at a time. Hence the components
+in either graph are precisely the classes obtained by fixing the
+coordinates of weight greater than $b$.
+\end{proof}
+
+\subsection{The twelve-vertex instance}
+
+For \eqref{eq:small} take one cycle $(0\,1\,2\,3)$ and $L=200$.
+We compute the following counts by enumerating pairs of other
+vertices whose combined weight exceeds the negative of the given
+weight. Columns are ordered by the index $i$.
+\[
+\begin{array}{c|rrrr|rrrr}
+ &\multicolumn{4}{c|}{w}&\multicolumn{4}{c}{d_P}\\
+ i&0&1&2&3&0&1&2&3\\ \hline
+ a_i&196&188&164&172&34&29&22&26\\
+ b_i&601&603&609&627&36&38&40&45\\
+ c_i&-799&-797&-791&-773&9&11&13&18
+\end{array}
+\]
+The entries of $d_P$ sum to $321$, giving $107$ positive triples.
+Adding either matching increases each entry by one. The matching
+is the only part of the resulting $111$-edge hypergraph that a
+degree-preserving switch can change.
+
+\section{Consequences}
+\label{sec:consequences}
+
+\subsection{How large must a switch be?}
+
+For $n\geq k$, let $s_k(n)$ be the least budget making
+$\mathcal G_b(d)$ connected for every realizable $d$ on $n$
+vertices. Define $\bar s_k(n)$ similarly for the quotient graph.
+
+\begin{corollary}\label{cor:budget}
+For every $k\geq3$ and $n\geq k+6$,
+\[
+ s_k(n)\ \geq\ \bar s_k(n)\ \geq\
+           \left\lfloor\frac{n-k+3}{3}\right\rfloor .
+\]
+For fixed $k\ge3$ and integer $b\ge0$, there are degree vectors on $n$ vertices
+for which both graphs have at least
+$2^{\lfloor(n-k+3)/(3\max\{3,b+1\})\rfloor}$ isolated vertices
+whenever $n\geq k-3+3\max\{3,b+1\}$.
+\end{corollary}
+
+\begin{proof}
+Passing to the quotient preserves connectivity. Apply
+Theorem~\ref{thm:two} with $r=\lfloor(n-k+3)/3\rfloor$, adding
+isolated vertices to reach order $n$. They have degree zero in
+every realization, whereas every vertex in the construction has
+positive degree. They change neither the available switches nor
+the isomorphism classes. For the second assertion use
+Theorem~\ref{thm:cube} with as many cycles of length
+$\max\{3,b+1\}$ as fit and again add isolated vertices.
+\end{proof}
+
+In particular, no finite collection of fixed finite exchange
+patterns suffices in the sense of \cite[Problem~3.3]{Behrens},
+because their sizes have a common bound. Conversely, taking
+all finite degree-preserving exchange patterns up to renaming
+vertices gives a countable collection. Any two realizations can
+be joined in a single step by exchanging their respective set
+differences. Thus countably many patterns are necessary and
+sufficient when each pattern has a fixed finite size. This count
+does not apply to the number of rules in a parametric description
+of exchanges of unbounded size.
+
+\subsection{Cancellation with and without repetitions}
+
+In the terminology of Klivans and Reiner \cite[Section~2.2]{KR},
+a family $H$ fails $\mathrm{CC}_t$ if there exist a list of $t$
+edges of $H$ and a list of $t$ nonedges with the same vertex
+multiplicities. Repetitions are allowed within either list.
+Failure of $\mathrm{DCC}_t$ requires the entries in each list
+to be distinct. In the latter case the two lists constitute
+a switch of size exactly $t$.
+
+\begin{corollary}\label{cor:cancel}
+For every $H_x$ of Theorem~\ref{thm:cube}, the positive orders of
+failure are
+\begin{align*}
+ \{t:H_x\text{ fails }\mathrm{DCC}_t\}
+    &=\left\{\sum_{j\in J}r_j:
+                         \varnothing\ne J\subseteq[q]\right\},\\
+ \{t:H_x\text{ fails }\mathrm{CC}_t\}
+    &=\left\{\sum_{j=1}^q m_jr_j:
+                  m_j\in\mathbb Z_{\geq0}\right\}\setminus\{0\}.
+\end{align*}
+\end{corollary}
+
+\begin{proof}
+The first equality follows from \eqref{eq:metric} by taking all
+other realizations in the fiber. For the second, first discard
+the padding vertices if $k>3$. Each occurs $t$ times in the edge
+list and hence in every entry of the nonedge list, so deletion
+gives the corresponding problem on triples.
+
+The two weight sums agree because the vertex multiplicities agree.
+Each edge in the first list has nonnegative weight and each nonedge
+in the second has nonpositive weight. Every entry therefore has
+weight zero. Fix a cycle on which $H_x$ selects the $U_i$. Let
+$p_i$ count copies of $U_i$ in the edge list and $q_i$ count
+copies of $W_i$ in the nonedge list. Equality at $a_i$ gives
+$p_i=q_i$, and equality at $b_i$ gives
+$p_i=q_{\sigma^{-1}(i)}$. Thus the common count is constant
+around the cycle. If the $W_i$ are selected, interchange the
+two lists in this calculation. Summing over cycles gives the
+claimed form of $t$. Conversely, list the exchange on each cycle
+$C_j$ exactly $m_j$ times, in each case with the selected triples
+on the edge side. The concatenated lists have identical vertex
+multiplicities.
+\end{proof}
+
+For a single cycle of length $r$, the distinct-entry condition
+fails only at order $r$, and the condition allowing repetitions
+fails precisely at the positive multiples of $r$. For example,
+$r_1=4$, $r_2=5$ gives distinct-entry failures at $4,5,9$ and
+also gives a failure with repetition at $8$.
+
+\subsection{A restriction to three prescribed parts}
+
+The same construction works if the allowed triples must have one
+vertex in each of the three prescribed classes. Indeed, restrict
+$P$ to the positive triples of this form. Every zero triple is
+still available by Lemma~\ref{lem:zero}, and the proof of
+Lemma~\ref{lem:force} applies with all sums restricted to the
+allowed triples. This gives \eqref{eq:metric} and the same component
+count on labeled tripartite realizations. For relabelings preserving
+each part individually, the argument of Lemma~\ref{lem:strict}
+compares any two vertices of a single part. Exchanging them in
+a triple preserves admissibility, so degrees within each part
+are distinct. The conclusion for relabelings here requires the
+individual parts to be fixed. Interchanging the entire $b$ and $c$
+classes exchanges $U_i$ with $W_i$ and preserves the sign of each
+allowed triple, so it identifies opposite corners if it is allowed.
+
+\section{Scope and verification}
+\label{sec:scope}
+
+Our linear lower bound in Corollary~\ref{cor:budget} raises the
+question of a matching upper bound. The proof prescribes vertex
+degrees only. For instance, changing the choice from $U$ to $W$
+on the cycle of $i$ decreases the number of edges containing
+$\{a_i,b_i\}$ by one. Thus the construction does not decide
+the separate codegree question in
+\cite[Question~2]{REGS}.
+
+The accompanying Lean source \cite{Lean} covers the single-cycle
+construction for $r\geq4$. The file
+\nolinkurl{RegsHyperSwitch.lean} treats the twelve-vertex obstruction.
+In \nolinkurl{RegsHyperSwitchFamily.lean}, the declarations
+\nolinkurl{only_two_realizations} and \nolinkurl{distinct_degrees}
+treat the three-uniform family. The declarations
+\nolinkurl{every_fixed_uniformity} and
+\nolinkurl{every_fixed_uniformity_unlabelled} give the unboundedness
+statements after padding. The proofs above also cover cycles of
+length three, multiple cycles, and the consequences in
+Section~\ref{sec:consequences}. The separate Lean supplement checks the general construction
+with indices in a disjoint union of cycles. A cycle parameter $a$
+there represents length $a+3$. The default choice is $L=7\cdot3^R$.
+The file \nolinkurl{HyperWeights.lean} shows that every admissible
+$L$ gives the same signs and vertex order. The supplement
+\nolinkurl{PaperExamples.lean} checks the degree table totals,
+the component counts in Figure~\ref{fig:budgets} and the cancellation
+orders for the two-cycle example.
+
+The entry points \nolinkurl{two_realizations},
+\nolinkurl{index_bijective}, and \nolinkurl{all_steps} in
+\nolinkurl{HyperMain.lean} cover the realization counts and
+connectivity statements. Steps in the formal relation include
+loops, which do not affect reachability. The files
+\nolinkurl{HyperBudget.lean} and \nolinkurl{HyperPatterns.lean}
+treat isolated vertices and finite exchange patterns.
+The cancellation proofs encode lists by multiplicities, with an
+upper bound of one in the distinct case. The remaining part-restricted
+claims are in \nolinkurl{HyperParts.lean} and
+\nolinkurl{HyperStrict.lean}.
+
+\disclosure
+
+\begin{thebibliography}{9}
+
+\bibitem{Behrens}
+S.~Behrens, C.~Erbes, M.~Ferrara, S.~G.~Hartke, B.~Reiniger,
+H.~Spinoza, and C.~Tomlinson,
+\emph{New results on degree sequences of uniform hypergraphs},
+Electron. J. Combin. \textbf{20} (2013), no.~4, P14.
+\url{https://doi.org/10.37236/3414}.
+
+\bibitem{Deza}
+A.~Deza, A.~Levin, S.~M.~Meesum, and S.~Onn,
+\emph{Hypergraphic degree sequences are hard},
+Bull. Eur. Assoc. Theor. Comput. Sci. \textbf{127} (2019).
+\url{https://arxiv.org/abs/1901.02272}.
+
+\bibitem{REGS}
+M.~Ferrara and B.~Reiniger,
+\emph{Vertex degrees in uniform hypergraphs},
+Research Experiences for Graduate Students in Combinatorics,
+University of Illinois at Urbana--Champaign, presented in 2013.
+\url{https://dwest.web.illinois.edu/regs/hypdeg.html}.
+
+\bibitem{FHM}
+D.~R.~Fulkerson, A.~J.~Hoffman, and M.~H.~McAndrew,
+\emph{Some properties of graphs with multiple edges},
+Canad. J. Math. \textbf{17} (1965), 166--177.
+
+\bibitem{Hubai}
+A.~Hubai, T.~R.~Mezei, F.~B\'eres, A.~Bencz\'ur, and I.~Mikl\'os,
+\emph{Constructing and sampling partite, 3-uniform hypergraphs
+with given degree sequence},
+PLoS ONE \textbf{19} (2024), no.~5, e0303155.
+\url{https://doi.org/10.1371/journal.pone.0303155}.
+
+\bibitem{KR}
+C.~Klivans and V.~Reiner,
+\emph{Shifted set families, degree sequences, and plethysm},
+Electron. J. Combin. \textbf{15} (2008), no.~1, R14.
+\url{https://doi.org/10.37236/738}.
+
+\bibitem{KocayLi}
+W.~Kocay and P.~C.~Li,
+\emph{On 3-hypergraphs with equal degree sequences},
+Ars Combin. \textbf{82} (2007), 145--157.
+
+\bibitem{Lean}
+YOUTH368,
+\emph{Degree-preserving switches in simple uniform hypergraphs},
+Lean source and mathematical notes, December 17, 2026.
+\url{https://github.com/YOUTH368/wowii-solved-problems/tree/0d6b8b91b09f56895334922b3291e06530b723c3/regs-hypergraph-switches}.
+
+\end{thebibliography}

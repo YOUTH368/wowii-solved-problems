@@ -1,0 +1,1 @@
+{"module": "PaperVariation", "sha256": "a7f89c74f102d0d960b59ea5253534c0ce7346f980688c44afdaa10ebcb07311", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperVariation.olean", "PaperVariation.lean"], "exit": 0, "seconds": 29.2}

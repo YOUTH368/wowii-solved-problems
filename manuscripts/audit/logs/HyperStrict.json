@@ -1,0 +1,1 @@
+{"module": "HyperStrict", "sha256": "a70e0766985b4e9ff6f6ecb6d5340164de1a07612bcc89fe52efcb47af8f5a5e", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperStrict.olean", "HyperStrict.lean"], "exit": 0, "seconds": 17.3}

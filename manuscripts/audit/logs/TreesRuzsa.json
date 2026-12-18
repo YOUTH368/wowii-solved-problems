@@ -1,0 +1,1 @@
+{"module": "TreesRuzsa", "sha256": "15de1f0458d77e4936978141196d2a4e2928e7ca2782ba514f4583db2457c28f", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesRuzsa.olean", "TreesRuzsa.lean"], "exit": 0, "seconds": 16.5}

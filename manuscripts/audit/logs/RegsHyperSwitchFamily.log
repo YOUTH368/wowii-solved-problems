@@ -1,0 +1,16 @@
+'RegsHyperSwitchFamily.arbitrarily_large_switches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.fiberEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.padded_only_two_realizations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.padded_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.pad_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.every_fixed_uniformity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchFamily.distinct_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchFamily.Gred_Gblue_not_isomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchFamily.arbitrarily_large_unlabelled_switches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.lift_unlabelled_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.padded_labelled_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.padded_red_blue_not_isomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegsHyperSwitchUniform.arbitrarily_large_unlabelled_switches' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RegsHyperSwitchUniform.every_fixed_uniformity_unlabelled' depends on axioms: [propext, Classical.choice, Quot.sound]

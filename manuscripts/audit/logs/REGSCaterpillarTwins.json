@@ -1,0 +1,1 @@
+{"module": "REGSCaterpillarTwins", "sha256": "4f23c38a604f107d5faf770dfc2c033073b3952cea4512e7fd56e3e80f33e4ba", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "REGSCaterpillarTwins.olean", "REGSCaterpillarTwins.lean"], "exit": 0, "seconds": 42.0}

@@ -1,0 +1,8 @@
+'VarianceDSeven.centered_optimal_map_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.map_scaled_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.dimensionSeven_volume_scale_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.exact_shell_benchmark_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.canonical_shell_finite_variance_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.prescribed_volume_dim_seven_canonical_shell_evariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,1 @@
+{"module": "PaperCuts", "sha256": "85a25a1b2ef3e9de165e03a70feb9113fe9ffdb3e90ce238e40c071cb94e371d", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperCuts.olean", "PaperCuts.lean"], "exit": 0, "seconds": 15.1}

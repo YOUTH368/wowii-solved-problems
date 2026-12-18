@@ -1,0 +1,1 @@
+{"module": "HyperTable", "sha256": "ae51d1e3b6a2df969160ef43388d3fcc473d866c1732d0122bc3b0c135ed45d0", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperTable.olean", "HyperTable.lean"], "exit": 0, "seconds": 17.7}

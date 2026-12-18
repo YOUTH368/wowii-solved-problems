@@ -2,6 +2,8 @@
 
 Public staging for results with a complete mathematical argument, strict Lean checking, and independent replay. Each result has a standalone project and an explanation of the exact statement checked. Inclusion here is not a claim of historical priority.
 
+[Three preprints and Lean supplements](manuscripts/) cover Steinerberger section 28, hypergraph switches and caterpillar twins.
+
 | Problem | Result |
 | --- | --- |
 | [#436c](wowii-436c/) | The two-independence bound involving the Welsh–Powell invariant and the first zero in Havel–Hakimi. |

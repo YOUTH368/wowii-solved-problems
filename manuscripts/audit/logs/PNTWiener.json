@@ -1,0 +1,1 @@
+{"module": "PNTWiener", "sha256": "ebfdb11e412cff8a1af6e8330c88b66c911b8dce094e6d7f2b829e410a9508d2", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTWiener.olean", "PNTWiener.lean"], "exit": 0, "seconds": 36.6}

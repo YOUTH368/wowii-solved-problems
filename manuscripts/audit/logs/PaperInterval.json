@@ -1,0 +1,1 @@
+{"module": "PaperInterval", "sha256": "9c8f4cc609e215486c9ac522831fc735919afc6290c299ac4cd90fd0d3d6bde8", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperInterval.olean", "PaperInterval.lean"], "exit": 0, "seconds": 16.4}

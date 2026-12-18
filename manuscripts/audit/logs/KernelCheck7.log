@@ -1,0 +1,14 @@
+PASSED BandBase 218
+PASSED Dim7AngularMean 31
+PASSED Dim7Borel 13
+PASSED Dim7Normalized 24
+PASSED Dim7Scalar 89
+PASSED Dim7SphereHeight 32
+PASSED GeFiveAll 139
+PASSED UniqueDGe33Borel 9
+PASSED UniqueDGe33Final 26
+PASSED UniqueDGe33Thick 69
+PASSED UniqueMomentBase 76
+PASSED UniqueSphereIsotropy 11
+PASSED UniqueThinGeometric 22
+PASSED UniqueVerifiedCoupledGamma 31

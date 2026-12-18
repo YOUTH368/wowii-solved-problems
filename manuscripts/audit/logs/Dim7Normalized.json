@@ -1,0 +1,1 @@
+{"module": "Dim7Normalized", "sha256": "635108217eb8ccb3509c9ebd3cb1829f785523b3805702953e5ae9aaf57d3d43", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "Dim7Normalized.olean", "Dim7Normalized.lean"], "exit": 0, "seconds": 36.0}

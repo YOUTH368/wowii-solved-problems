@@ -1,0 +1,1 @@
+{"module": "HyperIsolates", "sha256": "beb4706a15c0bfd3ee426ece55700c930a06ed6243e33b6f4b875613c891a0f0", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperIsolates.olean", "HyperIsolates.lean"], "exit": 0, "seconds": 15.0}

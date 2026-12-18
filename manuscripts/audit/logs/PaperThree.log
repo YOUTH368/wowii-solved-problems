@@ -1,0 +1,5 @@
+'PaperThree.strict_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperThree.annulus_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperThree.sharp_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.profile_score_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.normalized_three_ball_strict_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]

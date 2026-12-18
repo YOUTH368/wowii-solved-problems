@@ -1,0 +1,4 @@
+'PaperBoundary.explicit_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperBoundary.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperBoundary.boundary_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperBoundary.actual_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]

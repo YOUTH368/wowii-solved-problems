@@ -1,0 +1,1 @@
+{"module": "TreesStructure", "sha256": "4af5eaa5969e10dd2c9d2049e91fe2f0cbb90f01ea4b2dd76a33e955fa8ab8c0", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesStructure.olean", "TreesStructure.lean"], "exit": 0, "seconds": 15.6}

@@ -1,0 +1,1 @@
+{"module": "HyperParts", "sha256": "15d3122bdeb583e3a12b14a6bb2fc5795e94684743c1b8ac2f2e0ea19c067000", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperParts.olean", "HyperParts.lean"], "exit": 0, "seconds": 14.9}

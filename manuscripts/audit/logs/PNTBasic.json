@@ -1,0 +1,1 @@
+{"module": "PNTBasic", "sha256": "b92c553f222a0c12752fef0ce535aae00cf0dc49204ad0b8c29cc0b01ef1c1c5", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTBasic.olean", "PNTBasic.lean"], "exit": 0, "seconds": 12.2}

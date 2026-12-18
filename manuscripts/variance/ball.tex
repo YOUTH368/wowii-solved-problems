@@ -1,0 +1,230 @@
+\section{Comparison with the ball}\label{sec:ball}
+Hereafter \(d\ge2\). Dilation reduces the volume to \(\omega_d\) and the
+density bound to \(1/\omega_d\). Let \(\beta\) be normalized volume on the
+unit ball, \(e\) a unit vector, and set
+\[
+ b=Q(\beta)=\frac{d}{d+2},\quad m=D(\beta),\quad
+ p(s)=P_\beta(\sqrt s\,e),\quad q=p(1),\quad A=q-p(0).
+\]
+For a centered competitor \(\mu\in\mathcal A_{1/\omega_d}\) write
+\(h=Q(\mu)-b\). The signed measure \(\mu-\beta\) is nonpositive inside
+the ball and nonnegative outside. Thus
+\[
+ h=\int (|x|^2-1)\,d(\mu-\beta)(x)\ge0,
+\]
+with equality only at \(\beta\), since the unit sphere is null.
+
+\subsection{Boundary and bulk means}
+Direct integration gives \(p(0)=d/(d+1)\) and
+\begin{equation}\label{eq:means}
+ q=\frac{2^{d+1}\Gamma(1+d/2)^2}
+         {\sqrt\pi(d+1)\Gamma(d+1/2)},\qquad
+ m=\frac{2d}{2d+1}q.
+\end{equation}
+To compute \(m\), let \(L(s)\) be the volume of intersection of two
+unit balls whose centers are distance \(s\) apart. For \(0\le s\le2\),
+slicing perpendicular to the line of centers gives two congruent caps,
+so \(L(s)=2\omega_{d-1}\int_{s/2}^1(1-t^2)^{(d-1)/2}\,dt\).
+Integrating first over the displacement of the two points and then
+reversing the order of integration gives
+\begin{align*}
+ m&=\frac d{\omega_d}\int_0^2 s^d L(s)\,ds\\
+  &=\frac{2^{d+1}d\,\omega_{d-1}}{(d+1)\omega_d}
+     \mathrm B\big(1+d/2,(d+1)/2\big)\\
+  &=\frac{2^{d+1}d\,\Gamma(1+d/2)^2}
+         {(d+1)\sqrt\pi\,\Gamma(d+3/2)} .
+\end{align*}
+The second line uses the substitution \(u=t^2\).
+
+For independent \(X,Y\) of law \(\beta\), set
+\(H(r)=r^d\mathbb E|rX-Y|\) for \(r>0\).
+Changing variables in the first ball and then using polar coordinates
+gives \(H(r)=d\int_0^r t^{d-1}p(t^2)\,dt\).
+Thus \(H(1)=m\) and \(H'(1)=dq\). Interchanging \(X\) and \(Y\)
+gives \(H(r)=r^{2d+1}H(1/r)\). Differentiation at one yields
+\(2dq=(2d+1)m\), which proves \eqref{eq:means} by the gamma recurrence.
+
+\subsection{A comparison for small excess moment}
+By Lemma~\ref{lem:negative}, expansion about \(\beta\) gives
+\begin{equation}\label{eq:linear}
+ D(\mu)\le m+2\int (p(|x|^2)-q)\,d(\mu-\beta)(x).
+\end{equation}
+We will use
+\begin{equation}\label{eq:excess}
+ D(\mu)-m\le k_d h,\qquad
+ V(\mu)-V(\beta)\ge h(2-2mk_d-k_d^2h),
+\end{equation}
+where \(k_2=1\) and \(k_d=2A\) for \(d=3,4\). The second inequality
+follows by squaring the first. For the first it suffices to show
+that \(k_d s-2p(s)\) lies below its value at one for \(s\le1\)
+and above it for \(s\ge1\), by the signs of \(\mu-\beta\).
+
+In the plane replace the distance kernel by
+\((|x|^2+\varepsilon)^{1/2}\). Its Laplacian is
+\((|x|^2+\varepsilon)^{-1/2}
+ +\varepsilon(|x|^2+\varepsilon)^{-3/2}\).
+This radial decreasing function has largest integral over a unit disk
+when centered at the origin, by comparing the parts exchanged under
+translation. Its normalized integral there equals
+\(2/\sqrt{1+\varepsilon}\le2\), by radial integration.
+For the regularized radial potential \(u\), integration of
+\((ru')'\le 2r\) gives \(u'(r)\le r\).
+Letting \(\varepsilon\downarrow0\) shows that \(s-2p(s)\)
+is nondecreasing.
+
+In dimension three, averaging the distance from a point at radius
+\(r\) over a sphere of radius \(t\) gives
+\(((r+t)^3-|r-t|^3)/(6rt)\) for \(rt>0\), by the uniform cosine law.
+Integration against \(3t^2\,dt\) on the unit interval gives
+\[
+ p(r^2)=
+ \begin{cases}
+ 3/4+r^2/2-r^4/20,&0\le r\le1,\\
+ r+1/(5r),&r\ge1 .
+ \end{cases}
+\]
+The required comparison with \(k_3=9/10\) follows by substitution. Inside, the difference from the boundary score is
+\(r^2(r^2-1)/10\), and outside the score is increasing since its
+derivative is \(9r/5-2+2/(5r^2)\), positive and increasing for \(r\ge1\).
+
+In dimension four, Lemma~\ref{lem:concavity} places \(p\) above
+its chord on \([0,1]\) and below its continuation on \([1,\infty)\).
+This gives the desired comparison with \(k_4=2A\).
+
+\subsection{A comparison for large excess moment}
+For \(d=2,3,4\), respectively, put
+\[
+ C_2=\frac{\pi}{\sqrt6},\qquad
+ C_3=\frac43,\qquad C_4=\frac{64}{15\pi}.
+\]
+For every centered law of finite second moment, with \(h=Q(\mu)-b\)
+regardless of the density bound, we have
+\begin{equation}\label{eq:large}
+ D(\mu)\le C_d\sqrt{Q(\mu)},\qquad
+ V(\mu)\ge(2-C_d^2)(b+h).
+\end{equation}
+To see this in dimension two, average the one-dimensional
+quantile bound in the proof of Proposition~\ref{prop:line}, which uses
+no density restriction, over projections onto a
+uniform unit vector \(\theta\). With \(X\) of law \(\mu\), this gives
+\[
+ \mathbb E|\theta_1|\,D(\mu)
+ \le\frac{2}{\sqrt3}\mathbb E_\theta
+       \sqrt{\mathbb E_X|\theta\cdot X|^2}
+ \le\frac{2}{\sqrt{3d}}\sqrt{Q(\mu)}.
+\]
+Here \(\mathbb E|\theta_1|=2/\pi\).
+
+A zero second moment implies a point mass, so we may assume a positive
+second moment in the remaining cases. In dimension three normalize \(Q(\mu)=1\) by scaling. Let \(\nu_R\)
+be uniform on \(1<|x|<R\), where \(R>1\). Its potential at radius \(r\)
+is \((R^4p(r^2/R^2)-p(r^2))/(R^3-1)\). The two branches above give
+\[
+ P_{\nu_R}(r)\le A_R+B_Rr^2,\qquad
+ A_R=\frac{3(R^4-1)}{4(R^3-1)},\quad
+ B_R=\frac{R^2-1}{2(R^3-1)},
+\]
+with equality at \(r=1\). Indeed, the excess of \(R^4p(r^2/R^2)\)
+over its inner polynomial is zero for \(r\le R\) and
+\((r-R)^4(r+4R)/(20r)\) otherwise, decreasing in \(R\).
+Thus \(\int P_{\nu_R}\,d\mu\le A_R+B_R\).
+The potential is 1-Lipschitz, so \(D(\nu_R)\ge A_R+B_R-(R-1)\).
+Expanding about \(\nu_R\) gives \(D(\mu)\le A_R+B_R+R-1\).
+Letting \(R\downarrow1\) gives \(4/3\).
+
+In dimension four, scale to \(Q(\mu)=1\).
+Let \(\tau\) be uniform probability on the unit sphere.
+Lemma~\ref{lem:concavity} applies directly to \(\tau\).
+Jensen's
+inequality gives \(\int P_\tau\,d\mu\le P_\tau(e)=D(\tau)\).
+Expanding about \(\tau\) as in \eqref{eq:linear} yields
+\[
+ D(\mu)\le D(\tau)
+ =\frac2\pi\int_{-1}^1\sqrt{2-2u}\sqrt{1-u^2}\,du
+ =\frac{64}{15\pi}.
+\]
+For completeness, the height law used here can be recovered
+from ball slices. For an integer \(k\ge0\), polar coordinates give
+the spherical height moment as \((k+4)/4\) times its ball counterpart.
+The ball height density is \(8(1-u^2)^{3/2}/(3\pi)\).
+Integrating the derivative of \(u^{k+1}(1-u^2)^{3/2}\) from
+\(-1\) to \(1\) identifies all spherical height moments with those
+of the density \(2\sqrt{1-u^2}/\pi\). Uniform polynomial approximation
+extends the identity to the continuous distance integrand.
+This proves \eqref{eq:large}.
+
+\subsection{The overlap of the two comparisons}
+Estimate \eqref{eq:excess} gives \(V(\mu)>V(\beta)\) for
+\(0<h<H_d\). Estimate \eqref{eq:large} gives the same conclusion
+for \(h>L_d\), where
+\[
+ H_d=\frac{2-2mk_d}{k_d^2},\qquad
+ L_d=\frac{2b-m^2}{2-C_d^2}-b .
+\]
+The following bounds use \eqref{eq:means} and
+\(3.1415926<\pi<3.1415927\). All terminating decimals here and below
+denote rational bounds.
+\begin{center}
+\begin{tabular}{c c c c}
+\hline
+\(d\)&\(m\)&lower bound on \(H_d\)&upper bound on \(L_d\)\\
+\hline
+2 & \(128/(45\pi)\)&0.18&0.008\\
+3 & \(36/35\)&0.18&0.040\\
+4 & \(16384/(4725\pi)\)&0.063&0.074\\
+\hline
+\end{tabular}
+\end{center}
+This proves the assertion in dimensions two and three. In dimension
+four we must still exclude \(0.06\le h\le0.074\).
+
+\begin{lemma}\label{lem:overlap}
+In dimension four, if \(\mu\in\mathcal A_{1/\omega_4}\) is centered
+and \(h\ge0.06\), then
+\(D(\mu)\le m+0.879h\).
+\end{lemma}
+\begin{proof}
+We first show that \(s\mapsto p(s)+s^2/64\) is concave on
+\([0,1]\). Regularize the distance kernel as in the planar case.
+In dimension four its iterated Laplacian is bounded above by
+\(-3(|x|^2+\varepsilon)^{-3/2}\), by differentiation.
+For \(0<\varepsilon\le10^{-6}\) the average of
+\((|x-y|^2+\varepsilon)^{-3/2}\) under \(\beta(dy)\) is at least
+one whenever \(|x|\le1\). Here are details of a uniform bound.
+
+Write \(x=re\) and integrate along rays \(x+t\theta\).
+Set \(u=(-e\cdot\theta)_+\) and \(G=2u-u^2\).
+For \(0<t<G\) the ray is inside the unit ball. This holds at
+\(r=0,1\) since \(G\le\min(1,2u)\), hence throughout by convexity.
+For \(t\ge1/100\), \(t^3/(t^2+\varepsilon)^{3/2}\ge9/10\).
+The spherical height law gives \(\mathbb E G=4/(3\pi)-1/8\).
+The average in question is therefore at least
+\(4(9/10)(4/(3\pi)-1/8-1/100)>1\).
+Since \(\Delta^2 |x|^4=192\), the radial differential inequality of
+Lemma~\ref{lem:concavity} gives concavity after adding \(s^2/64\)
+to the regularized profile. Uniform convergence preserves concavity.
+
+For \(0\le s\le1\) the corrected chord improves the lower bound on
+\(p(s)\) by \(s(1-s)/64\). For \(s>1\) use the secant between
+\(1/2\) and \(1\) to obtain \(p(s)-q\le(A-1/128)(s-1)\).
+Inside the ball,
+\[
+ 2(q-p(s))\le (2A-1/128)(1-s)+(1/32)(1/4-s)_+ ,
+\]
+because \((1/4-s)(1-s)\le(1/4-s)_+\).
+The removed mass is dominated by \(\beta\), under which \(s\)
+has density \(2s\) on \((0,1)\). Hence the positive part integrates
+to \(1/192\). Inserting both bounds into \eqref{eq:linear} gives
+\[
+ D(\mu)-m\le (2A-1/128)h+1/6144\le0.879h ,
+\]
+where the last inequality uses \(q<1.24177\) and \(h\ge0.06\).
+\end{proof}
+
+For \(0.06\le h\le0.074\), Lemma~\ref{lem:overlap} gives
+\[
+ V(\mu)-V(\beta)\ge h\big(2-2m(0.879)-(0.879)^2h\big)>0,
+\]
+using \(m<1.104\). We have proved that \(\beta\) is the unique
+centered minimizing law for \(2\le d\le4\).
+

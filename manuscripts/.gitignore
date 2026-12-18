@@ -1,0 +1,7 @@
+*.olean
+*.olean.*
+*.ilean
+*.aux
+*.out
+*.synctex.gz
+.lake/

@@ -1,0 +1,293 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\section{Minimization under a density bound}\label{sec:relax}
+
+For a prescribed volume \(v>0\), put \(M=1/v\). Every uniform law on
+a set of volume \(v\) has density bounded by \(M\). We first minimize
+over the larger class
+\[
+ \mathcal A_M=\left\{\mu=f\,dx:\ 0\le f\le M\ \text{a.e.},\
+                   \int_{\mathbb R^d} f\,dx=1,\quad Q(\mu)<\infty\right\},
+\]
+where \(dx\) denotes Lebesgue measure and
+\(Q(\mu)=\int |x|^2\,d\mu(x)\). Write \(m_\mu=\int x\,d\mu(x)\). The
+mean pair distance and its variance are
+\begin{equation}\label{eq:pairmoments}
+ D(\mu)=\iint |x-y|\,d\mu(x)\,d\mu(y),\qquad
+ V(\mu)=2Q(\mu)-2|m_\mu|^2-D(\mu)^2.
+\end{equation}
+Indeed, the first two terms of \(V\) give the second moment of
+the distance. This moment is finite exactly when \(Q\) is finite.
+For the nontrivial implication, Fubini's theorem gives a point \(y\)
+such that \(\int |x-y|^2\,d\mu(x)<\infty\), and
+\(|x|^2\le 2|x-y|^2+2|y|^2\). If the pair second moment is infinite,
+then \(\iint (|x-y|-a)^2\,d\mu(x)\,d\mu(y)=\infty\) for every real
+\(a\). Such laws cannot improve a finite value of the extended variance.
+
+\subsection{Compactness and symmetry}
+
+We use a geometric bound to control the two terms in
+\eqref{eq:pairmoments} that could otherwise diverge together.
+
+\begin{lemma}\label{lem:equidistant}
+For every \(d\ge 1\) there exists \(\eta_d>0\) such that
+\(V(\mu)\ge\eta_d D(\mu)^2\) for every probability law on
+\(\mathbb R^d\) with finite second moment.
+\end{lemma}
+
+\begin{proof}
+Write \(m=D(\mu)\). The assertion is immediate if \(m=0\).
+Cover the closed ball of radius two by \(N\) open balls of radius
+\(1/4\). Some closed ball of radius \(2m\) has mass at least \(1/4\).
+Otherwise the mean distance from every point would be at least
+\(3m/2\), contradicting the definition of \(m\) after integration.
+By translation and scaling, one of the covering balls of radius
+\(m/4\) has mass at least \(b=1/(4(N+1))\). Two independent samples
+fall in it with probability at least \(b^2\). On that event their
+distance is at most \(m/2\), so \(V(\mu)\ge b^2m^2/4\).
+\end{proof}
+
+We recall the form of strict negative type needed below
+(see also \cite{Lyons}).
+
+\begin{lemma}\label{lem:negative}
+For distinct probability laws \(\alpha,\beta\) with finite first
+moments put \(\sigma=\alpha-\beta\). Then
+\[
+ \iint |x-y|\,d\sigma(x)\,d\sigma(y)<0 .
+\]
+\end{lemma}
+
+\begin{proof}
+On the line, integrate the squared difference of
+\(\mathbf 1_{\{x\le t\}}\) and \(\mathbf 1_{\{y\le t\}}\)
+over \(t\) to obtain \(|x-y|\). Thus the left side equals
+\(-2\int_{\mathbb R}(F_\alpha-F_\beta)^2\,dt\), where \(F\)
+denotes the distribution function. Equality forces identical laws
+by right continuity.
+
+For a standard Gaussian vector \(Z\),
+\(\mathbb E|\langle Z,v\rangle|=\mathbb E|Z_1|\,|v|\).
+Apply the one-dimensional formula to the projections onto \(Z\)
+and average. Finite first moments justify the exchange of integrals
+for each of the four positive product measures. In case of equality
+the projected laws agree for Gaussian-almost every direction vector.
+Consequently the characteristic functions agree almost everywhere
+under a measure of full support. Continuity and uniqueness then give
+\(\alpha=\beta\).
+\end{proof}
+
+\begin{proposition}\label{prop:attain}
+For every \(M>0\) and \(d\ge 1\), the minimum of \(V\) on
+\(\mathcal A_M\) is attained. Every minimizer, translated to have
+mean zero, is invariant under all orthogonal transformations.
+\end{proposition}
+
+\begin{proof}
+The uniform law on the ball of volume \(1/M\) gives a finite comparison
+value. Translate a minimizing sequence \((\mu_j)\) to mean zero.
+Lemma~\ref{lem:equidistant} bounds \(D(\mu_j)\) uniformly. Thus
+\(2Q(\mu_j)=V(\mu_j)+D(\mu_j)^2\) is bounded as well.
+Put \(a_j=D(\mu_j)\). Markov's inequality and Prokhorov's theorem,
+followed by passage to a further subsequence, give
+\(\mu_j\Rightarrow\mu\) and \(a_j\to a\).
+For open \(G\), the Portmanteau inequality yields
+\(\mu(G)\le\liminf_j\mu_j(G)\le M|G|\). Outer regularity then
+gives \(\mu\le M\,dx\), and lower semicontinuity gives
+\(Q(\mu)\le\liminf_j Q(\mu_j)<\infty\).
+
+To pass to the limit, retain the scalar \(a_j\) as an additional
+coordinate. The product measures
+\(\mu_j\otimes\mu_j\otimes\delta_{a_j}\) converge weakly to
+\(\mu\otimes\mu\otimes\delta_a\).
+Apply the Portmanteau inequality to the continuous nonnegative
+function \((x,y,t)\mapsto(|x-y|-t)^2\). Completing the square yields
+\[
+ V(\mu)\le V(\mu)+(D(\mu)-a)^2
+ \le \liminf_j V(\mu_j).
+\]
+Thus the limit minimizes the variance. We may translate it to mean
+zero after taking the limit.
+For a centered minimizer \(\mu\), let \(\nu\) be its image under an
+orthogonal map. These two laws have the same \(D\) and \(Q\), and
+their midpoint is centered and admissible. If they were distinct,
+Lemma~\ref{lem:negative} applied to \(\sigma=\mu-\nu\) would give
+\[
+ D\big((\mu+\nu)/2\big)
+ =D(\mu)-\tfrac14\iint |x-y|\,d\sigma(x)\,d\sigma(y)>D(\mu).
+\]
+This would strictly lower \(V\) at the midpoint, a contradiction.
+\end{proof}
+
+\subsection{The linearized problem}
+
+Define the distance potential and the cost
+\[
+ P_\mu(x)=\int |x-y|\,d\mu(y),\qquad
+ F_\mu(x)=|x|^2-2D(\mu)P_\mu(x).
+\]
+For a radial law we also write \(P_\mu(r)\) and \(F_\mu(r)\) for
+their values at distance \(r\) from the origin.
+
+\begin{lemma}\label{lem:firstvariation}
+Every centered minimizer \(\mu\) on \(\mathcal A_M\) satisfies
+\begin{equation}\label{eq:firstvariation}
+ \int F_\mu\,d\mu\ \le\ \int F_\mu\,d\nu
+ \qquad(\nu\in\mathcal A_M).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First suppose that \(\nu\) is centered. For \(0<t\le1\) the law
+\(\mu_t=(1-t)\mu+t\nu\) is admissible and centered. Writing
+\(K=\int P_\mu\,d\nu\), we have
+\[
+ D(\mu_t)=(1-t)^2D(\mu)+2t(1-t)K+t^2D(\nu).
+\]
+Since \(Q\) is linear, the nonnegative quotient
+\((V(\mu_t)-V(\mu))/t\) is a polynomial in \(t\) with constant term
+\(2(Q(\nu)-Q(\mu))-4D(\mu)(K-D(\mu))\).
+Letting \(t\downarrow0\) gives \eqref{eq:firstvariation}.
+For general \(\nu\), average it with its reflection through the
+origin. The average is centered, obeys the same density bound and
+has finite second moment. Invariance of \(\mu\) under reflection
+makes \(F_\mu\) even, so this averaging preserves its integral.
+\end{proof}
+
+\section{Shell structure in dimensions at least four}\label{sec:shell}
+
+The variable that determines the geometry of the sublevel sets of
+\(F_\mu\) is the squared radius. The sign of the iterated Laplacian
+of the distance kernel gives the required curvature.
+
+\begin{lemma}\label{lem:concavity}
+Let \(d\ge4\) and let \(\mu\) be a rotation-invariant probability
+law with finite first moment, invariant also under reflections.
+Then \(s\mapsto P_\mu(\sqrt{s})\) is strictly concave on
+\([0,\infty)\).
+\end{lemma}
+
+\begin{proof}
+For \(0<\varepsilon\le1\) put \(w=|z|^2+\varepsilon\).
+Two applications of the radial Laplacian give
+\[
+ \Delta^2\sqrt w=-(d-1)(d-3)w^{-3/2}
+ -6(d-3)\varepsilon w^{-5/2}-15\varepsilon^2w^{-7/2}.
+\]
+Write \(P_\varepsilon\) for the potential with this regularized
+kernel. For fixed \(\varepsilon\), apply the Laplacian under the
+integral twice. At each step the first and second derivatives of
+the relevant powers of \(w\) are bounded, since the exponents are
+at most \(1/2\) and \(w\ge\varepsilon\). Fix \(R>0\) and choose \(S\) with
+\(\mu(\overline B_S)>0\). For \(|x|\le R\), restricting the first
+term to that ball gives
+\[
+ \Delta^2 P_\varepsilon(x)\le
+ -\frac{(d-1)(d-3)\mu(\overline B_S)}
+ {((R+S)^2+1)^{3/2}}=:-\delta_R<0 .
+\]
+Set \(c=\delta_R/(8d(d+2))\). Since
+\(\Delta^2|x|^4=8d(d+2)\), the radial function
+\(f=P_\varepsilon+c|x|^4\) satisfies \(\Delta^2f\le0\) on this ball.
+
+Write \(g=\Delta f\), using the same letters for radial profiles.
+Since \((r^{d-1}g')'=r^{d-1}\Delta g\le0\) and the weighted
+derivative vanishes at zero, \(g'\le0\). Now set
+\[
+ W(r)=r^dg(r)-d r^{d-1}f'(r).
+\]
+The radial equation for \(f\) gives \(W'(r)=r^dg'(r)\le0\).
+Since \(W(0)=0\), we have \(rf''(r)-f'(r)=r^{1-d}W(r)\le0\)
+for \(0<r<R\). Hence \(f'(r)/r\) is nonincreasing, which gives
+concavity of \(s\mapsto f(\sqrt s)\) up to the endpoints by continuity.
+As \(|P_\varepsilon-P_\mu|\le\sqrt\varepsilon\), the limit
+\(P_\mu(\sqrt s)+cs^2\) is concave on \([0,R^2]\).
+Subtracting \(cs^2\) gives strict concavity. Since \(R\) was arbitrary,
+the claim follows.
+\end{proof}
+
+\begin{theorem}\label{thm:shell}
+Let \(d\ge4\) and \(v=1/M\). Each centered minimizer over
+\(\mathcal A_M\) is uniform on a shell
+\[
+ S_{a,b}=\{x\in\mathbb R^d:a<|x|<b\},\qquad
+ 0\le a<b,\qquad \omega_d(b^d-a^d)=v .
+\]
+The minimum over measurable sets of volume \(v\) agrees with the
+relaxed minimum and is attained. Every minimizing set coincides up to
+a null set with a translate of such a shell.
+\end{theorem}
+
+\begin{proof}
+Take a centered minimizer \(\mu=f\,dx\) from
+Proposition~\ref{prop:attain}. The density bound excludes a point mass,
+so \(D(\mu)>0\). By radial symmetry and Lemma~\ref{lem:concavity},
+\[
+ s\longmapsto s-2D(\mu)P_\mu(\sqrt s)
+\]
+is strictly convex. It tends to infinity as \(s\to\infty\), since
+\(P_\mu(x)\le |x|+\int|y|\,d\mu(y)\).
+Every level set of \(F_\mu\) lies in at most two spheres, hence is
+null. It follows that \(\lambda\mapsto|\{F_\mu<\lambda\}|\)
+is continuous, by dominated convergence on bounded sublevel sets.
+This function ranges from zero to arbitrarily large values.
+Choose \(\lambda\) so that \(E=\{F_\mu<\lambda\}\) has volume \(v\).
+The corresponding set of squared radii is an interval by convexity,
+so \(E\) agrees with some \(S_{a,b}\) up to boundary points.
+
+The density \(g=M\mathbf 1_E\) is admissible. On \(E\) we have
+\(f-g\le0\), and outside \(E\) we have \(f-g\ge0\). Accordingly,
+\[
+ 0\le\int (F_\mu-\lambda)(f-g)\,dx
+    =\int F_\mu f\,dx-\int F_\mu g\,dx\le0 ,
+\]
+where the last inequality is \eqref{eq:firstvariation}.
+Since the level \(\{F_\mu=\lambda\}\) is null, the nonnegative
+integrand vanishes only if \(f=g\) almost everywhere.
+
+We have exhibited an optimizer of the relaxed problem that is a
+uniform set law. Conversely, the uniform law on every set of volume
+\(v\) with finite pair second moment is admissible. Hence the two
+infima coincide, and centering any minimizing set law gives a relaxed
+minimizer. Equality of its density with \(M\mathbf 1_{S_{a,b}}\)
+almost everywhere proves the assertion about sets.
+\end{proof}
+
+\section{The interval in dimension one}\label{sec:line}
+
+\begin{proposition}\label{prop:line}
+For \(d=1\) and \(\mu\in\mathcal A_M\),
+\(
+ V(\mu)\ge 1/(18M^2).
+\)
+Equality holds precisely for uniform laws on intervals of length
+\(1/M\). For sets of length \(v\) the minimum is therefore \(v^2/18\),
+with the same equality statement up to null sets.
+\end{proposition}
+
+\begin{proof}
+Translate \(\mu\) to mean zero and let \(q:(0,1)\to\mathbb R\)
+be its nondecreasing quantile function, defined by
+\(q(t)=\inf\{x:\mu((-\infty,x])\ge t\}\).
+Since \(q(t)\le x\) exactly when \(t\le\mu((-\infty,x])\),
+the quantile pushes uniform measure forward to \(\mu\). A direct form of the Gini
+mean difference inequality \cite{LaHayeZizler} follows by integrating
+over the two halves of the unit square. On \(u<t\) the integrand
+is \(q(t)-q(u)\), and the other half contributes equally.
+Fubini and Cauchy--Schwarz, with
+\(\int_0^1(2t-1)^2\,dt=1/3\), give
+\[
+ D(\mu)=2\int_0^1 (2t-1)q(t)\,dt
+ \le \frac{2}{\sqrt{3}}\sqrt{Q(\mu)} .
+\]
+Thus \(V(\mu)\ge 2Q(\mu)/3\). For \(R=1/(2M)\) and \(d\mu=f\,dx\),
+the integrand in
+\[
+ \int_{\mathbb R}(x^2-R^2)\big(f(x)-M\mathbf 1_{[-R,R]}(x)\big)\,dx
+\]
+is nonnegative. The two densities have equal mass, so
+\(Q(\mu)\ge 2MR^3/3=1/(12M^2)\), with equality only for
+\(f=M\mathbf 1_{[-R,R]}\) almost everywhere. The affine map \(u\mapsto 2Ru-R\) sends uniform measure on
+\((0,1)\) to this interval law. The same triangular integration
+gives mean distance \(2R/3\) and variance \((2R)^2/18\), so both
+bounds are attained.
+\end{proof}

@@ -1,0 +1,65 @@
+'VarianceDGeFive.centered_minimizer_shell_positive_hole_of_gamma_identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDGeFive.unit_ball_law_endpoint_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.unit_ball_center_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.centered_minimizer_shell_positive_hole_of_mean' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDGeFive.unit_ball_mean_lintegral_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.unit_ball_mean_radial_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.lens_slice_cap_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.lens_cap_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.lens_volume_twice_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.lens_volume_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.lens_volume_real_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.nested_lens_quadrature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.sqrt_power_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.unit_ball_mean_linearIsometryEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.exists_slicedSpace_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.unit_ball_mean_gamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDGeFive.centered_minimizer_shell_positive_hole_dim_ge_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceTail.capacity_replacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceTail.no_increase_from_tail_moment_identities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_square_sub_centroid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.distancePotential_deviation_at_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.mean_replacement_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.capped_tail_variance_nonincrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceCoercive.distance_variance_controls_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceCoercive.uniform_distance_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.compact_closure_of_uniform_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.measure_cap_of_weak_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.exists_compact_capped_variance_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.exists_supported_capped_variance_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.exists_supported_capped_variance_min_of_finite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceTight.exists_global_capped_variance_min_of_replacement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceTight.exists_global_capped_variance_min_of_good_replacement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceTight.secondMoment_of_compact_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.recenter_capped_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.exists_centered_capped_minimizer_of_reference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceTail.exists_capped_unit_ball_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.exists_centered_capped_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceSet.global_capped_minimizer_to_sets_positive_hole' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDFive.convex_not_ae_eq_positive_hole_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceSet.prescribed_volume_dim_ge_five_positive_hole_shell_from_capped_existence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceSet.prescribed_volume_dim_ge_five_positive_hole_shell_minimizer_and_all_optima' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceSet.optimizer_dim_ge_five_no_convex_representative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceSet.prescribed_volume_dim_ge_five_positive_hole_evariance_minimizer_and_all_optima' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

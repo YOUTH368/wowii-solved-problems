@@ -1,0 +1,5 @@
+'PaperFour.strict_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperFour.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFour.normalized_ball_four_unique_centered_minimizer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

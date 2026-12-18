@@ -1,0 +1,1 @@
+{"module": "VariancePolar", "sha256": "548667be54ad2ff084fce27d78fa8033dbb1c0e021f9ea9c2049ad38bf478d2e", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "VariancePolar.olean", "VariancePolar.lean"], "exit": 0, "seconds": 35.4}

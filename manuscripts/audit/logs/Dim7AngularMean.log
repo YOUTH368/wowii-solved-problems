@@ -1,0 +1,6 @@
+'VarianceDSeven.angular_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.sphere_average_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.angular_volume_kernel_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.pairPower_double_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.angular_volume_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDSeven.shell_mean_explicit_seven' depends on axioms: [propext, Classical.choice, Quot.sound]

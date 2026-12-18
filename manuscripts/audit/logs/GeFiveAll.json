@@ -1,0 +1,1 @@
+{"module": "GeFiveAll", "sha256": "b6a6a2f900c1d6d89d6dba8165c49eb812014defe435a1193e632acf1ab16c3b", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "GeFiveAll.olean", "GeFiveAll.lean"], "exit": 0, "seconds": 114.6}

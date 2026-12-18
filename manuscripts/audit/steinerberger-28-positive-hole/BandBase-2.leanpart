@@ -1,0 +1,760 @@
+ norm_num) r).hasDerivAt).add
+      ((hasDerivAt_id r).const_mul (8*c*(d+2)))).deriv using 1
+    all_goals first | rfl | (norm_num [F, G, id_eq, Pi.add_apply])
+  have hhcont := concave_sqrt_composition_of_radial_equations hd F G hF hG (T:=T)
+  have hh1 (r : ℝ) (hr : 0 < r) (hrT : r < Real.sqrt T) :
+      G r = deriv (deriv F) r + (d-1)/r*deriv F r := by
+    rw [hddF,hdF]
+    unfold G
+    rw [hEq r hr hrT]
+    field_simp
+    ring
+  have hh2 (r : ℝ) (hr : 0 < r) (hrT : r < Real.sqrt T) :
+      deriv (deriv G) r + (d-1)/r*deriv G r ≤ 0 := by
+    rw [hddG,hdG]
+    have hh : deriv (deriv g) r + 8*c*(d+2) + (d-1)/r*(deriv g r + 8*c*(d+2)*r) =
+        deriv (deriv g) r + (d-1)/r*deriv g r + 8*d*(d+2)*c := by
+      field_simp
+      ring
+    rw [hh]
+    linarith [hNeg r hr hrT]
+  apply (hhcont hh1 hh2).congr
+  intro s hs
+  unfold F
+  have he := Real.sq_sqrt hs.1
+  nlinarith only [congrArg (fun x => c*x^2) he]
+
+end Radius
+
+end VarianceRadialCalculus
+#print axioms VarianceRadialCalculus.radialPower_grad_uniform
+#print axioms VarianceRadialCalculus.radialPower_gradDer_uniform
+namespace VarianceKernelAverage
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable (μ : Measure E) [IsFiniteMeasure μ]
+
+noncomputable def kernelAverage (f : E → ℝ) (x : E) : ℝ :=
+  ∫ y, f (x-y) ∂μ
+
+theorem derivative_under_translate_integral
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    (f : E → F) (hf : ContDiff ℝ 1 f) (B : ℝ)
+    (hInt : ∀ x : E, Integrable (fun y => f (x-y)) μ)
+    (hBound : ∀ x, ‖fderiv ℝ f x‖ ≤ B) (x : E) :
+    HasFDerivAt (fun z => ∫ y, f (z-y) ∂μ) (∫ y, fderiv ℝ f (x-y) ∂μ) x := by
+  apply hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (μ := μ) (bound := fun _ => B) (s := univ) (F' := fun z y => fderiv ℝ f (z-y))
+    (by simp)
+  · exact Filter.Eventually.of_forall fun z => (hInt z).aestronglyMeasurable
+  · exact hInt x
+  · exact ((hf.continuous_fderiv (by norm_num)).comp
+      (continuous_const.sub continuous_id)).aestronglyMeasurable
+  · exact Filter.Eventually.of_forall fun y z _ => hBound (z-y)
+  · exact integrable_const B
+  · exact Filter.Eventually.of_forall (by
+      intro y z _
+      have h := ((hf.differentiable (by norm_num) (z-y)).hasFDerivAt).comp z
+        ((hasFDerivAt_id z).sub_const y)
+      simpa only [Function.comp_def, id_eq, ContinuousLinearMap.comp_id] using h)
+
+set_option backward.isDefEq.respectTransparency false in
+theorem laplacian_under_translate_integral
+    (f : E → ℝ) (hf : ContDiff ℝ 2 f) (B₁ B₂ : ℝ)
+    (hInt : ∀ x : E, Integrable (fun y => f (x-y)) μ)
+    (hB₁ : ∀ x, ‖fderiv ℝ f x‖ ≤ B₁)
+    (hB₂ : ∀ x, ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ B₂) :
+    Δ (kernelAverage μ f) = kernelAverage μ (Δ f) := by
+  let Q := E →L[ℝ] E →L[ℝ] ℝ
+  let : NormedAddCommGroup Q := ContinuousLinearMap.toNormedAddCommGroup
+  let b := stdOrthonormalBasis ℝ E
+  have hfd : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+  have hfi₁ (x : E) : Integrable (fun y => fderiv ℝ f (x-y)) μ :=
+    (integrable_const B₁).mono' ((hfd.continuous).comp
+      (continuous_const.sub continuous_id)).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun y => hB₁ (x-y))
+  have hfi₂ (x : E) : Integrable (fun y => (fderiv ℝ (fderiv ℝ f) (x-y) : Q)) μ :=
+    (integrable_const B₂).mono' ((hfd.continuous_fderiv (by norm_num)).comp
+      (continuous_const.sub continuous_id)).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun y => hB₂ (x-y))
+  have hd₁ : fderiv ℝ (kernelAverage μ f) = fun x => ∫ y, fderiv ℝ f (x-y) ∂μ :=
+    funext fun x => (derivative_under_translate_integral μ f (hf.of_le (by norm_num))
+      B₁ hInt hB₁ x).fderiv
+  have hd₂ : fderiv ℝ (fderiv ℝ (kernelAverage μ f)) =
+      fun x => ∫ y, fderiv ℝ (fderiv ℝ f) (x-y) ∂μ := by
+    rw [hd₁]
+    exact funext fun x => (derivative_under_translate_integral μ (fderiv ℝ f)
+      hfd B₂ hfi₁ hB₂ x).fderiv
+  have hApp (x v : E) :
+      ((∫ y, fderiv ℝ (fderiv ℝ f) (x-y) ∂μ) v) v =
+        ∫ y, (fderiv ℝ (fderiv ℝ f) (x-y) v) v ∂μ := by
+    rw [ContinuousLinearMap.integral_apply (hfi₂ x) v,
+      ContinuousLinearMap.integral_apply ((hfi₂ x).apply_continuousLinearMap v) v]
+  funext x
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _ b]
+  unfold kernelAverage
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f b]
+  simp_rw [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [show (fderiv ℝ (fderiv ℝ fun z => ∫ y, f (z-y) ∂μ)) =
+     (fun z => ∫ y, fderiv ℝ (fderiv ℝ f) (z-y) ∂μ) from hd₂]
+  change (∑ i, ((∫ y, fderiv ℝ (fderiv ℝ f) (x-y) ∂μ) (b i)) (b i)) =
+    ∫ y, ∑ i, (fderiv ℝ (fderiv ℝ f) (x-y) (b i)) (b i) ∂μ
+  simp_rw [hApp]
+  rw [integral_finsetSum]
+  intro i _
+  exact ((hfi₂ x).apply_continuousLinearMap (b i)).apply_continuousLinearMap (b i)
+
+set_option backward.isDefEq.respectTransparency false in
+theorem contDiff_two_kernelAverage
+    (f : E → ℝ) (hf : ContDiff ℝ 2 f) (B₁ B₂ : ℝ)
+    (hInt : ∀ x : E, Integrable (fun y => f (x-y)) μ)
+    (hB₁ : ∀ x, ‖fderiv ℝ f x‖ ≤ B₁)
+    (hB₂ : ∀ x, ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ B₂) :
+    ContDiff ℝ 2 (kernelAverage μ f) := by
+  let Q := E →L[ℝ] E →L[ℝ] ℝ
+  let : NormedAddCommGroup Q := ContinuousLinearMap.toNormedAddCommGroup
+  have hfd : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+  have hfi₁ (x : E) : Integrable (fun y => fderiv ℝ f (x-y)) μ :=
+    (integrable_const B₁).mono' ((hfd.continuous).comp
+      (continuous_const.sub continuous_id)).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun y => hB₁ (x-y))
+  have hfi₂ (x : E) : Integrable (fun y => (fderiv ℝ (fderiv ℝ f) (x-y) : Q)) μ :=
+    (integrable_const B₂).mono' ((hfd.continuous_fderiv (by norm_num)).comp
+      (continuous_const.sub continuous_id)).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun y => hB₂ (x-y))
+  have hd₁ : fderiv ℝ (kernelAverage μ f) = fun x => ∫ y, fderiv ℝ f (x-y) ∂μ :=
+    funext fun x => (derivative_under_translate_integral μ f (hf.of_le (by norm_num))
+      B₁ hInt hB₁ x).fderiv
+  have hd₂ : fderiv ℝ (fderiv ℝ (kernelAverage μ f)) =
+      fun x => ∫ y, fderiv ℝ (fderiv ℝ f) (x-y) ∂μ := by
+    rw [hd₁]
+    exact funext fun x => (derivative_under_translate_integral μ (fderiv ℝ f)
+      hfd B₂ hfi₁ hB₂ x).fderiv
+  have hdc₂ : Continuous (fderiv ℝ (fderiv ℝ (kernelAverage μ f))) := by
+    rw [hd₂]
+    exact continuous_of_dominated (fun x => (hfi₂ x).aestronglyMeasurable)
+      (fun x => Filter.Eventually.of_forall fun y => hB₂ (x-y)) (integrable_const B₂)
+      (Filter.Eventually.of_forall fun y => (hfd.continuous_fderiv (by norm_num)).comp
+        (continuous_id.sub continuous_const))
+  rw [show (2 : WithTop ℕ∞) = 1 + 1 by norm_num, contDiff_succ_iff_fderiv]
+  refine ⟨fun x => (derivative_under_translate_integral μ f (hf.of_le (by norm_num))
+    B₁ hInt hB₁ x).differentiableAt, by simp, contDiff_one_iff_fderiv.mpr ⟨?_, hdc₂⟩⟩
+  rw [hd₁]
+  exact fun x => (derivative_under_translate_integral μ (fderiv ℝ f) hfd
+    B₂ hfi₁ hB₂ x).differentiableAt
+
+end VarianceKernelAverage
+
+namespace VarianceLocalConcavity
+
+theorem strictConcaveOn_of_quadratic_corrections
+    (f : ℝ → ℝ) (F : ℕ → ℝ → ℝ)
+    (hlim : ∀ x : ℝ, 0 ≤ x → Tendsto (fun n => F n x) atTop (𝓝 (f x)))
+    (hlocal : ∀ T : ℝ, 0 < T → ∃ c : ℝ, 0 < c ∧
+      ∀ n, ConcaveOn ℝ (Icc 0 T) (fun x => F n x + c*x^2)) :
+    StrictConcaveOn ℝ (Ici 0) f := by
+  refine ⟨convex_Ici 0, ?_⟩
+  intro x hx y hy hxy a b ha hb hab
+  let T := max x y + 1
+  have hT : 0 < T := by
+    have hh : x ≤ max x y := le_max_left _ _
+    change 0 ≤ x at hx
+    dsimp [T]
+    linarith
+  obtain ⟨c, hc, hconc⟩ := hlocal T hT
+  have hxT : x ∈ Icc 0 T := ⟨hx, le_trans (le_max_left _ _) (by dsimp [T]; linarith)⟩
+  have hyT : y ∈ Icc 0 T := ⟨hy, le_trans (le_max_right _ _) (by dsimp [T]; linarith)⟩
+  have hzT : a • x + b • y ∈ Icc 0 T := (convex_Icc _ _) hxT hyT ha.le hb.le hab
+  have hlim' (z : ℝ) (hz : 0 ≤ z) :
+      Tendsto (fun n => F n z + c*z^2) atTop (𝓝 (f z + c*z^2)) :=
+    (hlim z hz).add tendsto_const_nhds
+  have hle := le_of_tendsto_of_tendsto (((hlim' x hx).const_smul a).add ((hlim' y hy).const_smul b))
+    (hlim' (a • x + b • y) hzT.1)
+      (Eventually.of_forall fun n => (hconc n).2 hxT hyT ha.le hb.le hab)
+  have hsq : (a • x+b • y)^2 < a • x^2+b • y^2 :=
+    (strictConvexOn_pow (n:=2) le_rfl).2 hx hy hxy ha hb hab
+  simp only [smul_eq_mul] at hle hsq ⊢
+  nlinarith [mul_lt_mul_of_pos_left hsq hc]
+
+end VarianceLocalConcavity
+namespace VarianceRegularizedAverage
+
+open MeasureTheory VarianceRadialCalculus VarianceKernelAverage
+open scoped Laplacian
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable (μ : Measure E) [IsFiniteMeasure μ]
+
+omit [FiniteDimensional ℝ E] in
+theorem regularized_norm_translate_integrable
+    (ε : ℝ) (he : 0 < ε) (hm : Integrable (fun y : E => ‖y‖) μ) (x : E) :
+    Integrable (fun y => radialPower ε (1/2) (x-y)) μ := by
+  have ht : Continuous (fun y => radialPower ε (1/2) (x-y)) :=
+    (radialPower_smooth ε (1/2) he).continuous.comp (continuous_const.sub continuous_id)
+  apply ((integrable_const (‖x‖+Real.sqrt ε)).add hm).mono' ht.aestronglyMeasurable
+  exact Filter.Eventually.of_forall (by
+    intro y
+    change ‖(‖x-y‖^2+ε)^(1/2:ℝ)‖ ≤ ‖x‖+Real.sqrt ε+‖y‖
+    rw [← Real.sqrt_eq_rpow, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+    have h := norm_sub_le x y
+    have hs : 0 ≤ Real.sqrt ε := Real.sqrt_nonneg _
+    have hsq := Real.sq_sqrt he.le
+    apply (Real.sqrt_le_iff).2
+    refine ⟨by positivity, ?_⟩
+    nlinarith [mul_nonneg (sub_nonneg.mpr h)
+      (show 0 ≤ ‖x‖+‖y‖+‖x-y‖ by positivity),
+      mul_nonneg hs (show 0 ≤ ‖x‖+‖y‖ by positivity)])
+
+theorem laplacian_radialPower_average (ε p : ℝ) (he : 0 < ε) (hp : p ≤ 1/2)
+    (hInt : ∀ x : E, Integrable (fun y => radialPower ε p (x-y)) μ) :
+    ContDiff ℝ 2 (kernelAverage μ (radialPower ε p)) ∧
+    Δ (kernelAverage μ (radialPower ε p)) = kernelAverage μ (Δ (radialPower (E := E) ε p)) := by
+  have h₁ : fderiv ℝ (radialPower ε p) = grad (E := E) ε p :=
+    funext fun x => (radialPower_hasFDerivAt ε p he x).fderiv
+  have h₂ : fderiv ℝ (grad ε p) = gradDer (E := E) ε p :=
+    funext fun x => (radialPower_grad_hasFDerivAt ε p he x).fderiv
+  have hB₁ : ∀ x : E, ‖fderiv ℝ (radialPower ε p) x‖ ≤ |2*p| * ε^(p-1/2) := by
+    rw [h₁]
+    exact radialPower_grad_uniform ε p he hp
+  have hB₂ : ∀ x : E, ‖fderiv ℝ (fderiv ℝ (radialPower ε p)) x‖ ≤
+      (|2*p|+|4*p*(p-1)|)*ε^(p-1) := by
+    rw [h₁,h₂]
+    exact radialPower_gradDer_uniform ε p he hp
+  exact ⟨contDiff_two_kernelAverage μ _ (radialPower_smooth ε p he) _ _ hInt hB₁ hB₂,
+    laplacian_under_translate_integral μ _ (radialPower_smooth ε p he) _ _ hInt hB₁ hB₂⟩
+
+theorem smul_pair_laplacian_average (ε p q a b : ℝ) (he : 0 < ε) (hp : p ≤ 0) (hq : q ≤ 0) :
+    ContDiff ℝ 2 (kernelAverage μ (a • radialPower ε p + b • radialPower ε q)) ∧
+    Δ (kernelAverage μ (a • radialPower ε p + b • radialPower ε q)) =
+      kernelAverage μ (Δ (a • radialPower (E := E) ε p + b • radialPower ε q)) := by
+  let U := radialPower (E := E) ε p
+  let W := radialPower (E := E) ε q
+  let g := a • U + b • W
+  have hu : ContDiff ℝ 2 U := radialPower_smooth ε p he
+  have hw : ContDiff ℝ 2 W := radialPower_smooth ε q he
+  have hg : ContDiff ℝ 2 g := (hu.const_smul a).add (hw.const_smul b)
+  have hgInt (x : E) : Integrable (fun y => g (x-y)) μ :=
+    ((integrable_negative_radial_translate ε he p hp x).const_mul a).add
+      ((integrable_negative_radial_translate ε he q hq x).const_mul b)
+  have fderiv_g : fderiv ℝ g = a • grad (E := E) ε p + b • grad ε q := by
+    funext x
+    have hh : HasFDerivAt g (a • grad ε p x + b • grad ε q x) x :=
+      (((radialPower_hasFDerivAt ε p he x).const_smul a).add
+        ((radialPower_hasFDerivAt ε q he x).const_smul b))
+    exact hh.fderiv
+  have fderiv2_g : fderiv ℝ (fderiv ℝ g) = a • gradDer (E := E) ε p + b • gradDer ε q := by
+    rw [fderiv_g]
+    funext x
+    have hh : HasFDerivAt ((fun y => a • grad ε p y) + fun y => b • grad ε q y)
+        (a • gradDer ε p x + b • gradDer ε q x) x :=
+      (((radialPower_grad_hasFDerivAt ε p he x).const_smul a).add
+        ((radialPower_grad_hasFDerivAt ε q he x).const_smul b))
+    exact hh.fderiv
+  have goal (P : Prop)
+      (aResult : (∀ x, ‖fderiv ℝ g x‖ ≤ ‖a‖*(|2*p| * ε^(p-1/2)) + ‖b‖*(|2*q| * ε^(q-1/2))) →
+        (∀ x, ‖fderiv ℝ (fderiv ℝ g) x‖ ≤
+          ‖a‖*((|2*p|+|4*p*(p-1)|)*ε^(p-1)) + ‖b‖*((|2*q|+|4*q*(q-1)|)*ε^(q-1))) → P) : P := by
+    apply aResult
+    · rw [fderiv_g]
+      intro x
+      change ‖a • grad ε p x + b • grad ε q x‖ ≤ _
+      exact (ContinuousLinearMap.opNorm_add_le _ _).trans
+        (add_le_add ((ContinuousLinearMap.opNorm_smul_le _ _).trans
+            (mul_le_mul_of_nonneg_left (radialPower_grad_uniform ε p he (by linarith) x)
+              (norm_nonneg a)))
+          ((ContinuousLinearMap.opNorm_smul_le _ _).trans
+            (mul_le_mul_of_nonneg_left (radialPower_grad_uniform ε q he (by linarith) x)
+              (norm_nonneg b))))
+    · rw [fderiv2_g]
+      intro x
+      change ‖a • gradDer ε p x + b • gradDer ε q x‖ ≤ _
+      exact (ContinuousLinearMap.opNorm_add_le _ _).trans
+        (add_le_add ((ContinuousLinearMap.opNorm_smul_le _ _).trans
+            (mul_le_mul_of_nonneg_left (radialPower_gradDer_uniform ε p he (by linarith) x)
+              (norm_nonneg a)))
+          ((ContinuousLinearMap.opNorm_smul_le _ _).trans
+            (mul_le_mul_of_nonneg_left (radialPower_gradDer_uniform ε q he (by linarith) x)
+              (norm_nonneg b))))
+  constructor
+  · exact goal _ (contDiff_two_kernelAverage μ g hg _ _ hgInt)
+  · exact goal _ (laplacian_under_translate_integral μ g hg _ _ hgInt)
+
+theorem bilaplacian_regularized_norm_average (ε : ℝ) (he : 0 < ε)
+    (hm : Integrable (fun y : E => ‖y‖) μ) :
+    Δ (Δ (kernelAverage μ (radialPower ε (1/2)))) =
+      kernelAverage μ (Δ (Δ (radialPower (E := E) ε (1/2)))) := by
+  rw [(laplacian_radialPower_average μ ε (1/2) he le_rfl (regularized_norm_translate_integrable μ ε he hm)).2]
+  have h := (smul_pair_laplacian_average μ ε (-1/2) (-3/2)
+    ((Module.finrank ℝ E : ℝ)-1) ε he (by norm_num) (by norm_num)).2
+  rwa [←laplacian_regularized_norm ε he] at h
+
+theorem bilaplacian_regularized_norm_average_negative (ε : ℝ) (he : 0 < ε) (he₁ : ε ≤ 1)
+    (hm : Integrable (fun y : E => ‖y‖) μ) (hd : 4 ≤ Module.finrank ℝ E)
+    (x : E) (S : ℝ) (hMass : 0 < μ (Metric.closedBall 0 S)) :
+    (Δ (Δ (kernelAverage μ (radialPower ε (1/2))))) x < 0 := by
+  rw [bilaplacian_regularized_norm_average μ ε he hm]
+  exact integrated_regularized_bilaplacian_negative ε he he₁ hd x ‖x‖ S le_rfl hMass
+
+omit [FiniteDimensional ℝ E] in
+theorem regularized_norm_kernel_average_bound (ε : ℝ) (he : 0 < ε)
+    (hm : Integrable (fun y : E => ‖y‖) μ) (x : E) :
+    kernelAverage μ (fun w : E => ‖w‖) x ≤ kernelAverage μ (radialPower ε (1/2)) x ∧
+    kernelAverage μ (radialPower ε (1/2)) x ≤
+      kernelAverage μ (fun w : E => ‖w‖) x + μ.real Set.univ * Real.sqrt ε := by
+  have hin := regularized_norm_translate_integrable μ ε he hm x
+  have hin' : Integrable (fun y : E => ‖x-y‖) μ := by
+    apply ((integrable_const ‖x‖).add hm).mono'
+      ((continuous_const.sub continuous_id).norm.aestronglyMeasurable)
+    exact Filter.Eventually.of_forall (by
+      intro y
+      change ‖‖x-y‖‖ ≤ ‖x‖+‖y‖
+      rw [Real.norm_of_nonneg (norm_nonneg _)]
+      exact norm_sub_le x y)
+  have hmax : ∀ y : E, radialPower ε (1/2) (x-y) ≤ ‖x-y‖+Real.sqrt ε := by
+    intro y
+    unfold radialPower
+    rw [←Real.sqrt_eq_rpow]
+    apply (Real.sqrt_le_iff).2
+    refine ⟨by positivity, ?_⟩
+    have hcross : 0 ≤ ‖x-y‖*Real.sqrt ε := by positivity
+    nlinarith [Real.sq_sqrt he.le]
+  unfold kernelAverage
+  constructor
+  · apply integral_mono hin' hin
+    intro y
+    change ‖x-y‖ ≤ (‖x-y‖^2+ε)^(1/2:ℝ)
+    rw [←Real.sqrt_eq_rpow]
+    exact Real.le_sqrt_of_sq_le (by linarith)
+  · have h := integral_mono hin (hin'.add (integrable_const (Real.sqrt ε))) hmax
+    have h' : _ ≤ ∫ y, ‖x-y‖+Real.sqrt ε ∂μ := h
+    rw [integral_add hin' (integrable_const (Real.sqrt ε)), integral_const] at h'
+    exact h'
+
+
+omit [IsFiniteMeasure μ] [FiniteDimensional ℝ E] in
+theorem kernelAverage_radial (k : E → ℝ) (hk : Continuous k)
+    (hkr : ∀ {x y : E}, ‖x‖ = ‖y‖ → k x = k y)
+    (hμ : ∀ L : E ≃ₗᵢ[ℝ] E, μ.map L = μ) {x y : E} (hxy : ‖x‖ = ‖y‖) :
+    kernelAverage μ k x = kernelAverage μ k y := by
+  let L : E ≃ₗᵢ[ℝ] E := (Submodule.span ℝ ({x-y} : Set E)).orthogonal.reflection
+  have hL : L x = y := Submodule.reflection_sub hxy
+  unfold kernelAverage
+  calc
+    _ = ∫ z, k (L x-L z) ∂μ := by
+      congr 1
+      funext z
+      apply hkr
+      rw [← L.map_sub, L.norm_map]
+    _ = ∫ z, k (L x-z) ∂(μ.map L) := by
+      have hk' : Continuous (fun z : E => k (L x-z)) :=
+        hk.comp (continuous_const.sub continuous_id)
+      exact (integral_map (μ := μ) L.continuous.measurable.aemeasurable
+        (f := fun z => k (L x-z)) hk'.aestronglyMeasurable).symm
+    _ = _ := by rw [hμ L,hL]
+
+omit [IsFiniteMeasure μ] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+theorem positive_mass_closedBall [IsProbabilityMeasure μ] :
+    ∃ S : ℝ, 0 < μ (Metric.closedBall (0:E) S) := by
+  by_contra! h
+  have hz (n : ℕ) : μ (Metric.closedBall (0:E) n) = 0 := nonpos_iff_eq_zero.mp (h n)
+  have hAll : (⋃ n : ℕ, Metric.closedBall (0:E) n) = Set.univ := by
+    ext x
+    simp only [Set.mem_iUnion, Metric.mem_closedBall, dist_zero_right, Set.mem_univ, iff_true]
+    obtain ⟨n,hn⟩ := exists_nat_ge ‖x‖
+    exact ⟨n,hn⟩
+  have hNull := measure_iUnion_null hz
+  rw [hAll, measure_univ] at hNull
+  exact one_ne_zero hNull
+
+theorem strictConcaveOn_kernelAverage_norm_squared_radius [IsProbabilityMeasure μ]
+    (hm : Integrable (fun y : E => ‖y‖) μ) (hd : 4 ≤ Module.finrank ℝ E)
+    (hμ : ∀ L : E ≃ₗᵢ[ℝ] E, μ.map L = μ) (e : E) (he : ‖e‖ = 1) :
+    StrictConcaveOn ℝ (Set.Ici 0)
+      (fun s => kernelAverage μ (fun w : E => ‖w‖) (Real.sqrt s • e)) := by
+  let P (s : ℝ) := kernelAverage μ (fun w : E => ‖w‖) (Real.sqrt s • e)
+  let ε (n : ℕ) := 1/((n:ℝ)+1)
+  let F (n : ℕ) (s : ℝ) := kernelAverage μ (radialPower (ε n) (1/2)) (Real.sqrt s • e)
+  have hε (n : ℕ) : 0 < ε n := by unfold ε; positivity
+  have hε₁ (n : ℕ) : ε n ≤ 1 := by
+    unfold ε
+    apply (div_le_one (by positivity)).2
+    linarith [Nat.cast_nonneg (α:=ℝ) n]
+  obtain ⟨S,hS⟩ := positive_mass_closedBall (μ := μ)
+  apply VarianceLocalConcavity.strictConcaveOn_of_quadratic_corrections P F
+  · intro s _
+    have h0 : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+    have hs0 : Tendsto (fun n => Real.sqrt (ε n)) atTop (𝓝 0) := by
+      change Tendsto (Real.sqrt ∘ ε) atTop (𝓝 0)
+      simpa only [Real.sqrt_zero] using (Real.continuous_sqrt.continuousAt.tendsto.comp h0)
+    have hu := (tendsto_const_nhds (x := P s)).add hs0
+    rw [add_zero] at hu
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hu ?_ ?_
+    · intro n
+      exact (regularized_norm_kernel_average_bound μ (ε n) (hε n) hm _).1
+    · intro n
+      unfold F P
+      simpa only [Measure.real, measure_univ, ENNReal.toReal_one, one_mul] using
+        (regularized_norm_kernel_average_bound μ (ε n) (hε n) hm (Real.sqrt s • e)).2
+  · intro T hT
+    let d : ℝ := Module.finrank ℝ E
+    let K := μ.real (Metric.closedBall (0:E) S) *
+      ((d-1)*(d-3)*((Real.sqrt T+S)^2+1)^(-3/2:ℝ))
+    let c := K/(8*d*(d+2))
+    have hd' : 4 ≤ d := by unfold d; exact_mod_cast hd
+    have hK : 0 < K := by
+      exact mul_pos (ENNReal.toReal_pos hS.ne' (measure_ne_top μ _))
+        (mul_pos (mul_pos (by linarith) (by linarith)) (Real.rpow_pos_of_pos (by positivity) _))
+    have hc : 0 < c := div_pos hK (by positivity)
+    refine ⟨c,hc,?_⟩
+    intro n
+    let U := kernelAverage μ (radialPower (ε n) (1/2))
+    let V := Δ U
+    have hU : ContDiff ℝ 2 U := (laplacian_radialPower_average μ (ε n) (1/2)
+      (hε n) le_rfl (regularized_norm_translate_integrable μ _ (hε n) hm)).1
+    have hV' : V = kernelAverage μ
+      ((d-1) • radialPower (ε n) (-1/2) + ε n • radialPower (ε n) (-3/2)) := by
+      unfold V U
+      rw [(laplacian_radialPower_average μ (ε n) (1/2)
+        (hε n) le_rfl (regularized_norm_translate_integrable μ _ (hε n) hm)).2,
+        laplacian_regularized_norm _ (hε n)]
+    have hV : ContDiff ℝ 2 V := by
+      rw [hV']
+      exact (smul_pair_laplacian_average μ (ε n) (-1/2) (-3/2) (d-1) (ε n)
+        (hε n) (by norm_num) (by norm_num)).1
+    have hnorm (x : E) : ‖x‖ = ‖‖x‖ • e‖ := by simp [norm_smul, he]
+    have hUr (x : E) : U x = U (‖x‖ • e) := by
+      apply kernelAverage_radial μ _ (radialPower_smooth _ _ (hε n)).continuous
+        (by intro x y h; simp only [radialPower,h]) hμ (hnorm x)
+    have hVr (x : E) : V x = V (‖x‖ • e) := by
+      rw [hV']
+      apply kernelAverage_radial μ _ _
+        (by intro x y h; simp only [Pi.add_apply, Pi.smul_apply,radialPower,h]) hμ (hnorm x)
+      exact (((radialPower_smooth _ _ (hε n)).const_smul (d-1)).add
+        ((radialPower_smooth _ _ (hε n)).const_smul (ε n))).continuous
+    let f (r : ℝ) := U (r • e)
+    let g (r : ℝ) := V (r • e)
+    apply concave_with_quadratic_correction (d := d) (by linarith) f g
+      (hU.comp (contDiff_id.smul contDiff_const)) (hV.comp (contDiff_id.smul contDiff_const))
+    · intro r hr _
+      exact laplacian_radial_restriction U hU e he hUr r hr
+    · intro r hr hrT
+      rw [← laplacian_radial_restriction V hV e he hVr r hr]
+      change (Δ (Δ U)) (r • e) ≤ _
+      rw [bilaplacian_regularized_norm_average μ (ε n) (hε n) hm]
+      have hBound : ‖r • e‖ ≤ Real.sqrt T := by
+        simpa [norm_smul, he, abs_of_pos hr] using hrT.le
+      have hh := integrated_regularized_bilaplacian_uniform_bound (μ := μ)
+        (ε n) (hε n) (hε₁ n) hd (r • e) (Real.sqrt T) S hBound
+      change _ ≤ -8*d*(d+2)*(K/(8*d*(d+2)))
+      have hcancel : -8*d*(d+2)*(K/(8*d*(d+2))) = -K := by
+        field_simp
+      rw [hcancel]
+      change (∫ y, (Δ (Δ (radialPower (E := E) (ε n) (1/2)))) (r • e-y) ∂μ) ≤ -K
+      refine hh.trans_eq ?_
+      unfold K d
+      ring
+
+
+end VarianceRegularizedAverage
+#print axioms VarianceRegularizedAverage.strictConcaveOn_kernelAverage_norm_squared_radius
+#print axioms VarianceRegularizedAverage.bilaplacian_regularized_norm_average_negative
+
+open MeasureTheory Set ProbabilityTheory Filter
+open scoped ENNReal Topology
+
+namespace VarianceCut
+
+noncomputable def step (t x : ℝ) : ℝ := if x ≤ t then 1 else 0
+
+noncomputable def cut (p : ℝ × ℝ) (t : ℝ) : ℝ :=
+  (step t p.1 - step t p.2)^2
+
+theorem cut_indicator (x y : ℝ) (h : x ≤ y) :
+    cut (x,y) = (Ico x y).indicator (fun _ => (1:ℝ)) := by
+  funext t
+  by_cases hx : x ≤ t <;> by_cases hy : y ≤ t
+  · simp [cut, step, hx, hy, Set.indicator_of_notMem, mem_Ico, not_lt.mpr hy]
+  · simp [cut, step, hx, hy, Set.indicator_of_mem, mem_Ico, lt_of_not_ge hy]
+  · exact (hx (h.trans hy)).elim
+  · simp [cut, step, hx, hy, Set.indicator_of_notMem, mem_Ico]
+
+theorem cut_swap (x y : ℝ) (t : ℝ) : cut (x,y) t = cut (y,x) t := by
+  unfold cut
+  ring
+
+theorem cut_integrable_and_integral (x y : ℝ) :
+    Integrable (cut (x,y)) ∧ (∫ t, cut (x,y) t) = |x - y| := by
+  have aux (u v : ℝ) (h : u ≤ v) :
+      Integrable (cut (u,v)) ∧ (∫ t, cut (u,v) t) = v-u := by
+    rw [cut_indicator u v h]
+    constructor
+    · exact (integrable_indicator_iff measurableSet_Ico).2
+        (integrableOn_const (measure_Ico_lt_top.ne))
+    · rw [integral_indicator measurableSet_Ico, setIntegral_const]
+      simp [Measure.real, Real.volume_Ico, ENNReal.toReal_ofReal (sub_nonneg.mpr h)]
+  rcases le_total x y with h | h
+  · simpa [abs_of_nonpos (sub_nonpos.mpr h), neg_sub] using aux x y h
+  · rw [show cut (x,y) = cut (y,x) from funext (cut_swap x y),
+      abs_of_nonneg (sub_nonneg.mpr h)]
+    exact aux y x h
+
+theorem measurable_cut : Measurable (Function.uncurry cut) := by
+  change Measurable (fun p : (ℝ × ℝ) × ℝ =>
+    ((if p.1.1 ≤ p.2 then (1:ℝ) else 0) - (if p.1.2 ≤ p.2 then 1 else 0))^2)
+  exact ((Measurable.ite (measurableSet_le (measurable_fst.comp measurable_fst)
+    measurable_snd) measurable_const measurable_const).sub
+    (Measurable.ite (measurableSet_le (measurable_snd.comp measurable_fst)
+    measurable_snd) measurable_const measurable_const)).pow_const 2
+
+
+variable (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+noncomputable def cdfValue (t : ℝ) : ℝ := ∫ x, step t x ∂μ
+
+noncomputable def meanDist : ℝ := ∫ p : ℝ × ℝ, |p.1 - p.2| ∂μ.prod ν
+
+theorem step_integrable (t : ℝ) : Integrable (step t) μ := by
+  have he : step t = (Iic t).indicator (fun _ => (1:ℝ)) := by
+    funext x
+    simp [step, Set.indicator, mem_Iic]
+  rw [he]
+  exact (integrable_const 1).indicator measurableSet_Iic
+
+theorem step_sq (t x : ℝ) : (step t x)^2 = step t x := by
+  unfold step
+  split <;> norm_num
+
+theorem cut_slice (t : ℝ) :
+    (∫ p, cut p t ∂μ.prod ν) = cdfValue μ t + cdfValue ν t -
+      2 * cdfValue μ t * cdfValue ν t := by
+  have he : (fun p : ℝ × ℝ => cut p t) =
+      fun p => step t p.1 + step t p.2 - 2 * (step t p.1 * step t p.2) := by
+    funext p
+    unfold cut
+    nlinarith [step_sq t p.1, step_sq t p.2]
+  have hf := step_integrable μ t
+  have hg := step_integrable ν t
+  have hp : Integrable (fun p : ℝ × ℝ => step t p.1 * step t p.2) (μ.prod ν) :=
+    hf.mul_prod hg
+  rw [he]
+  have hfg : Integrable (fun p : ℝ × ℝ => step t p.1 + step t p.2) (μ.prod ν) :=
+    (hf.comp_fst ν).add (hg.comp_snd μ)
+  rw [integral_sub hfg (hp.const_mul 2),
+    integral_add (show Integrable (fun p : ℝ × ℝ => step t p.1) (μ.prod ν) from hf.comp_fst ν)
+      (show Integrable (fun p : ℝ × ℝ => step t p.2) (μ.prod ν) from hg.comp_snd μ),
+    integral_const_mul, integral_prod_mul]
+  rw [integral_prod _ (hf.comp_fst ν), integral_prod _ (hg.comp_snd μ)]
+  simp [cdfValue, mul_assoc]
+
+theorem meanDist_as_cut
+    (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun x : ℝ => x) ν) :
+    Integrable (fun t => ∫ p, cut p t ∂μ.prod ν) ∧
+      meanDist μ ν = ∫ t, ∫ p, cut p t ∂μ.prod ν := by
+  have hi : Integrable (Function.uncurry cut) ((μ.prod ν).prod volume) := by
+    apply (integrable_prod_iff measurable_cut.aestronglyMeasurable).2
+    constructor
+    · exact Filter.Eventually.of_forall (fun p => (cut_integrable_and_integral p.1 p.2).1)
+    · have hn : (fun p : ℝ × ℝ => ∫ t, ‖cut p t‖) =
+          (fun p : ℝ × ℝ => ‖p.1 - p.2‖) := by
+        funext p
+        simp only [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (step _ _ - step _ _)), cut]
+        exact (cut_integrable_and_integral p.1 p.2).2
+      change Integrable (fun p : ℝ × ℝ => ∫ t, ‖cut p t‖) (μ.prod ν)
+      rw [hn]
+      exact ((hμ.comp_fst ν).sub (hν.comp_snd μ)).norm
+  constructor
+  · exact hi.integral_prod_right
+  · rw [← integral_integral_swap hi]
+    unfold meanDist
+    congr 1
+    funext p
+    exact (cut_integrable_and_integral p.1 p.2).2.symm
+
+theorem real_distance_negative_type
+    (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun x : ℝ => x) ν) :
+    meanDist μ μ + meanDist ν ν ≤ 2 * meanDist μ ν := by
+  obtain ⟨h₁, e₁⟩ := meanDist_as_cut μ μ hμ hμ
+  obtain ⟨h₂, e₂⟩ := meanDist_as_cut ν ν hν hν
+  obtain ⟨h₃, e₃⟩ := meanDist_as_cut μ ν hμ hν
+  rw [e₁,e₂,e₃, ← integral_add h₁ h₂, ← integral_const_mul]
+  apply integral_mono (h₁.add h₂) (h₃.const_mul 2)
+  intro t
+  change (∫ p, cut p t ∂μ.prod μ) + (∫ p, cut p t ∂ν.prod ν) ≤
+    2 * ∫ p, cut p t ∂μ.prod ν
+  rw [cut_slice μ μ, cut_slice ν ν, cut_slice μ ν]
+  nlinarith [sq_nonneg (cdfValue μ t - cdfValue ν t)]
+
+
+theorem real_distance_identity
+    (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun x : ℝ => x) ν) :
+    (Integrable (fun t => (cdfValue μ t - cdfValue ν t)^2)) ∧
+    meanDist μ μ + meanDist ν ν - 2 * meanDist μ ν =
+      -2 * ∫ t, (cdfValue μ t - cdfValue ν t)^2 := by
+  obtain ⟨h₁, e₁⟩ := meanDist_as_cut μ μ hμ hμ
+  obtain ⟨h₂, e₂⟩ := meanDist_as_cut ν ν hν hν
+  obtain ⟨h₃, e₃⟩ := meanDist_as_cut μ ν hμ hν
+  have hsum := (h₁.add h₂).sub (h₃.const_mul 2)
+  have he (t : ℝ) :
+      (∫ p, cut p t ∂μ.prod μ) + (∫ p, cut p t ∂ν.prod ν) -
+        2 * (∫ p, cut p t ∂μ.prod ν) =
+        -2 * (cdfValue μ t - cdfValue ν t)^2 := by
+    rw [cut_slice μ μ, cut_slice ν ν, cut_slice μ ν]
+    ring
+  have hE : Integrable (fun t => -2 * (cdfValue μ t - cdfValue ν t)^2) :=
+    hsum.congr (Filter.Eventually.of_forall he)
+  constructor
+  · have h := hE.const_mul (- (1/2 : ℝ))
+    convert h using 1
+    ext t
+    ring
+  · rw [e₁, e₂, e₃, ← integral_const_mul, ← integral_add h₁ h₂]
+    have hadd : Integrable (fun t => (∫ p, cut p t ∂μ.prod μ) +
+          (∫ p, cut p t ∂ν.prod ν)) := h₁.add h₂
+    rw [← integral_sub hadd (h₃.const_mul 2), ← integral_const_mul]
+    exact integral_congr_ae (Filter.Eventually.of_forall he)
+
+section Projection
+variable {X : Type*} [MeasurableSpace X]
+variable (α β : Measure X) [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+
+noncomputable def projectedMean (f : X → ℝ) : ℝ :=
+  ∫ p : X × X, |f p.1 - f p.2| ∂α.prod β
+
+theorem meanDist_map (f : X → ℝ) (hf : Measurable f) :
+    meanDist (α.map f) (β.map f) = projectedMean α β f := by
+  unfold meanDist projectedMean
+  rw [Measure.map_prod_map α β hf hf]
+  exact integral_map (hf.prodMap hf).aemeasurable
+    (by fun_prop : AEStronglyMeasurable (fun p : ℝ × ℝ => |p.1-p.2|)
+      ((α.prod β).map (Prod.map f f)))
+
+theorem projected_negative_type (f : X → ℝ) (hf : Measurable f)
+    (ha : Integrable f α) (hb : Integrable f β) :
+    projectedMean α α f + projectedMean β β f ≤ 2 * projectedMean α β f := by
+  let : IsProbabilityMeasure (α.map f) := α.isProbabilityMeasure_map hf.aemeasurable
+  let : IsProbabilityMeasure (β.map f) := β.isProbabilityMeasure_map hf.aemeasurable
+  have ha' : Integrable (fun x : ℝ => x) (α.map f) :=
+    (integrable_map_measure continuous_id.aestronglyMeasurable hf.aemeasurable).2 ha
+  have hb' : Integrable (fun x : ℝ => x) (β.map f) :=
+    (integrable_map_measure continuous_id.aestronglyMeasurable hf.aemeasurable).2 hb
+  simpa only [meanDist_map _ _ f hf] using
+    real_distance_negative_type (α.map f) (β.map f) ha' hb'
+
+end Projection
+
+
+section Plane
+
+open Real
+
+noncomputable def planarProjection (t : ℝ) (z : ℂ) : ℝ :=
+  z.re * Real.cos t + z.im * Real.sin t
+
+theorem planarProjection_repr (t : ℝ) (z : ℂ) :
+    planarProjection t z = ‖z‖ * Real.cos (t - z.arg) := by
+  rw [planarProjection, Real.cos_sub, mul_add]
+  calc
+    _ = (‖z‖ * Real.cos z.arg) * Real.cos t + (‖z‖ * Real.sin z.arg) * Real.sin t := by
+      rw [Complex.norm_mul_cos_arg, Complex.norm_mul_sin_arg]
+    _ = _ := by ring
+
+theorem planarProjection_le (t : ℝ) (z : ℂ) :
+    |planarProjection t z| ≤ ‖z‖ := by
+  rw [planarProjection_repr, abs_mul, abs_of_nonneg (norm_nonneg z)]
+  exact mul_le_of_le_one_right (norm_nonneg z) (Real.abs_cos_le_one _)
+
+theorem planarProjection_sub (t : ℝ) (z w : ℂ) :
+    planarProjection t z - planarProjection t w = planarProjection t (z-w) := by
+  simp [planarProjection, Complex.sub_re, Complex.sub_im]
+  ring
+
+theorem cos_abs_integral :
+    (∫ t in (-(Real.pi / 2))..(Real.pi / 2), |Real.cos t|) = 2 := by
+  rw [intervalIntegral.integral_congr (g := Real.cos)]
+  · norm_num [integral_cos]
+  · intro t ht
+    rw [uIcc_of_le (by linarith [Real.pi_pos])] at ht
+    exact abs_of_nonneg (Real.cos_nonneg_of_mem_Icc ht)
+
+theorem planarProjection_integral (z : ℂ) :
+    (∫ t in (-(Real.pi / 2))..(Real.pi / 2), |planarProjection t z|) = 2 * ‖z‖ := by
+  have hp : Function.Periodic (fun t : ℝ => |Real.cos t|) Real.pi := by
+    intro t
+    simp [Real.cos_add_pi]
+  simp_rw [planarProjection_repr, abs_mul, abs_of_nonneg (norm_nonneg z)]
+  rw [intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_comp_sub_right (fun x : ℝ => |Real.cos x|)]
+  have h := hp.intervalIntegral_add_eq (-(Real.pi/2)-z.arg) (-(Real.pi/2))
+  rw [show -(Real.pi/2)-z.arg+Real.pi = Real.pi/2-z.arg by ring,
+    show -(Real.pi/2)+Real.pi = Real.pi/2 by ring, cos_abs_integral] at h
+  rw [h, mul_comm]
+
+
+noncomputable def angleMeasure : Measure ℝ :=
+  volume.restrict (Ioc (-(Real.pi/2)) (Real.pi/2))
+
+instance : IsFiniteMeasure angleMeasure := ⟨by
+  unfold angleMeasure
+  rw [Measure.restrict_apply_univ]
+  exact measure_Ioc_lt_top⟩
+
+variable (α β : Measure ℂ) [IsProbabilityMeasure α] [IsProbabilityMeasure β]
+
+noncomputable def planarMean : ℝ :=
+  ∫ p : ℂ × ℂ, ‖p.1 - p.2‖ ∂α.prod β
+
+theorem planarMean_projection
+    (ha : Integrable (fun z : ℂ => ‖z‖) α)
+    (hb : Integrable (fun z : ℂ => ‖z‖) β) :
+    Integrable (fun t => projectedMean α β (planarProjection t)) angleMeasure ∧
+      2 * planarMean α β = ∫ t, projectedMean α β (planarProjection t) ∂angleMeasure := by
+  have hmeas : Measurable (Function.uncurry (fun (p : ℂ × ℂ) (t : ℝ) =>
+        |planarProjection t (p.1 - p.2)|)) := by
+    unfold Function.uncurry planarProjection
+    fun_prop
+  have hh : Integrable (Function.uncurry (fun (p : ℂ × ℂ) (t : ℝ) =>
+        |planarProjection t (p.1 - p.2)|)) ((α.prod β).prod angleMeasure) := by
+    have hs := ((ha.comp_fst β).add (hb.comp_snd α)).comp_fst angleMeasure
+    apply hs.mono' hmeas.aestronglyMeasurable
+    exact Filter.Eventually.of_forall fun p => by
+      change ‖|planarProjection p.2 (p.1.1 - p.1.2)|‖ ≤ ‖p.1.1‖ + ‖p.1.2‖
+      rw [Real.norm_eq_abs, abs_abs]
+      exact (planarProjection_le _ _).trans (norm_sub_le _ _)
+  have hi (z : ℂ) : (∫ t, |planarProjection t z| ∂angleMeasure) = 2 * ‖z‖ := by
+    unfold angleMeasure
+    rw [← intervalIntegral.integral_of_le (by linarith [Real.pi_pos])]
+    exact planarProjection_integral z
+  have hread (t : ℝ) :
+      (∫ p : ℂ × ℂ, |planarProjection t (p.1 - p.2)| ∂α.prod β) =
+        projectedMean α β (planarProjection t) := by
+    unfold projectedMean
+    simp_rw [planarProjection_sub]
+  constructor
+  · exact hh.integral_prod_right.congr (Filter.Eventually.of_forall hread)
+  · calc
+      _ = ∫ p : ℂ × ℂ, 2 * ‖p.1 - p.2‖ ∂α.prod β := (integral_const_mul _ _).symm
+      _ = ∫ p : ℂ × ℂ, ∫ t, |planarProjection t (p.1 - p.2)| ∂angleMeasure ∂α.prod β :=
+        integral_congr_ae (Filter.Eventually.of_forall (fun p => (hi _).symm))
+      _ = ∫ t, ∫ p : ℂ × ℂ, |planarProjection t (p.1 - p.2)| ∂α.prod β ∂angleMeasure :=
+        integral_integral_swap hh
+      _ = _ := integral_congr_ae (Filter.Eventually.of_forall hread)
+
+theorem complex_distance_negative_type
+    (ha : Integrable (fun z : ℂ => ‖z‖) α)
+    (hb : Integrable (fun z : ℂ => ‖z‖) β) :
+    planarMean α α + planarMean β β ≤ 2 * planarMean α β := by
+  obtain ⟨h₁,e₁⟩ := planarMean_projection α α ha ha
+  obtain ⟨h₂,e₂⟩ := planarMean_projection β β hb hb
+  obtain ⟨h₃,e₃⟩ := planarMean_projection α β ha hb
+  have hle : (∫ t, projectedMean α α (planarProjection t) ∂angleMeasure) +
+      (∫ t, projectedMean β β (planarProjection t) ∂angleMeasure) ≤
+      2 * (∫ t, projectedMean α β (planarProjection t) ∂angleMeasure) := by
+    rw [← integral_add h₁ h₂, ← integral_const_mul]
+    apply integral_mono (h₁.add h₂) (h₃.const_mul 2)
+    intro t
+    have hmeas : Measurable (planarProjection t) := by
+      unfold planarProjection
+      fun_prop
+    have hp : ∀ (γ : Measure ℂ), In

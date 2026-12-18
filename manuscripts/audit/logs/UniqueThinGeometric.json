@@ -1,0 +1,1 @@
+{"module": "UniqueThinGeometric", "sha256": "76bf905eb72d6e534397de8fbeb514040f4440818048bc766fa5d77d6fec0b61", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "UniqueThinGeometric.olean", "UniqueThinGeometric.lean"], "exit": 0, "seconds": 41.1}

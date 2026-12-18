@@ -1,0 +1,1 @@
+{"module": "VarianceGamma", "sha256": "938ce470d8b27ce84961bd5bdb7242ecc445c75aaa29b36074de55ecbb34493f", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "VarianceGamma.olean", "VarianceGamma.lean"], "exit": 0, "seconds": 31.5}

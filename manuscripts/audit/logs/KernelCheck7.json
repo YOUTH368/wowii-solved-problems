@@ -1,0 +1,1 @@
+{"module": "KernelCheck7", "sha256": "b346cd0990d966ef7d2833541bbce3580da210cb45029c4bc2185b053205df97", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "KernelCheck7.olean", "KernelCheck7.lean"], "exit": 0, "seconds": 26.7}

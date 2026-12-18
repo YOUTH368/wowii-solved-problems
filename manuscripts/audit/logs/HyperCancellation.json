@@ -1,0 +1,1 @@
+{"module": "HyperCancellation", "sha256": "8b3532e2edb8b9eb76e32d41722f1e30f5e2189c8cfcfae0e238f75bd1987c60", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperCancellation.olean", "HyperCancellation.lean"], "exit": 0, "seconds": 17.2}

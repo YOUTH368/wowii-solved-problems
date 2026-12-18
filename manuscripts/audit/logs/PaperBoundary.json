@@ -1,0 +1,1 @@
+{"module": "PaperBoundary", "sha256": "172e9a4f809bd691d9b100e0c51a7c41b370f5d72b081229e060caade04ddf45", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperBoundary.olean", "PaperBoundary.lean"], "exit": 0, "seconds": 25.2}

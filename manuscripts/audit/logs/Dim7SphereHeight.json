@@ -1,0 +1,1 @@
+{"module": "Dim7SphereHeight", "sha256": "e2ed21a995e657e73b7b45735be47ad4de10e0e240beb7e4bb96f14dc36c3860", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "Dim7SphereHeight.olean", "Dim7SphereHeight.lean"], "exit": 0, "seconds": 41.2}

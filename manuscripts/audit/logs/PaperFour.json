@@ -1,0 +1,1 @@
+{"module": "PaperFour", "sha256": "e83d0954f37b17b7375a38a1f2aabcab6b5f8958b94d8a0554ff06e01787659e", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperFour.olean", "PaperFour.lean"], "exit": 0, "seconds": 25.2}

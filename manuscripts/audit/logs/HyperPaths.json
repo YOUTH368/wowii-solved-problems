@@ -1,0 +1,1 @@
+{"module": "HyperPaths", "sha256": "f98b773d6db72beadf67a188822597a06cb40d91afdea483e1906c1bde4833b4", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperPaths.olean", "HyperPaths.lean"], "exit": 0, "seconds": 16.9}

@@ -1,0 +1,21 @@
+'VarianceQuantitativeConcavity.radial_uniform_first_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.thin_radius_ratios' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.thin_radial_mean_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.thin_angular_square_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.thin_shell_slope_product_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.thin_stationary_excluded_of_window_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVariancePolar.centered_normalized_optimal_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.unique_centered_normalized_minimizer_of_strict_stationaries' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVariancePolar.shell_stationary_strict_local_dim_ge33' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVariancePolar.unique_centered_normalized_minimizer_dim_ge33' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVariancePolar.unique_positive_stationary_shell_parameter_dim_ge33' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

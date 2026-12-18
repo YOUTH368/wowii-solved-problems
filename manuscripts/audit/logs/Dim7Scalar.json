@@ -1,0 +1,1 @@
+{"module": "Dim7Scalar", "sha256": "c31dcf16611fe44a19825ca1d5b9bccf5d82d8acfa4b71a5aee9732ef84052a4", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "Dim7Scalar.olean", "Dim7Scalar.lean"], "exit": 0, "seconds": 35.0}

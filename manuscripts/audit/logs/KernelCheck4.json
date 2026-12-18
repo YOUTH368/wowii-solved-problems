@@ -1,0 +1,1 @@
+{"module": "KernelCheck4", "sha256": "00a00ad982827c93694b27ed0abffada8fc2668b961f0e5655d51844bdfc2bc5", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "KernelCheck4.olean", "KernelCheck4.lean"], "exit": 0, "seconds": 27.1}

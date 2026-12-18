@@ -1,0 +1,1 @@
+{"module": "VarianceEndpoint", "sha256": "e1dc2ff0f6a494c116ed1406b22b37c8c11f49485f601096c7164e7e7cea2d58", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "VarianceEndpoint.olean", "VarianceEndpoint.lean"], "exit": 0, "seconds": 26.3}

@@ -1,0 +1,10 @@
+'DistanceVariancePolar.norm_pair_commonWindow_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.angularVolumeKernel_commonWindow_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVariancePolar.shell_pair_mean_thin_deriv_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.kernelWindow_diag_sub_le_separable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.upper_deriv_from_right_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.shell_pair_mean_thin_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.angularGapAverage_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.angularVolumeKernel_gap_upper' depends on axioms: [propext, Classical.choice, Quot.sound]

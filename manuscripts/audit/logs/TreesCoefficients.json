@@ -1,0 +1,1 @@
+{"module": "TreesCoefficients", "sha256": "a1b4773ed5c6e38c3d392e3186df2f658aca86da08b8a58be72147e4342af686", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesCoefficients.olean", "TreesCoefficients.lean"], "exit": 0, "seconds": 19.5}

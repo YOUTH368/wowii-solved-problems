@@ -1,0 +1,1 @@
+{"module": "HyperBudget", "sha256": "7c0eb4a3bb518d214d463a6b833fecc9983ad7b3f20ad5bf3a8f343ea76eee3b", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperBudget.olean", "HyperBudget.lean"], "exit": 0, "seconds": 14.2}

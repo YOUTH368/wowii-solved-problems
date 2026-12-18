@@ -1,0 +1,1 @@
+{"module": "ExactFive", "sha256": "879de9d001fdab675e997e003c446c9443feeb7c6f0568056ffbe50fc4a7641c", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "ExactFive.olean", "ExactFive.lean"], "exit": 0, "seconds": 208.5}

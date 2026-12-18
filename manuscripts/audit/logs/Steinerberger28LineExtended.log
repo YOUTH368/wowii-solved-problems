@@ -1,0 +1,21 @@
+'DistanceVarianceGini.gini_rank_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_rank_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_of_rank_pushforward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.rankQuantile_gap_of_cdf_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.lipschitz_cdf_of_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.integral_pair_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.rankVariance_quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.lineVariance_cap_lower_and_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.lineVariance_cap_interval_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.lineVariance_rankInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.line_uniform_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.line_uniform_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.line_uniform_sharp_of_pair_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.line_fixedVolume_minimum_and_all_optima' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceGini.line_uniform_extendedVariance_sharp_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

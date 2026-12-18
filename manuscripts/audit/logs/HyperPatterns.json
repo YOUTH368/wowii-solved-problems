@@ -1,0 +1,1 @@
+{"module": "HyperPatterns", "sha256": "311062edd9b602435c3ce2da58b5403c42ee05863d3d4bbdf3baa6af7250c817", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperPatterns.olean", "HyperPatterns.lean"], "exit": 0, "seconds": 14.3}

@@ -1,0 +1,1 @@
+{"module": "Steinerberger28LineExtended", "sha256": "d6cfd2729d92be640cd1a58e7b15e0fcfc98d672c095176803743938e05eba21", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "Steinerberger28LineExtended.olean", "Steinerberger28LineExtended.lean"], "exit": 0, "seconds": 20.4}

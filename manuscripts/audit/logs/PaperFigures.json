@@ -1,0 +1,1 @@
+{"module": "PaperFigures", "sha256": "e71f0bee7f8b412a630247f8be62204885a3ac510adfeecf230a4c937c37efa8", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperFigures.olean", "PaperFigures.lean"], "exit": 0, "seconds": 16.1}

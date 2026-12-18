@@ -1,0 +1,1 @@
+{"module": "Dim7AngularMean", "sha256": "8f148a92d3de80966132326c799fd81f4bcb5d5638e9faa9b6a50b2fbfd11655", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "Dim7AngularMean.olean", "Dim7AngularMean.lean"], "exit": 0, "seconds": 48.9}

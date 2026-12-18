@@ -1,0 +1,1 @@
+{"module": "HyperWeights", "sha256": "4073013fd43e6752b6161cc803c8f1d46c9d7c5646706b3853bc2fa0b2884b01", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperWeights.olean", "HyperWeights.lean"], "exit": 0, "seconds": 14.9}

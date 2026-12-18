@@ -1,0 +1,1 @@
+{"module": "Steinerberger28Planar", "sha256": "ec5226ac39698994ede0127884c6b2d95f107c7c397dbec16cfeba2ebc2ec976", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "Steinerberger28Planar.olean", "Steinerberger28Planar.lean"], "exit": 0, "seconds": 91.0}

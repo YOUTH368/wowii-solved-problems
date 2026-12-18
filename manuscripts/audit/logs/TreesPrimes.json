@@ -1,0 +1,1 @@
+{"module": "TreesPrimes", "sha256": "3298d34b4060a8a8829dcbf7cc9ddc52ae2dd465d86323459a1d4680171c74c1", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesPrimes.olean", "TreesPrimes.lean"], "exit": 0, "seconds": 16.3}

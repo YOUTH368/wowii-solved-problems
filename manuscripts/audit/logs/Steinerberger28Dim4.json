@@ -1,0 +1,1 @@
+{"module": "Steinerberger28Dim4", "sha256": "e97006c4ceda5d5c5a213f36f13e1a93e0fee99d216cc78a6765a9ed24013c47", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "Steinerberger28Dim4.olean", "Steinerberger28Dim4.lean"], "exit": 0, "seconds": 166.4}

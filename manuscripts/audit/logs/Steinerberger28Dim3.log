@@ -1,0 +1,70 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+'VarianceRadialCalculus.radialPower_grad_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceRadialCalculus.radialPower_gradDer_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceRegularizedAverage.strictConcaveOn_kernelAverage_norm_squared_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceRegularizedAverage.bilaplacian_regularized_norm_average_negative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pair_variance_minimizer_rotation_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_first_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.radial_coercive_unit_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_if_profile_strictly_convex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_dim_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_dim_ge_four_pos_width' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pairDistanceVariance_map_positive_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_map_radius_to_unit_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.volume_integral_unit_ball_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.ball_axial_integral_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.weighted_radial_complex_ball_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.weighted_sqrt_planar_radius_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.ball_axis_potential_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.volume_ball_three_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.radial_moment_normalized_ball_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.normalized_ball_three_axis_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.vertical_integral_normalized_ball_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.vertical_moment_normalized_ball_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.normalized_ball_three_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.normalized_ball_three_pair_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.shellProfile_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.shellProfile_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.shellA_le_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.shellB_le_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.normalized_annulus_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.three_mean_square_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.normalized_three_ball_strict_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.center_capped_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pairDistanceVariance_map_add_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.coordinate_second_moment_of_pair_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.three_ball_radius_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.three_finite_volume_set_ball_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.three_finite_volume_set_ball_extended_variance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDThree.threeUniformOn_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.threeUniformOn_ball_map_add_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.three_finite_volume_set_ball_variance_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.three_evariance_eq_extendedPairDistanceVariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDThree.three_finite_volume_set_ball_extended_variance_eq_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDThree.normalized_ball_three_variance_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDThree.three_finite_volume_set_sharp_evariance' depends on axioms: [propext, Classical.choice, Quot.sound]

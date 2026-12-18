@@ -1,0 +1,1 @@
+{"module": "PaperExamples", "sha256": "729f4b732e9318905cee4c9c9d043a01bb3a5cba85c01173bca7d2370aecd36c", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperExamples.olean", "PaperExamples.lean"], "exit": 0, "seconds": 16.6}

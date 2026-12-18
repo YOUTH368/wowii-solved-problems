@@ -1,0 +1,101 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+'VarianceRadialCalculus.radialPower_grad_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceRadialCalculus.radialPower_gradDer_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceRegularizedAverage.strictConcaveOn_kernelAverage_norm_squared_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceRegularizedAverage.bilaplacian_regularized_norm_average_negative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pair_variance_minimizer_rotation_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_first_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.radial_coercive_unit_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_if_profile_strictly_convex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_dim_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_dim_ge_four_pos_width' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pairDistanceVariance_map_positive_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_map_radius_to_unit_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.volume_integral_unit_ball_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.vertical_integral_normalized_ball_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.mean_abs_coordinate_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.mean_abs_coordinate_diff_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.normalized_ball_five_pair_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.normalized_ball_five_endpoint_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceHole.center_le_boundary_of_sublevel_eq_unitBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.normalized_ball_five_not_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.five_centered_minimizer_shell_positive_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.centered_minimizer_shell_dim_five_positive_hole' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceTail.capacity_replacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceTail.no_increase_from_tail_moment_identities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_square_sub_centroid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.distancePotential_deviation_at_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.mean_replacement_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.capped_tail_variance_nonincrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceCoercive.distance_variance_controls_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceCoercive.uniform_distance_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.compact_closure_of_uniform_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.measure_cap_of_weak_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.exists_compact_capped_variance_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.exists_supported_capped_variance_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.exists_supported_capped_variance_min_of_finite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceTight.exists_global_capped_variance_min_of_replacement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceTight.exists_global_capped_variance_min_of_good_replacement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceTight.secondMoment_of_compact_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceTight.recenter_capped_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.exists_centered_capped_minimizer_of_reference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceTail.exists_capped_unit_ball_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.exists_centered_capped_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceSet.global_capped_minimizer_to_sets_positive_hole' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceSet.prescribed_volume_five_positive_hole_shell_from_capped_existence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceSet.prescribed_volume_five_positive_hole_shell_minimizer_and_all_optima' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDFive.convex_not_ae_eq_positive_hole_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceSet.five_optimizer_no_convex_representative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceSet.prescribed_volume_five_positive_hole_evariance_minimizer_and_all_optima' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDFive.ratio_minimization_and_all_optima' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.ratioEvariance_eq_second_sub_mean_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.shell_derivative_polynomial_at_most_one_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.shell_derivative_polynomial_sign_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.shell_derivative_polynomial_unique_root_bracket' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceDFive.shellVarianceScalarFive_deriv_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.sphere_moment_from_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.sphere_five_height_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.angular_scalar_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.radial_angular_five_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.integrable_polar_volume_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.ratioDistanceMean_explicit_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.ratioEvariance_eq_explicit_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.optimizer_ratio_eq_optimalRatioFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceDFive.sharp_evariance_five_unique_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]

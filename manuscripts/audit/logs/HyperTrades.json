@@ -1,0 +1,1 @@
+{"module": "HyperTrades", "sha256": "0006a979457d543b9116193cadff1701046bbe3c6f2a7a6f6f613f367bbf5bd0", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperTrades.olean", "HyperTrades.lean"], "exit": 0, "seconds": 18.4}

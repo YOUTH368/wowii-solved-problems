@@ -1,0 +1,343 @@
+
+namespace DistanceVariancePolar
+
+theorem positive_volume_sigmaFinite :
+    SigmaFinite ((volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ)) := by
+  apply SigmaFinite.of_map _ measurable_subtype_coe.aemeasurable
+  rw [map_comap_subtype_coe measurableSet_Ioi]
+  infer_instance
+
+variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+
+noncomputable def sphereLaw : Measure (sphere (0:E) 1) :=
+  ((volume : Measure E).toSphere univ)⁻¹ • (volume : Measure E).toSphere
+
+theorem sphereLaw_probability : IsProbabilityMeasure (sphereLaw E) := by
+  constructor
+  rw [sphereLaw, Measure.smul_apply, smul_eq_mul]
+  exact ENNReal.inv_mul_cancel
+    (fun hh => Measure.toSphere_ne_zero (μ := (volume : Measure E)) (Measure.measure_univ_eq_zero.mp hh))
+    (measure_ne_top _ _)
+
+noncomputable def polarVolumeCoordinate (x : ↥(({0}ᶜ : Set E))) :
+    sphere (0:E) 1 × PositiveReal :=
+  let p := homeomorphUnitSphereProd E x
+  (p.1, radialPowerCoordinate (Module.finrank ℝ E) p.2)
+
+theorem measurePreserving_polarVolumeCoordinate :
+    MeasurePreserving (polarVolumeCoordinate E)
+      (((volume : Measure E) (ball 0 1))⁻¹ •
+        (volume : Measure E).comap (Subtype.val : ↥(({0}ᶜ : Set E)) → E))
+      ((sphereLaw E).prod ((volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ))) := by
+  let d := Module.finrank ℝ E
+  have hd : 0 < d := Module.finrank_pos
+  let S := (volume : Measure E).toSphere
+  let M := (volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ)
+  let _ : SigmaFinite M := positive_volume_sigmaFinite
+  let B := (volume : Measure E) (ball 0 1)
+  let D := (volume : Measure E).comap (Subtype.val : ↥(({0}ᶜ : Set E)) → E)
+  have h1 : MeasurePreserving (homeomorphUnitSphereProd E) D (S.prod (Measure.volumeIoiPow (d-1))) :=
+    Measure.measurePreserving_homeomorphUnitSphereProd (volume : Measure E)
+  have h2 : MeasurePreserving (radialPowerCoordinate d) (Measure.volumeIoiPow (d-1))
+      ((d:ℝ≥0∞)⁻¹ • M) := by
+    refine ⟨?_, map_radialPowerCoordinate d hd⟩
+    have h : Measurable (fun x : PositiveReal => (x:ℝ)^d) := by fun_prop
+    exact h.subtype_mk
+  have h3 := ((MeasurePreserving.id S).prod h2).comp h1
+  have hB0 : B ≠ 0 := (isOpen_ball.measure_pos (volume : Measure E) ⟨0, by simp⟩).ne'
+  have hBf : B ≠ ∞ := measure_ball_ne_top
+  change MeasurePreserving (polarVolumeCoordinate E) (B⁻¹ • D)
+    (((S univ)⁻¹ • S).prod M)
+  refine ⟨h3.measurable,?_⟩
+  rw [Measure.map_smul, show (D.map (polarVolumeCoordinate E)) = S.prod ((d:ℝ≥0∞)⁻¹ • M) from h3.map_eq,
+    Measure.prod_smul_right, smul_smul, Measure.prod_smul_left]
+  congr 1
+  change B⁻¹*(d:ℝ≥0∞)⁻¹=((volume : Measure E).toSphere univ)⁻¹
+  rw [Measure.toSphere_apply_univ, show ((Module.finrank ℝ E : ℕ):ℝ≥0∞) = d by rfl,
+    ENNReal.mul_inv (Or.inr hBf) (Or.inr hB0), mul_comm]
+
+#print axioms sphereLaw_probability
+#print axioms measurePreserving_polarVolumeCoordinate
+end DistanceVariancePolar
+
+namespace DistanceVariancePolar
+
+variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+
+noncomputable def reconstructPoint (q : sphere (0:E) 1 × PositiveReal) : E :=
+  (radialRootCoordinate (Module.finrank ℝ E) q.2 : ℝ) • q.1.1
+
+omit [MeasurableSpace E] [BorelSpace E] in
+theorem reconstruct_polarVolumeCoordinate (x : ↥(({0}ᶜ : Set E))) :
+    reconstructPoint E (polarVolumeCoordinate E x) = (x : E) := by
+  let p := homeomorphUnitSphereProd E x
+  have hp := congrArg Subtype.val ((homeomorphUnitSphereProd E).symm_apply_apply x)
+  rw [homeomorphUnitSphereProd_symm_apply_coe] at hp
+  change (p.2 : ℝ) • p.1.1 = (x : E) at hp
+  change ((((p.2 : ℝ)^(Module.finrank ℝ E))^((Module.finrank ℝ E : ℝ)⁻¹)) : ℝ) • p.1.1 = (x : E)
+  rw [Real.pow_rpow_inv_natCast p.2.2.le (Module.finrank_pos : 0 < Module.finrank ℝ E).ne']
+  exact hp
+
+omit [Nontrivial E] in
+theorem measurable_reconstructPoint : Measurable (reconstructPoint E) := by
+  change Measurable (fun q : sphere (0:E) 1 × PositiveReal =>
+     ((q.2 : ℝ)^((Module.finrank ℝ E : ℝ)⁻¹)) • (q.1 : E))
+  fun_prop
+
+def volumeShell (u v : ℝ) : Set E := {x | u ≤ ‖x‖^(Module.finrank ℝ E) ∧ ‖x‖^(Module.finrank ℝ E) ≤ v}
+
+omit [FiniteDimensional ℝ E] [Nontrivial E] in
+theorem volumeShell_measurable (u v : ℝ) : MeasurableSet (volumeShell E u v) :=
+  (isClosed_Icc.preimage (continuous_norm.pow _)).measurableSet
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E] in
+theorem volumeShell_polar_preimage (u v : ℝ) :
+    polarVolumeCoordinate E ⁻¹'
+      ((univ : Set (sphere (0:E) 1)) ×ˢ ((Subtype.val : PositiveReal → ℝ) ⁻¹' Icc u v)) =
+    (Subtype.val : ↥(({0}ᶜ : Set E)) → E) ⁻¹' volumeShell E u v := by
+  ext x
+  change True ∧ ((homeomorphUnitSphereProd E x).2.1^(Module.finrank ℝ E) ∈ Icc u v) ↔ _
+  rw [homeomorphUnitSphereProd_apply_snd_coe]
+  simp [volumeShell]
+
+/-- Shells become a product of angular probability and a Lebesgue interval
+in the volume coordinate. The normalization is the unit-ball volume. -/
+theorem map_reconstructPoint_restricted {u v : ℝ} :
+    (((sphereLaw E).prod
+      (((volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ)).restrict
+        ((Subtype.val : PositiveReal → ℝ) ⁻¹' Icc u v)))).map (reconstructPoint E) =
+    (((volume : Measure E) (ball 0 1))⁻¹ • (volume : Measure E)).restrict (volumeShell E u v) := by
+  let F := polarVolumeCoordinate E
+  let G := reconstructPoint E
+  let B := (volume : Measure E) (ball 0 1)
+  let C := (volume : Measure E).comap (Subtype.val : ↥(({0}ᶜ : Set E)) → E)
+  let D := (volume : Measure ℝ).comap (Subtype.val : PositiveReal → ℝ)
+  let _ : SigmaFinite D := positive_volume_sigmaFinite
+  let _ : IsProbabilityMeasure (sphereLaw E) := sphereLaw_probability E
+  let S := volumeShell E u v
+  let I := ((Subtype.val : PositiveReal → ℝ) ⁻¹' Icc u v)
+  let T := (univ : Set (sphere (0:E) 1)) ×ˢ I
+  let M := B⁻¹ • C
+  let N := (sphereLaw E).prod D
+  have hMP : MeasurePreserving F M N := measurePreserving_polarVolumeCoordinate E
+  have hI : MeasurableSet I := measurable_subtype_coe measurableSet_Icc
+  have hT : MeasurableSet T := MeasurableSet.univ.prod hI
+  have hS : MeasurableSet S := volumeShell_measurable E u v
+  have hpre : F ⁻¹' T = (Subtype.val : ↥(({0}ᶜ : Set E)) → E) ⁻¹' S :=
+    volumeShell_polar_preimage E u v
+  have hRest : (M.restrict (F ⁻¹' T)).map F = N.restrict T := by
+    ext U hU
+    rw [Measure.map_apply hMP.measurable hU, Measure.restrict_apply (hMP.measurable hU),
+      Measure.restrict_apply hU, ← preimage_inter, ← Measure.map_apply hMP.measurable (hU.inter hT),
+      hMP.map_eq]
+  have hprod : (sphereLaw E).prod (D.restrict I) = N.restrict T := by
+    simpa [N, T, Measure.restrict_univ] using
+      (Measure.prod_restrict (μ := sphereLaw E) (ν := D) (univ : Set (sphere (0:E) 1)) I)
+  have hcompose : G ∘ F = (Subtype.val : ↥(({0}ᶜ : Set E)) → E) :=
+    funext (reconstruct_polarVolumeCoordinate E)
+  change ((sphereLaw E).prod (D.restrict I)).map G = (B⁻¹ • (volume : Measure E)).restrict S
+  rw [hprod, ← hRest, Measure.map_map (measurable_reconstructPoint E) hMP.measurable, hcompose, hpre]
+  ext U hU
+  rw [Measure.map_apply measurable_subtype_coe hU, Measure.restrict_apply (measurable_subtype_coe hU),
+    Measure.restrict_apply hU, Measure.smul_apply, Measure.smul_apply]
+  congr 1
+  rw [← preimage_inter, show C = Measure.comap (Subtype.val : ↥(({0}ᶜ : Set E)) → E) volume from rfl,
+      ← Measure.map_apply measurable_subtype_coe (hU.inter hS),
+      map_comap_subtype_coe (measurableSet_singleton (0:E)).compl,
+      Measure.restrict_apply (hU.inter hS)]
+  exact measure_inter_conull (by simp)
+
+#print axioms map_reconstructPoint_restricted
+end DistanceVariancePolar
+
+namespace VarianceQuantitativeConcavity
+open VarianceCut
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+theorem mixed_unit_sphere_distance_bound {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s)
+    (hv : 0 < r+s) {x y : E} (hx : ‖x‖=1) (hy : ‖y‖=1) :
+    (r+s)*((1-(r-s)^2/(r+s)^2)*(‖x-y‖/2)+(r-s)^2/(r+s)^2) ≤ ‖r • x-s • y‖ := by
+  let v := r+s
+  let n := ‖x-y‖
+  let θ := (r-s)^2/v^2
+  have hθ : 0 ≤ θ := by unfold θ; positivity
+  have hONE : θ ≤ 1 := by
+    apply (div_le_one (sq_pos_of_pos hv)).mpr
+    nlinarith [mul_nonneg hr hs]
+  have hz : ‖r • x-s • y‖^2 = r*s*n^2+(r-s)^2 := by
+    unfold n
+    simp only [norm_sub_sq_real, norm_smul, Real.norm_eq_abs, abs_of_nonneg hr, abs_of_nonneg hs,
+      hx, hy, mul_one, one_pow, real_inner_smul_left, real_inner_smul_right]
+    ring
+  have hvθ : v^2*θ=(r-s)^2 := by
+    have hv0 : v ≠ 0 := hv.ne'
+    unfold θ
+    field_simp [hv0]
+  have hvθ' : v^2*(1-θ)=4*r*s := by unfold v at *; nlinarith only [hvθ]
+  change v*((1-θ)*(n/2)+θ) ≤ ‖r • x-s • y‖
+  apply (sq_le_sq₀ (by unfold v n; positivity) (norm_nonneg _)).mp
+  have hsq : ‖r • x-s • y‖^2 - (v*((1-θ)*(n/2)+θ))^2 =
+      v^2*θ*(1-θ)*(1-n/2)^2 := by
+    rw [hz]
+    linear_combination -hvθ - ((n/2)^2)*hvθ'
+  linarith only [hsq, mul_nonneg (mul_nonneg (mul_nonneg (sq_nonneg v) hθ)
+    (sub_nonneg.mpr hONE)) (sq_nonneg (1-n/2))]
+
+/-- Sphere-gap lower bound for any centered probability measure supported
+on the unit sphere. The actual Haar angular law will be one instance. -/
+theorem mixed_unit_sphere_gap (μ : Measure E) [IsProbabilityMeasure μ]
+    (he : ∀ᵐ x ∂μ, ‖x‖=1) (hcenter : (∫ x : E, x ∂μ)=0)
+    {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) (hv : 0 < r+s) :
+    2*(∫ p : E×E, ‖r • p.1-s • p.2‖ ∂μ.prod μ)-(r+s)*innerSpaceMean μ μ ≥
+      (2-Real.sqrt 2)*(r-s)^2/(r+s) := by
+  let v := r+s
+  let θ := (r-s)^2/v^2
+  let n (p : E×E) := ‖p.1-p.2‖
+  let D (p : E×E) := ‖r•p.1-s•p.2‖
+  let m := innerSpaceMean μ μ
+  have h1 : Integrable (fun x : E => ‖x‖) μ :=
+    (integrable_const (1:ℝ)).congr (he.mono (fun x hx => hx.symm))
+  have h2 : Integrable (fun x : E => ‖x‖^2) μ :=
+    (integrable_const (1:ℝ)).congr (he.mono fun x hx => by simp [hx])
+  have hFst : Measure.QuasiMeasurePreserving (Prod.fst : E×E → E) (μ.prod μ) μ := Measure.quasiMeasurePreserving_fst
+  have hSnd : Measure.QuasiMeasurePreserving (Prod.snd : E×E → E) (μ.prod μ) μ := Measure.quasiMeasurePreserving_snd
+  have hboth : ∀ᵐ p ∂μ.prod μ, ‖p.1‖=1 ∧ ‖p.2‖=1 :=
+    (hFst.tendsto_ae.eventually he).and (hSnd.tendsto_ae.eventually he)
+  have hnB : ∀ᵐ p ∂μ.prod μ, n p ≤ 2 := hboth.mono (fun p hp => by
+    exact (norm_sub_le _ _).trans (by rw [hp.1,hp.2]; norm_num))
+  have hn : Integrable n (μ.prod μ) := by
+    apply (integrable_const (2:ℝ)).mono' (by unfold n; fun_prop)
+    filter_upwards [hnB] with p hp
+    rw [Real.norm_of_nonneg (norm_nonneg _)]
+    exact hp
+  have hn2 : Integrable (fun p => (n p)^2) (μ.prod μ) := by
+    apply (integrable_const (4:ℝ)).mono' (by unfold n; fun_prop)
+    filter_upwards [hnB] with p hp
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    nlinarith [show 0 ≤ n p by unfold n; positivity]
+  have hD : Integrable D (μ.prod μ) := by
+    apply (integrable_const (r+s)).mono' (by unfold D; fun_prop)
+    filter_upwards [hboth] with p hp
+    rw [Real.norm_of_nonneg (norm_nonneg _)]
+    exact (norm_sub_le _ _).trans_eq (by rw [norm_smul,norm_smul,hp.1,hp.2,
+      Real.norm_of_nonneg hr,Real.norm_of_nonneg hs,mul_one,mul_one])
+  have hmn : 0 ≤ m := integral_nonneg (fun _ => norm_nonneg _)
+  have hc : m ≤ Real.sqrt 2 := by
+    have hh := (convexOn_pow 2).map_integral_le
+      (continuous_pow 2).continuousOn isClosed_Ici
+      (Filter.Eventually.of_forall (fun p => show n p ∈ Ici (0:ℝ) from norm_nonneg _)) hn hn2
+    change m^2 ≤ (∫ p : E×E, ‖p.1-p.2‖^2 ∂μ.prod μ) at hh
+    rw [centered_pair_square μ h1 h2 hcenter] at hh
+    have hq : (∫ y : E, ‖y‖^2 ∂μ) = 1 := by
+      have hAE : (fun y : E => ‖y‖^2) =ᵐ[μ] (fun _ => 1: E→ℝ) := he.mono (by
+        intro y hy
+        simp [hy])
+      rw [integral_congr_ae hAE, integral_const]
+      simp
+    rw [hq, mul_one] at hh
+    exact (sq_le_sq₀ hmn (Real.sqrt_nonneg _)).mp (by rwa [Real.sq_sqrt (by norm_num : 0 ≤ (2:ℝ))])
+  have hlin : Integrable (fun p : E×E => v*((1-θ)*(n p/2)+θ)) (μ.prod μ) :=
+    (((hn.div_const 2).const_mul (1-θ)).add (integrable_const θ)).const_mul v
+  have h := integral_mono_ae hlin hD (hboth.mono fun p hp =>
+    mixed_unit_sphere_distance_bound hr hs hv hp.1 hp.2)
+  rw [MeasureTheory.integral_const_mul,
+    integral_add ((hn.div_const 2).const_mul (1-θ)) (integrable_const θ),
+    MeasureTheory.integral_const_mul, MeasureTheory.integral_div, integral_const] at h
+  simp only [Measure.real,measure_univ,ENNReal.toReal_one,one_smul] at h
+  change v*((1-θ)*(m/2)+θ) ≤ _ at h
+  change 2*(∫ p, D p ∂μ.prod μ)-v*m ≥ (2-Real.sqrt 2)*(r-s)^2/v
+  have hθ : 0 ≤ θ := by unfold θ; positivity
+  have hg := mul_le_mul_of_nonneg_left hc (mul_nonneg hv.le hθ)
+  have hvθ : v*θ=(r-s)^2/v := by unfold θ; field_simp
+  have hrhs : (2-Real.sqrt 2)*(r-s)^2/v = v*θ*(2-Real.sqrt 2) := by
+    rw [hvθ]
+    ring
+  rw [hrhs]
+  nlinarith only [h,hg]
+
+#print axioms mixed_unit_sphere_gap
+end VarianceQuantitativeConcavity
+
+namespace VarianceQuantitativeConcavity
+
+theorem stationary_ratio_lower (d t : ℝ) (hd : 2 < d) (ht₀ : 0 < t) (ht₁ : t < 1) :
+    (179/50:ℝ)*(d-2)/2 ≤ (1+t^(2-d))/(1-t^2) := by
+  let x := -(d-2)*Real.log t
+  have hT : 0 < 1-t^2 := by nlinarith [mul_pos (sub_pos.mpr ht₁) (by linarith : 0 < 1+t)]
+  have h := linear_exp_bound x
+  have he : Real.exp x = t^(2-d) := by
+    rw [Real.rpow_def_of_pos ht₀]
+    congr 1
+    unfold x
+    ring
+  rw [he] at h
+  have hq := Real.log_le_sub_one_of_pos (sq_pos_of_pos ht₀)
+  rw [Real.log_pow] at hq
+  norm_num at hq
+  have hx : (d-2)*(1-t^2)/2 ≤ x := by
+    have hb := mul_le_mul_of_nonneg_left (show 0 ≤ -(Real.log t)-(1-t^2)/2 by linarith)
+      (show 0 ≤ d-2 by linarith)
+    unfold x
+    nlinarith only [hb]
+  apply (le_div_iff₀ hT).mpr
+  have hh := mul_le_mul_of_nonneg_left hx (by norm_num : (0:ℝ) ≤ 179/50)
+  nlinarith only [hh,h]
+
+/-- The exact normalized second-order margin is strictly positive in
+dimension at least 33, for every admissible ratio and mean ≥ ball mean. -/
+theorem stationary_margin_ge33 (d : ℕ) (hd : 33 ≤ d) (t m : ℝ)
+    (ht₀ : 0 < t) (ht₁ : t < 1)
+    (hm : Steinerberger28.gammaMean d ≤ m) :
+    1 < m^3 * (((d:ℝ)-1)*((d:ℝ)-3)/(4*Real.sqrt 2*(d:ℝ)^2*((d:ℝ)+2)) *
+      ((1+t^(2-(d:ℝ)))/(1-t^2)) + 2*(2-Real.sqrt 2)/(1+t)^3) := by
+  let x : ℝ := d
+  let s := Real.sqrt 2
+  let A := (x-1)*(x-3)/(4*s*x^2*(x+2))
+  let B := (179/50:ℝ)*(x-1)*(x-2)*(x-3)/(8*s*x^2*(x+2))
+  have hx : (33:ℝ) ≤ x := by unfold x; exact_mod_cast hd
+  have hx0 : 0 < x := by linarith
+  have hs : 0 < s := Real.sqrt_pos.2 (by norm_num)
+  have hS : 0 ≤ 2-s := by
+    have hh : s^2=2 := Real.sq_sqrt (by norm_num)
+    nlinarith [sq_nonneg (s-1)]
+  have hA : 0 ≤ A := by
+    have ha : 0 ≤ x-1 := by linarith
+    have hb : 0 ≤ x-3 := by linarith
+    unfold A
+    positivity
+  have hB : 0 ≤ B := by
+    have h₁ : 0 ≤ x-1 := by linarith
+    have h₂ : 0 ≤ x-2 := by linarith
+    have h₃ : 0 ≤ x-3 := by linarith
+    unfold B
+    positivity
+  have he : A*((179/50:ℝ)*(x-2)/2)=B := by
+    unfold A B
+    field_simp [hs.ne',hx0.ne',show x+2 ≠ 0 by linarith]
+    ring
+  have ha : B ≤ A*((1+t^(2-x))/(1-t^2)) := by
+    rw [← he]
+    exact mul_le_mul_of_nonneg_left (stationary_ratio_lower x t (by linarith) ht₀ ht₁) hA
+  have hb : (2-s)/4 ≤ 2*(2-s)/(1+t)^3 := by
+    have htp : 0 < 1+t := by linarith
+    have hh : (1+t)^3 ≤ 8 := by
+      simpa only [show (2:ℝ)^3=8 by norm_num] using
+        (pow_le_pow_left₀ htp.le (by linarith : 1+t≤2) 3)
+    have h' := div_le_div_of_nonneg_left (show 0 ≤ 2*(2-s) by positivity)
+      (pow_pos htp _) hh
+    linarith
+  have hbase := high_dim_curvature_factor d hd
+  have hp : 0 ≤ B+(2-s)/4 := by positivity
+  have hm0 : 0 ≤ Steinerberger28.gammaMean d :=
+    (by norm_num : (0:ℝ) ≤ 13675/10000).trans (gammaMean_33 d hd).le
+  have hm3 : (Steinerberger28.gammaMean d)^3 ≤ m^3 := pow_le_pow_left₀ hm0 hm _
+  exact hbase.trans_le (mul_le_mul hm3 (add_le_add ha hb) hp (pow_nonneg (hm0.trans hm) _))
+
+#print axioms stationary_ratio_lower
+#print axioms stationary_margin_ge33
+end VarianceQuantitativeConcavity

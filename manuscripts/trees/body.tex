@@ -1,0 +1,422 @@
+\section{Introduction}\label{sec:intro}
+
+Call two subtrees of a finite tree $T$ \emph{twins} if they are isomorphic
+and edge-disjoint. They may have a common vertex. Write $M(T)$ for the
+maximum number of edges in one member of such a pair in $T$, with
+$M(T)=0$ if no positive size is possible. We study
+\[
+   f(n)=\min\{M(T): T\text{ is a caterpillar on }n\text{ vertices}\}.
+\]
+A caterpillar consists of a nonempty path, called a spine, together
+with any number of leaves attached to each vertex of the path.
+All graphs in this paper are finite and simple.
+
+The distinction between edge and vertex disjointness is substantial
+even for a star. Splitting its edges as evenly as possible gives
+$M(K_{1,t})=\lfloor t/2\rfloor$, whereas two vertex-disjoint
+subtrees of a star cannot both contain edges. Connectivity also
+matters. In the broader problem studied by Erd\H{o}s, Pach and
+Pyber~\cite{EPP}, the two edge-disjoint isomorphic subgraphs of
+an arbitrary graph may each have many components. Lee, Loh and
+Sudakov~\cite{LLS} determined the order of the corresponding
+guarantee for graphs with $m$ edges as $\Theta((m\log m)^{2/3})$.
+A union of many small components need not give a large connected
+pair in a tree.
+
+Problem~5 of the 2012 Research Experiences for Graduate Students
+in Combinatorics program at Illinois~\cite{REGS} asks for the
+guarantee when the host is a caterpillar and the two copies must
+be connected. The program credits Erickson and Horn~\cite{EH}
+with the bounds
+\[
+  c\left(\frac{m}{\log m}\right)^{2/3}
+       \le f(m+1)\le C m^{2/3}(\log m)^{1/3}
+\]
+for absolute constants $c,C>0$, using $m=n-1$ edges to measure
+the host. We determine the order of growth.
+
+\begin{theorem}\label{thm:main}
+The maximum guaranteed size of edge-disjoint isomorphic subtrees
+in an $n$-vertex caterpillar satisfies
+\begin{equation}\label{eq:constants}
+  2^{-2/3}\ \le\
+  \liminf_{n\to\infty}\frac{f(n)}{n^{2/3}}
+  \ \le\
+  \limsup_{n\to\infty}\frac{f(n)}{n^{2/3}}
+  \ \le\ \frac32.
+\end{equation}
+In particular, $f(n)=\Theta(n^{2/3})$.
+\end{theorem}
+
+Both arguments use the integer positions of leaves along a spine.
+For the lower bound, every pair of positions contributes to one
+reflection. The pairs with the same sum can all be used in a single
+pair of connected copies. For the upper bound we place leaves at
+positions with distinct positive differences. An isomorphism
+preserves the distance between any two branch vertices, so two
+such vertices would force a shared path. Section~\ref{sec:structure}
+explains why some control over repeated sums is necessary in every
+construction of the right order.
+
+We give explicit finite bounds as well. These record the scope of
+the accompanying Lean formalization~\cite{Lean}, independently of
+the refinements in~\eqref{eq:constants}.
+
+\begin{theorem}\label{thm:finite}
+For every positive integer $n$ and nonnegative integer $k$,
+$72k^3<n^2$ implies $f(n)\ge k$. For every $n\ge512$ there
+exists an $n$-vertex caterpillar $T$ with $M(T)^3\le5832n^2$.
+\end{theorem}
+
+\section{Reflections of the spine}\label{sec:lower}
+
+Fix a caterpillar $T$ with spine vertices $0,\ldots,s-1$ in path
+order. Let $w_i$ count the leaves off the spine at vertex $i$.
+Write $L=\sum_i w_i$, $d=\max_i w_i$, and $M=M(T)$, so that
+$n=s+L$. Splitting the spine edges into two paths of the same
+length, and separately splitting a largest set of pendant edges
+at one position into two stars, gives
+\begin{equation}\label{eq:split}
+  \left\lfloor\frac{s-1}{2}\right\rfloor\le M,\qquad
+  \left\lfloor\frac d2\right\rfloor\le M,\qquad
+  s\le2M+2,\qquad d\le2M+1.
+\end{equation}
+An odd number of edges in either split leaves one edge unused.
+
+For $0\le q\le 2s-2$ put
+\[
+ P_q=\{(i,j):0\le i<j<s,\ i+j=q\},\qquad h_q=|P_q|.
+\]
+For any vector $u$ with $0\le u_i\le w_i$, define
+\[
+    H_q(u)=\sum_{(i,j)\in P_q}\min\{u_i,u_j\}.
+\]
+
+\begin{lemma}\label{lem:reflection}
+For every $q$ with $h_q>0$ there are twins on disjoint vertex
+sets with $h_q-1+H_q(w)$ edges each. Consequently
+\begin{equation}\label{eq:reflect}
+       H_q(u)\le M,\qquad H_q(u)\le M+1-h_q
+\end{equation}
+for every $q$, including those with $h_q=0$.
+\end{lemma}
+
+\begin{proof}
+The first coordinates of the pairs in $P_q$ form the interval
+of integers from $\max\{0,q-s+1\}$ to $\lfloor(q-1)/2\rfloor$.
+The second coordinates form its image under $i\mapsto q-i$.
+The intervals lie strictly on opposite sides of $q/2$. Take the
+whole subpath on each interval. For every $(i,j)\in P_q$ select
+$\min\{w_i,w_j\}$ pendant edges at each of $i$ and $j$. Reflection
+on the paths, extended by any bijection on each pair of selected
+leaf sets, is an isomorphism. Each path supplies $h_q-1$ edges,
+even when some intermediate vertices supply no leaves. This proves
+the assertion and the inequalities for nonempty $P_q$. If $P_q$ is
+empty then $H_q(u)=0$.
+\end{proof}
+
+In Figure~\ref{fig:reflection} the pair $(1,6)$ contributes no
+leaves. Keeping both positions on the paths connects the other
+three pairs.
+\input{reflection}
+
+\subsection{A finite lower bound}
+
+For every ordered pair of spine positions we have
+$w_iw_j\le d\min\{w_i,w_j\}$. For a fixed sum $q$, the sum of
+these minima over ordered pairs is at most $2M+d$ by
+Lemma~\ref{lem:reflection}, since at most one pair is diagonal.
+Thus
+\begin{equation}\label{eq:ordered}
+     L^2\le d(2s-1)(2M+d)\le32(M+1)^3,
+\end{equation}
+where the last inequality follows from~\eqref{eq:split}.
+The estimate includes the case $d=0$. Now
+\[
+     n^2\le2s^2+2L^2\le72(M+1)^3.
+\]
+If $72k^3<n^2$ then $k<M+1$, proving the first assertion of
+Theorem~\ref{thm:finite}.
+
+\subsection{Accounting for the path edges}
+
+We sharpen the argument in two places. First, at most one position
+has more than $M$ attached leaves, since two positions with more
+than $M$ leaves would give two stars of size $M+1$. Second, the
+path edges already contribute to the size of each reflected copy.
+
+\begin{proposition}\label{prop:lower}
+Every $n$-vertex caterpillar satisfies
+\begin{equation}\label{eq:stronglower}
+          n\le 2(M+1)\sqrt M +5M+3 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Choose $a$ with $w_a=d$, replace $w_a$ by zero, and denote the
+resulting vector by $u$. Write $W=\sum_i u_i=L-d$. Since
+$u_i\le M$, the diagonal terms in $W^2$ contribute at most $MW$.
+Every unordered pair of distinct positions belongs to exactly one
+$P_q$. In particular $\sum_q h_q=\binom{s}{2}$. Using the second
+inequality in~\eqref{eq:reflect}, we get
+\begin{align*}
+  W^2
+   &\le MW+2M\sum_{q=0}^{2s-2} H_q(u)\\
+   &\le MW+2M\left((2s-1)(M+1)-\binom{s}{2}\right)\\
+   &\le MW+4M(M+1)^2.
+\end{align*}
+The first step uses $u_i u_j\le M\min\{u_i,u_j\}$. For the last
+step, put $b=M+1$. The expression in parentheses is
+$2b^2-(2b-s)(2b-s+1)/2$, and $s\le2b$. If $W>M$ then
+$(W-M)^2\le W(W-M)\le4M(M+1)^2$. Hence in all cases
+$W\le M+2(M+1)\sqrt M$. Adding $s+d$ and applying~\eqref{eq:split}
+proves~\eqref{eq:stronglower}.
+\end{proof}
+
+Fix an integer $t\ge1$. For $n>2(t^2+1)t+5t^2+3$,
+\eqref{eq:stronglower} forces $M=f(n)\ge t^2$.
+Dividing by $M^{3/2}$ gives
+\[
+ \frac n{M^{3/2}}\le 2+\frac2M+\frac5{\sqrt M}+\frac3{M^{3/2}}
+ \le 2+\frac{10}t .
+\]
+Thus the lower limit of $f(n)/n^{2/3}$ is at least
+$(2+10/t)^{-2/3}$. Letting $t$ tend to infinity proves the lower
+bound in Theorem~\ref{thm:main}.
+
+\section{Distinct distances on the spine}\label{sec:upper}
+
+Call a set $A\subseteq\{0,\ldots,s-1\}$ a \emph{Golomb ruler} if every
+positive integer occurs as $j-i$ for at most one pair $i<j$ in
+$A$. We call the elements of $A$ marks and place all leaves at
+these positions. We first analyze the
+effect on arbitrary connected copies, without requiring an
+isomorphism to preserve the specified spine.
+
+\begin{lemma}\label{lem:ruler}
+Suppose that $\{i:w_i>0\}$ is contained in a ruler. In each
+member of a pair of twins there is at most one vertex of degree
+at least three. Moreover,
+\begin{equation}\label{eq:upper}
+       M(T)\le s+d+1,\qquad
+       M(T)\le\frac{s-1}{2}+d+2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Call a vertex of degree at least three in a copy a branch vertex.
+It must be a marked spine vertex of $T$. Suppose one copy has two
+branch vertices at $i<j$. Their images in the other copy are also
+branch vertices. Each connected subgraph of a tree contains the
+unique path in the tree between any two of its vertices. Thus
+the images are marks at distance $j-i$ along the spine. The
+ruler property forces their unordered pair to be $\{i,j\}$.
+Both copies then use the path from $i$ to $j$, contradicting
+edge disjointness.
+
+Consider a copy with at least one edge. Its intersection with the
+spine is a nonempty path, possibly a single vertex. An internal
+vertex of this path bearing a selected leaf must be a branch
+vertex. Each nonbranch endpoint contributes at most one selected
+leaf, or at most two when the path is a singleton. The possible
+branch vertex contributes at most $d$ selected leaves. Therefore
+at most $d+2$ edges of the copy lie off the spine. A single
+copy uses at most $s-1$ spine edges, giving the first bound.
+The two copies together use at most $s-1$ spine edges, giving
+the second bound after division by two.
+\end{proof}
+
+\subsection{An elementary construction for \texorpdfstring{$n\ge512$}{n at least 512}}
+
+We use the Erd\H{o}s--Tur\'an construction~\cite{ET}. For an odd
+prime $p$, let $r_i$ be the least nonnegative residue of $i^2$
+modulo $p$ and set
+\[
+       a_i=2pi+r_i,\qquad 0\le i<p .
+\]
+The $a_i$ are strictly increasing and belong to
+$\{0,\ldots,2p^2-1\}$. If $a_i+a_j=a_k+a_\ell$, taking the
+quotient upon division by $2p$ gives $i+j=k+\ell$, since each
+residue sum is at most $2p-2$. Reduction modulo $p$ also gives
+$i^2+j^2=k^2+\ell^2$ in $\mathbb F_p$. As $2$ is invertible,
+the products $ij$ and $k\ell$ coincide in that field. The two
+pairs are the roots, counted with multiplicity, of the same monic
+quadratic. Their indices thus agree as unordered pairs of integers.
+Rearranging an equality $a_j-a_i=a_\ell-a_k>0$ now gives
+$(i,j)=(k,\ell)$. Hence these positions form a ruler.
+
+For $n\ge512$ put $b=\lfloor n^{1/3}\rfloor\ge8$. By Bertrand's
+postulate there is a prime $b<p\le2b$. Use a spine on
+$s=2p^2\le8b^2\le b^3\le n$ vertices and distribute the remaining
+$n-s$ vertices as leaves as evenly as possible over the $p$ marks.
+Since $n<(b+1)^3\le8b^3$, the largest number of leaves at any
+position is
+\[
+      d=\left\lceil\frac{n-s}{p}\right\rceil\le8b^2+1.
+\]
+By the first estimate in~\eqref{eq:upper},
+$M(T)\le16b^2+2\le18b^2$, so $M(T)^3\le5832n^2$.
+This completes the proof of Theorem~\ref{thm:finite}.
+
+\subsection{The asymptotic upper coefficient}
+
+We use Ruzsa's modular construction~\cite[p.~268]{Ruzsa}. For a
+prime $p$, let $g$ generate $\mathbb F_p^\times$. For each residue
+$i$ modulo $p-1$, take the unique integer $a_i$ in
+$[0,p(p-1))$ satisfying
+\[
+  a_i\equiv i\pmod{p-1},\qquad a_i\equiv g^i\pmod p .
+\]
+The first congruence distinguishes the marks. If
+$a_i+a_j=a_k+a_\ell$, the two congruences imply that the pairs
+$(g^i,g^j)$ and $(g^k,g^\ell)$ have both the same product and the
+same sum in $\mathbb F_p$. They therefore give the same two roots,
+with multiplicity, of a monic quadratic. The unordered index pairs
+coincide. By moving one term across each side of a difference
+equality, we obtain a ruler with $p-1$ marks.
+
+For each fixed $c>1$, the prime number theorem in the form
+$\vartheta(x)\sim x$ gives
+$\vartheta(cx)-\vartheta(x)\sim(c-1)x>0$, where
+$\vartheta(x)=\sum_{\ell\le x,\ \ell\ \mathrm{prime}}\log\ell$.
+Fix an integer $t\ge1$ and take $c=1+1/t$. For every sufficiently
+large $n$ there is a prime $n^{1/3}<p\le c n^{1/3}$.
+Then $p\ge t$ and $s=p(p-1)\le n$. Distribute $n-s$ leaves
+evenly over the $p-1$ marks. Since $n\le p^3$,
+\[
+ d=\left\lceil\frac{n-p(p-1)}{p-1}\right\rceil\le p^2+3 .
+\]
+By the second bound in~\eqref{eq:upper}, $2f(n)\le3p^2+9$.
+Consequently $2t f(n)\le(3t+12)p^2$, and hence
+\[
+ \frac{f(n)}{n^{2/3}}\le\frac{3+12/t}{2}(1+1/t)^2 .
+\]
+Letting $t$ tend to infinity gives the upper bound in
+\eqref{eq:constants}. Taking $t=1$ in both comparisons already
+gives the asserted order of growth.
+
+\section{Where the leaves must lie}\label{sec:structure}
+
+The construction in Section~\ref{sec:upper} concentrates the
+leaves at a small set of positions with distinct differences.
+The reflection argument forces a related restriction on every
+family of examples attaining the correct order.
+
+\begin{corollary}\label{cor:structure}
+Fix $C\ge1$ and let $\alpha=1/(128C^2)$. Suppose that
+$M(T)\le C n^{2/3}$ and $n\ge (16C)^3$. Then for every choice
+of spine, the set $A=\{i:w_i\ge\alpha n^{2/3}\}$ satisfies
+\[
+    \sum_{i\in A}w_i\ge n/4,\qquad
+    \frac{n^{1/3}}{12C}\le |A|\le \frac{n^{1/3}}{\alpha}.
+\]
+Every integer has at most $128C^3$ representations as $i+j$ with
+$i,j\in A$ and $i<j$.
+\end{corollary}
+
+\begin{proof}
+Put $Q=\lceil\alpha n^{2/3}\rceil$, so that $A$ consists exactly
+of the positions carrying at least $Q$ leaves. Set $u_i=0$ for
+$i\in A$ and $u_i=w_i$ elsewhere, and let $U=\sum_i u_i$.
+The ordered-pair argument in~\eqref{eq:ordered} applies with $d$
+replaced by $Q-1$, since $u_i\le Q-1$ and $H_q(u)\le M$.
+By~\eqref{eq:split}, $s\le4C n^{2/3}$, so
+\begin{align*}
+      U^2&\le 2s(Q-1)(2M+Q-1)\\
+         &\le \alpha n^{2/3}\cdot 8C n^{2/3}
+                \cdot (2C+\alpha)n^{2/3}
+          \le 24\alpha C^2 n^2<n^2/4 .
+\end{align*}
+Since $n^{1/3}\ge16C$, we have $s\le n/4$, whence $n-s-U\ge n/4$.
+Each position of $A$ carries at most $d\le3C n^{2/3}$ leaves
+and at least $\alpha n^{2/3}$ leaves. These two estimates give
+the bounds on $|A|$. Finally each representation of $q$ by two
+distinct positions of $A$ contributes at least $\alpha n^{2/3}$
+to $H_q(w)\le M$, so there are at most $C/\alpha$ such pairs.
+\end{proof}
+
+Do the ratios $f(n)/n^{2/3}$ converge?
+The corollary allows bounded multiplicity in the sums of distinct
+positions, while the constructions impose uniqueness of differences.
+Determining how much the latter restriction can be relaxed without
+creating larger twins may help to narrow the gap in~\eqref{eq:constants}.
+
+\section*{Formalization and reproducibility}
+
+The source file \nolinkurl{REGSCaterpillarTwins.lean} in~\cite{Lean}
+represents a caterpillar up to graph isomorphism by a spine and
+its leaf counts. Its predicate \nolinkurl{hasTwins} uses two injective
+copies of the same finite connected graph and requires their edge
+images to be disjoint. The declarations
+\nolinkurl{universal_lower_threshold} and
+\nolinkurl{existential_upper_threshold} in the namespace
+\nolinkurl{CaterpillarTwins} state the two parts of
+Theorem~\ref{thm:finite}. At size zero two singleton images can
+coincide. This convention has no effect on positive sizes.
+The separate Lean supplement proves~\eqref{eq:constants} in
+\nolinkurl{TreesLimits.lean} and the real threshold bounds of
+Corollary~\ref{cor:structure} in \nolinkurl{TreesReal.lean}.
+The file \nolinkurl{PaperTrees.lean} derives the real inequalities
+from the integer estimates and records the two-sided order bound.
+The proof of the upper coefficient uses the modular construction
+in \nolinkurl{TreesRuzsa.lean}. The prime interval lemma uses
+the formal proof of $\vartheta(x)\sim x$ adapted from the
+PrimeNumberTheoremAnd project~\cite{PNTLean}.
+
+\disclosure
+
+\ifdefined\ifreviewcopy\clearpage\fi
+\begin{thebibliography}{9}
+
+\bibitem{EH}
+L.~Erickson and P.~Horn,
+\emph{Large isomorphic edge-disjoint subgraphs},
+in Results: Combinatorics REGS 2012, University of Illinois
+at Urbana--Champaign, item~36,
+\url{https://dwest.web.illinois.edu/regs/12results.html}.
+See also the program report, p.~27,
+\url{https://dwest.web.illinois.edu/regs/12rpt.pdf}.
+
+\bibitem{EPP}
+P.~Erd\H{o}s, J.~Pach, and L.~Pyber,
+\emph{Isomorphic subgraphs in a graph},
+in Combinatorics (Eger, 1987), Colloq. Math. Soc. J\'anos Bolyai 52,
+North-Holland, Amsterdam, 1988, pp.~553--556.
+
+\bibitem{ET}
+P.~Erd\H{o}s and P.~Tur\'an,
+\emph{On a problem of Sidon in additive number theory, and on some
+related problems}, J. London Math. Soc., 16 (1941), pp.~212--215,
+\url{https://doi.org/10.1112/jlms/s1-16.4.212}.
+
+\bibitem{LLS}
+C.~Lee, P.-S.~Loh, and B.~Sudakov,
+\emph{Self-similarity of graphs}, SIAM J. Discrete Math.,
+27 (2013), pp.~959--972, \url{https://doi.org/10.1137/120861436}.
+
+\bibitem{Ruzsa}
+I.~Z. Ruzsa, \emph{Solving a linear equation in a set of integers I},
+Acta Arith., 65 (1993), pp.~259--282,
+\url{https://matwbn.icm.edu.pl/ksiazki/aa/aa65/aa6537.pdf}.
+
+\bibitem{PNTLean}
+PrimeNumberTheoremAnd contributors,
+\emph{Prime number theorem and related results in Lean},
+revision \texttt{55270df807},
+\url{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/tree/55270df807213fc3584523d09e0311d7dc073ff5}.
+
+\bibitem{REGS}
+University of Illinois at Urbana--Champaign,
+\emph{Large isomorphic edge-disjoint subgraphs},
+REGS in Combinatorics, 2012, Problem~5,
+\url{https://dwest.web.illinois.edu/regs/isomsub.html}.
+
+\bibitem{Lean}
+YOUTH368, \emph{Edge-disjoint connected twins in caterpillars},
+proof notes and Lean source, 2026,
+\url{https://github.com/YOUTH368/wowii-solved-problems/tree/0d6b8b91b09f56895334922b3291e06530b723c3/regs-caterpillar-twins}.
+The finite arguments here adapt the proof notes (CC BY 4.0) with
+revised notation and exposition.
+
+\end{thebibliography}
+

@@ -1,0 +1,1 @@
+{"module": "HyperConsequences", "sha256": "4d52d8fb158dab2d70ded0fa8d412c2736995b6b62154637c0f598d3f4c75017", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperConsequences.olean", "HyperConsequences.lean"], "exit": 0, "seconds": 14.2}

@@ -1,0 +1,276 @@
+
+open Set
+namespace VarianceDFive
+
+noncomputable def meanNumeratorFiveDeriv (t : ℝ) : ℝ :=
+  -5775*t^4-3465*t^6+495*t^8+8745*t^10
+
+theorem meanNumeratorFive_hasDerivAt (t : ℝ) :
+    HasDerivAt meanNumeratorFive (meanNumeratorFiveDeriv t) t := by
+  have h := hasDerivAt_id t
+  have hd := ((((hasDerivAt_const t (800:ℝ)).sub ((h.pow 5).const_mul 1155)).sub
+    ((h.pow 7).const_mul 495)).add ((h.pow 9).const_mul 55)).add ((h.pow 11).const_mul 795)
+  convert hd using 1 <;> try rfl
+  unfold meanNumeratorFiveDeriv
+  norm_num
+  ring
+
+noncomputable def shellVarianceNumeratorFiveDeriv (t : ℝ) : ℝ :=
+  10*693^2*(-7*t^6*(1-t^5)^3 - 15*t^4*(1-t^7)*(1-t^5)^2)
+     -14*meanNumeratorFive t*meanNumeratorFiveDeriv t
+
+theorem shellVarianceNumeratorFive_hasDerivAt (t : ℝ) :
+    HasDerivAt shellVarianceNumeratorFive (shellVarianceNumeratorFiveDeriv t) t := by
+  have h := hasDerivAt_id t
+  have h₁ := (hasDerivAt_const t (1:ℝ)).sub (h.pow 7)
+  have h₂ := (hasDerivAt_const t (1:ℝ)).sub (h.pow 5)
+  have hW := meanNumeratorFive_hasDerivAt t
+  have H := (((h₁.mul (h₂.pow 3)).const_mul (10*693^2)).sub ((hW.pow 2).const_mul 7))
+  convert H using 1 <;> try rfl
+  · funext x
+    simp [shellVarianceNumeratorFive,Pi.pow_apply,Pi.sub_apply]
+    ring
+  · unfold shellVarianceNumeratorFiveDeriv
+    simp only [Pi.pow_apply,Pi.sub_apply]
+    norm_num
+    ring
+
+theorem shell_derivative_factorisation (t : ℝ) :
+    (1-t^5)*shellVarianceNumeratorFiveDeriv t+22*t^4*shellVarianceNumeratorFive t =
+      t^4*(1-t)^4*shellDerivativePolynomialFive t := by
+  unfold shellVarianceNumeratorFiveDeriv shellVarianceNumeratorFive meanNumeratorFiveDeriv
+    meanNumeratorFive shellDerivativePolynomialFive
+  ring
+
+theorem shellVarianceScalarFive_hasDerivAt {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    HasDerivAt shellVarianceScalarFive
+      ((1-t^5)^(-27/5:ℝ)*(t^4*(1-t)^4*shellDerivativePolynomialFive t)/(7*693^2)) t := by
+  have ha : 0 < 1-t^5 := by
+    have hh := pow_lt_pow_left₀ ht.2 ht.1.le (by decide : (5:ℕ) ≠ 0)
+    rw [one_pow] at hh
+    linarith
+  have hD : HasDerivAt (fun x : ℝ => 1-x^5) (-5*t^4) t := by
+    convert (hasDerivAt_const t (1:ℝ)).sub ((hasDerivAt_id t).pow 5) using 1 <;> try rfl
+    norm_num
+  have hPow := (Real.hasDerivAt_rpow_const (x:=1-t^5) (p:=(-22/5))
+    (Or.inl ha.ne')).comp t hD
+  have hfac : (1-t^5)^(-22/5:ℝ) = (1-t^5)^(-27/5:ℝ)*(1-t^5) := by
+    rw [show (-22/5:ℝ)=(-27/5)+1 by norm_num,Real.rpow_add ha,Real.rpow_one]
+  have hh := ((shellVarianceNumeratorFive_hasDerivAt t).mul hPow).div_const (7*693^2)
+  have he : (1-t^5)^(-27/5:ℝ)*(t^4*(1-t)^4*shellDerivativePolynomialFive t)/(7*693^2) =
+      (shellVarianceNumeratorFiveDeriv t*(1-t^5)^(-22/5:ℝ)+
+        shellVarianceNumeratorFive t*((-22/5)*(1-t^5)^((-22/5:ℝ)-1)*(-5*t^4)))/(7*693^2) := by
+    rw [hfac,show (-22/5:ℝ)-1=-27/5 by norm_num,← shell_derivative_factorisation]
+    ring
+  rw [he]
+  exact hh
+
+theorem shellVarianceScalarFive_deriv_eq_zero_iff {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    deriv shellVarianceScalarFive t = 0 ↔ shellDerivativePolynomialFive t = 0 := by
+  have ha : 0 < 1-t^5 := by
+    have hh := pow_lt_pow_left₀ ht.2 ht.1.le (by decide : (5:ℕ) ≠ 0)
+    rw [one_pow] at hh
+    linarith
+  rw [(shellVarianceScalarFive_hasDerivAt ht).deriv]
+  have h₁ : 0 < (1-t^5)^(-27/5:ℝ) := Real.rpow_pos_of_pos ha _
+  have h₂ : 0 < t^4 := pow_pos ht.1 _
+  have h₃ : 0 < (1-t)^4 := pow_pos (sub_pos.mpr ht.2) _
+  simp only [div_eq_zero_iff, mul_eq_zero, h₁.ne', h₂.ne',h₃.ne',false_or,
+    show (7*(693:ℝ)^2) ≠ 0 by norm_num,or_false]
+
+end VarianceDFive
+#print axioms VarianceDFive.shellVarianceScalarFive_deriv_eq_zero_iff
+
+open MeasureTheory Set Metric Filter intervalIntegral
+open scoped ENNReal Pointwise
+namespace VarianceDFive
+section GenericShellPolar
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+theorem integral_polar_volume (f : E → ℝ) :
+    (∫ x, f x ∂(volume : Measure E)) =
+      ∫ q : sphere (0:E) 1 × Ioi (0:ℝ), f (q.2.1 • q.1.1)
+        ∂((volume : Measure E).toSphere.prod (Measure.volumeIoiPow (Module.finrank ℝ E-1))) := by
+  let F : sphere (0:E) 1 × Ioi (0:ℝ) → ℝ := fun q => f (q.2.1 • q.1.1)
+  calc
+    _ = ∫ x : ({(0:E)}ᶜ : Set E), f x.1 ∂((volume : Measure E).comap Subtype.val) := by
+      rw [integral_subtype_comap (measurableSet_singleton _).compl, restrict_compl_singleton]
+    _ = _ := by
+      have h := (volume : Measure E).measurePreserving_homeomorphUnitSphereProd.integral_comp
+        (Homeomorph.measurableEmbedding _) F
+      have he (x : ({(0:E)}ᶜ : Set E)) : F (homeomorphUnitSphereProd E x) = f x.1 := by
+        unfold F
+        rw [← homeomorphUnitSphereProd_symm_apply_coe, Homeomorph.symm_apply_apply]
+      simpa only [he] using h
+
+theorem integral_ball_homogeneous_eq_polar_product (f : E → ℝ) (k : ℕ)
+    (hf : ∀ (r : ℝ), 0 ≤ r → ∀ x : E, f (r • x) = r^k * f x) :
+    (∫ x : E in ball 0 1, f x) =
+      (∫ θ : sphere (0:E) 1, f θ.1 ∂(volume : Measure E).toSphere) *
+      ∫ r : Ioi (0:ℝ), (Iio ⟨1,mem_Ioi.mpr one_pos⟩).indicator (fun r : Ioi (0:ℝ) => r.1^k) r
+        ∂Measure.volumeIoiPow (Module.finrank ℝ E-1) := by
+  rw [← MeasureTheory.integral_indicator isOpen_ball.measurableSet, integral_polar_volume]
+  rw [← MeasureTheory.integral_prod_mul]
+  apply MeasureTheory.integral_congr_ae
+  refine Filter.Eventually.of_forall fun q => ?_
+  have hθ : ‖q.1.1‖ = 1 := mem_sphere_zero_iff_norm.mp q.1.2
+  have hr : 0 < q.2.1 := q.2.2
+  have hm : q.2.1 • q.1.1 ∈ ball (0:E) 1 ↔ q.2 ∈ Iio ⟨1,mem_Ioi.mpr one_pos⟩ := by
+    change q.2.1 • q.1.1 ∈ ball (0:E) 1 ↔ q.2.1 < 1
+    simp [mem_ball, dist_zero_right, norm_smul, abs_of_pos hr, hθ]
+  change (ball (0:E) 1).indicator f (q.2.1 • q.1.1) =
+    f q.1.1 * (Iio ⟨1,mem_Ioi.mpr one_pos⟩).indicator (fun r : Ioi (0:ℝ) => r.1^k) q.2
+  by_cases h : q.2 ∈ Iio (⟨1,mem_Ioi.mpr one_pos⟩ : Ioi (0:ℝ))
+  · rw [indicator_of_mem h, indicator_of_mem (hm.mpr h), hf _ hr.le, mul_comm]
+  · rw [indicator_of_notMem h, indicator_of_notMem (mt hm.mp h), mul_zero]
+
+
+end GenericShellPolar
+theorem radial_polar_five_integral (k : ℕ) :
+    (∫ r : Ioi (0:ℝ), (Iio ⟨1,mem_Ioi.mpr one_pos⟩).indicator (fun r : Ioi (0:ℝ) => r.1^k) r
+        ∂Measure.volumeIoiPow 4) = 1 / ((k:ℝ)+5) := by
+  simp only [Measure.volumeIoiPow, ENNReal.ofReal]
+  rw [integral_withDensity_eq_integral_smul]
+  · have he (r : Ioi (0:ℝ)) :
+        Real.toNNReal (r.1^4) • (Iio ⟨1,mem_Ioi.mpr one_pos⟩).indicator
+          (fun u : Ioi (0:ℝ) => u.1^k) r =
+          (Iio (1:ℝ)).indicator (fun u => u^(4+k)) r.1 := by
+      have hr : 0 ≤ r.1 := r.2.out.le
+      have hi : r ∈ Iio (⟨1,mem_Ioi.mpr one_pos⟩ : Ioi (0:ℝ)) ↔ r.1 ∈ Iio (1:ℝ) := Iff.rfl
+      by_cases h : r ∈ Iio (⟨1,mem_Ioi.mpr one_pos⟩ : Ioi (0:ℝ))
+      · rw [indicator_of_mem h, indicator_of_mem (hi.mp h), NNReal.smul_def,
+          Real.coe_toNNReal _ (pow_nonneg hr _), smul_eq_mul, pow_add]
+      · rw [indicator_of_notMem h, indicator_of_notMem (mt hi.mpr h), smul_zero]
+    simp_rw [he]
+    rw [integral_subtype_comap measurableSet_Ioi,
+      MeasureTheory.integral_indicator measurableSet_Iio,
+      Measure.restrict_restrict measurableSet_Iio, Iio_inter_Ioi,
+      restrict_Ioo_eq_restrict_Ioc, ← intervalIntegral.integral_of_le zero_le_one]
+    rw [integral_pow]
+    norm_num [add_comm k 4]
+    ring
+  · exact (measurable_subtype_coe.pow_const _).real_toNNReal
+
+noncomputable def sphereVolumeFive : ℝ≥0∞ := (volume : Measure Space).toSphere univ
+
+noncomputable def normalizedSphereFive : Measure Space :=
+  (sphereVolumeFive⁻¹ • (volume : Measure Space).toSphere).map Subtype.val
+
+theorem sphere_volume_five : sphereVolumeFive = ENNReal.ofReal (8*Real.pi^2/3) := by
+  rw [sphereVolumeFive, Measure.toSphere_apply_univ, finrank_space, volume_ball_five_unit]
+  rw [← ENNReal.ofReal_natCast 5, ← ENNReal.ofReal_mul (Nat.cast_nonneg 5)]
+  congr 1
+  norm_num
+  ring
+
+theorem normalized_sphere_five_probability : IsProbabilityMeasure normalizedSphereFive := by
+  constructor
+  rw [normalizedSphereFive, Measure.map_apply measurable_subtype_coe MeasurableSet.univ,
+    preimage_univ, Measure.smul_apply, smul_eq_mul, ← sphereVolumeFive, sphere_volume_five]
+  exact ENNReal.inv_mul_cancel (ENNReal.ofReal_ne_zero_iff.mpr (by positivity)) ENNReal.ofReal_ne_top
+
+theorem normalized_sphere_five_ae_unit : ∀ᵐ z ∂normalizedSphereFive, ‖z‖ = 1 := by
+  rw [normalizedSphereFive, ae_map_iff measurable_subtype_coe.aemeasurable]
+  · exact Filter.Eventually.of_forall (fun θ => mem_sphere_zero_iff_norm.mp θ.2)
+  · exact measurableSet_eq_fun continuous_norm.measurable measurable_const
+
+theorem normalized_sphere_five_invariant (L : Space ≃ₗᵢ[ℝ] Space) :
+    normalizedSphereFive.map L = normalizedSphereFive := by
+  let V : Measure Space := volume
+  have hL := L.continuous.measurable
+  apply Measure.ext
+  intro U hU
+  rw [Measure.map_apply hL hU, normalizedSphereFive,
+    Measure.map_apply measurable_subtype_coe (hL hU),
+    Measure.map_apply measurable_subtype_coe hU,
+    Measure.smul_apply, Measure.smul_apply,
+    Measure.toSphere_apply' _ (measurable_subtype_coe (hL hU)),
+    Measure.toSphere_apply' _ (measurable_subtype_coe hU)]
+  congr 2
+  have hset : Ioo (0:ℝ) 1 • (Subtype.val '' (Subtype.val ⁻¹' (L ⁻¹' U) :
+      Set (sphere (0:Space) 1))) =
+      L ⁻¹' (Ioo (0:ℝ) 1 • (Subtype.val '' (Subtype.val ⁻¹' U :
+        Set (sphere (0:Space) 1)))) := by
+    ext x
+    constructor
+    · rintro ⟨r,hr,y,⟨θ,hθ,rfl⟩,rfl⟩
+      let θ' : sphere (0:Space) 1 := ⟨L θ.1, by
+        simp [L.norm_map, mem_sphere_zero_iff_norm.mp θ.2]⟩
+      refine ⟨r,hr,L θ.1,⟨θ',hθ,rfl⟩,?_⟩
+      exact (L.map_smul r θ.1).symm
+    · rintro ⟨r,hr,y,⟨θ,hθ,rfl⟩,hx⟩
+      let θ' : sphere (0:Space) 1 := ⟨L.symm θ.1, by
+        simp [L.symm.norm_map, mem_sphere_zero_iff_norm.mp θ.2]⟩
+      refine ⟨r,hr,L.symm θ.1,⟨θ',?_,rfl⟩,?_⟩
+      · change L (L.symm θ.1) ∈ U
+        simpa using hθ
+      · apply L.injective
+        rw [L.map_smul, L.apply_symm_apply]
+        exact hx
+  rw [hset]
+  apply L.measurePreserving.measure_preimage
+  have hm : MeasurableSet (Subtype.val ⁻¹' U : Set (sphere (0:Space) 1)) :=
+    measurable_subtype_coe hU
+  let A : Set (sphere (0:Space) 1) := Subtype.val ⁻¹' U
+  let r : Ioi (0:ℝ) := ⟨1,mem_Ioi.mpr one_pos⟩
+  have hcone : Ioo (0:ℝ) 1 • (Subtype.val '' A) =
+      Subtype.val '' (homeomorphUnitSphereProd Space ⁻¹' (A ×ˢ Iio r)) := by
+    ext x
+    constructor
+    · rintro ⟨u,hu,y,⟨θ,hθ,rfl⟩,rfl⟩
+      let q : sphere (0:Space) 1 × Ioi (0:ℝ) := (θ,⟨u,mem_Ioi.mpr hu.1⟩)
+      refine ⟨(homeomorphUnitSphereProd Space).symm q, ?_, ?_⟩
+      · change (homeomorphUnitSphereProd Space) ((homeomorphUnitSphereProd Space).symm q) ∈ A ×ˢ Iio r
+        rw [Homeomorph.apply_symm_apply]
+        exact ⟨hθ,hu.2⟩
+      · rw [homeomorphUnitSphereProd_symm_apply_coe]
+    · rintro ⟨y,hy,rfl⟩
+      let q := homeomorphUnitSphereProd Space y
+      have hq : q ∈ A ×ˢ Iio r := hy
+      refine ⟨q.2.1, ⟨q.2.2,hq.2⟩, q.1.1, ⟨q.1,hq.1,rfl⟩, ?_⟩
+      change q.2.1 • q.1.1 = y.1
+      rw [← homeomorphUnitSphereProd_symm_apply_coe]
+      exact congrArg Subtype.val ((homeomorphUnitSphereProd Space).symm_apply_apply y)
+  apply MeasurableSet.nullMeasurableSet
+  change MeasurableSet (Ioo (0:ℝ) 1 • (Subtype.val '' A))
+  rw [hcone, (MeasurableEmbedding.subtype_coe (measurableSet_singleton _).compl).measurableSet_image]
+  exact (homeomorphUnitSphereProd Space).measurable (hm.prod measurableSet_Iio)
+
+theorem sphere_moment_from_ball (f : Space → ℝ) (hcont : Continuous f) (k : ℕ)
+    (hf : ∀ r : ℝ, 0 ≤ r → ∀ x : Space, f (r • x) = r^k*f x) :
+    (∫ x : Space, f x ∂normalizedSphereFive) =
+      ((k:ℝ)+5)/5 * (∫ x : Space, f x ∂normalizedBallFive) := by
+  rw [normalizedSphereFive, integral_map measurable_subtype_coe.aemeasurable hcont.aestronglyMeasurable,
+    MeasureTheory.integral_smul_measure, sphere_volume_five,
+    normalizedBallFive, MeasureTheory.integral_smul_measure,
+    integral_ball_homogeneous_eq_polar_product f k hf, finrank_space]
+  norm_num only [Nat.reduceSub]
+  rw [radial_polar_five_integral]
+  simp only [ENNReal.toReal_inv, ENNReal.toReal_ofReal (show 0 ≤ 8*Real.pi^2/3 by positivity),
+    ENNReal.toReal_ofReal (show 0 ≤ 8*Real.pi^2/15 by positivity),smul_eq_mul]
+  have hk : (k:ℝ)+5 ≠ 0 := by positivity
+  field_simp [Real.pi_ne_zero,hk]
+  ring
+
+
+end VarianceDFive
+#print axioms VarianceDFive.sphere_moment_from_ball
+
+open MeasureTheory Set Metric Filter intervalIntegral
+open scoped ENNReal
+namespace VarianceDFive
+
+theorem sphere_height_monomial (k : ℕ) :
+    (∫ x : Space, x.snd^k ∂normalizedSphereFive) =
+      (3/4:ℝ) * ∫ t in (-1:ℝ)..1, (1-t^2)*t^k := by
+  have hm : (∫ x : Space, x.snd^k ∂normalizedSphereFive) =
+      ((k:ℝ)+5)/5 * ((15/16:ℝ)*∫ t in (-1:ℝ)..1, (1-t^2)^2*t^k) := by
+    rw [sphere_moment_from_ball _ (by fun_prop) k, vertical_integral_normalized_ball_five
+      (fun t => t^k) (by fun_prop)]
+    intro r _ x
+    change (r*x.snd)^k = _
+    rw [mul_pow]
+  let F (t : ℝ) := t^(k+1)*(1-t^2)^2
+  have hD (t : ℝ) : HasDerivAt F
+      (((k:ℝ)+5)*((1-t^2)^2*t^k)-4*((1-t^2)*t^k)) t := by
+    have h 

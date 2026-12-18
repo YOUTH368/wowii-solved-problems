@@ -1,0 +1,1 @@
+{"module": "PNTAsymptotics", "sha256": "5bb6400573c031c8b497556914dc5ddbb5d4ed0422fb3faae99a7263aa1b42b3", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTAsymptotics.olean", "PNTAsymptotics.lean"], "exit": 0, "seconds": 12.9}

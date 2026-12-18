@@ -1,0 +1,1 @@
+{"module": "VarianceThreshold", "sha256": "e3cfd1a47a3264cfb71b8407f267bddb46d365b361884e64ef0b71d9ea648fe2", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "VarianceThreshold.olean", "VarianceThreshold.lean"], "exit": 0, "seconds": 17.3}

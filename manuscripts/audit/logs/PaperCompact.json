@@ -1,0 +1,1 @@
+{"module": "PaperCompact", "sha256": "ba6e92c3013111731053c15fc0cd44b4ef1f8f9e58eaef04efffe8e645a3e0f7", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperCompact.olean", "PaperCompact.lean"], "exit": 0, "seconds": 29.0}

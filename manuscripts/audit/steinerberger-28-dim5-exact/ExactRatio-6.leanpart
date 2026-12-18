@@ -1,0 +1,208 @@
+      change C * (∫ s in a..R, s^4*(∫ z : Space, ‖r • y-s • z‖ ∂σ)) = _
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro s hs
+      rw [uIcc_of_le hab.le] at hs
+      have hnorm : ‖r • y‖=r := by rw [norm_smul,Real.norm_eq_abs,abs_of_pos hr0,hy,mul_one]
+      have hh := sphere_average_chord_five (r • y) (by rwa [hnorm]) (ha.trans_le hs.1)
+      rw [hnorm] at hh
+      change s^4*(∫ z : Space, ‖r • y-s • z‖ ∂normalizedSphereFive) =
+        s^4*symmetricAngularKernelFive r s
+      rw [hh]
+    rw [MeasureTheory.integral_congr_ae he]
+    simp
+  have hAvg :
+      (∫ r in a..R, r^4*(∫ y : Space, distancePotential α (r • y) ∂σ)) =
+      C*(∫ r in a..R, r^4*(∫ s in a..R, s^4*symmetricAngularKernelFive r s)) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro r hr
+    rw [uIcc_of_le hab.le] at hr
+    change r^4*(∫ y : Space, distancePotential α (r • y) ∂σ) =
+      C*(r^4*(∫ s in a..R, s^4*symmetricAngularKernelFive r s))
+    rw [hsp r hr]
+    ring
+  change innerSpaceMean α α = _
+  rw [← potential_integral α α hα.firstMoment hα.firstMoment,
+    ratioShell_integral_polar _ (potential_lipschitz α hα.firstMoment).continuous hv hvt ht]
+  change C*(∫ r in a..R, r^4*(∫ y : Space, distancePotential α (r • y) ∂σ)) = _
+  rw [hAvg,radial_angular_five_exact ha hab.le]
+  have htP : 0 < 1-t^5 := by
+    have hk := pow_lt_pow_left₀ ht.2 ht.1.le (by decide : (5:ℕ) ≠ 0)
+    rw [one_pow] at hk
+    linarith
+  unfold C a meanNumeratorFive
+  change _ = R*(800-1155*t^5-495*t^7+55*t^9+795*t^11)/(693*(1-t^5)^2)
+  simp_rw [mul_pow]
+  have hfac : R^5-t^5*R^5 = (1-t^5)*R^5 := by ring
+  rw [hfac]
+  field_simp [htP.ne',hR.ne']
+  ring
+
+end VarianceDFive
+#print axioms VarianceDFive.ratioDistanceMean_explicit_scalar
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceDFive
+open DistanceVarianceSet VarianceCut
+
+noncomputable def ratioScaleFive (v : ℝ≥0∞) : ℝ :=
+  (v.toReal/unitVolumeReal)^(2/5:ℝ)
+
+theorem ratioScaleFive_pos {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞) :
+    0 < ratioScaleFive v := Real.rpow_pos_of_pos (div_pos (ENNReal.toReal_pos hv hvt) unitVolumeReal_pos) _
+
+theorem ratioOuter_sq_factor {v : ℝ≥0∞} {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    (ratioOuter v t)^2 = ratioScaleFive v * (1-t^5)^(-2/5:ℝ) := by
+  have hD : 0 < 1-t^5 := by
+    have hh := pow_lt_pow_left₀ ht.2 ht.1.le (by decide : (5:ℕ) ≠ 0)
+    rw [one_pow] at hh
+    linarith
+  unfold ratioOuter ratioScaleFive
+  rw [← Real.rpow_mul_natCast (div_nonneg ENNReal.toReal_nonneg (ratio_den_pos ht).le)]
+  rw [show (1/5:ℝ)*(2:ℕ)=2/5 by norm_num, div_mul_eq_div_div,
+    Real.div_rpow (div_nonneg ENNReal.toReal_nonneg unitVolumeReal_pos.le) hD.le,
+    show (-2/5:ℝ)=-(2/5) by ring,Real.rpow_neg hD.le,div_eq_mul_inv]
+
+theorem ratioVariance_eq_explicit_scalar {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    pairVariance (DistanceVarianceSet.uniformOn v (ratioShell v t)) =
+      ratioScaleFive v * shellVarianceScalarFive t := by
+  let α := DistanceVarianceSet.uniformOn v (ratioShell v t)
+  let hα := ratioShell_centered_capped hv hvt ht
+  let _ := hα.probability
+  have hh : 0 < 1-t^5 := by
+    have h := pow_lt_pow_left₀ ht.2 ht.1.le (by decide : (5:ℕ) ≠ 0)
+    rw [one_pow] at h
+    linarith
+  change pairDistanceVariance α = _
+  unfold pairDistanceVariance
+  rw [centered_pair_square α hα.firstMoment hα.h₂ hα.centered,ratioShell_second_radius_moment hv hvt ht,
+    show innerSpaceMean α α = ratioDistanceMean v t from rfl, ratioDistanceMean_explicit_scalar hv hvt ht]
+  rw [div_pow,mul_pow,ratioOuter_sq_factor ht]
+  unfold shellVarianceScalarFive shellVarianceNumeratorFive
+  have he : (1-t^5)^(-22/5:ℝ) = (1-t^5)^(-2/5:ℝ) / (1-t^5)^4 := by
+    rw [show (-22/5:ℝ)=(-2/5)-4 by norm_num,
+      Real.rpow_sub hh,show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast]
+  rw [he]
+  field_simp [hh.ne']
+  ring
+
+theorem ratioEvariance_eq_explicit_scalar {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
+    ratioEvariance v t = ENNReal.ofReal (ratioScaleFive v * shellVarianceScalarFive t) := by
+  let _ := uniformOn_probability v (ratioShell v t) hv hvt (ratioShell_volume hv hvt ht)
+  unfold ratioEvariance
+  rw [pairEvariance_eq,if_pos (ratioShell_setCompetitor hv hvt ht).2.2,
+    ratioVariance_eq_explicit_scalar hv hvt ht]
+
+noncomputable def optimalRatioFive : ℝ :=
+  Classical.choose shell_derivative_polynomial_unique_root_bracket
+
+theorem optimalRatioFive_bracket :
+    optimalRatioFive ∈ Ioo (229319777/1000000000:ℝ) (229319778/1000000000) :=
+  (Classical.choose_spec shell_derivative_polynomial_unique_root_bracket).1
+
+theorem optimalRatioFive_range : optimalRatioFive ∈ Ioo (0:ℝ) 1 :=
+  ⟨(show (0:ℝ)<229319777/1000000000 by norm_num).trans optimalRatioFive_bracket.1,
+    optimalRatioFive_bracket.2.trans (by norm_num)⟩
+
+theorem optimizer_ratio_eq_optimalRatioFive {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1)
+    (h : ∀ u : ℝ, u ∈ Ioo (0:ℝ) 1 → ratioEvariance v t ≤ ratioEvariance v u) :
+    t = optimalRatioFive := by
+  have hreal (u : ℝ) (hu : u ∈ Ioo (0:ℝ) 1) :
+      shellVarianceScalarFive t ≤ shellVarianceScalarFive u := by
+    have hh := h u hu
+    rw [ratioEvariance_eq_explicit_scalar hv hvt ht,ratioEvariance_eq_explicit_scalar hv hvt hu] at hh
+    let _ := uniformOn_probability v (ratioShell v u) hv hvt (ratioShell_volume hv hvt hu)
+    have hnon : 0 ≤ ratioScaleFive v * shellVarianceScalarFive u := by
+      rw [← ratioVariance_eq_explicit_scalar hv hvt hu]
+      exact pairVariance_nonneg _ (ratioShell_setCompetitor hv hvt hu).2.2
+    exact (mul_le_mul_iff_of_pos_left (ratioScaleFive_pos hv hvt)).mp
+      ((ENNReal.ofReal_le_ofReal_iff hnon).mp hh)
+  have hl : IsLocalMin shellVarianceScalarFive t :=
+    Filter.eventually_of_mem (Ioo_mem_nhds ht.1 ht.2) (fun u hu => hreal u hu)
+  have hz : shellDerivativePolynomialFive t = 0 :=
+    (shellVarianceScalarFive_deriv_eq_zero_iff ht).mp hl.deriv_eq_zero
+  exact (Classical.choose_spec shell_derivative_polynomial_unique_root_bracket).2.2 t ht hz
+
+noncomputable def sharpConstantFive : ℝ :=
+  unitVolumeReal^(-2/5:ℝ)*shellVarianceScalarFive optimalRatioFive
+
+theorem optimalRatioFive_value {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞) :
+    ratioEvariance v optimalRatioFive = ENNReal.ofReal (sharpConstantFive * v.toReal^(2/5:ℝ)) := by
+  rw [ratioEvariance_eq_explicit_scalar hv hvt optimalRatioFive_range]
+  congr 1
+  unfold ratioScaleFive sharpConstantFive
+  rw [Real.div_rpow ENNReal.toReal_nonneg unitVolumeReal_pos.le,
+    show (-2/5:ℝ)=-(2/5) by ring,Real.rpow_neg unitVolumeReal_pos.le]
+  ring
+
+end VarianceDFive
+#print axioms VarianceDFive.ratioEvariance_eq_explicit_scalar
+#print axioms VarianceDFive.optimizer_ratio_eq_optimalRatioFive
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceDFive
+open DistanceVarianceSet
+
+theorem pairEvariance_translate_five (μ : Measure Space) [IsProbabilityMeasure μ] (b : Space) :
+    pairEvariance (μ.map (fun x : Space => x+b)) = pairEvariance μ := by
+  let g (x : Space) := x+b
+  have hg : Measurable g := by unfold g; fun_prop
+  let _ : IsProbabilityMeasure (μ.map g) := μ.isProbabilityMeasure_map hg.aemeasurable
+  have hI : Integrable (fun p : Space × Space => ‖p.1-p.2‖^2) ((μ.map g).prod (μ.map g)) ↔
+      Integrable (fun p : Space × Space => ‖p.1-p.2‖^2) (μ.prod μ) := by
+    have hm : (μ.map g).prod (μ.map g) = (μ.prod μ).map (Prod.map g g) :=
+      Measure.map_prod_map μ μ hg hg
+    rw [hm, integrable_map_measure
+      (show Continuous (fun p : Space × Space => ‖p.1-p.2‖^2) by fun_prop).aestronglyMeasurable
+      (hg.prodMap hg).aemeasurable]
+    change Integrable (fun p : Space × Space => ‖(p.1+b)-(p.2+b)‖^2) (μ.prod μ) ↔ _
+    simp
+  change pairEvariance (μ.map g) = _
+  rw [pairEvariance_eq,pairEvariance_eq]
+  by_cases h : Integrable (fun p : Space × Space => ‖p.1-p.2‖^2) (μ.prod μ)
+  · rw [if_pos h,if_pos (hI.mpr h),variance_map_add]
+  · rw [if_neg h,if_neg (fun hh => h (hI.mp hh))]
+
+theorem sharp_evariance_five_unique_ratio {v : ℝ≥0∞} (hv : v ≠ 0) (hvt : v ≠ ∞)
+    (S : Set Space) (hS : MeasurableSet S) (hSV : (volume : Measure Space) S = v) :
+    let C := ENNReal.ofReal (sharpConstantFive * v.toReal^(2/5:ℝ))
+    C ≤ pairEvariance (DistanceVarianceSet.uniformOn v S) ∧
+      (pairEvariance (DistanceVarianceSet.uniformOn v S) = C ↔
+        ∃ z : Space, S =ᵐ[(volume : Measure Space)] (fun x : Space => x-z) ⁻¹'
+          ratioShell v optimalRatioFive) := by
+  obtain ⟨⟨t,ht,hbest⟩,_,hclass⟩ := ratio_minimization_and_all_optima v hv hvt
+  have hbestRatio (u : ℝ) (hu : u ∈ Ioo (0:ℝ) 1) :
+      ratioEvariance v t ≤ ratioEvariance v u := by
+    have hU := ratioShell_setCompetitor hv hvt hu
+    exact hbest _ hU.1 hU.2.1
+  have hRatio := optimizer_ratio_eq_optimalRatioFive hv hvt ht hbestRatio
+  rw [hRatio] at hbest
+  change _ ≤ pairEvariance (DistanceVarianceSet.uniformOn v S) ∧ (_ ↔ _)
+  rw [← optimalRatioFive_value hv hvt]
+  refine ⟨hbest S hS hSV,⟨?_,?_⟩⟩
+  · intro hEq
+    have hMin (T : Set Space) (hT : MeasurableSet T) (hTV : (volume : Measure Space) T = v) :
+        pairEvariance (DistanceVarianceSet.uniformOn v S) ≤
+          pairEvariance (DistanceVarianceSet.uniformOn v T) := hEq.le.trans (hbest T hT hTV)
+    obtain ⟨z,u,hu,hae,huBest⟩ := hclass S hS hSV hMin
+    have huEq := optimizer_ratio_eq_optimalRatioFive hv hvt hu huBest
+    exact ⟨z,huEq ▸ hae⟩
+  · rintro ⟨z,hz⟩
+    let B := ratioShell v optimalRatioFive
+    let ν := DistanceVarianceSet.uniformOn v B
+    let _ := uniformOn_probability v B hv hvt (ratioShell_volume hv hvt optimalRatioFive_range)
+    have hmap : DistanceVarianceSet.uniformOn v S = ν.map (fun x : Space => x+z) := by
+      rw [show ν = DistanceVarianceSet.uniformOn v B from rfl,uniformOn_translate]
+      unfold DistanceVarianceSet.uniformOn
+      rw [Measure.restrict_smul,Measure.restrict_smul,Measure.restrict_congr_set hz]
+    rw [hmap,pairEvariance_translate_five]
+    rfl
+
+end VarianceDFive
+#print axioms VarianceDFive.sharp_evariance_five_unique_ratio

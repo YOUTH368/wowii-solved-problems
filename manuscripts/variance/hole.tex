@@ -1,0 +1,105 @@
+\section{A positive inner radius from dimension five onwards}
+\label{sec:hole}
+The same chord that controlled the low-dimensional problem gives an
+obstruction in high dimensions. To make the dependence on dimension
+explicit, write \(q_d=q\) and let
+\[
+ J_d=2m A=\frac{4d q_d}{2d+1}\left(q_d-\frac{d}{d+1}\right).
+\]
+For a unit ball to minimize the relaxed functional, it is necessary
+that \(F_\beta(0)\le F_\beta(e)\), or \(J_d\le1\).
+Indeed, if the center had strictly larger cost, continuity would allow
+us to move a positive volume from a small neighborhood of the center
+to an equal volume just outside the sphere with strictly smaller
+cost. The competitor would violate \eqref{eq:firstvariation}.
+By Theorem~\ref{thm:shell} this test also rules out the ball in the
+original set problem whenever \(d\ge4\) and \(J_d>1\).
+
+\begin{lemma}\label{lem:threshold}
+For every integer \(d\ge5\), one has \(J_d>1\).
+\end{lemma}
+\begin{proof}
+Formula~\eqref{eq:means} gives
+\(q_5=80/63\), \(q_6=32768/(8085\pi)\). Substitution gives
+\(J_5>1.007\) and \(J_6>1.031\). To pass from \(d\) to \(d+2\), use
+\[
+ R=\frac{q_{d+2}}{q_d}
+ =\frac{4(d+2)^2(d+1)}{(d+3)(2d+1)(2d+3)}
+ =1+\frac{5d+7}{(d+3)(2d+1)(2d+3)}.
+\]
+Thus \(q_d>5/4\) for \(d\ge5\). Put \(a_j=j/(2j+1)\),
+\(b_j=j/(j+1)\). Then
+\[
+ \frac{J_{d+2}-J_d}{4q_d}
+ =(a_{d+2}R^2-a_d)q_d-a_{d+2}R b_{d+2}+a_db_d .
+\]
+The coefficient of \(q_d\) is positive since
+\(a_{d+2}>a_d>0\) and \(R>1\). Replacing \(q_d\) by \(5/4\)
+and multiplying by \(4(d+1)(d+3)^2(2d+1)^2(2d+3)^2(2d+5)\)
+gives
+\[
+ 8d^6+288d^5+2099d^4+6481d^3+9757d^2+6935d+1792>0 .
+\]
+Both parity classes therefore satisfy the claimed inequality.
+\end{proof}
+
+It follows that every minimizing shell has positive inner radius in
+dimensions \(d\ge5\). No such shell agrees almost everywhere with a
+convex set. Translate the shell to the origin. If \(K\) were a convex
+representative, its closure would still agree almost everywhere
+with the shell, since the boundary of a convex set has measure zero.
+The closure contains the open shell, since a missing point would
+give a missing open ball. Fix an interior point \(e\) of the shell.
+For all sufficiently small \(z\), both \(e+2z\) and \(-e\) lie in
+the shell. Their midpoint \(z\) belongs to the convex closure,
+contradicting the positive inner radius.
+
+\section{The sharp constant as a scalar minimum}\label{sec:constant}
+We give a one-variable formula to describe what remains to be
+optimized. For volume \(\omega_d\), put
+\[
+ a=t(1-t^d)^{-1/d},\qquad b_t=(1-t^d)^{-1/d},\qquad 0\le t<1 .
+\]
+Then \(t\) is the ratio of the inner to the outer radius.
+Let \(U,W\) be independent uniform variables on \([0,1]\), and let
+\(R=(a^d+U)^{1/d}\), \(S=(a^d+W)^{1/d}\).
+Let \(\sigma\) denote uniform probability on the unit sphere.
+In polar coordinates the volume element is proportional to
+\(r^{d-1}\,dr\,d\sigma\), so the change of variable \(s=r^d\)
+makes the radial law uniform on an interval of length one.
+The mean distance is therefore
+\[
+ \ell_d(t)=\mathbb E_{U,W}\iint
+ \|R\xi-S\eta\|\,d\sigma(\xi)\,d\sigma(\eta).
+\]
+In particular, \(\ell_d(0)=m_d\). By symmetry, the pair-distance
+second moment equals twice the radial second moment. Consequently,
+for \(d\ge5\) the sharp constant for volume one is
+\begin{equation}\label{eq:scalar}
+ c_d=\omega_d^{-2/d}\min_{0<t<1}
+ \left\{\frac{2d}{d+2}(b_t^{d+2}-a^{d+2})-\ell_d(t)^2\right\}.
+\end{equation}
+Attainment at an interior point follows from
+Theorem~\ref{thm:shell} and Lemma~\ref{lem:threshold}. Moreover, at
+each minimizing \(t\), the uniform shell law \(\mu\) satisfies
+\[
+ b_t^2-a^2=2\ell_d(t)\big(P_\mu(b_t)-P_\mu(a)\big),
+\]
+since continuity forces \(F_\mu(a)=F_\mu(b_t)=\lambda\) at the two
+endpoints of the sublevel interval in the proof of
+Theorem~\ref{thm:shell}. This supplies a necessary
+equation for the radii. 
+
+\paragraph{Known cases of uniqueness.}
+Separate results in the companion repository~\cite{Canonical}
+give a unique minimizing ratio for \(d=5,7\), with rigorous bounds
+\[
+ 0.229319777<t_5<0.229319778,\qquad
+ 0.556684400<t_7<0.556684401 .
+\]
+The seven-dimensional proof uses the Euclidean product
+\(\mathbb R^6\times\mathbb R\).
+For \(d\ge33\) the same source proves that at fixed volume all
+minimizers agree with translates of a single shell up to null sets.
+The argument of this paper leaves uniqueness undecided for \(d=6\)
+and \(8\le d\le32\).

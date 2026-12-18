@@ -1,0 +1,1 @@
+{"module": "UniqueVerifiedCoupledGamma", "sha256": "e52f1dd9c3c7d6858636181a272c85aff3a107d88b343df410b9f5a1d038f0db", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "UniqueVerifiedCoupledGamma.olean", "UniqueVerifiedCoupledGamma.lean"], "exit": 0, "seconds": 38.5}

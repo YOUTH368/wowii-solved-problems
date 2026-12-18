@@ -1,0 +1,1 @@
+{"module": "PaperTrees", "sha256": "e200f4beae5313375410fd390152e4b52e8400d8dc100f26ac2d20ae9a85e802", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperTrees.olean", "PaperTrees.lean"], "exit": 0, "seconds": 17.2}

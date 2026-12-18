@@ -1,0 +1,37 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+'VarianceRadialCalculus.radialPower_grad_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceRadialCalculus.radialPower_gradDer_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceRegularizedAverage.strictConcaveOn_kernelAverage_norm_squared_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceRegularizedAverage.bilaplacian_regularized_norm_average_negative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pair_variance_minimizer_rotation_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_first_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.radial_coercive_unit_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_if_profile_strictly_convex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_dim_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_dim_ge_four_pos_width' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pairDistanceVariance_map_positive_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_map_radius_to_unit_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceHole.center_le_boundary_of_sublevel_eq_unitBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steinerberger28.noBall_of_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steinerberger28.sufficient_of_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steinerberger28.noBall_of_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steinerberger28.noBall_of_gamma' depends on axioms: [propext, Classical.choice, Quot.sound]

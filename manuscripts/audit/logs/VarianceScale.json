@@ -1,0 +1,1 @@
+{"module": "VarianceScale", "sha256": "e5f184b49cfa59131426a3521d82d0971d0dd4dd1a8b3406192654ff038269ee", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "VarianceScale.olean", "VarianceScale.lean"], "exit": 0, "seconds": 81.0}

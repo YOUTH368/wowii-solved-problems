@@ -1,0 +1,2 @@
+'CaterpillarTwins.Rulers.distribute_on_ruler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CaterpillarTwins.Rulers.ruler_upper' depends on axioms: [propext, Classical.choice, Quot.sound]

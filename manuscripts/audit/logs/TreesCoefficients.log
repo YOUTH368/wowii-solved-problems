@@ -1,0 +1,2 @@
+'CaterpillarTwins.Refined.lower_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CaterpillarTwins.Refined.upper_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]

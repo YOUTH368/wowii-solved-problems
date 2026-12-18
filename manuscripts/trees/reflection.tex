@@ -1,0 +1,30 @@
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1.19cm,y=1cm,font=\footnotesize]
+\definecolor{copyA}{RGB}{22,70,121}
+\definecolor{copyB}{RGB}{146,63,20}
+\draw[gray,densely dashed] (3,0)--(4,0);
+\draw[gray,dashed] (3.5,-.37)--(3.5,1.06);
+\foreach \i/\j/\clr in {0/3/copyA,4/7/copyB}{
+  \draw[\clr,line width=1pt] (\i,0)--(\j,0);
+  \foreach \k in {\i,...,\j}{
+    \fill[\clr] (\k,0) circle (2pt);
+    \node[below=2pt] at (\k,0) {$\k$};
+  }
+}
+\foreach \x/\k/\clr in {0/2/copyA,2/1/copyA,3/3/copyA,4/3/copyB,5/1/copyB,7/2/copyB}{
+  \foreach \a in {1,...,\k}{
+   \draw[\clr,line width=.85pt] (\x,0)--({\x+.25*(\a-(\k+1)/2)},.78)
+     node[circle,fill=\clr,inner sep=1.65pt]{};
+  }
+}
+\foreach \x/\y in {0/-.48,5/.41,6/-.22,6/.22}{
+  \draw[gray,thin] (\x,0)--({\x+\y},.78)
+    node[circle,draw=gray,fill=white,inner sep=1.47pt]{};
+}
+\end{tikzpicture}
+\caption{Reflection at $7/2$ for leaf counts $(3,0,1,3,3,2,2,2)$.
+The two solid copies each contain three spine edges and six pendant
+edges. The dashed spine edge and the edges with hollow endpoints are unused.}
+\label{fig:reflection}
+\end{figure}

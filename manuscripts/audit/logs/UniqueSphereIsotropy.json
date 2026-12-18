@@ -1,0 +1,1 @@
+{"module": "UniqueSphereIsotropy", "sha256": "a84cd806f2e14bf6cec63c586d26a76018320f283c47366f6bd418b162220b38", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "UniqueSphereIsotropy.olean", "UniqueSphereIsotropy.lean"], "exit": 0, "seconds": 33.6}

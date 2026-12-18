@@ -1,0 +1,1 @@
+{"module": "PaperRegions", "sha256": "5ad16e4dbecc016455de3740196bc83c0ac7f998c9d979e1e6242c2047ad2a2b", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperRegions.olean", "PaperRegions.lean"], "exit": 0, "seconds": 28.6}

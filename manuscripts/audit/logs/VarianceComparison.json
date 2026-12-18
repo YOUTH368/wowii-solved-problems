@@ -1,0 +1,1 @@
+{"module": "VarianceComparison", "sha256": "8c3a853420716625222e0d054df38229668a158bd9c39b6adddbfaf1b4f72f29", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "VarianceComparison.olean", "VarianceComparison.lean"], "exit": 0, "seconds": 20.3}

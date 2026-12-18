@@ -1,0 +1,4 @@
+'VarianceComparison.dimension_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceComparison.dimension_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceComparison.corrected_to_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceComparison.dimension_four' depends on axioms: [propext, Classical.choice, Quot.sound]

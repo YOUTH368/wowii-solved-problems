@@ -1,0 +1,8 @@
+'VarianceCut.centered_minimizer_unique_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.unique_centered_cap_minimizer_dim_ge33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceSet.canonical_shell_finite_variance_dim_ge33' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceSet.prescribed_volume_dim_ge33_canonical_shell_evariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

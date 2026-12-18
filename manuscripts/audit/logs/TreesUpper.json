@@ -1,0 +1,1 @@
+{"module": "TreesUpper", "sha256": "7ce0a9007e84da1892306fa3512398e0e9460f2c0e638eafc04ce68d6285dc29", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesUpper.olean", "TreesUpper.lean"], "exit": 0, "seconds": 17.4}

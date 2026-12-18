@@ -1,0 +1,5 @@
+'PaperCompact.joint_lsc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCompact.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceCoercive.uniform_distance_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.exists_centered_capped_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_rotation_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,429 @@
+
+open MeasureTheory Set Metric
+open scoped ENNReal
+namespace VarianceCut
+
+section Dilate
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem pairDistanceVariance_map_positive_smul (α : Measure E) [IsProbabilityMeasure α]
+    {t : ℝ} (ht : 0 < t) :
+    pairDistanceVariance (α.map (fun z : E => t • z)) = t^2 * pairDistanceVariance α := by
+  let g (z : E) := t • z
+  have hg : Measurable g := (continuous_const.smul continuous_id).measurable
+  have hg₂ := (hg.prodMap hg).aemeasurable (μ := α.prod α)
+  have hdist : ∀ p : E × E, ‖g p.1 - g p.2‖ = t*‖p.1-p.2‖ := by
+    intro p
+    dsimp [g]
+    rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
+  change pairDistanceVariance (α.map g) = _
+  unfold pairDistanceVariance innerSpaceMean
+  rw [Measure.map_prod_map α α hg hg, integral_map hg₂ (by fun_prop), integral_map hg₂ (by fun_prop)]
+  change (∫ p : E × E, ‖g p.1-g p.2‖^2 ∂α.prod α) -
+    (∫ p : E × E, ‖g p.1-g p.2‖ ∂α.prod α)^2 =
+   t^2 * ((∫ p : E × E, ‖p.1-p.2‖^2 ∂α.prod α) -
+    (∫ p : E × E, ‖p.1-p.2‖ ∂α.prod α)^2)
+  simp_rw [hdist, mul_pow, MeasureTheory.integral_const_mul]
+  ring
+
+theorem finite_second_moment_map_positive_smul (α : Measure E) {t : ℝ} (ht : 0 < t)
+    (h₂ : Integrable (fun z : E => ‖z‖^2) α) :
+    Integrable (fun z : E => ‖z‖^2) (α.map (fun z : E => t • z)) := by
+  have hg : Measurable (fun z : E => t • z) := (continuous_const.smul continuous_id).measurable
+  apply (integrable_map_measure (by fun_prop) hg.aemeasurable).2
+  change Integrable (fun z : E => ‖t • z‖^2) α
+  simpa only [norm_smul, Real.norm_eq_abs, abs_of_pos ht, mul_pow] using h₂.const_mul (t^2)
+
+end Dilate
+
+theorem planar_map_radius_to_unit_cap {r : ℝ} (hr : 0 < r) :
+    (((ENNReal.ofReal (Real.pi*r^2))⁻¹ • (volume : Measure ℂ)).map
+      (fun z : ℂ => r⁻¹ • z)) =
+     (ENNReal.ofReal Real.pi)⁻¹ • (volume : Measure ℂ) := by
+  rw [Measure.map_smul, Measure.map_addHaar_smul volume (inv_ne_zero hr.ne'),
+    Complex.finrank_real_complex, inv_pow, inv_inv, abs_of_nonneg (sq_nonneg _), smul_smul]
+  have hprod : (ENNReal.ofReal (Real.pi*r^2))⁻¹ * ENNReal.ofReal (r^2) =
+      (ENNReal.ofReal Real.pi)⁻¹ := by
+    rw [← ENNReal.ofReal_inv_of_pos (show 0 < Real.pi*r^2 by positivity),
+      ← ENNReal.ofReal_mul (inv_nonneg.mpr (show 0 ≤ Real.pi*r^2 by positivity)),
+      ← ENNReal.ofReal_inv_of_pos Real.pi_pos]
+    congr 1
+    field_simp [hr.ne', Real.pi_ne_zero]
+  rw [hprod]
+
+theorem planar_map_radius_to_unit_disk {r : ℝ} (hr : 0 < r) :
+    ((((ENNReal.ofReal (Real.pi*r^2))⁻¹ • (volume : Measure ℂ)).restrict
+      (closedBall 0 r)).map (fun z : ℂ => r⁻¹ • z)) =
+     ((ENNReal.ofReal Real.pi)⁻¹ • (volume : Measure ℂ)).restrict (closedBall 0 1) := by
+  let g (z : ℂ) := r⁻¹ • z
+  let ω := (ENNReal.ofReal (Real.pi*r^2))⁻¹ • (volume : Measure ℂ)
+  let ω' := (ENNReal.ofReal Real.pi)⁻¹ • (volume : Measure ℂ)
+  have hg : Measurable g := by unfold g; fun_prop
+  have hpre : g ⁻¹' (closedBall (0:ℂ) 1) = closedBall (0:ℂ) r := by
+    ext z
+    change dist (g z) 0 ≤ 1 ↔ dist z 0 ≤ r
+    rw [dist_zero_right, dist_zero_right]
+    change ‖(r⁻¹:ℝ) • z‖ ≤ 1 ↔ ‖z‖ ≤ r
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hr), ← div_eq_inv_mul]
+    constructor
+    · intro h
+      simpa only [one_mul] using (div_le_iff₀ hr).mp h
+    · intro h
+      apply (div_le_iff₀ hr).mpr
+      simpa only [one_mul] using h
+  change (ω.restrict (closedBall 0 r)).map g = ω'.restrict (closedBall 0 1)
+  ext U hU
+  rw [Measure.map_apply hg hU, Measure.restrict_apply (hg hU), Measure.restrict_apply hU, ← hpre,
+    ← Set.preimage_inter, ← Measure.map_apply hg (hU.inter isClosed_closedBall.measurableSet)]
+  rw [show ω.map g = ω' from planar_map_radius_to_unit_cap hr]
+
+end VarianceCut
+#print axioms VarianceCut.pairDistanceVariance_map_positive_smul
+#print axioms VarianceCut.planar_map_radius_to_unit_disk
+open MeasureTheory Set Metric
+open scoped ENNReal
+
+namespace VarianceHole
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+/-- If a continuous cost sublevel and a closed unit ball induce equal capped
+volume laws, the cost at the center cannot exceed the cost on its boundary. -/
+theorem center_le_boundary_of_sublevel_eq_unitBall (f : E → ℝ) (hf : Continuous f)
+    (τ : ℝ) (c : ℝ≥0∞) (hc : c ≠ 0)
+    (h : (c • (volume : Measure E)).restrict {x | f x ≤ τ} =
+      (c • (volume : Measure E)).restrict (closedBall 0 1))
+    (e : E) (he : ‖e‖ = 1) : f 0 ≤ f e := by
+  let ρ := c • (volume : Measure E)
+  let S : Set E := {x | f x ≤ τ}
+  have hSm : MeasurableSet S := (isClosed_Iic.preimage hf).measurableSet
+  change ρ.restrict S = ρ.restrict (closedBall 0 1) at h
+  have hpos (T : Set E) (hT : IsOpen T) (hTne : T.Nonempty) : ρ T ≠ 0 := by
+    have hvol := ne_of_gt (hT.measure_pos volume hTne)
+    change c * volume T ≠ 0
+    exact mul_ne_zero hc hvol
+  have h0 : f 0 ≤ τ := by
+    by_contra! hbad
+    let T : Set E := ball 0 1 ∩ {x | τ < f x}
+    have hT : IsOpen T := isOpen_ball.inter (isOpen_Ioi.preimage hf)
+    have hTne : T.Nonempty := ⟨0, by simp [T, hbad]⟩
+    have hs : T ∩ S = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      rintro x ⟨hx,hxs⟩
+      exact not_lt_of_ge (show f x ≤ τ from hxs) hx.2
+    have hb : T ∩ closedBall 0 1 = T := inter_eq_left.mpr
+      (fun x hx => ball_subset_closedBall hx.1)
+    have hval := congrArg (fun μ : Measure E => μ T) h
+    rw [Measure.restrict_apply hT.measurableSet, Measure.restrict_apply hT.measurableSet,
+      hs, hb, measure_empty] at hval
+    exact hpos T hT hTne hval.symm
+  have hout (x : E) (hx : 1 < ‖x‖) : τ ≤ f x := by
+    by_contra! hbad
+    let T : Set E := (closedBall (0:E) 1)ᶜ ∩ {y | f y < τ}
+    have hT : IsOpen T := isClosed_closedBall.isOpen_compl.inter (isOpen_Iio.preimage hf)
+    have hTne : T.Nonempty := ⟨x, by simp [T, Metric.mem_closedBall, dist_zero_right, hx, hbad]⟩
+    have hs : T ∩ S = T := inter_eq_left.mpr (fun y hy => show f y ≤ τ from le_of_lt hy.2)
+    have hb : T ∩ closedBall 0 1 = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      rintro y ⟨hy,hys⟩
+      exact hy.1 hys
+    have hval := congrArg (fun μ : Measure E => μ T) h
+    rw [Measure.restrict_apply hT.measurableSet, Measure.restrict_apply hT.measurableSet,
+      hs, hb, measure_empty] at hval
+    exact hpos T hT hTne hval
+  let g : ℝ → ℝ := fun t => f (t • e)
+  have hg : Continuous g := hf.comp (by fun_prop)
+  have hsubset : Ioi (1:ℝ) ⊆ {t | τ ≤ g t} := by
+    intro t ht
+    have ht' : 1 < t := ht
+    apply hout
+    simpa [norm_smul, he, abs_of_pos (zero_lt_one.trans ht')] using ht'
+  have hcl := closure_minimal hsubset (isClosed_Ici.preimage hg)
+  rw [closure_Ioi] at hcl
+  have h1 : τ ≤ g 1 := hcl (by simp)
+  exact h0.trans (by simpa [g] using h1)
+
+end VarianceHole
+#print axioms VarianceHole.center_le_boundary_of_sublevel_eq_unitBall
+namespace Steinerberger28
+
+private theorem invPowGap (r : ℝ) (hr : 1 < r) (d : ℕ) :
+    1 - (r⁻¹)^d ≤ (d : ℝ) * (r - 1) := by
+  have hp : 0 < r := by linarith
+  have hi : r⁻¹ ≤ 1 := by
+    rw [inv_le_one_iff₀]; exact Or.inr hr.le
+  have hgap : 1 - r⁻¹ ≤ r - 1 := by
+    field_simp
+    nlinarith [sq_nonneg (r - 1)]
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    rw [pow_succ, Nat.cast_succ]
+    have haux : r⁻¹ ^ d * (1 - r⁻¹) ≤ 1 - r⁻¹ :=
+      mul_le_of_le_one_left (sub_nonneg.mpr hi)
+        (pow_le_one₀ (inv_nonneg.mpr hp.le) hi)
+    linarith
+
+/-- The one-sided endpoint estimate follows from the family of finite dilation
+inequalities. No derivative or differentiation under the integral is used. -/
+theorem boundaryLower
+    (d : ℕ) (hd : 0 < d) (m b : ℝ) (hm : 0 < m)
+    (dilate : ∀ r : ℝ, 1 < r →
+       (r - 1) * m ≤ 2 * (1 - (r⁻¹)^d) * (b - m + (r - 1))) :
+    m + m / (2 * (d : ℝ)) ≤ b := by
+  have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
+  by_contra! h
+  let δ : ℝ := (m + m / (2 * (d : ℝ)) - b) / 2
+  have hδ : 0 < δ := by dsimp [δ]; linarith
+  let r := 1 + δ
+  have hr : 1 < r := by dsimp [r]; linarith
+  have hpos : 0 < r - 1 := sub_pos.mpr hr
+  have hpow : 0 ≤ 1 - (r⁻¹)^d := by
+    have hinv : r⁻¹ ≤ 1 := by rw [inv_le_one_iff₀]; exact Or.inr hr.le
+    exact sub_nonneg.mpr (pow_le_one₀ (by positivity) hinv)
+  have hh := dilate r hr
+  have hc : 0 ≤ b - m + (r - 1) := by
+    by_contra! hc
+    have := mul_nonpos_of_nonneg_of_nonpos
+      (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) hpow) hc.le
+    linarith [mul_pos hpos hm]
+  have hmul := mul_le_mul_of_nonneg_right (invPowGap r hr d) (show 0 ≤ 2 * (b - m + (r - 1)) by positivity)
+  have hfactor : (r - 1) * m ≤ (r - 1) * (2 * (d : ℝ) * (b - m + (r - 1))) := by
+    calc
+      _ ≤ 2 * (1 - (r⁻¹)^d) * (b - m + (r - 1)) := hh
+      _ ≤ _ := by nlinarith only [hmul]
+  have hbound : m ≤ 2 * (d : ℝ) * (b - m + (r - 1)) :=
+    le_of_mul_le_mul_left hfactor hpos
+  have hdiv : m / (2 * (d : ℝ)) ≤ b - m + (r - 1) := by
+    apply (div_le_iff₀ (by positivity)).2
+    rwa [mul_comm]
+  dsimp [r, δ] at hdiv
+  linarith
+
+/-- Scalar contradiction between a ball's sublevel condition and sufficient
+mean distance. The real-valued inputs must come from separate geometry lemmas. -/
+theorem noBall_of_mean
+    (d : ℕ) (hd : 0 < d) (m b : ℝ) (hm : 0 < m)
+    (dilate : ∀ r : ℝ, 1 < r →
+       (r - 1) * m ≤ 2 * (1 - (r⁻¹)^d) * (b - m + (r - 1)))
+    (hmean : 1 < 2 * m * (m + m / (2 * (d : ℝ)) - (d : ℝ) / (d + 1))) :
+    ¬ 2 * m * (b - (d : ℝ) / (d + 1)) ≤ 1 := by
+  have h := boundaryLower d hd m b hm dilate
+  have hh := mul_le_mul_of_nonneg_left (sub_le_sub_right h ((d : ℝ) / (d + 1)))
+    (show 0 ≤ 2 * m by positivity)
+  linarith
+
+#print axioms noBall_of_mean
+
+
+def meanRatio (x : ℚ) : ℚ :=
+  4*(x+2)^3*(x+1)/(x*(x+3)*(2*x+3)*(2*x+5))
+
+def lower : ℕ → ℚ
+  | 0 => 0
+  | 1 => 2/3
+  | 2 => 448/495
+  | n+3 => meanRatio (n+1 : ℕ) * lower (n+1)
+
+theorem lower_step (n : ℕ) (hn : 1 ≤ n) :
+    lower (n+2) = meanRatio n * lower n := by
+  cases n with
+  | zero => omega
+  | succ n => rfl
+
+theorem meanRatio_gt_one (x : ℚ) (hx : 0 < x) : 1 < meanRatio x := by
+  unfold meanRatio
+  apply (lt_div_iff₀ (by positivity)).2
+  have he : 4*(x+2)^3*(x+1) - x*(x+3)*(2*x+3)*(2*x+5) = 9*x^2+35*x+32 := by ring
+  nlinarith [sq_nonneg x]
+
+theorem rational_certificate (d : ℕ) (hd : 5 ≤ d) (hu : d ≤ 35) :
+    (2*(d : ℚ)+1)*((d : ℚ)+1)*(lower d)^2 - 2*(d : ℚ)^2 * lower d - (d : ℚ)*((d : ℚ)+1) > 0
+    ∧ 0 < lower d := by
+  interval_cases d <;> norm_num [lower, meanRatio]
+
+theorem lower_tail (d : ℕ) (hd : 34 ≤ d) : 1367/1000 < lower d := by
+  induction d using Nat.strong_induction_on with
+  | h d ih =>
+    by_cases ht : d ≤ 35
+    · interval_cases d <;> norm_num [lower, meanRatio]
+    · have hdecomp : d - 2 + 2 = d := by omega
+      have hp : 1367/1000 < lower (d - 2) := ih (d - 2) (by omega) (by omega)
+      have hR := meanRatio_gt_one (d - 2 : ℕ) (by exact_mod_cast (show 0 < d - 2 by omega))
+      have hL : 0 < lower (d - 2) := by linarith
+      rw [← hdecomp, lower_step _ (by omega)]
+      exact hp.trans (lt_mul_of_one_lt_left hL hR)
+
+-- Strict inequality that is sufficient for the endpoint obstruction against a ball.
+theorem sufficient_of_lower (d : ℕ) (hd : 5 ≤ d) (m : ℝ)
+    (hm : (lower d : ℝ) ≤ m) :
+    1 < 2*m*(m + m/(2*(d : ℝ)) - (d : ℝ)/(d+1)) := by
+  have hd0 : 0 < (d : ℝ) := by exact_mod_cast (show 0 < d by omega)
+  by_cases h : d ≤ 35
+  · obtain ⟨hc, hp⟩ := rational_certificate d hd h
+    have hpR : 0 < (lower d : ℝ) := by exact_mod_cast hp
+    have hcR :
+        0 < (2*(d : ℝ)+1)*((d : ℝ)+1)*(lower d : ℝ)^2
+              - 2*(d : ℝ)^2*(lower d : ℝ) - (d : ℝ)*((d : ℝ)+1) := by
+      exact_mod_cast hc
+    let L : ℝ := lower d
+    have hpL : 0 < L := hpR
+    have hmp : 0 < m := hpL.trans_le hm
+    change L ≤ m at hm
+    have hcase : 1 < 2*L*(L + L/(2*(d : ℝ)) - (d : ℝ)/(d+1)) := by
+      have he : ((d : ℝ)*((d : ℝ)+1)) *
+          (2*L*(L + L/(2*(d : ℝ)) - (d : ℝ)/(d+1)) - 1) =
+          (2*(d : ℝ)+1)*((d : ℝ)+1)*L^2 - 2*(d : ℝ)^2*L - (d : ℝ)*((d : ℝ)+1) := by
+        field_simp
+      have hpos : 0 < ((d : ℝ)*((d : ℝ)+1)) *
+          (2*L*(L + L/(2*(d : ℝ)) - (d : ℝ)/(d+1)) - 1) := by rw [he]; exact hcR
+      exact sub_pos.mp (pos_of_mul_pos_right hpos (by positivity))
+    have hinner : 0 ≤ L + L/(2*(d : ℝ)) - (d : ℝ)/(d+1) := by
+      by_contra! hh
+      have htest := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ 2*L by positivity) hh.le
+      linarith
+    have hx : L + L/(2*(d : ℝ)) - (d : ℝ)/(d+1) ≤ m + m/(2*(d : ℝ)) - (d : ℝ)/(d+1) := by
+      have := div_le_div_of_nonneg_right hm (show 0 ≤ 2*(d : ℝ) by positivity)
+      linarith
+    exact hcase.trans_le (mul_le_mul (by linarith) hx hinner (by positivity))
+  · have hL : (1367 : ℝ)/1000 < (lower d : ℝ) := by
+      have hh := Rat.cast_lt (K := ℝ).2 (lower_tail d (by omega))
+      norm_num at hh ⊢
+      exact hh
+    have hM := hL.trans_le hm
+    have hq : (d : ℝ)/(d+1) ≤ 1 := by
+      apply (div_le_iff₀ (by positivity)).2
+      linarith
+    have hdiv : 0 ≤ m/(2*(d : ℝ)) := by positivity
+    have htwo : (2 * (1367/1000 : ℝ)) * (1367/1000 - 1) ≤
+        2*m*(m + m/(2*(d : ℝ)) - (d : ℝ)/(d+1)) :=
+      mul_le_mul (by linarith) (by linarith) (by norm_num) (by positivity)
+    exact (by norm_num : (1:ℝ) < (2 * (1367/1000 : ℝ)) * (1367/1000 - 1)).trans_le htwo
+
+#print axioms sufficient_of_lower
+
+/-- An interface isolating the still separate geometric derivation of
+the unit-ball distance recurrence and seeds. -/
+theorem lower_of_recurrence (m : ℕ → ℝ)
+    (one : (2:ℝ)/3 ≤ m 1) (two : (448:ℝ)/495 ≤ m 2)
+    (step : ∀ n : ℕ, 1 ≤ n → m (n+2) = (meanRatio n : ℝ) * m n) :
+    ∀ d : ℕ, 1 ≤ d → (lower d : ℝ) ≤ m d := by
+  intro d hd
+  induction d using Nat.strong_induction_on with
+  | h d ih =>
+    by_cases h : d ≤ 2
+    · interval_cases d
+      · simpa [lower] using one
+      · simpa [lower] using two
+    · have he : d - 2 + 2 = d := by omega
+      have hn : 1 ≤ d - 2 := by omega
+      have hbelow := ih (d - 2) (by omega) hn
+      have hR : 0 ≤ (meanRatio (d - 2 : ℕ) : ℝ) := by
+        have hh := meanRatio_gt_one (d - 2 : ℕ) (by exact_mod_cast (show 0 < d - 2 by omega))
+        exact_mod_cast (show 0 ≤ meanRatio (d - 2 : ℕ) by linarith)
+      calc
+        (lower d : ℝ) = ((meanRatio (d - 2 : ℕ) * lower (d - 2) : ℚ) : ℝ) := by
+          have hs := congrArg (fun q : ℚ => (q : ℝ)) (lower_step (d - 2) hn)
+          rw [he] at hs
+          exact hs
+        _ ≤ (meanRatio (d - 2 : ℕ) : ℝ) * m (d - 2) := by
+          rw [Rat.cast_mul]
+          exact mul_le_mul_of_nonneg_left hbelow hR
+        _ = m d := (he ▸ step (d - 2) hn).symm
+
+theorem noBall_of_recurrence (m : ℕ → ℝ)
+    (one : (2:ℝ)/3 ≤ m 1) (two : (448:ℝ)/495 ≤ m 2)
+    (step : ∀ n : ℕ, 1 ≤ n → m (n+2) = (meanRatio n : ℝ) * m n)
+    (d : ℕ) (hd : 5 ≤ d) (b : ℝ)
+    (dilate : ∀ r : ℝ, 1 < r →
+       (r - 1) * m d ≤ 2 * (1 - (r⁻¹)^d) * (b - m d + (r - 1))) :
+    ¬ 2 * m d * (b - (d : ℝ) / (d + 1)) ≤ 1 := by
+  have hL := lower_of_recurrence m one two step d (by omega)
+  have hp : 0 < (lower d : ℝ) := by
+    by_cases h : d ≤ 35
+    · exact_mod_cast (rational_certificate d hd h).2
+    · have hp := lower_tail d (by omega)
+      exact_mod_cast (show 0 < lower d by linarith)
+  exact noBall_of_mean d (by omega) (m d) b (hp.trans_le hL) dilate (sufficient_of_lower d hd _ hL)
+
+#print axioms noBall_of_recurrence
+
+
+/-- The analytic candidate from the ball-overlap integral, not identified
+with the geometric mean here. -/
+noncomputable def gammaMean (d : ℕ) : ℝ :=
+  2 ^ (d + 1) * ((d : ℝ) / (d + 1)) * Real.Gamma ((d : ℝ)/2+1)^2 /
+    (Real.sqrt Real.pi * Real.Gamma ((d : ℝ)+3/2))
+
+theorem gammaMean_step (n : ℕ) (hn : 1 ≤ n) :
+    gammaMean (n+2) = (meanRatio n : ℝ) * gammaMean n := by
+  have hn0 : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hg1 : Real.Gamma (((n : ℝ)+2)/2+1) = ((n : ℝ)/2+1)*Real.Gamma ((n : ℝ)/2+1) := by
+    rw [show ((n : ℝ)+2)/2+1 = ((n : ℝ)/2+1)+1 by ring,
+      Real.Gamma_add_one (by positivity)]
+  have hg2 : Real.Gamma ((n : ℝ)+2+3/2) =
+      ((n : ℝ)+3/2+1)*((n : ℝ)+3/2)*Real.Gamma ((n : ℝ)+3/2) := by
+    rw [show (n : ℝ)+2+3/2 = (((n : ℝ)+3/2)+1)+1 by ring,
+      Real.Gamma_add_one (by positivity), Real.Gamma_add_one (by positivity)]
+    ring
+  have hG : 0 < Real.Gamma ((n : ℝ)+3/2) := Real.Gamma_pos_of_pos (by positivity)
+  have hS : 0 < Real.sqrt Real.pi := Real.sqrt_pos.2 Real.pi_pos
+  unfold gammaMean meanRatio
+  rw [show n+2+1 = (n+1)+2 by omega, pow_add]
+  push_cast
+  rw [hg1, hg2]
+  field_simp
+  ring
+
+theorem gammaMean_one : gammaMean 1 = (2:ℝ)/3 := by
+  have hg : Real.Gamma (1/2+1) = (1:ℝ)/2 * Real.sqrt Real.pi := by
+    rw [Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
+  have hG : Real.Gamma (1+3/2) = (3:ℝ)/2 * ((1:ℝ)/2 * Real.sqrt Real.pi) := by
+    rw [show (1:ℝ)+3/2=(1/2+1)+1 by ring, Real.Gamma_add_one (by norm_num), hg]
+    ring
+  have hS : Real.sqrt Real.pi ≠ 0 := ne_of_gt (Real.sqrt_pos.2 Real.pi_pos)
+  unfold gammaMean
+  push_cast
+  rw [hg, hG]
+  field_simp
+  ring
+
+theorem gammaMean_two : gammaMean 2 = (128:ℝ)/(45*Real.pi) := by
+  have hg : Real.Gamma (2/2+1) = 1 := by
+    rw [show (2:ℝ)/2+1=1+1 by ring, Real.Gamma_add_one (by norm_num), Real.Gamma_one, mul_one]
+  have hG : Real.Gamma (2+3/2) = (15:ℝ)/8 * Real.sqrt Real.pi := by
+    rw [show (2:ℝ)+3/2 = (((1:ℝ)/2+1)+1)+1 by ring,
+      Real.Gamma_add_one (by norm_num), Real.Gamma_add_one (by norm_num),
+      Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
+    ring
+  have hS : Real.sqrt Real.pi ≠ 0 := ne_of_gt (Real.sqrt_pos.2 Real.pi_pos)
+  have hp : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
+  unfold gammaMean
+  push_cast
+  rw [hg, hG]
+  have he : Real.sqrt Real.pi * ((15:ℝ)/8 * Real.sqrt Real.pi) = (15:ℝ)/8 * Real.pi := by
+    calc
+      Real.sqrt Real.pi * ((15:ℝ)/8 * Real.sqrt Real.pi) =
+        (15:ℝ)/8 * (Real.sqrt Real.pi)^2 := by ring
+      _ = _ := by rw [Real.sq_sqrt Real.pi_pos.le]
+  rw [he]
+  field_simp
+  ring
+
+/-- Conditional theorem using the closed form for the geometric mean. -/
+theorem noBall_of_gamma (d : ℕ) (hd : 5 ≤ d) (b : ℝ)
+    (dilate : ∀ r : ℝ, 1 < r →
+       (r - 1) * gammaMean d ≤ 2 * (1 - (r⁻¹)^d) * (b - gammaMean d + (r - 1))) :
+    ¬ 2 * gammaMean d * (b - (d : ℝ) / (d + 1)) ≤ 1 := by
+  have h1 : (2:ℝ)/3 ≤ gammaMean 1 := gammaMean_one.ge
+  have h2 : (448:ℝ)/495 ≤ gammaMean 2 := by
+    rw [gammaMean_two, le_div_iff₀ (by positivity)]
+    linarith [Real.pi_lt_d4]
+  exact noBall_of_recurrence gammaMean h1 h2 gammaMean_step d hd b dilate
+
+#print axioms noBall_of_gamma
+
+end Steinerberger28
+

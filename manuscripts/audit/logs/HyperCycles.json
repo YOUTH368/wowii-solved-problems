@@ -1,0 +1,1 @@
+{"module": "HyperCycles", "sha256": "235205f0db32218155eadede14d7dd504f210b36d1142b80ccb7090acb90c545", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "HyperCycles.olean", "HyperCycles.lean"], "exit": 0, "seconds": 23.3}

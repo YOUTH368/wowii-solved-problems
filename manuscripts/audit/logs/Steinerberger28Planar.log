@@ -1,0 +1,75 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+'VarianceRadialCalculus.radialPower_grad_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceRadialCalculus.radialPower_gradDer_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceRegularizedAverage.strictConcaveOn_kernelAverage_norm_squared_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceRegularizedAverage.bilaplacian_regularized_norm_average_negative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pair_variance_minimizer_rotation_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_first_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.radial_coercive_unit_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_if_profile_strictly_convex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_dim_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pair_variance_minimizer_shell_dim_ge_four_pos_width' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVarianceGini.gini_rank_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_rank_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_of_rank_pushforward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.directional_gini' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.integral_abs_planarProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.integral_sq_planarProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVarianceGini.gini_complex_centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_ball_strict_of_secants_and_reference_moments' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VarianceRadialCalculus.planar_radial_secants_of_laplacian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.disk_radial_weighted_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_regularized_radial_laplacian_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_disk_potential_minus_quadratic_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_disk_strict_optimality_of_mean_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_disk_centered_capped_of_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_normalized_disk_centered_capped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.center_capped_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pairDistanceVariance_map_add_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_normalized_disk_optimality_of_mean_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlanarDiskMoments.actual_planar_disk_mean_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_normalized_disk_optimality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.pairDistanceVariance_map_positive_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_map_radius_to_unit_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_disk_radius_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_disk_optimality_at_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_bounded_set_disk_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.coordinate_second_moment_of_pair_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_finite_area_set_disk_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_finite_area_set_disk_extended_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planarUniformOn_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planarUniformOn_closedBall_map_add_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_finite_area_set_disk_variance_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.evariance_eq_extendedPairDistanceVariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceCut.planar_finite_area_set_disk_extended_variance_eq_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DiskMeanProof.unitDisk_exact_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiskMeanProof.unitDisk_exact_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiskMeanProof.closedDisk_pairDistanceVariance_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiskMeanProof.sharp_planar_c2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiskMeanProof.planar_area_evariance_sharp_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

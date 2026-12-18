@@ -1,0 +1,1 @@
+{"module": "TreesReal", "sha256": "d9470adc2cb8dfb3409367f4d7e0ab2cb17752a2fa1065d84f5f84495ed20bf0", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "TreesReal.olean", "TreesReal.lean"], "exit": 0, "seconds": 20.9}

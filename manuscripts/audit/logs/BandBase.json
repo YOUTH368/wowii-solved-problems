@@ -1,0 +1,1 @@
+{"module": "BandBase", "sha256": "e8a2ba8d268e22a48e4505bb8ea2de0f3eeb08e2ad70bc26ebb72ecf44aa6e9d", "command": ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true", "-o", "BandBase.olean", "BandBase.lean"], "exit": 0, "seconds": 121.2}

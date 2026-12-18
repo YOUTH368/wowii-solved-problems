@@ -1,0 +1,1 @@
+{"module": "RegsHyperSwitch", "sha256": "9b7c1ddd30ad6eb066a64bebb16dcd8f5f48c300651b27ee5b24584e55a84a68", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "RegsHyperSwitch.olean", "RegsHyperSwitch.lean"], "exit": 0, "seconds": 40.6}

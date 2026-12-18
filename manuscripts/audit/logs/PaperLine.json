@@ -1,0 +1,1 @@
+{"module": "PaperLine", "sha256": "eecde80539ff5a7ae569add23f817adafda41ad715287f087ee74cca56b4718a", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperLine.olean", "PaperLine.lean"], "exit": 0, "seconds": 16.0}

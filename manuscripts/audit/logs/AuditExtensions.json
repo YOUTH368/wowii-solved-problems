@@ -1,0 +1,1 @@
+{"module": "AuditExtensions", "sha256": "5dbad0700bf936ec49cfdb5b75156c7877c9039ff227c24ce735ec57ed41bcfc", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "AuditExtensions.olean", "AuditExtensions.lean"], "exit": 0, "seconds": 29.5}

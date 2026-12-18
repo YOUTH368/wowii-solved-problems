@@ -1,0 +1,1 @@
+'RegsHyperSwitch.rules_out_three_switch_connectivity' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,1 @@
+{"module": "PNTSobolev", "sha256": "b5614b631e66fdd60ba1c4cf708735fbb052defd9783a6d0052eed91f86a9619", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTSobolev.olean", "PNTSobolev.lean"], "exit": 0, "seconds": 35.8}

@@ -1,0 +1,10 @@
+Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Lake version 5.0.0-src+819816b (Lean version 4.33.1)
+Python 3.13.5
+pdfTeX 3.141592653-2.6-1.40.28 (TeX Live 2025)
+PyMuPDF and mpmath OK
+MeasureTheory.MeasureSpace.volume.{u_6} {α : Type u_6} [self : MeasureTheory.MeasureSpace α] : MeasureTheory.Measure α
+SimpleGraph.IsTree.{u_1} {V : Type u_1} (G : SimpleGraph V) : Prop
+Finset.sum_sigma.{u_3, u_4, u_6} {α : Type u_3} {β : Type u_4} [AddCommMonoid β] {σ : α → Type u_6} (s : Finset α)
+  (t : (a : α) → Finset (σ a)) (f : Sigma σ → β) : ∑ x ∈ s.sigma t, f x = ∑ a ∈ s, ∑ s ∈ t a, f ⟨a, s⟩
+Lean and Mathlib OK

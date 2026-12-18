@@ -1,0 +1,27 @@
+'VarianceQuantitativeConcavity.centered_bilaplace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.centered_quadratic_concavity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.linear_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.high_dim_curvature_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.convex_quadratic_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.centered_variance_replacement_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVariancePolar.map_radialPowerCoordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.stationary_unique_of_strict_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVariancePolar.sphereLaw_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.measurePreserving_polarVolumeCoordinate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DistanceVariancePolar.map_reconstructPoint_restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.mixed_unit_sphere_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.stationary_ratio_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VarianceQuantitativeConcavity.stationary_margin_ge33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.sphereAmbientLaw_centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.map_reconstructReal_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.integral_shell_volumeCoordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.intervalIntegral_swap_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.moving_interval_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.shell_pair_mean_volume_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceVariancePolar.kernelWindow_diagonal_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]

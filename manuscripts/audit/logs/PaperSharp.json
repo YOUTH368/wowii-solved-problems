@@ -1,0 +1,1 @@
+{"module": "PaperSharp", "sha256": "9fe05dba6c1dae8f2bbbade367751bbb234bb1f7d6593b861a8634461b330239", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PaperSharp.olean", "PaperSharp.lean"], "exit": 0, "seconds": 30.1}

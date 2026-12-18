@@ -1,0 +1,1 @@
+{"module": "PNTFourier", "sha256": "0f4e84abfc7ebd89e674c0a735639b8f7bd3d2df4e39eb19a70996ec08ef901d", "command": ["lean", "-j2", "-DwarningAsError=true", "-o", "PNTFourier.olean", "PNTFourier.lean"], "exit": 0, "seconds": 17.2}
