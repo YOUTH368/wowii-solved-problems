@@ -1,0 +1,351 @@
+/- SPDX-License-Identifier: MIT -/
+
+namespace Stein61Smooth
+
+open scoped BigOperators
+
+noncomputable def sigma1 (n : ℕ) : ℝ := ∑ d ∈ n.divisors, (d:ℝ)
+
+noncomputable def zeta3 : ℝ := ∑' n : ℕ+, 1/(n.val:ℝ)^3
+
+theorem sigma1_nonneg (n : ℕ) : 0 ≤ sigma1 n := by unfold sigma1; positivity
+
+private theorem inv_power_summable {p : ℕ} (h : 1 < p) :
+    Summable (fun n : ℕ+ => 1/(n.val:ℝ)^p) :=
+  (Real.summable_one_div_nat_pow.mpr h).subtype (fun n : ℕ => 0<n)
+
+theorem hasSum_sigma1_cube :
+    HasSum (fun n : ℕ+ => sigma1 n.val/(n.val:ℝ)^3) (Real.pi^2/6 * zeta3) := by
+  let a : ℕ+ → ℝ := fun n => 1/(n.val:ℝ)^2
+  let b : ℕ+ → ℝ := fun n => 1/(n.val:ℝ)^3
+  let f : ℕ+×ℕ+ → ℝ := fun z => a z.1*b z.2
+  have ha : Summable a := inv_power_summable (by decide)
+  have hb : Summable b := inv_power_summable (by decide)
+  have hf : Summable f := summable_mul_of_summable_norm ha.norm hb.norm
+  have hs := sigmaAntidiagonalEquivProd.summable_iff.mpr hf
+  have ht (n : ℕ+) : (∑' x : n.val.divisorsAntidiagonal,
+      (f ∘ sigmaAntidiagonalEquivProd) ⟨n,x⟩) = sigma1 n.val/(n.val:ℝ)^3 := by
+    have hstep (x : n.val.divisorsAntidiagonal) :
+        (f ∘ sigmaAntidiagonalEquivProd) ⟨n,x⟩ =
+        (x.val.1:ℝ) * (1/(n.val:ℝ)^3) := by
+      let y := divisorsAntidiagonalFactors n x
+      have hy : (y.1.val:ℝ)*(y.2.val:ℝ)=(n.val:ℝ) := by
+        rw [← Nat.cast_mul]
+        exact congrArg (fun n : ℕ => (n:ℝ)) (divisorsAntidiagonalFactors_eq x)
+      have h1 : 0 < (y.1.val:ℝ) := by exact_mod_cast y.1.pos
+      have h2 : 0 < (y.2.val:ℝ) := by exact_mod_cast y.2.pos
+      change (1/(y.1.val:ℝ)^2)*(1/(y.2.val:ℝ)^3) =
+        (y.1.val:ℝ) * (1/(n.val:ℝ)^3)
+      rw [← hy]
+      field_simp
+    simp_rw [hstep]
+    rw [tsum_fintype,Finset.univ_eq_attach,
+      n.val.divisorsAntidiagonal.sum_attach (fun x : ℕ×ℕ => (x.1:ℝ)*(1/(n.val:ℝ)^3)),
+      ← Finset.sum_mul, Nat.sum_divisorsAntidiagonal (fun i _ => (i:ℝ)), sigma1]
+    exact (div_eq_mul_one_div _ _).symm
+  have hG : Summable (fun n : ℕ+ => sigma1 n.val/(n.val:ℝ)^3) := hs.sigma.congr ht
+  have hprod : (∑' n : ℕ+, sigma1 n.val/(n.val:ℝ)^3) = (∑' i, a i)*(∑' j, b j) := by
+    rw [← (ha.hasSum.mul hb.hasSum hf).tsum_eq, ← sigmaAntidiagonalEquivProd.tsum_eq]
+    change _ = (∑' i : Σ n : ℕ+, n.val.divisorsAntidiagonal, (f ∘ sigmaAntidiagonalEquivProd) i)
+    rw [hs.tsum_sigma]
+    simp_rw [ht]
+  have hz : (∑' n : ℕ+, a n)=Real.pi^2/6 := by
+    unfold a
+    rw [tsum_pnat_eq_tsum_succ (f := fun n : ℕ => (1:ℝ)/(n:ℝ)^2)]
+    have h := hasSum_zeta_two.summable.tsum_eq_zero_add
+    rw [hasSum_zeta_two.tsum_eq] at h
+    simpa using h.symm
+  rw [hz] at hprod
+  exact hprod ▸ hG.hasSum
+
+noncomputable def sigma1CubeSigned (m : ℤ) : ℝ :=
+  sigma1 m.natAbs/(m.natAbs:ℝ)^3
+
+theorem hasSum_sigma1CubeSigned :
+    HasSum sigma1CubeSigned (2*(Real.pi^2/6 * zeta3)) := by
+  have hp := hasSum_sigma1_cube
+  have h : Summable sigma1CubeSigned := by
+    apply summable_int_iff_summable_nat_and_neg.mpr
+    change (Summable fun n : ℕ => sigma1CubeSigned (n:ℤ)) ∧
+      (Summable fun n : ℕ => sigma1CubeSigned (-(n:ℤ)))
+    have hs : Summable (fun n : ℕ => sigma1 n/(n:ℝ)^3) :=
+      summable_pnat_iff_summable_nat.mp hp.summable
+    exact ⟨by simpa [sigma1CubeSigned] using hs,by simpa [sigma1CubeSigned] using hs⟩
+  have he : sigma1CubeSigned.Even := by intro m; simp [sigma1CubeSigned]
+  have hT := tsum_int_eq_zero_add_two_mul_tsum_pnat he h
+  have h0 : sigma1CubeSigned 0=0 := by simp [sigma1CubeSigned]
+  have hq : (∑' n : ℕ+, sigma1CubeSigned (n:ℤ))=Real.pi^2/6 * zeta3 := by
+    simpa [sigma1CubeSigned] using hp.tsum_eq
+  rw [h0,zero_add,hq] at hT
+  have hT' : (∑' n : ℤ, sigma1CubeSigned n) = 2*(Real.pi^2/6 * zeta3) := by
+    simpa only [two_nsmul,two_mul] using hT
+  exact hT' ▸ h.hasSum
+
+#print axioms hasSum_sigma1_cube
+#print axioms hasSum_sigma1CubeSigned
+end Stein61Smooth
+open MeasureTheory AddCircle
+open scoped Interval
+namespace Stein61Smooth
+local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+abbrev Test := C(AddCircle (1:ℝ), ℂ)
+noncomputable def liftR (f : Test) (x : ℝ) : ℂ := f (x : AddCircle (1:ℝ))
+theorem liftR_cont (f : Test) : Continuous (liftR f) :=
+  f.continuous.comp (AddCircle.continuous_mk' _)
+theorem liftR_end (f : Test) : liftR f 1 = liftR f 0 := by
+  exact congrArg f (by simp)
+theorem coeff_eq_coeffOn (f : Test) (m : ℤ) :
+    fourierCoeff f m = fourierCoeffOn (by norm_num : (0:ℝ) < 1) (liftR f) m := by
+  rw [fourierCoeff_eq_intervalIntegral _ _ 0, fourierCoeffOn_eq_integral]
+  simp [liftR]
+theorem coeff_step (f g : Test) (m : ℤ) (hm : m ≠ 0)
+    (hg : ∀ x : ℝ, HasDerivAt (liftR f) (liftR g x) x) :
+    fourierCoeff f m = (2 * (Real.pi : ℂ) * Complex.I * (m:ℂ))⁻¹ * fourierCoeff g m := by
+  rw [coeff_eq_coeffOn, coeff_eq_coeffOn,
+    fourierCoeffOn_of_hasDerivAt (by norm_num) hm (fun x _ => hg x)
+      ((liftR_cont g).intervalIntegrable 0 1)]
+  rw [liftR_end]
+  norm_num
+theorem coeff_norm_le (f : Test) (m : ℤ) :
+    ‖fourierCoeff f m‖ ≤ ∫ x in (0:ℝ)..1, ‖liftR f x‖ := by
+  rw [fourierCoeff_eq_intervalIntegral _ _ 0]
+  simp only [one_div, inv_one, zero_add, one_smul]
+  apply (intervalIntegral.norm_integral_le_integral_norm (by norm_num : (0:ℝ) ≤ 1)).trans_eq
+  apply intervalIntegral.integral_congr
+  intro x _
+  change ‖fourier (-m) (x : AddCircle (1:ℝ)) • f (x : AddCircle (1:ℝ))‖ = ‖liftR f x‖
+  rw [norm_smul, fourier_apply, Circle.norm_coe, one_mul]
+  rfl
+theorem coeff_norm_le_thirdDeriv (f f1 f2 f3 : Test) (m : ℤ) (hm : m ≠ 0)
+    (h1 : ∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x)
+    (h2 : ∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x)
+    (h3 : ∀ x : ℝ, HasDerivAt (liftR f2) (liftR f3 x) x) :
+    ‖fourierCoeff f m‖ ≤ (∫ x in (0:ℝ)..1, ‖liftR f3 x‖) /
+      (2*Real.pi*(m.natAbs:ℝ))^3 := by
+  rw [coeff_step f f1 m hm h1, coeff_step f1 f2 m hm h2, coeff_step f2 f3 m hm h3]
+  have hnorm : ‖(2 * (Real.pi : ℂ) * Complex.I * (m:ℂ))⁻¹‖ =
+      (2 * Real.pi * (m.natAbs:ℝ))⁻¹ := by
+    rw [norm_inv, norm_mul, norm_mul, norm_mul, Complex.norm_I, mul_one,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos, Complex.norm_intCast]
+    norm_num [← Int.cast_abs]
+  simp only [norm_mul (a := _⁻¹), hnorm]
+  rw [div_eq_mul_inv, ← inv_pow]
+  calc
+    _ = (2 * Real.pi * (m.natAbs:ℝ))⁻¹ ^ 3 * ‖fourierCoeff f3 m‖ := by ring
+    _ ≤ (2 * Real.pi * (m.natAbs:ℝ))⁻¹ ^ 3 * (∫ x in (0:ℝ)..1, ‖liftR f3 x‖) :=
+      mul_le_mul_of_nonneg_left (coeff_norm_le f3 m) (by positivity)
+    _ = _ := by rw [mul_comm]
+end Stein61Smooth
+#print axioms Stein61Smooth.coeff_norm_le_thirdDeriv
+
+namespace Stein61Smooth
+open MeasureTheory AddCircle
+open scoped Interval
+local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+
+theorem coeff_summable (f f1 f2 f3 : Test)
+    (h1 : ∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x)
+    (h2 : ∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x)
+    (h3 : ∀ x : ℝ, HasDerivAt (liftR f2) (liftR f3 x) x) :
+    Summable (fourierCoeff f) := by
+  let B := (∫ x in (0:ℝ)..1, ‖liftR f3 x‖) / (2*Real.pi)^3
+  have hs := Real.summable_abs_int_rpow (b := 3) (by norm_num)
+  have he (m : ℤ) : |(m:ℝ)| ^ (-(3:ℝ)) = ((m.natAbs:ℝ)^3)⁻¹ := by
+    rw [Real.rpow_neg (abs_nonneg _), show (3:ℝ) = ((3:ℕ):ℝ) by norm_num,
+      Real.rpow_natCast, ← Int.cast_abs]
+    simp
+  simp_rw [he] at hs
+  apply (hs.mul_left B).of_norm_bounded_eventually
+  filter_upwards [Filter.eventually_cofinite_ne (0:ℤ)] with m hm
+  have h := coeff_norm_le_thirdDeriv f f1 f2 f3 m hm h1 h2 h3
+  simpa only [B, mul_pow, div_eq_mul_inv, mul_inv_rev, mul_assoc, mul_comm, mul_left_comm] using h
+
+
+/-- Quantitative Fourier transfer for a linear functional killing constants. -/
+theorem norm_disc_le (f f1 f2 f3 : Test) (L : Test →L[ℂ] ℂ)
+    (h1 : ∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x)
+    (h2 : ∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x)
+    (h3 : ∀ x : ℝ, HasDerivAt (liftR f2) (liftR f3 x) x)
+    (w : ℤ → ℝ) (w0 : w 0 = 0)
+    (hL0 : L (fourier 0) = 0) (hL : ∀ m, ‖L (fourier m)‖ ≤ w m)
+    (S : ℝ) (hs : HasSum (fun m : ℤ => w m / (m.natAbs:ℝ)^3) S) :
+    ‖L f‖ ≤ ((∫ x in (0:ℝ)..1, ‖liftR f3 x‖)/(2*Real.pi)^3) * S := by
+  let B := (∫ x in (0:ℝ)..1, ‖liftR f3 x‖) / (2*Real.pi)^3
+  let g := fun m : ℤ => fourierCoeff f m * L (fourier m)
+  have hgs : HasSum g (L f) := by
+    simpa only [g, map_smul, smul_eq_mul] using
+      L.hasSum (hasSum_fourier_series_of_summable (coeff_summable f f1 f2 f3 h1 h2 h3))
+  have hf (m : ℤ) : ‖g m‖ ≤ B * (w m / (m.natAbs:ℝ)^3) := by
+    by_cases hm : m = 0
+    · subst m
+      simp [g, hL0, w0]
+    · dsimp only [g]
+      rw [norm_mul]
+      have h := coeff_norm_le_thirdDeriv f f1 f2 f3 m hm h1 h2 h3
+      calc
+        _ ≤ ((∫ x in (0:ℝ)..1, ‖liftR f3 x‖)/(2*Real.pi*(m.natAbs:ℝ))^3) * w m :=
+          mul_le_mul h (hL m) (norm_nonneg _) (div_nonneg (intervalIntegral.integral_nonneg (by norm_num) (fun _ _ => norm_nonneg _)) (by positivity))
+        _ = _ := by dsimp only [B]; rw [mul_pow]; ring
+  have hmaj := hs.mul_left B
+  have hnorm := hmaj.summable.of_nonneg_of_le (fun m => norm_nonneg (g m)) hf
+  rw [← hgs.tsum_eq]
+  exact (norm_tsum_le_tsum_norm hnorm).trans ((hnorm.tsum_le_tsum hf hmaj.summable).trans_eq hmaj.tsum_eq)
+end Stein61Smooth
+#print axioms Stein61Smooth.norm_disc_le
+
+namespace Stein61Smooth
+open scoped Interval
+
+theorem norm_disc_sigma (N : ℕ) (hN : 1 ≤ N) (f f1 f2 f3 : Test)
+    (L : Test →L[ℂ] ℂ)
+    (h1 : ∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x)
+    (h2 : ∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x)
+    (h3 : ∀ x : ℝ, HasDerivAt (liftR f2) (liftR f3 x) x)
+    (h0 : L (fourier 0) = 0)
+    (hL : ∀ m : ℤ, m ≠ 0 → ‖L (fourier m)‖ ≤ Real.pi * sigma1 m.natAbs/(72*N)) :
+    ‖L f‖ ≤ (∫ x in (0:ℝ)..1, ‖liftR f3 x‖) * zeta3/(1728*N) := by
+  let A : ℝ := Real.pi/(72*N)
+  let w := fun m : ℤ => A * sigma1 m.natAbs
+  have hw : w 0 = 0 := by simp [w, sigma1]
+  have hSm : HasSum (fun m : ℤ => w m / (m.natAbs:ℝ)^3)
+      (A * (2*(Real.pi^2/6*zeta3))) := by
+    simpa only [w, sigma1CubeSigned, mul_div_assoc] using hasSum_sigma1CubeSigned.mul_left A
+  have hLm (m : ℤ) : ‖L (fourier m)‖ ≤ w m := by
+    by_cases hm : m = 0
+    · subst m
+      simp [h0, hw]
+    · simpa only [w, A, div_mul_eq_mul_div] using hL m hm
+  apply (norm_disc_le f f1 f2 f3 L h1 h2 h3 w hw h0 hLm _ hSm).trans_eq
+  have hnz : (N:ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
+  dsimp only [A]
+  field_simp [Real.pi_ne_zero, hnz]
+  ring
+
+end Stein61Smooth
+#print axioms Stein61Smooth.norm_disc_sigma
+
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61Smooth MeasureTheory
+open scoped Interval
+local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+
+noncomputable def smoothDiscrepancyCLM (N : ℕ) : Test →L[ℂ] ℂ :=
+  scaledFarCircleCLM N - ((N:ℂ)*(rationalDenominatorTail N:ℂ)) • haarCircleCLM
+
+theorem highDenominator_smooth_discrepancy (N : ℕ) (hN : 1 ≤ N)
+    (f f1 f2 f3 : Test)
+    (h1 : ∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x)
+    (h2 : ∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x)
+    (h3 : ∀ x : ℝ, HasDerivAt (liftR f2) (liftR f3 x) x) :
+    ‖(N:ℂ) * (∑' r : UnitRat, (farWeight N r:ℂ) * f (circlePoint r)) -
+      ((N:ℂ)*(rationalDenominatorTail N:ℂ)) * (∫ x, f x ∂AddCircle.haarAddCircle)‖ ≤
+      (∫ x in (0:ℝ)..1, ‖liftR f3 x‖) * zeta3/(1728*N) := by
+  have h0 : smoothDiscrepancyCLM N (fourier 0) = 0 := by
+    simp only [smoothDiscrepancyCLM, sub_apply,
+      smul_apply, smul_eq_mul, haarCircle_fourier, if_pos,
+      mul_one, scaledFarCircleCLM, farCircleCLM_fourier_zero, sub_self]
+  have hm (m : ℤ) (hm0 : m ≠ 0) :
+      ‖smoothDiscrepancyCLM N (fourier m)‖ ≤ Real.pi * sigma1 m.natAbs/(72*N) := by
+    simpa only [smoothDiscrepancyCLM, sub_apply,
+      smul_apply, smul_eq_mul, haarCircle_fourier, if_neg hm0,
+      mul_zero, sub_zero, sigma1] using scaledFarCircleCLM_fourier_bound N m hN hm0
+  simpa only [smoothDiscrepancyCLM, sub_apply,
+    smul_apply, smul_eq_mul, scaledFarCircleCLM,
+    farCircleCLM_apply, haarCircle_apply] using
+      norm_disc_sigma N hN f f1 f2 f3 (smoothDiscrepancyCLM N) h1 h2 h3 h0 hm
+end Stein61DenominatorTail
+#print axioms Stein61DenominatorTail.highDenominator_smooth_discrepancy
+
+namespace Stein61Smooth
+
+private theorem periodicLift_liftR (f : Test) : Function.Periodic (liftR f) (1:ℝ) := by
+  intro x
+  exact congrArg f (AddCircle.coe_add_period 1 x)
+
+private theorem periodic_iteratedDeriv {g : ℝ → ℂ} (hp : Function.Periodic g 1) (n : ℕ) :
+    Function.Periodic (iteratedDeriv n g) (1:ℝ) := by
+  induction n with
+  | zero => simpa using hp
+  | succ n ih =>
+    rw [iteratedDeriv_succ]
+    intro x
+    rw [← deriv_comp_add_const]
+    exact congrFun (congrArg (deriv : (ℝ → ℂ) → ℝ → ℂ) (funext ih)) x
+
+noncomputable def fromPeriodic (g : ℝ → ℂ) (hg : Continuous g) (hp : Function.Periodic g 1) :
+    Test where
+  toFun := hp.lift
+  continuous_toFun := continuous_coinduced_dom.mpr hg
+
+theorem liftR_fromPeriodic (g : ℝ → ℂ) (hg : Continuous g) (hp : Function.Periodic g 1) :
+    liftR (fromPeriodic g hg hp) = g :=
+  funext hp.lift_coe
+
+theorem exists_circleDerivatives (f : Test) (h : ContDiff ℝ 3 (liftR f)) :
+    ∃ f1 f2 f3 : Test,
+      (∀ x : ℝ, HasDerivAt (liftR f) (liftR f1 x) x) ∧
+      (∀ x : ℝ, HasDerivAt (liftR f1) (liftR f2 x) x) ∧
+      (∀ x : ℝ, HasDerivAt (liftR f2) (liftR f3 x) x) ∧
+      liftR f3 = iteratedDeriv 3 (liftR f) := by
+  let g := liftR f
+  let F (n : ℕ) (hn : n ≤ 3) : Test :=
+    fromPeriodic (iteratedDeriv n g) (h.continuous_iteratedDeriv n (by exact_mod_cast hn))
+      (periodic_iteratedDeriv (periodicLift_liftR f) n)
+  have hb (n : ℕ) (hn : n ≤ 3) : liftR (F n hn) = iteratedDeriv n g :=
+    liftR_fromPeriodic _ _ _
+  have hd (n : ℕ) (hn : n < 3) (x : ℝ) :
+      HasDerivAt (iteratedDeriv n g) (iteratedDeriv (n+1) g x) x := by
+    rw [iteratedDeriv_succ]
+    exact ((h.differentiable_iteratedDeriv n (by exact_mod_cast hn)) x).hasDerivAt
+  refine ⟨F 1 (by decide), F 2 (by decide), F 3 (by decide), ?_, ?_, ?_, hb 3 (by decide)⟩
+  · rw [hb _ (by decide)]
+    intro x
+    simpa [g] using hd 0 (by decide) x
+  · rw [hb _ (by decide), hb _ (by decide)]
+    exact hd 1 (by decide)
+  · rw [hb _ (by decide), hb _ (by decide)]
+    exact hd 2 (by decide)
+
+end Stein61Smooth
+#print axioms Stein61Smooth.exists_circleDerivatives
+
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61Smooth MeasureTheory
+open scoped Interval
+local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+
+/-- Against its own mass times Haar, the normalized high-denominator §61 atom tail differs
+from the uniform distribution by at most the stated third-derivative seminorm. -/
+theorem highDenominator_C3_discrepancy (N : ℕ) (hN : 1 ≤ N)
+    (f : Test) (hf : ContDiff ℝ 3 (liftR f)) :
+    ‖(N:ℂ) * (∑' r : UnitRat, (farWeight N r:ℂ) * f (circlePoint r)) -
+      ((N:ℂ)*(rationalDenominatorTail N:ℂ)) * (∫ x, f x ∂AddCircle.haarAddCircle)‖ ≤
+      (∫ x in (0:ℝ)..1, ‖iteratedDeriv 3 (liftR f) x‖) * zeta3/(1728*N) := by
+  obtain ⟨f1, f2, f3, h1, h2, h3, h3val⟩ := exists_circleDerivatives f hf
+  simpa only [h3val] using highDenominator_smooth_discrepancy N hN f f1 f2 f3 h1 h2 h3
+end Stein61DenominatorTail
+#print axioms Stein61DenominatorTail.highDenominator_C3_discrepancy
+
+namespace Stein61DenominatorTail
+open Stein61Rate Stein61Smooth MeasureTheory
+open scoped Interval
+local instance : Fact (0 < (1:ℝ)) := ⟨by norm_num⟩
+
+/-- Real-line test function formulation, with Haar normalized as the period-one integral. -/
+theorem highDenominator_periodic_C3_discrepancy (N : ℕ) (hN : 1 ≤ N)
+    (g : ℝ → ℂ) (hg : ContDiff ℝ 3 g) (hp : Function.Periodic g 1) :
+    ‖(N:ℂ) * (∑' r : UnitRat, (farWeight N r:ℂ) * g (r.val:ℝ)) -
+      ((N:ℂ)*(rationalDenominatorTail N:ℂ)) * (∫ x in (0:ℝ)..1, g x)‖ ≤
+      (∫ x in (0:ℝ)..1, ‖iteratedDeriv 3 g x‖) * zeta3/(1728*N) := by
+  let f := fromPeriodic g hg.continuous hp
+  have hf : liftR f = g := liftR_fromPeriodic _ _ _
+  have hμ : (∫ x, f x ∂AddCircle.haarAddCircle) = ∫ x in (0:ℝ)..1, g x := by
+    have h := fourierCoeff_eq_intervalIntegral (T := 1) f 0 0
+    simp only [fourierCoeff, neg_zero, fourier_zero, one_smul, one_div, inv_one, zero_add] at h
+    simpa only [← hf, liftR] using h
+  have hpoint (r : UnitRat) : f (circlePoint r) = g (r.val:ℝ) :=
+    congrFun hf _
+  have hc : ContDiff ℝ 3 (liftR f) := by rw [hf]; exact hg
+  simpa only [hpoint, hμ, hf] using highDenominator_C3_discrepancy N hN f hc
+end Stein61DenominatorTail
+#print axioms Stein61DenominatorTail.highDenominator_periodic_C3_discrepancy

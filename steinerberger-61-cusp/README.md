@@ -200,6 +200,17 @@ The proof groups by the actual reduced rational denominator. It evaluates the re
 
 Replay using `sh replay-farey-equidistribution.sh`. The author and a separate reviewer checked the exact source (`ebd6002e4621c32b8fa5ef680333ecb77aebae266b372685e239e9b70a7380c9`) with warnings as errors and only standard axioms at the named endpoints.
 
+### An explicit discrepancy for smooth periodic tests
+
+For the fixed limiting atomic measure above, let `ν₍>N₎` be its reduced-denominator restriction, and `T(N)` its mass. For every period-one `C³` test `g : ℝ → ℂ` and positive integer `N`,
+```text
+|∫ g d(N·ν₍>N₎) − N·T(N) ∫₀¹ g(x) dx|
+  ≤ ζ(3) ∫₀¹ |g'''(x)| dx / (1728N).
+```
+This compares with uniform measure of the **same mass**. To compare with `1/(8π)` times probability Haar for a general test, add the earlier mass error multiplied by the absolute mean of the test. The displayed bound is unaffected by constants added to the test. It is not a finite-original-sample error bound or a claim that the coefficient is optimal.
+
+The proof combines the signed-mode estimate with three integrations by parts, absolute uniform convergence of the Fourier series and the exact divisor identity `Σₘ₌₁∞ σ₁(m)/m³ = ζ(2)ζ(3)`. The endpoint is `Stein61DenominatorTail.highDenominator_periodic_C3_discrepancy`. Run `sh replay-farey-smooth-discrepancy.sh` to replay the exact independently verified source, SHA-256 `a7b02f0d450a7dfddeda721d3160a9c51cace3be46cb94fa445ba0fa91885b64`.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.
