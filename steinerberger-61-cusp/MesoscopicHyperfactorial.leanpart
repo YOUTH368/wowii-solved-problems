@@ -1,0 +1,150 @@
+
+/- SPDX-License-Identifier: MIT -/
+namespace Stein61Mesoscopic
+
+lemma kernel_integral_zero_one : (∫ y in (0:ℝ)..1, shape (Int.fract y)/y) = 1/2 := by
+  have he : (∫ y in (0:ℝ)..1, shape (Int.fract y)/y) = ∫ y in (0:ℝ)..1, 1-y := by
+    apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
+    intro y hy
+    have hf : ⌊y⌋ = 0 := Int.floor_eq_iff.mpr (by simpa using And.intro hy.1.le hy.2)
+    change shape (Int.fract y)/y = 1-y
+    rw [Int.fract, hf, Int.cast_zero, sub_zero, shape]
+    field_simp [hy.1.ne']
+  have hi : IntervalIntegrable (fun y : ℝ => y) volume 0 1 := continuous_id.intervalIntegrable _ _
+  rw [he, intervalIntegral.integral_sub intervalIntegrable_const hi, intervalIntegral.integral_const, integral_id]
+  norm_num
+
+theorem B_exact_bounds : Real.pi*(1/2-1/192) ≤ B ∧ B ≤ Real.pi/2 := by
+  unfold B
+  have hP : P 1 = 0 := by
+    rw [P, show (1:ℝ) = ((1:ℤ):ℝ) by norm_num, Int.fract_intCast]
+    norm_num [prim]
+  have hQ : Q 1 = 0 := by
+    rw [Q, show (1:ℝ) = ((1:ℤ):ℝ) by norm_num, Int.fract_intCast]
+    norm_num [prim2]
+  rw [kernel_integral_zero_one, hP, sub_zero, tail_second zero_lt_one,hQ]
+  obtain ⟨hl,hu⟩ := tailQ_bounds zero_lt_one
+  norm_num at hl ⊢
+  constructor
+  · apply mul_le_mul_of_nonneg_left _ Real.pi_pos.le
+    linarith only [hl]
+  · rw [div_eq_mul_inv]
+    apply mul_le_mul_of_nonneg_left _ Real.pi_pos.le
+    linarith only [hu]
+
+lemma cell_kernel_integrable (n : ℕ) :
+    IntervalIntegrable (fun y => shape (Int.fract y)/y) volume (n:ℝ) ((n:ℝ)+1) := by
+  cases n with
+  | zero => simpa using kernel_integrable_zero_one
+  | succ n =>
+    have hp : (0:ℝ) < (n+1:ℕ) := by positivity
+    simpa only [pow_one] using (continuous_div_on_pos _ continuousShape 1 hp (by linarith)).intervalIntegrable (μ:=volume)
+
+lemma cell_kernel_integral (n : ℕ) (h₀ : 0 < n) :
+    (∫ y in (n:ℝ)..(n:ℝ)+1, shape (Int.fract y)/y) =
+      (n:ℝ) + 1/2 - ((n:ℝ)*((n:ℝ)+1))*(Real.log ((n:ℝ)+1) - Real.log (n:ℝ)) := by
+  have hnr : (0:ℝ) < n := by exact_mod_cast h₀
+  have he : (∫ y in (n:ℝ)..(n:ℝ)+1, shape (Int.fract y)/y) =
+      ∫ y in (n:ℝ)..(n:ℝ)+1, (2*(n:ℝ)+1) - y - ((n:ℝ)*((n:ℝ)+1))*y⁻¹ := by
+    apply intervalIntegral.integral_congr_Ioo_of_le (by linarith)
+    intro y hy
+    have hf : ⌊y⌋ = (n:ℤ) := Int.floor_eq_iff.mpr (by simpa using And.intro hy.1.le hy.2)
+    change shape (Int.fract y)/y = 2*(n:ℝ)+1 - y - ((n:ℝ)*((n:ℝ)+1))*y⁻¹
+    rw [Int.fract,hf,Int.cast_natCast,shape]
+    have hy0 : y ≠ 0 := (hnr.trans hy.1).ne'
+    field_simp
+    ring
+  have hInv : IntervalIntegrable (fun y : ℝ => y⁻¹) volume (n:ℝ) ((n:ℝ)+1) := by
+    simpa [div_eq_mul_inv] using (continuous_div_on_pos (fun _ => (1:ℝ)) continuous_const 1
+      hnr (by linarith : (n:ℝ) ≤ (n:ℝ)+1)).intervalIntegrable (μ:=volume)
+  have hy : IntervalIntegrable (fun y : ℝ => y) volume n ((n:ℝ)+1) :=
+    continuous_id.intervalIntegrable _ _
+  rw [he, intervalIntegral.integral_sub (intervalIntegrable_const.sub hy) (hInv.const_mul _),
+    intervalIntegral.integral_sub intervalIntegrable_const hy,
+    intervalIntegral.integral_const, integral_id, intervalIntegral.integral_const_mul, integral_inv]
+  · rw [Real.log_div (by positivity) hnr.ne']
+    simp only [smul_eq_mul]
+    ring
+  · rw [uIcc_of_le (by linarith)]
+    intro h
+    exact (not_le_of_gt hnr) h.1
+
+theorem profile_integer_formula (n : ℕ) (hn : 0 < n) :
+    profile (n:ℝ) = Real.pi * ((n:ℝ)^2/2 - (n:ℝ)*((n:ℝ)-1)*Real.log (n:ℝ) +
+      ∑ k ∈ Finset.range n, 2*(k:ℝ)*Real.log (k:ℝ)) := by
+  have H (n : ℕ) (hn : 0 < n) :
+      (∫ y in (0:ℝ)..(n:ℝ), shape (Int.fract y)/y) =
+        (n:ℝ)^2/2 - (n:ℝ)*((n:ℝ)-1)*Real.log (n:ℝ) +
+        ∑ k ∈ Finset.range n, 2*(k:ℝ)*Real.log (k:ℝ) := by
+    induction n with
+    | zero => omega
+    | succ n ih =>
+      cases n with
+      | zero => simp [kernel_integral_zero_one]
+      | succ n =>
+        have hg : 0 < n+1 := Nat.succ_pos _
+        have hInt : IntervalIntegrable (fun y => shape (Int.fract y)/y) volume 0 (↑(n+1:ℕ):ℝ) := by
+          apply kernel_integrable_zero_one.trans
+          apply (continuous_div_on_pos _ continuousShape 1 zero_lt_one (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n))).intervalIntegrable.congr
+          intro y _
+          simp
+        rw [Nat.cast_succ, ← intervalIntegral.integral_add_adjacent_intervals hInt (cell_kernel_integrable (n+1)),
+          ih hg, cell_kernel_integral _ hg]
+        rw [show (∑ k ∈ Finset.range (n+1+1), 2*(k:ℝ)*Real.log (k:ℝ)) =
+          (∑ k ∈ Finset.range (n+1), 2*(k:ℝ)*Real.log (k:ℝ)) +
+            2*(↑(n+1:ℕ):ℝ)*Real.log (n+1:ℕ) from Finset.sum_range_succ ..]
+        ring
+  rw [profile_substitution (by exact_mod_cast hn), H n hn]
+
+#print axioms B_exact_bounds
+#print axioms profile_integer_formula
+
+/-- The classical logarithmic normalization of the hyperfactorial with last index `n-1`. -/
+def logHyperNormalized (n : ℕ) : ℝ :=
+  (∑ k ∈ Finset.range n, (k:ℝ)*Real.log (k:ℝ)) -
+    ((n:ℝ)*((n:ℝ)-1)/2+1/12)*Real.log (n:ℝ) + (n:ℝ)^2/4
+
+theorem logHyperNormalized_error (n : ℕ) (hn : 0 < n) :
+    |logHyperNormalized n - B/(2*Real.pi)| ≤ 1/(384*(n:ℝ)^2) := by
+  have hnr : (0:ℝ) < n := by exact_mod_cast hn
+  have h1 : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have habs : |(n:ℝ)| = n := abs_of_pos hnr
+  have hP : P (n:ℝ) = 0 := by
+    unfold P
+    rw [← Int.cast_natCast, Int.fract_intCast]
+    norm_num [prim]
+  have h := profile_sharp_remainder (n:ℝ) (by rw [habs]; exact h1)
+  rw [habs,hP,mul_zero,zero_div,add_zero,profile_integer_formula n hn] at h
+  have he : (∑ k ∈ Finset.range n, 2*(k:ℝ)*Real.log (k:ℝ)) =
+      2*(∑ k ∈ Finset.range n, (k:ℝ)*Real.log (k:ℝ)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro _ _
+    ring
+  rw [he, show Real.pi * ((n:ℝ)^2/2 - (n:ℝ)*((n:ℝ)-1)*Real.log (n:ℝ) +
+      2*(∑ k ∈ Finset.range n, (k:ℝ)*Real.log (k:ℝ))) - (Real.pi/6*Real.log (n:ℝ)+B)
+      = (2*Real.pi)*(logHyperNormalized n - B/(2*Real.pi)) by
+      unfold logHyperNormalized
+      field_simp [Real.pi_pos.ne']
+      ring, abs_mul, abs_of_pos (by positivity : 0 < 2*Real.pi)] at h
+  apply le_of_mul_le_mul_right ?_ (by positivity : 0 < 2*Real.pi)
+  calc
+    |logHyperNormalized n - B/(2*Real.pi)| * (2*Real.pi) ≤ Real.pi/(192*(n:ℝ)^2) := by
+      simpa only [mul_comm] using h
+    _ = (1/(384*(n:ℝ)^2))*(2*Real.pi) := by ring
+
+theorem logHyperNormalized_tendsto :
+    Tendsto logHyperNormalized atTop (𝓝 (B/(2*Real.pi))) := by
+  apply tendsto_iff_norm_sub_tendsto_zero.2
+  simp only [Real.norm_eq_abs]
+  refine squeeze_zero' (g:=fun i : ℕ => 1/(384*(i:ℝ)^2)) (Eventually.of_forall (fun _ => abs_nonneg _)) ?_ ?_
+  · filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+    exact logHyperNormalized_error n hn
+  · have h := ((tendsto_pow_atTop (n:=2) (by decide)).comp
+      (tendsto_natCast_atTop_atTop (R:=ℝ))).const_div_atTop (1/384:ℝ)
+    simpa only [div_div, one_mul, Function.comp_apply] using h
+
+#print axioms logHyperNormalized_error
+#print axioms logHyperNormalized_tendsto
+
+end Stein61Mesoscopic

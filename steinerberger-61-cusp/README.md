@@ -140,6 +140,22 @@ C = (8/π³) Σ_{s≥1} 4^(−s) (1−2^(−(2s+2))) · ζ(2s+2)ζ(2s)/ζ(2s+1).
 
 The exact joined stream and all seven new printed endpoints were independently replayed with warnings as errors using only standard axioms. Run `sh replay-actual-zeta-series.sh` with the pinned setup below.
 
+## Growing windows and the logarithmic profile
+
+The uniform-window estimates also control growing windows. Let `U=|u|→∞` while `q²U/n, qU²/n, U/q² → 0` and maintain coprime numerator and denominator. For the **actual finite absolute-sine sum**, `Stein61Mesoscopic.nearCusp_mesoscopic_limit` proves
+```text
+q²[f_n(p/q+u/(nq))−f_n(p/q)] − (π/6) log U → B.
+```
+The Lean example `nearCusp_linear_window_example` takes `p=1, U=q, n=q⁵`. The hypotheses are sufficient, not claimed necessary. If `s={U}`, subtract also `π(s²/2−s³/3−s/6)/U` from the universal profile minus its log term and constant. Its absolute error is at most `π/(192U²)` for `U≥1`. This is an explicit upper bound, not a claim that the error-bound coefficient is optimal.
+
+The integral constant satisfies `π(1/2−1/192) ≤ B ≤ π/2`. The same strict Lean source proves that `B/(2π)` is the limit of
+```text
+Σ_(k<N) k log k − (N(N−1)/2 + 1/12) log N + N²/4,
+```
+with error at most `1/(384N²)` for positive integer `N`. Switching to the sum through `N` adds exactly `N log N`, matching the usual [Glaisher–Kinkelin defining limit](https://dlmf.nist.gov/5.17.E7). This identifies `B` as `2π log A` for the standard constant `A`; the precise machine theorem is the limit of the displayed normalized sum, not an identity with an imported special-function constant. No compact-manifold generalization is asserted.
+
+For the exact ten new endpoints, run `sh replay-mesoscopic.sh`. Both source and argument were independently checked and all endpoints use only standard axioms.
+
 ## Exact replay
 
 Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. From this directory run `lake update`, `lake exe cache get`, then `sh replay.sh` for the original parabolic source `sh replay-critical.sh` for the uniform and critical first-window extensions, and `sh replay-all-windows.sh` for the full bounded-window profile, `sh replay-global.sh` for the global centered series, `sh replay-ae.sh` for the almost-everywhere extension, `sh replay-l1.sh` for L¹ and mean zero, `sh replay-maxima.sh` for the moving envelope and maximum convergence, and `sh replay-rational.sh` for the rational rate. For the arbitrary-numerator critical extension, run `sh replay-arbitrary-critical.sh`.

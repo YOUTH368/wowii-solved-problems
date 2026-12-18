@@ -1,0 +1,456 @@
+
+/- SPDX-License-Identifier: MIT -/
+
+open Set Filter MeasureTheory
+open scoped Topology Interval
+
+noncomputable section
+namespace Stein61Mesoscopic
+
+def shape (s : ℝ) : ℝ := s * (1 - s)
+def prim (s : ℝ) : ℝ := s ^ 2 / 2 - s ^ 3 / 3 - s / 6
+def prim2 (s : ℝ) : ℝ := - (s ^ 2 * (1 - s) ^ 2) / 12
+
+def P (x : ℝ) : ℝ := prim (Int.fract x)
+def Q (x : ℝ) : ℝ := prim2 (Int.fract x)
+
+lemma fract_glue {L : ℝ → ℝ} (hL : L 1 = L 0) (n : ℤ) {x : ℝ}
+    (hx : x ∈ Icc (n : ℝ) ((n : ℝ) + 1)) :
+    L (Int.fract x) = L (x - n) := by
+  rcases lt_or_eq_of_le hx.2 with h | h
+  · rw [Int.fract, (Int.floor_eq_iff.mpr ⟨hx.1, h⟩)]
+  · have hh : x = ((n + 1 : ℤ) : ℝ) := by push_cast; exact h
+    rw [hh, Int.fract_intCast, ← hL]
+    push_cast
+    ring_nf
+
+lemma hasDerivAt_fractGlue {L D : ℝ → ℝ}
+    (hL : L 1 = L 0) (hD : D 1 = D 0) (h : ∀ x, HasDerivAt L (D x) x)
+    (x : ℝ) : HasDerivAt (fun y => L (Int.fract y)) (D (Int.fract x)) x := by
+  have hw (n : ℤ) (hx : x ∈ Icc (n : ℝ) ((n : ℝ) + 1)) :
+      HasDerivWithinAt (fun y => L (Int.fract y)) (D (Int.fract x)) (Icc (n : ℝ) ((n : ℝ) + 1)) x := by
+    have hd := (h (x - (n : ℝ))).comp x ((hasDerivAt_id x).sub_const (n : ℝ))
+    rw [mul_one, ← fract_glue hD n hx] at hd
+    exact hd.hasDerivWithinAt.congr (fun y hy => fract_glue hL n hy) (fract_glue hL n hx)
+  let n : ℤ := ⌊x⌋
+  have hxn : (n : ℝ) ≤ x := Int.floor_le x
+  have hxt : x < (n : ℝ) + 1 := Int.lt_floor_add_one x
+  rcases lt_or_eq_of_le hxn with hlt | heq
+  · exact (hw n ⟨hxn, hxt.le⟩).hasDerivAt (Icc_mem_nhds hlt hxt)
+  · have HL : ((n-1 : ℤ) : ℝ) + 1 = (n : ℝ) := by push_cast; ring
+    have hh : x ∈ Icc ((n-1 : ℤ) : ℝ) (((n-1 : ℤ) : ℝ) + 1) := by
+      rw [HL, ← heq]; constructor
+      · push_cast; linarith
+      · exact le_rfl
+    apply ((hw (n-1) hh).union (hw n ⟨hxn, hxt.le⟩)).hasDerivAt
+    rw [HL, Icc_union_Icc_eq_Icc]
+    · apply Icc_mem_nhds _ hxt
+      push_cast; linarith
+    · push_cast; linarith
+    · linarith
+
+lemma prim_deriv (x : ℝ) : HasDerivAt prim (shape x - 1/6) x := by
+  have h := ((((hasDerivAt_id x).pow 2).div_const 2).sub
+    (((hasDerivAt_id x).pow 3).div_const 3)).sub ((hasDerivAt_id x).div_const 6)
+  simp only [Nat.cast_ofNat, Nat.reduceSub, id_eq, mul_one] at h
+  have he : (2:ℝ)*x^1 / 2 - 3*x^2 / 3 - 1/6 = shape x - 1/6 := by unfold shape; ring
+  rw [he] at h
+  exact h
+
+lemma prim2_deriv (x : ℝ) : HasDerivAt prim2 (prim x) x := by
+  have h := (((((hasDerivAt_id x).pow 2).mul
+    (((hasDerivAt_id x).const_sub 1).pow 2)).neg).div_const 12)
+  simp only [Nat.cast_ofNat, Nat.reduceSub, id_eq, mul_one] at h
+  have he : (-(2*x^1*(1-x)^2 + x^2*(2*(1-x)^1*(-1)))) / 12 = prim x := by unfold prim; ring
+  change HasDerivAt prim2 (-(2*x^1*(1-x)^2 + x^2*(2*(1-x)^1*(-1))) / 12) x at h
+  exact he ▸ h
+
+lemma P_deriv (x : ℝ) : HasDerivAt P (shape (Int.fract x) - 1/6) x :=
+  hasDerivAt_fractGlue (by norm_num [prim]) (by norm_num [shape]) prim_deriv x
+
+lemma Q_deriv (x : ℝ) : HasDerivAt Q (P x) x :=
+  hasDerivAt_fractGlue (by norm_num [prim2]) (by norm_num [prim]) prim2_deriv x
+
+lemma prim_abs_le (x : ℝ) : |P x| ≤ 1 := by
+  let s := Int.fract x
+  have h₀ : 0 ≤ s := Int.fract_nonneg x
+  have h₁ : s ≤ 1 := (Int.fract_lt_one x).le
+  have h₂ := pow_le_pow_left₀ h₀ h₁ 2
+  have h₃ := pow_le_pow_left₀ h₀ h₁ 3
+  change |prim s| ≤ 1
+  rw [abs_le]; constructor <;> unfold prim <;> nlinarith [sq_nonneg s, pow_nonneg h₀ 3]
+
+lemma prim2_range (x : ℝ) : -(1/192) ≤ Q x ∧ Q x ≤ 0 := by
+  let s := Int.fract x
+  have h₀ : 0 ≤ s := Int.fract_nonneg x
+  have h₁ : s ≤ 1 := (Int.fract_lt_one x).le
+  have h₂ : 0 ≤ s*(1-s) := mul_nonneg h₀ (by linarith)
+  have h₃ : s*(1-s) ≤ 1/4 := by nlinarith [sq_nonneg (s-1/2)]
+  have h₄ := pow_le_pow_left₀ h₂ h₃ 2
+  change -(1/192) ≤ prim2 s ∧ prim2 s ≤ 0
+  rw [show prim2 s = -(s*(1-s))^2/12 by unfold prim2; ring]
+  constructor <;> nlinarith [sq_nonneg (s*(1-s))]
+
+lemma continuousP : Continuous P := continuous_iff_continuousAt.2 fun x => (P_deriv x).continuousAt
+lemma continuousQ : Continuous Q := continuous_iff_continuousAt.2 fun x => (Q_deriv x).continuousAt
+lemma continuousShape : Continuous (fun x : ℝ => shape (Int.fract x)) :=
+  continuous_iff_continuousAt.2 fun x => by
+    have hd (z : ℝ) : HasDerivAt shape (1 - 2*z) z := by
+      have h := (hasDerivAt_id z).mul ((hasDerivAt_id z).const_sub 1)
+      have he : 1*(1-z)+z*(-1) = 1-2*z := by ring
+      change HasDerivAt shape (1*(1-z)+z*(-1)) z at h
+      exact he ▸ h
+    -- Shape has a derivative on each cell; its endpoint derivatives differ.
+    let n : ℤ := ⌊x⌋
+    have hxn : (n : ℝ) ≤ x := Int.floor_le x
+    have hxt : x < (n : ℝ) + 1 := Int.lt_floor_add_one x
+    have cw (m : ℤ) (hx : x ∈ Icc (m : ℝ) ((m : ℝ) + 1)) :
+        ContinuousWithinAt (fun z : ℝ => shape (Int.fract z)) (Icc (m : ℝ) ((m : ℝ) + 1)) x := by
+      have hh' := ((hd (x - (m : ℝ))).comp x ((hasDerivAt_id x).sub_const (m : ℝ))).continuousAt
+      exact hh'.continuousWithinAt.congr (fun y hy => fract_glue (by norm_num [shape]) m hy)
+        (fract_glue (by norm_num [shape]) m hx)
+    rcases lt_or_eq_of_le hxn with hlt | heq
+    · exact (cw n ⟨hxn,hxt.le⟩).continuousAt (Icc_mem_nhds hlt hxt)
+    · have HL : ((n-1 : ℤ) : ℝ) + 1 = (n : ℝ) := by push_cast; ring
+      have hh' : x ∈ Icc ((n-1 : ℤ) : ℝ) (((n-1 : ℤ) : ℝ) + 1) := by
+        rw [HL, ← heq]; constructor
+        · push_cast; linarith
+        · exact le_rfl
+      apply ((cw (n-1) hh').union (cw n ⟨hxn, hxt.le⟩)).continuousAt
+      rw [HL, Icc_union_Icc_eq_Icc]
+      · apply Icc_mem_nhds _ hxt
+        push_cast; linarith
+      · push_cast; linarith
+      · linarith
+
+lemma integrable_div_pow {H : ℝ → ℝ} (hH : Continuous H) {M : ℝ}
+    (hM : ∀ x, |H x| ≤ M) {a : ℝ} (ha : 0 < a) {k : ℕ} (hk : 1 < k) :
+    IntegrableOn (fun y => H y / y^k) (Ioi a) := by
+  have hki : -(k : ℝ) < -1 := by exact_mod_cast (neg_lt_neg (show (1 : ℤ) < k by exact_mod_cast hk))
+  have hr : IntegrableOn (fun y : ℝ => y ^ (-(k:ℝ))) (Ioi a) := integrableOn_Ioi_rpow_of_lt hki ha
+  apply (hr.const_mul M).mono' ((hH.measurable.div (measurable_id.pow_const k)).aestronglyMeasurable)
+  filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with y hy
+  have hy0 : 0 < y := ha.trans hy
+  change ‖H y / y^k‖ ≤ M * y ^ (-(k:ℝ))
+  rw [Real.norm_eq_abs, abs_div, abs_of_pos (pow_pos hy0 _),
+    Real.rpow_neg hy0.le, Real.rpow_natCast, ← div_eq_mul_inv]
+  exact div_le_div_of_nonneg_right (hM y) (by positivity)
+
+lemma continuous_div_on_pos (H : ℝ → ℝ) (hH : Continuous H)
+    (k : ℕ) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    ContinuousOn (fun y : ℝ => H y / y^k) [[a,b]] := by
+  have hh : ∀ x ∈ [[a,b]], x ^ k ≠ 0 := by
+    rw [uIcc_of_le hab]
+    exact fun x hx => (pow_pos (ha.trans_le hx.1) _).ne'
+  exact hH.continuousOn.div (continuous_id.pow k).continuousOn hh
+
+lemma split_Ioi {h : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hi : IntegrableOn h (Ioi a)) :
+    (∫ x in a..b, h x) + (∫ x in Ioi b, h x) = ∫ x in Ioi a, h x := by
+  rw [intervalIntegral.integral_of_le hab, ← Ioc_union_Ioi_eq_Ioi hab]
+  exact (setIntegral_union (disjoint_left.2 (fun _ hx hy => not_lt_of_ge hx.2 hy))
+    measurableSet_Ioi (hi.mono_set (fun _ hx => hx.1)) (hi.mono_set (Ioi_subset_Ioi hab))).symm
+
+lemma first_ibp {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    (∫ y in a..b, (shape (Int.fract y) - 1/6) / y) =
+      P b / b - P a / a + ∫ y in a..b, P y / y^2 := by
+  have hn (x : ℝ) (hx : x ∈ [[a,b]]) : x ≠ 0 := by
+    rw [uIcc_of_le hab] at hx
+    exact (ha.trans_le hx.1).ne'
+  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+    (u := fun x : ℝ => x⁻¹) (v:=P)
+    (u' := fun x : ℝ => -(x ^ 2)⁻¹) (v' := fun x => shape (Int.fract x) - 1/6)
+    (continuousOn_inv₀.mono (fun x hx => hn x hx)) continuousP.continuousOn
+    (fun x hx => hasDerivAt_inv (hn x (Ioo_subset_Icc_self hx)))
+    (fun x _ => P_deriv x)
+    ((continuous_div_on_pos (fun _ => (-1 : ℝ)) continuous_const 2 ha hab).intervalIntegrable.congr
+      (fun x _ => by simp [div_eq_mul_inv]))
+    ((continuousShape.sub continuous_const).intervalIntegrable _ _)
+  convert h using 1
+  · apply intervalIntegral.integral_congr
+    intro x _
+    ring
+  · rw [show (fun y : ℝ => -(y^2)⁻¹ * P y) = fun y => -(P y / y^2) by ext; ring,
+      intervalIntegral.integral_neg]
+    ring
+
+lemma tail_second {a : ℝ} (ha : 0 < a) :
+    (∫ y in Ioi a, P y/y^2) = -Q a/a^2 + 2 * ∫ y in Ioi a, Q y/y^3 := by
+  have iP := integrable_div_pow continuousP prim_abs_le ha (k:=2) (by norm_num)
+  have iQ := integrable_div_pow continuousQ (fun x => by
+    obtain ⟨h₁,h₂⟩ := prim2_range x
+    rw [abs_of_nonpos h₂]; linarith : ∀ x, |Q x| ≤ (1/192:ℝ)) ha (k:=3) (by norm_num)
+  have hd (x : ℝ) (hx : x ∈ Ici a) : HasDerivAt (fun y => Q y/y^2) (P x/x^2-2*(Q x/x^3)) x := by
+    have h0 : x ≠ 0 := (ha.trans_le hx).ne'
+    have h := (Q_deriv x).div ((hasDerivAt_id x).pow 2) (pow_ne_zero 2 h0)
+    have hd' : (P x * x^2 - Q x * ((2:ℝ) * x^1 * 1)) / (x^2)^2 = P x/x^2-2*(Q x/x^3) := by
+      field_simp
+    change HasDerivAt (fun y => Q y/y^2)
+      ((P x * x^2 - Q x * ((2:ℝ) * x^1 * 1)) / (x^2)^2) x at h
+    exact hd' ▸ h
+  have ht : Tendsto (fun x => Q x/x^2) atTop (𝓝 0) := by
+    apply tendsto_iff_norm_sub_tendsto_zero.2
+    simp only [sub_zero, Real.norm_eq_abs]
+    apply squeeze_zero' (Eventually.of_forall (fun _ => abs_nonneg _)) _ ((tendsto_pow_atTop (n:=2) (by decide)).const_div_atTop (1/192:ℝ))
+    filter_upwards [eventually_gt_atTop (0:ℝ)] with y hy
+    rw [abs_div, abs_of_pos (pow_pos hy _), abs_of_nonpos (prim2_range y).2]
+    exact div_le_div_of_nonneg_right (by linarith [(prim2_range y).1]) (sq_nonneg _)
+  have h := integral_Ioi_of_hasDerivAt_of_tendsto' hd (iP.sub (iQ.const_mul (2:ℝ))) ht
+  change (∫ y in Ioi a, P y/y^2 - 2*(Q y/y^3)) = 0 - Q a/a^2 at h
+  rw [integral_sub iP (iQ.const_mul (2:ℝ)), integral_const_mul] at h
+  rw [show -Q a/a^2 = 0 - Q a/a^2 by ring]
+  exact (sub_eq_iff_eq_add).mp h
+
+lemma tailQ_bounds {a : ℝ} (ha : 0 < a) :
+    -(1/192) / (2*a^2) ≤ (∫ y in Ioi a, Q y/y^3) ∧ (∫ y in Ioi a, Q y/y^3) ≤ 0 := by
+  have iQ := integrable_div_pow continuousQ (fun x => by
+    obtain ⟨h₁,h₂⟩ := prim2_range x
+    rw [abs_of_nonpos h₂]; linarith : ∀ x, |Q x| ≤ (1/192:ℝ)) ha (k:=3) (by norm_num)
+  have iC := integrable_div_pow (H:=fun _ => -(1/192:ℝ)) continuous_const
+    (M:=1/192) (fun _ => by norm_num) ha (k:=3) (by norm_num)
+  have h := setIntegral_mono_on iC iQ measurableSet_Ioi
+    (fun x hx => div_le_div_of_nonneg_right (prim2_range x).1 (pow_nonneg (ha.trans hx).le 3))
+  have hzero := setIntegral_mono_on iQ (show IntegrableOn (fun _ : ℝ => (0:ℝ)) (Ioi a) from integrable_zero _ _ _) measurableSet_Ioi
+    (fun x hx => div_nonpos_of_nonpos_of_nonneg (prim2_range x).2 (pow_nonneg (ha.trans hx).le 3))
+  have he : (∫ y in Ioi a, -(1/192:ℝ)/y^3) = -(1/192)/(2*a^2) := by
+    calc
+      _ = ∫ y in Ioi a, -(1/192:ℝ) * y ^ (-3:ℝ) := by
+        apply setIntegral_congr_fun measurableSet_Ioi
+        intro y hy
+        change -(1/192:ℝ)/y^3 = -(1/192:ℝ) * y^(-3:ℝ)
+        rw [Real.rpow_neg (ha.trans hy).le, show (3:ℝ) = (3:ℕ) by norm_num, Real.rpow_natCast, div_eq_mul_inv]
+      _ = _ := by
+        rw [integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num : (-3:ℝ) < -1) ha,
+          show (-3:ℝ)+1 = -((2:ℕ):ℝ) by norm_num,
+          Real.rpow_neg ha.le, Real.rpow_natCast]
+        ring
+  rw [he] at h
+  exact ⟨h, by simpa using hzero⟩
+
+def profile (u : ℝ) : ℝ := Real.pi * ∫ t in (0:ℝ)..1, shape (Int.fract (u*t))/t
+def B : ℝ := Real.pi * ((∫ y in (0:ℝ)..1, shape (Int.fract y)/y) - P 1 +
+    ∫ y in Ioi (1:ℝ), P y/y^2)
+
+lemma shape_neg (x : ℝ) : shape (Int.fract (-x)) = shape (Int.fract x) := by
+  by_cases hx : Int.fract x = 0
+  · obtain ⟨n,rfl⟩ := Int.fract_eq_zero_iff.mp hx
+    rw [← Int.cast_neg, Int.fract_intCast, Int.fract_intCast]
+  · rw [Int.fract_neg hx]
+    unfold shape
+    ring
+
+lemma profile_abs (u : ℝ) : profile u = profile |u| := by
+  by_cases hu : 0 ≤ u
+  · rw [abs_of_nonneg hu]
+  · rw [abs_of_neg (lt_of_not_ge hu), profile, profile]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro y _
+    change shape (Int.fract (u*y))/y = shape (Int.fract ((-u)*y))/y
+    rw [neg_mul, shape_neg]
+
+lemma profile_substitution {u : ℝ} (hu : 0 < u) :
+    profile u = Real.pi * ∫ y in (0:ℝ)..u, shape (Int.fract y)/y := by
+  have h := intervalIntegral.mul_integral_comp_mul_right
+      (a:= (0:ℝ)) (b:=1) (f := fun y : ℝ => shape (Int.fract y)/y) u
+  simp only [zero_mul, one_mul] at h
+  unfold profile
+  congr 1
+  rw [← h, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
+  intro t ht
+  change shape (Int.fract (u*t))/t = u*(shape (Int.fract (t*u))/(t*u))
+  rw [mul_comm t u]
+  field_simp [hu.ne', ht.1.ne']
+
+lemma kernel_integrable_zero_one : IntervalIntegrable (fun y => shape (Int.fract y)/y) volume 0 1 := by
+  apply ((continuous_const.sub continuous_id).intervalIntegrable 0 1).congr_uIoo
+  rw [uIoo_of_le zero_le_one]
+  intro y hy
+  have hf : ⌊y⌋ = 0 := Int.floor_eq_iff.mpr (by simpa using And.intro hy.1.le hy.2)
+  change 1-y = shape (Int.fract y)/y
+  rw [Int.fract, hf, Int.cast_zero, sub_zero, shape]
+  field_simp [hy.1.ne']
+
+theorem profile_expansion {u : ℝ} (hu : 1 ≤ u) :
+    profile u = Real.pi/6 * Real.log u + B + Real.pi * P u/u +
+      Real.pi * (Q u/u^2 - 2 * ∫ y in Ioi u, Q y/y^3) := by
+  have h0u : 0 < u := zero_lt_one.trans_le hu
+  have hk : IntervalIntegrable (fun y => shape (Int.fract y)/y) volume 1 u := by
+    simpa only [pow_one] using (continuous_div_on_pos _ continuousShape 1 zero_lt_one hu).intervalIntegrable (μ:=volume)
+  have hInv : IntervalIntegrable (fun y : ℝ => (1/6:ℝ)/y) volume 1 u := by
+    simpa only [pow_one] using (continuous_div_on_pos _ (continuous_const : Continuous (fun _ : ℝ => (1/6:ℝ))) 1
+      zero_lt_one hu).intervalIntegrable (μ:=volume)
+  have he : (∫ y in (1:ℝ)..u, (shape (Int.fract y) - 1/6)/y) =
+      (∫ y in (1:ℝ)..u, shape (Int.fract y)/y) - (1/6:ℝ) * Real.log u := by
+    simp_rw [sub_div]
+    rw [intervalIntegral.integral_sub hk hInv]
+    simp_rw [div_eq_mul_inv]
+    rw [intervalIntegral.integral_const_mul, integral_inv, div_one]
+    rw [uIcc_of_le hu]
+    norm_num
+  have hIs := split_Ioi hu (integrable_div_pow continuousP prim_abs_le zero_lt_one (k:=2) (by norm_num))
+  rw [profile_substitution h0u, ← intervalIntegral.integral_add_adjacent_intervals kernel_integrable_zero_one hk]
+  have hparts := first_ibp zero_lt_one hu
+  rw [he, div_one] at hparts
+  have ht := tail_second h0u
+  have hp : (∫ y in (1:ℝ)..u, shape (Int.fract y)/y) =
+      (1/6:ℝ)*Real.log u + P u/u - P 1 + (∫ y in Ioi (1:ℝ), P y / y^2) +
+        Q u/u^2 - 2*(∫ y in Ioi u, Q y/y^3) := by
+    calc
+      _ = 1/6 * Real.log u + (P u/u - P 1 + ∫ y in (1:ℝ)..u, P y/y^2) := by
+        rw [← hparts]
+        ring
+      _ = _ := by
+        have hJ := eq_sub_iff_add_eq.mpr hIs
+        rw [hJ, ht]
+        ring
+  rw [hp]
+  unfold B
+  ring
+
+theorem profile_sharp_remainder (u : ℝ) (hu : 1 ≤ |u|) :
+    |profile u - (Real.pi/6 * Real.log |u| + B + Real.pi * P |u|/|u|)| ≤
+      Real.pi/(192 * |u|^2) := by
+  rw [profile_abs u, profile_expansion hu, add_sub_cancel_left]
+  have h0 : 0 < |u| := zero_lt_one.trans_le hu
+  have q₁ := (div_le_div_of_nonneg_right (prim2_range |u|).1 (sq_nonneg |u|))
+  have q₂ := div_nonpos_of_nonpos_of_nonneg (prim2_range |u|).2 (sq_nonneg |u|)
+  obtain ⟨i₁,i₂⟩ := tailQ_bounds h0
+  have hrel : (-(1/192:ℝ) / (2*|u|^2))*2 = -(1/192:ℝ)/|u|^2 := by
+    field_simp [h0.ne']
+  rw [abs_mul, abs_of_nonneg Real.pi_pos.le]
+  have hb : |Q |u|/|u|^2 - 2*(∫ y in Ioi |u|, Q y/y^3)| ≤ 1/(192*|u|^2) := by
+    rw [abs_le]
+    have hh : 1/(192*|u|^2) = (1/192:ℝ)/|u|^2 := by ring
+    rw [hh]
+    simp only [neg_div] at q₁ hrel
+    have ih : -(1/192/|u|^2) ≤ 2*(∫ y in Ioi |u|, Q y/y^3) := by
+      rw [← hrel, ← neg_div]
+      simpa only [mul_comm] using mul_le_mul_of_nonneg_right i₁ (by norm_num : (0:ℝ) ≤ 2)
+    have hnonpos : 2*(∫ y in Ioi |u|, Q y/y^3) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by norm_num) i₂
+    constructor
+    · simpa only [sub_zero] using (sub_le_sub q₁ hnonpos)
+    · simpa only [zero_sub, neg_neg] using (sub_le_sub q₂ ih)
+  simpa only [div_eq_mul_inv, one_mul] using mul_le_mul_of_nonneg_left hb Real.pi_pos.le
+
+theorem profile_log_limit (u : ℕ → ℝ) (hu : Tendsto (fun i => |u i|) atTop atTop) :
+    Tendsto (fun i => profile (u i) - Real.pi/6 * Real.log |u i|) atTop (𝓝 B) := by
+  apply tendsto_iff_norm_sub_tendsto_zero.2
+  simp only [Real.norm_eq_abs]
+  let bound := fun i => Real.pi/(192 * |u i|^2) + Real.pi/|u i|
+  have ht1 : Tendsto (fun i => (Real.pi/192) / |u i|^2) atTop (𝓝 0) :=
+    ((tendsto_pow_atTop (n:=2) (by decide)).comp hu).const_div_atTop _
+  have ht2 := hu.const_div_atTop Real.pi
+  have ht : Tendsto bound atTop (𝓝 0) := by
+    have he (x : ℝ) : Real.pi/(192*x^2) = (Real.pi/192)/x^2 := by ring
+    simpa only [bound, he, add_zero] using ht1.add ht2
+  refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ ht
+  filter_upwards [(tendsto_atTop.1 hu) 1] with i hi
+  have h0 : 0 < |u i| := zero_lt_one.trans_le hi
+  have he : profile (u i) - Real.pi/6 * Real.log |u i| - B =
+      (profile (u i) - (Real.pi/6 * Real.log |u i| + B + Real.pi*P |u i|/|u i|)) +
+      Real.pi*P |u i|/|u i| := by ring
+  rw [he]
+  refine (abs_add_le _ _).trans (add_le_add (profile_sharp_remainder _ hi) ?_)
+  rw [abs_div, abs_of_pos h0, abs_mul, abs_of_nonneg Real.pi_pos.le]
+  exact div_le_div_of_nonneg_right
+    (by simpa using mul_le_mul_of_nonneg_left (prim_abs_le |u i|) Real.pi_pos.le) h0.le
+
+#print axioms profile_expansion
+#print axioms profile_sharp_remainder
+#print axioms profile_log_limit
+
+end Stein61Mesoscopic
+
+
+open Filter
+open scoped Topology
+namespace Stein61Mesoscopic
+
+theorem cuspProfile_eq_profile (u : ℝ) : Stein61.cuspProfile u = profile u := by
+  rw [Stein61.cuspProfile, profile, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro t _
+  simp only [Stein61.fracKernel, shape, ← mul_div_assoc]
+
+theorem nearCusp_growing_error (p q n : ℕ) (hq : 0 < q) (hn : 0 < n)
+    (hp : p.Coprime q) (u : ℝ) :
+    |Stein61.nearCusp p q n u-profile u| ≤
+      4*Real.pi*((q:ℝ)^2*|u|/(n:ℝ)) + Real.pi^2*((q:ℝ)*|u|^2/(n:ℝ)) +
+      (Real.pi^4/16)*(|u|/(q:ℝ)^2) := by
+  rw [← cuspProfile_eq_profile]
+  refine (Stein61.nearCusp_global_window_quantitative p q n hq hn hp u).trans_eq ?_
+  rw [sq_abs, mul_pow]
+  have hq0 : (q:ℝ) ≠ 0 := (Nat.cast_pos.mpr hq).ne'
+  have hn0 : (n:ℝ) ≠ 0 := (Nat.cast_pos.mpr hn).ne'
+  field_simp
+
+theorem nearCusp_mesoscopic_limit (p q n : ℕ → ℕ)
+    (hq : ∀ i, 0 < q i) (hn : ∀ i, 0 < n i) (hp : ∀ i, (p i).Coprime (q i))
+    (u : ℕ → ℝ) (hu : Tendsto (fun i => |u i|) atTop atTop)
+    (h₁ : Tendsto (fun i => (q i:ℝ)^2*|u i|/(n i:ℝ)) atTop (𝓝 0))
+    (h₂ : Tendsto (fun i => (q i:ℝ)*|u i|^2/(n i:ℝ)) atTop (𝓝 0))
+    (h₃ : Tendsto (fun i => |u i|/(q i:ℝ)^2) atTop (𝓝 0)) :
+    Tendsto (fun i => Stein61.nearCusp (p i) (q i) (n i) (u i) -
+      Real.pi/6 * Real.log |u i|) atTop (𝓝 B) := by
+  have hErr : Tendsto (fun i => Stein61.nearCusp (p i) (q i) (n i) (u i) -
+      profile (u i)) atTop (𝓝 0) := by
+    apply tendsto_iff_norm_sub_tendsto_zero.2
+    simp only [sub_zero,Real.norm_eq_abs]
+    refine squeeze_zero (fun i => abs_nonneg _) (fun i =>
+      nearCusp_growing_error _ _ _ (hq i) (hn i) (hp i) (u i)) ?_
+    simpa only [mul_zero,add_zero] using
+      (((h₁.const_mul (4*Real.pi)).add (h₂.const_mul (Real.pi^2))).add
+        (h₃.const_mul (Real.pi^4/16)))
+  convert (hErr.add (profile_log_limit u hu)) using 1
+  · ext i
+    ring
+  · rw [zero_add]
+
+
+/-- A concrete diverging window: `u=q` and `n=q^5` satisfy the three conditions. -/
+theorem nearCusp_linear_window_example :
+    Tendsto (fun i : ℕ => Stein61.nearCusp 1 (i+1) ((i+1)^5) ((i:ℝ)+1) -
+      Real.pi/6*Real.log ((i:ℝ)+1)) atTop (𝓝 B) := by
+  let q : ℕ → ℕ := fun i => i+1
+  let u : ℕ → ℝ := fun i => (i:ℝ)+1
+  have ht : Tendsto u atTop atTop := by
+    apply tendsto_atTop_mono' _ _ (tendsto_natCast_atTop_atTop (R:=ℝ))
+    exact Eventually.of_forall (fun _ => by dsimp [u]; linarith)
+  have hu (i : ℕ) : 0 < u i := by dsimp [u]; positivity
+  have ha (i : ℕ) : |u i| = u i := abs_of_nonneg (hu i).le
+  have ht₂ : Tendsto (fun i => (1:ℝ)/u i^2) atTop (𝓝 0) :=
+    ((tendsto_pow_atTop (n:=2) (by decide)).comp ht).const_div_atTop 1
+  have h₁ : ∀ i, (q i:ℝ)^2*|u i|/(↑(q i^5):ℝ) = 1/u i^2 := by
+    intro i
+    rw [ha,Nat.cast_pow]
+    have hqu : (q i:ℝ) = u i := by dsimp [q,u]; push_cast; rfl
+    rw [hqu]
+    field_simp [(hu i).ne']
+  have h₂ : ∀ i, (q i:ℝ)*|u i|^2/(↑(q i^5):ℝ) = 1/u i^2 := by
+    intro i
+    rw [ha,Nat.cast_pow]
+    have hqu : (q i:ℝ) = u i := by dsimp [q,u]; push_cast; rfl
+    rw [hqu]
+    field_simp [(hu i).ne']
+  have h₃ : ∀ i, |u i|/(q i:ℝ)^2 = 1/u i := by
+    intro i
+    rw [ha]
+    have hqu : (q i:ℝ) = u i := by dsimp [q,u]; push_cast; rfl
+    rw [hqu]
+    field_simp [(hu i).ne']
+  have hh := nearCusp_mesoscopic_limit (fun _ => 1) q (fun i => q i^5)
+    (fun _ => Nat.succ_pos _) (fun i => pow_pos (Nat.succ_pos i) _)
+    (fun _ => Nat.coprime_one_left _) u
+    (by simpa only [ha] using ht)
+    (by simpa only [h₁] using ht₂)
+    (by simpa only [h₂] using ht₂)
+    (by simpa only [h₃] using ht.const_div_atTop (1:ℝ))
+  simpa only [ha,q,u] using hh
+
+#print axioms nearCusp_linear_window_example
+#print axioms nearCusp_growing_error
+#print axioms nearCusp_mesoscopic_limit
+
+end Stein61Mesoscopic
