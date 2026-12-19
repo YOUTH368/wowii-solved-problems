@@ -12,4 +12,10 @@ printf '%s  %s\n' a727ab4937314084bf89126fff74fa0c4a59eafb07d907f48ee92d06d4045f
 lp="$(cd "$donor" && lake env printenv LEAN_PATH)"
 lean_bin="$(cd "$donor" && lake env which lean)"
 LEAN_PATH="$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --root="$D" -o "$D/BandBase.olean" "$D/BandBase.lean"
-LEAN_PATH="$D:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --stdin < "$D/Stein28ActualLocalAnnulus.lean"
+printf '%s  %s\n' 610e998089561ae46fef8415d6bcec44cf5d7f2e98ee7b1574afc2c084ada15c "$donor/GeFiveGeometry.lean" | sha256sum -c -
+cp "$donor/GeFiveGeometry.lean" Stein28InnerMassQuantitative.lean "$D/"
+LEAN_PATH="$D:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --root="$D" -o "$D/Stein28ActualLocalAnnulus.olean" "$D/Stein28ActualLocalAnnulus.lean"
+LEAN_PATH="$D:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --root="$D" -o "$D/GeFiveGeometry.olean" "$D/GeFiveGeometry.lean"
+LEAN_PATH="$D:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --root="$D" -o "$D/Stein28InnerMassQuantitative.olean" "$D/Stein28InnerMassQuantitative.lean"
+LEAN_PATH="$D:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --stdin < Stein28ActualLocalQuantitative.lean
+LEAN_PATH="$D:$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true --stdin < Stein28ActualLocalRegions.lean

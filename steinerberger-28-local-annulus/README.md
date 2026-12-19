@@ -35,6 +35,25 @@ optimization among convex bodies. In dimensions where the earlier
 no contradiction: the thin-annulus result does not permit moving mass
 deep inside the ball. AI assistance was used. No priority claim is made.
 
+## Quadratic bound and a direct region corollary
+
+Under the same centered cap, core-mass, and outer-concentration conditions,
+`Stein28ActualLocalQuantitative.local_ball_variance_spilled_mass` gives
+a constant `κ>0` such that the variance increment is at least
+`κ·(μ(Bᶜ))²`, where `B` is the open unit ball. The probability mass
+removed from `B` equals the probability spilled outside. A shell
+volume estimate forces a squared-radius deficit of at least
+`w²/(4d)` for removed mass `w`, which supplies the quadratic bound.
+The constant is not asserted sharp.
+
+`Stein28ActualLocalRegions.strict_local_ball_variance_regions` gives
+the direct corollary for measurable regions of exactly unit-ball volume,
+with centered uniform law and lying between the specified concentric
+inner open and outer closed balls. It compares distinct uniform laws,
+so regions that differ only on a null set are not required to have
+distinct variance. The theorem does not assume convexity or give a
+global convex optimum.
+
 ## Reproduce
 
 Lean 4.33.1, Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`.
@@ -48,3 +67,7 @@ Author and independent exact strict replays both passed; the endpoints
 use only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 
 Lean code: [MIT](LICENSE). Proof prose: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The quadratic and region corollaries and the shell-volume helper are
+separate exact Lean modules. Their hashes are in `SHA256SUMS`; author
+and independent exact strict replays and scope checks passed.
