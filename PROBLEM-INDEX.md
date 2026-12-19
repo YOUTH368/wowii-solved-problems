@@ -18,7 +18,7 @@ This catalogue distinguishes independent repositories from verified artifacts st
 | Problem | Scope and reproducible source |
 | --- | --- |
 | [Steinerberger §61: harmonic sine sums](https://github.com/YOUTH368/wowii-solved-problems/commit/6a789f793dd5f14db1fa5651a552e11959c2ce11) | Exact leading integrated-error coefficient expressed by a zeta series at positive integer arguments, not a complete resolution of every related question. |
-| [REGS Circular Nim: integer scaling](https://github.com/YOUTH368/wowii-solved-problems/tree/132387bec463f5848cefbaa69256bb96f2ed3ea0/regs-circular-nim-scaling) | Counterexamples for at least six heaps: factor 2 and positive integer factors that are not powers of 2. This snapshot does not cover larger powers of 2 or classify all losing positions. |
+| [REGS Circular Nim: integer scaling](regs-circular-nim-scaling/) | Counterexamples for at least six heaps: factors 2 and 4 and positive integer factors that are not powers of 2. Higher powers of 2 and the full losing-position classification are not covered. [Earlier snapshot](https://github.com/YOUTH368/wowii-solved-problems/tree/132387bec463f5848cefbaa69256bb96f2ed3ea0/regs-circular-nim-scaling). |
 
 [WOWII #384b](https://github.com/YOUTH368/wowii-solved-problems/tree/104015bc18d8bfc4f8239d79fd802024855af57b/wowii-384b-maxcut-swaps) remains open in this catalogue: the linked maximum-cut lemmas are partial results, not a resolution. [Additional result packages](README.md) remain available in staging.
 

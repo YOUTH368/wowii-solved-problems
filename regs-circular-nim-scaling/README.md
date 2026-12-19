@@ -48,7 +48,36 @@ criterion or the elementary bit observation.
 The formal endpoint is
 `CNNonDyadic.dilation_counterexample_every_non_dyadic`.
 It does not cover powers of two. The separate theorem above covers
-factor 2, but powers of two greater than 2 are not covered here.
+factor 2, and the separate theorem below covers factor 4. Higher powers
+of two are not covered by the unconditional formal results.
+
+## Fourfold dilation fails on every ring with at least six heaps
+
+The position `(6,1,10,0,13,0,…,0)` is losing. After multiplying
+every heap by four, reduce the first two adjacent heaps from
+`(24,4)` to `(11,1)`, reaching the losing position
+`(11,1,40,0,52,0,…,0)`. The three adjacent occupied positions
+form a path, separate from the other occupied heap. The path
+Sprague–Grundy values are 13 and 52 respectively, as the bounded mex
+certificates verify. The proof checks every table entry against the
+definition in the Lean kernel and uses no external solver or oracle.
+
+The Lean endpoint `CNPadding.quartupling_fails_all_cycles` is
+unconditional, for every integer `n ≥ 6`. It concerns multiplier 4,
+not bigger powers of two, and does not classify all losing positions.
+The file also includes a separately named conditional transfer based
+on eventual path-row saturation, which is not required for the
+quartupling endpoint. For prior auxiliary-Nim results about eventually
+large heaps, see [Béideman–Bowen–Müyesser, Theorem 4](https://math.colgate.edu/~integers/ug4/ug4.pdf#page=4).
+No priority or minimality claim is made.
+
+The [exact standalone source](CircularNimQuartupling.lean) has
+SHA-256 `f33bc5d27cdf146c3084f4bfdda6358a6aab5d7ab4e4bfc20d88f05cb5c784b4`.
+The same source is verified by the strict replay script below. The
+proof endpoints use only `propext`, `Classical.choice`, and `Quot.sound`.
+An independent reviewer recomputed all 492 bounded mex entries,
+checked move and padding scope, and strictly replayed the exact file
+without using the author’s compiled proof objects.
 
 ## Reproduce
 
