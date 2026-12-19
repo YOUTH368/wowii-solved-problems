@@ -26,3 +26,14 @@ For each dimension `d ≥ 5` and prescribed positive finite volume, the infimum 
 ## Further result: the convex minimum is attained
 
 For every positive finite prescribed volume and every positive dimension, a compact convex region attains the minimum of the same extended distance variance among measurable convex regions. The [Lean convex-attainment proof and exact replay](steinerberger-28-convex-attainment/) establish existence, not the shape or value of the convex optimum. Together with the separate gap for `d ≥ 5`, both minima are attained and the convex one is strictly larger.
+
+## Local behavior at the ball
+
+The [Lean annular local-optimality result](steinerberger-28-local-annulus/)
+shows that in every positive dimension the uniform unit ball is strictly
+optimal against distinct centered capped probability laws agreeing with it
+off a sufficiently thin concentric annulus. It also proves a quantitative
+lower bound by a positive multiple of the second radius-moment surplus.
+This is not a global optimization result among convex sets. The separate
+[boundary derivative and bulk identity](steinerberger-28-ball-boundary/)
+are the geometric inputs.
