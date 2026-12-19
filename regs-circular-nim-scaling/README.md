@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-# Doubling can change a losing position to winning on every circle of at least six heaps
+# Dilation can change the outcome on every circle of at least six heaps
 
 For every integer `n ≥ 6`, the fixed normal-play circular adjacent-pair
 Nim game `CN(n,2)` has a losing position whose pointwise double is winning.
@@ -32,6 +32,24 @@ This theorem only concerns forward doubling, not its converse for every
 For the separate reverse example see [CN(7,2)](../regs-circular-nim-72).
 AI assistance was used.
 
+## Every positive non-power-of-two integer multiplier also fails
+
+On a ring with at least six heaps, slots 0, 2, and 4 are pairwise
+nonadjacent, including at the wrap. With all other slots empty these
+three heaps play ordinary Nim. If the positive multiplier `t` is not
+a power of two, choose two of its set bits with index difference `d>0`.
+The triple `(1, 2^d, 1+2^d)` has XOR zero. Its dilation does not:
+`t` and `t·2^d` share a set bit, hence their ordinary sum is strictly
+larger than their XOR. The elementary construction applies
+[Bouton's classical Nim criterion](https://doi.org/10.2307/1967631).
+It is not a classification and makes no originality claim for that
+criterion or the elementary bit observation.
+
+The formal endpoint is
+`CNNonDyadic.dilation_counterexample_every_non_dyadic`.
+It does not cover powers of two. The separate theorem above covers
+factor 2, but powers of two greater than 2 are not covered here.
+
 ## Reproduce
 
 Lean 4.33.1 and Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`.
@@ -43,3 +61,7 @@ Lean: [MIT](LICENSE). Proof prose: [CC BY 4.0](https://creativecommons.org/licen
 
 Author and an independent reviewer strictly replayed the exact source,
 with only standard axioms and no warnings.
+
+The exact non-power-of-two source hash is
+`5f1855cdbdb7b3a98c9f8fdb3f2130dab5521202767d6d9cfd7d0ccce96ba0e6`.
+Author and independent fresh strict replays and scope checks passed.
