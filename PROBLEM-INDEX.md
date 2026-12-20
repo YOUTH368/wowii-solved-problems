@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Lean mathematics results by problem
 
-This catalogue distinguishes independent repositories from verified artifacts still in the staging repository. The links below point to the current location of each result; no historical priority is implied. Lean versions, source hashes, and replay instructions are documented in the linked proof packages.
+This catalogue distinguishes independent repositories from artifacts still in the staging repository. The links below point to the current location of each result; no historical priority is implied. Lean versions, source hashes, and replay instructions are documented in the linked proof packages.
 
 ## Independent repositories
 
@@ -10,15 +10,19 @@ This catalogue distinguishes independent repositories from verified artifacts st
 | [WOWII #354](https://github.com/YOUTH368/wowii-354/tree/742268c9dce395fc02b83019616db3813be2f76c) | Lean-verified 57-vertex tree counterexample to the current open-neighborhood statement. Submitted for catalogue review; not a claim of acceptance or minimality. |
 | [WOWII #393b and #393c](https://github.com/YOUTH368/wowii-393b-and-393c) | Related two-domination statements, retained together as an existing repository. Independent re-proofs; see [prior formalization](https://github.com/google-deepmind/formal-conjectures/pull/7380). |
 | [WOWII #178](https://github.com/YOUTH368/WOWII-178) | Formal verification of a result already on record, not a first solution. |
-
 | [Steinerberger §28: variance of pairwise Euclidean distance](https://github.com/YOUTH368/steinerberger-28-distance-variance) | Fixed-volume sharp values and optimal shapes in all dimensions; separate Lean packages provide dimension-specific certificates. Additional convex and local results are labeled separately. [Original staging snapshot](https://github.com/YOUTH368/wowii-solved-problems/blob/1f1ab2b17ddf10470c9c956d0d390df5f19c48ee/STEINERBERGER-28.md). |
+| [Steinerberger §61: harmonic sine sums](https://github.com/YOUTH368/steinerberger-61-sine-sums) | Weak limit of the scaled absolute error with rational atoms and an exact leading integrated-error coefficient. Not a compact-manifold generalization. [Staging coefficient snapshot](https://github.com/YOUTH368/wowii-solved-problems/commit/6a789f793dd5f14db1fa5651a552e11959c2ce11). |
+| [REGS Circular Nim: integer scaling](https://github.com/YOUTH368/regs-circular-nim) | For at least six heaps, factors 2 and 4 and non-powers of 2 fail to preserve all losing positions. For higher powers of 2, the documented transfer remains conditional in Lean. [Fourfold staging snapshot](https://github.com/YOUTH368/wowii-solved-problems/tree/4e8f9f3e9db01e3ae6bc91afeba89c32b26b2666/regs-circular-nim-scaling) · [Earlier snapshot](https://github.com/YOUTH368/wowii-solved-problems/tree/132387bec463f5848cefbaa69256bb96f2ed3ea0/regs-circular-nim-scaling). |
+| [REGS caterpillar twins](https://github.com/YOUTH368/regs-caterpillar-twins) | Matching order of growth for twins in caterpillars, with further asymptotic bounds; no exact limiting constant claimed. |
+| [REGS hypergraph switches](https://github.com/YOUTH368/regs-hypergraph-switches) | Degree-preserving switch obstructions for simple uniform hypergraphs (Q1), with a weighted-cube construction. Does not address the separate codegree question. |
+| [REGS cycle-game ladder](https://github.com/YOUTH368/regs-c4-ladder) | Partial analysis for the C4 ladder; not a general even-width winner classification. |
+| [WOWII #180](https://github.com/YOUTH368/wowii-180) | Restricted-diameter work; a [separate public counterexample](https://github.com/google-deepmind/formal-conjectures/issues/10504) refutes the general conjecture. |
+| [WOWII #232](https://github.com/YOUTH368/wowii-232) | Lean proof of the tree bound; see the package for the scope of refinements. |
+| [WOWII #247](https://github.com/YOUTH368/wowii-247) | Formal counterexamples and an unbounded-gap family; not a claim to the first refutation. |
+| [WOWII #325](https://github.com/YOUTH368/wowii-325) | Lean proof for the closed-neighborhood reading and a counterexample for the open-neighborhood reading. |
+| [WOWII #436c](https://github.com/YOUTH368/wowii-436c) | Lean proof of the bound involving Havel–Hakimi's first zero and the Welsh–Powell invariant. |
 
-## Verified research artifacts awaiting dedicated repositories
-
-| Problem | Scope and reproducible source |
-| --- | --- |
-| [Steinerberger §61: harmonic sine sums](https://github.com/YOUTH368/wowii-solved-problems/commit/6a789f793dd5f14db1fa5651a552e11959c2ce11) | Exact leading integrated-error coefficient expressed by a zeta series at positive integer arguments, not a complete resolution of every related question. |
-| [REGS Circular Nim: integer scaling](regs-circular-nim-scaling/) | Counterexamples for at least six heaps: factors 2 and 4 and positive integer factors that are not powers of 2. Higher powers of 2 and the full losing-position classification are not covered. [Earlier snapshot](https://github.com/YOUTH368/wowii-solved-problems/tree/132387bec463f5848cefbaa69256bb96f2ed3ea0/regs-circular-nim-scaling). |
+## Partial research in staging
 
 [WOWII #384b](https://github.com/YOUTH368/wowii-solved-problems/tree/104015bc18d8bfc4f8239d79fd802024855af57b/wowii-384b-maxcut-swaps) remains open in this catalogue: the linked maximum-cut lemmas are partial results, not a resolution. [Additional result packages](README.md) remain available in staging.
 
