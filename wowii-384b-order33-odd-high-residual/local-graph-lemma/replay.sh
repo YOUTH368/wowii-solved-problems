@@ -7,3 +7,5 @@ lean_bin="${LEAN_BIN:-$(lake env which lean)}"
 LEAN_PATH="$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true OddCapLocal.lean
 
 LEAN_PATH="$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true OddCandidate.lean
+
+LEAN_PATH="$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true OddQMargin.lean

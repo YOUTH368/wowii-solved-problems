@@ -40,3 +40,20 @@ certify all other omitted vertices, hence is not a complete branch proof.
 Exact source 12705 bytes, SHA-256 7f19bc37d67c2cdaacb3e88aed4c1e36185427d4b29276bedea5ab0ad85095a7.
 Independent source-first mathematical audit and exact fresh strict Lean
 replay passed, all three checkpoints standard axioms only.
+
+## Conditional Q-side margin reduction
+
+[OddQMargin.lean](OddQMargin.lean) proves actual finite SimpleGraph
+lemmas deriving the unmarked outside-A cap from the local 16-omission
+test; rank at least two implying degree at least three; the unmarked
+outside-Q profile (at least three outside-Q neighbours or the
+specified degree-three profile); and marked outside-Q margin at least
+three under an explicit local maximality inequality after the
+balanced-tie flip. The module does not derive the local flip
+maximality hypothesis from a global maximum cut or prove the full
+canonical residual closure. It is a conditional graph ingredient.
+
+Exact source 6028 bytes, SHA-256
+6e53a98ea4f8fd6d9b3716f366370cefab713b01af57f013c05164f2401ec0f2.
+Source-first mathematical audit and independent exact strict replay
+passed, all four named checkpoints standard axioms.
