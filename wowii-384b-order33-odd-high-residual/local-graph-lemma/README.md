@@ -23,3 +23,20 @@ The frozen source is 8586 bytes; strict author and separate independent
 source-first replay exited 0, four printed standard-axiom checkpoints.
 Run `lake update`, `lake exe cache get`, then `sh replay.sh`.
 Source code MIT. This research was developed with AI assistance.
+
+## Candidate pair avoiding capped rows
+
+`OddCandidate.lean` gives an independently checked finite SimpleGraph
+candidate-pair lemma. With disjoint A and Q, at least four candidates
+in a matching-induced S subset of Q, capped rows Z with at least three
+neighbours outside A and at most one outside Q, distinct incident
+triangle ranks at least two on Z and two excluded rank-2-to-4 ties,
+there are two nonadjacent candidates whose omission together with
+A minus any retained w leaves at least two neighbours for every Z row.
+Ordinary degree-three vertices are allowed under these hypotheses.
+This only handles the capped rows: it does not derive the margins or
+certify all other omitted vertices, hence is not a complete branch proof.
+
+Exact source 12705 bytes, SHA-256 7f19bc37d67c2cdaacb3e88aed4c1e36185427d4b29276bedea5ab0ad85095a7.
+Independent source-first mathematical audit and exact fresh strict Lean
+replay passed, all three checkpoints standard axioms only.

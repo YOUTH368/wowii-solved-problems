@@ -196,3 +196,9 @@ the two ties under explicit low-degree disjoint-mark and distinct-rank
 hypotheses. Independently checked in strict Lean. It does not yet connect
 the maximum-cut cap test to these hypotheses and is not an elimination
 of the full residual.
+
+The same [local package](local-graph-lemma/README.md) now contains the
+independently replayed candidate-pair avoiding capped rows lemma, allowing
+ordinary degree-three vertices under the explicit outside-neighbour
+margins. This is a conditional local ingredient and not a full residual
+closure.
