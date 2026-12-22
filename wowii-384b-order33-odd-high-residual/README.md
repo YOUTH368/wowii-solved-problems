@@ -206,3 +206,8 @@ closure.
 A further [conditional Q-side margin module](local-graph-lemma/OddQMargin.lean)
 formalizes the local unmarked cap and marked local-flip implications.
 It does not derive the whole structural bridge or close the conjecture.
+
+The [capped split-support rank bound](local-graph-lemma/OddSplitRankLowSwapJoined.lean)
+now derives the required local unmarked-neighbour restriction by an
+explicit 16-omission low swap, yielding rank at most four under the
+stated row and cap hypotheses. The full residual remains open.

@@ -57,3 +57,21 @@ Exact source 6028 bytes, SHA-256
 6e53a98ea4f8fd6d9b3716f366370cefab713b01af57f013c05164f2401ec0f2.
 Source-first mathematical audit and independent exact strict replay
 passed, all four named checkpoints standard axioms.
+
+## Composed capped split-support rank bound
+
+[OddSplitRankLowSwapJoined.lean](OddSplitRankLowSwapJoined.lean)
+formalizes the local omission cap and the actual low-vertex swap
+for finite SimpleGraph. In particular, under the specified
+disjoint A/Q rows, A size 15, split low vertex of degree two,
+two tie rows missing the unmarked Q vertices and having the
+specified outside-A margin, all other A rows having outside-A
+margin at least three, at most three marks, and absence of a
+feasible 16-vertex omission, any capped split support whose
+only possible outside-Q neighbour is its split low has triangle
+incidence rank at most 4. This derives the unmarked-Q-neighbour
+restriction from the explicit omission test, rather than assuming it.
+It does not establish the inherited margins, existence of such
+split supports, a complete remaining structural branch or WOWII #384b.
+The exact 12191-byte file passed strict independent source-first
+replay, five printed standard-axiom checks.

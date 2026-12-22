@@ -9,3 +9,5 @@ LEAN_PATH="$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true OddCapL
 LEAN_PATH="$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true OddCandidate.lean
 
 LEAN_PATH="$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true OddQMargin.lean
+
+LEAN_PATH="$lp" "$lean_bin" -j1 -DElab.async=false -DwarningAsError=true OddSplitRankLowSwapJoined.lean
