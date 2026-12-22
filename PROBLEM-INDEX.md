@@ -24,7 +24,7 @@ This catalogue distinguishes independent repositories from artifacts still in th
 
 ## Partial research in staging
 
-[WOWII #384b](https://github.com/YOUTH368/wowii-solved-problems/tree/104015bc18d8bfc4f8239d79fd802024855af57b/wowii-384b-maxcut-swaps) remains open in this catalogue: the linked maximum-cut lemmas are partial results, not a resolution. [Additional result packages](README.md) remain available in staging.
+[WOWII #384b](https://github.com/YOUTH368/wowii-solved-problems/tree/104015bc18d8bfc4f8239d79fd802024855af57b/wowii-384b-maxcut-swaps): our linked maximum-cut lemmas are independent partial results, not a resolution. An external complete Lean proof is available at [shuo44345-hub/wowii-384b-proof, pinned commit 26bed061](https://github.com/shuo44345-hub/wowii-384b-proof/tree/26bed06175449a587d8eba338254d859a3f31b8c); the [Formal Conjectures status PR #10928](https://github.com/google-deepmind/formal-conjectures/pull/10928) remains open pending proof registration (checked 22 December 2026). We have paused duplicate work. [Additional result packages](README.md) remain available in staging.
 
 ## Release convention
 

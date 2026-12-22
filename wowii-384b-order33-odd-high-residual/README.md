@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # WOWII #384b: only odd high-vertex counts remain at order 33
 
+**Status update, 22 December 2026.** This package records our independent partial results, not a complete solution. An external full Lean proof has been published at [shuo44345-hub/wowii-384b-proof, commit 26bed061](https://github.com/shuo44345-hub/wowii-384b-proof/tree/26bed06175449a587d8eba338254d859a3f31b8c). [Formal Conjectures PR #10928](https://github.com/google-deepmind/formal-conjectures/pull/10928) reports an independent source rebuild and a matching final theorem declaration; its status change is awaiting external-proof registration and is not yet merged. We have checked the pinned public theorem header and citation, but do not claim to have independently rebuilt the external 703-module project. Further duplicate proof work is paused. The historical statements below describe the scope of **our** reduction only.
+
 [The original conjecture](https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/) concerns the two-domination number of finite connected simple graphs on more than two vertices. The exact Lean endpoint `Wowii384b.Kernel.exists_catalog_counterexample_le_32_or_order33_t_minus_two` starts from an actual counterexample and produces an actual connected counterexample of no larger order. It is on **3–32 vertices, or on exactly 33 vertices** in canonical form with a degree-one zero-triangle leaf and one of these two parameter pairs:
 
 | Distinct triangle counts `t` | Vertices of degree at least 3 `h` | Remaining normalized mask codes |
