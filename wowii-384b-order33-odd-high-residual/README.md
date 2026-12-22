@@ -187,3 +187,12 @@ Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. First rebuil
 For the two-case reduction, scope and rigor were independently checked, and the exact two original modules were strictly replayed using independently verified unchanged predecessors. Both final theorems use only `propext`, `Classical.choice`, and `Quot.sound`. AI assistance was used. No priority or catalogue acceptance claim is made.
 
 [Proof prose: CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [Lean code: MIT](LICENSE).
+
+## Standalone local rank-five exception lemma
+
+[local-graph-lemma](local-graph-lemma/README.md) contains a separately
+replayable finite SimpleGraph result bounding a shared non-neighbour of
+the two ties under explicit low-degree disjoint-mark and distinct-rank
+hypotheses. Independently checked in strict Lean. It does not yet connect
+the maximum-cut cap test to these hypotheses and is not an elimination
+of the full residual.
