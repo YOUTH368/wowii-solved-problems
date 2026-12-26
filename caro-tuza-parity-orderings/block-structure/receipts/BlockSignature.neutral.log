@@ -1,0 +1,9 @@
+'ParityBlock.merge_signature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.merge_assoc' does not depend on any axioms
+'ParityBlock.merge_comm' does not depend on any axioms
+'ParityBlock.zero_merge' does not depend on any axioms
+'ParityBlock.signature_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.penaltyA_eq_zero_iff' depends on axioms: [propext]
+'ParityBlock.penaltyB_eq_zero_iff' depends on axioms: [propext]
+'ParityBlock.penaltyA_le_one' depends on axioms: [propext, Quot.sound]
+'ParityBlock.penaltyB_le_penaltyA' does not depend on any axioms

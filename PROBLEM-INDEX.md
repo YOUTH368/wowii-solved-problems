@@ -26,6 +26,8 @@ This catalogue distinguishes independent repositories from artifacts still in th
 
 [Horák–Rosa extended Petersen graphs: prescribed prime-order families](extended-petersen-odd-prime/README.md): actual chromatic index 2k+1 and one-factorization for the explicit odd k≥3 and even k≥2 admissible independent/dependent-swap families with prime n=4k+1. 39 Lean modules, 222 independently replayed declaration checks; the original 31-module odd-family prefix additionally passed a full fresh source build. Arbitrary S and composite n are outside the theorem. No claim of historical priority. Pending dedicated repository.
 
+[Caro–Tuza block-structure extension](caro-tuza-parity-orderings/block-structure/README.md): exact Hall-deficiency minimum and literal graph-order one-sum gluing, seven modules/32 independently replayed checks; the full block algorithm and linear/parameterized running-time conclusions remain paper-level. Not unrestricted graph ordering.
+
 [Caro–Tuza neighborhood-diversity extension](caro-tuza-parity-orderings/neighborhood-diversity/README.md): fixed-parameter recognition and exact defect minimization for both order types; 11 Lean modules, 67 independent checks for the graph-to-integer-formulation equivalence; running time is a paper-level consequence of the cited standard Parikh theorem. Same problem, not a general solution.
 
 [Caro–Tuza parity vertex orderings](caro-tuza-parity-orderings/README.md): exact A/B existence and minimum-violation formulas for all finite complete multipartite graphs; seven independently replayed Lean modules, 38 checked declarations. This is a verified special case, not a solution for arbitrary graphs. Initial staging snapshot pending dedicated repository.
