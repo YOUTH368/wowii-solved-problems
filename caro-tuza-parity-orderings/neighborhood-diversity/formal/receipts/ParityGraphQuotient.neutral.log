@@ -1,0 +1,8 @@
+'ParityFiveState.sum_counts_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.actualListDegree_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.actualListDegree_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.actualListDegree_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.graphLegal_eq_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.graphCost_eq_wordCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.lift_label_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.graph_cost_exists_iff_automaton' depends on axioms: [propext, Classical.choice, Quot.sound]

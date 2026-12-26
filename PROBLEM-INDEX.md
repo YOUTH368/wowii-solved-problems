@@ -24,6 +24,8 @@ This catalogue distinguishes independent repositories from artifacts still in th
 
 ## Partial research in staging
 
+[Caro–Tuza neighborhood-diversity extension](caro-tuza-parity-orderings/neighborhood-diversity/README.md): fixed-parameter recognition and exact defect minimization for both order types; 11 Lean modules, 67 independent checks for the graph-to-integer-formulation equivalence; running time is a paper-level consequence of the cited standard Parikh theorem. Same problem, not a general solution.
+
 [Caro–Tuza parity vertex orderings](caro-tuza-parity-orderings/README.md): exact A/B existence and minimum-violation formulas for all finite complete multipartite graphs; seven independently replayed Lean modules, 38 checked declarations. This is a verified special case, not a solution for arbitrary graphs. Initial staging snapshot pending dedicated repository.
 
 [WOWII #384b](https://github.com/YOUTH368/wowii-solved-problems/tree/104015bc18d8bfc4f8239d79fd802024855af57b/wowii-384b-maxcut-swaps): our linked maximum-cut lemmas are independent partial results, not a resolution. An external complete Lean proof is available at [shuo44345-hub/wowii-384b-proof, pinned commit 26bed061](https://github.com/shuo44345-hub/wowii-384b-proof/tree/26bed06175449a587d8eba338254d859a3f31b8c); the [Formal Conjectures status PR #10928](https://github.com/google-deepmind/formal-conjectures/pull/10928) remains open pending proof registration (checked 22 December 2026). We have paused duplicate work. [Additional result packages](README.md) remain available in staging.

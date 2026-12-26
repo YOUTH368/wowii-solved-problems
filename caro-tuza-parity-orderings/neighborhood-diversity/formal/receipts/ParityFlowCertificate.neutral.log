@@ -1,0 +1,6 @@
+'DirectedEuler.follows_supportConnected' depends on axioms: [propext, Quot.sound]
+'ParityFiveState.costWalk_to_edgeList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.edgeList_to_costWalk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.automaton_cost_iff_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.literal_complete_order_cost_iff_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.literal_complete_type_exists_iff_flow' depends on axioms: [propext, Classical.choice, Quot.sound]

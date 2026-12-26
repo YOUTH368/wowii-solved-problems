@@ -1,0 +1,4 @@
+'ParityFiveState.transitionList_length_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.linear_conditions_iff_support_ILP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.flow_iff_support_ILP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.literal_complete_order_cost_iff_support_ILP' depends on axioms: [propext, Classical.choice, Quot.sound]

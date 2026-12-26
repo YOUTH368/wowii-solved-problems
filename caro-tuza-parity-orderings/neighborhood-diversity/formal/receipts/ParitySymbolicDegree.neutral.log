@@ -1,0 +1,7 @@
+'ParityFiveState.sum_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.symbolic_degree_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.symbolic_degree_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.degree_eq_orig' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.symbolic_no_removed_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.actual_symbolic_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.actual_symbolic_B' depends on axioms: [propext, Classical.choice, Quot.sound]

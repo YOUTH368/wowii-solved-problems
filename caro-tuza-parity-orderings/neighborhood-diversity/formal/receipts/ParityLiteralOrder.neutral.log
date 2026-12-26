@@ -1,0 +1,7 @@
+'ParityFiveState.graphLegal_iff_literal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.graphCost_eq_literalCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.literalCost_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.perm_complete_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.positive_class_counts' depends on axioms: [propext, Quot.sound]
+'ParityFiveState.literal_complete_order_cost_iff_automaton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.literal_complete_type_exists_iff_automaton' depends on axioms: [propext, Classical.choice, Quot.sound]

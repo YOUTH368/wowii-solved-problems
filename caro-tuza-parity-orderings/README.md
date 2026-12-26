@@ -4,6 +4,9 @@
 
 This research note studies the Type-A (odd-or-zero) and Type-B (odd-or-zero, with a sink exception) vertex orderings from Caro and Tuza, and from Section 7 of the 32nd Workshop on Cycles and Colourings problem list (2024).
 
+
+**Further result (26 December 2026):** [Fixed-parameter algorithm with bounded neighborhood diversity](neighborhood-diversity/README.md). The actual-graph exact-defect-to-support-ILP reduction is independently Lean-verified (11 modules, 67 named checkpoints); the deterministic $2^{O(k^3)}N^{O(1)}$ algorithm follows from an external Parikh-membership theorem, with runtime proof at paper level. General unrestricted complexity remains unresolved here.
+
 ## Result
 
 Let a finite complete multipartite graph have $r$ nonempty parts, and let $p$ be the number of parts of odd cardinality. For an ordering of its vertices, let $a(v)$ count adjacent vertices earlier in the order and $b(v)$ count adjacent vertices later in the order.

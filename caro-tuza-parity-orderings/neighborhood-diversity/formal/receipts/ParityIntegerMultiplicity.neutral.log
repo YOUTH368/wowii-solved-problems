@@ -1,0 +1,6 @@
+'ParityFiveState.expand_map_count' depends on axioms: [propext, Quot.sound]
+'ParityFiveState.expand_map_sum' depends on axioms: [propext]
+'ParityFiveState.expand_count_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.edgeConditions_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.linearConditions_iff_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.flow_iff_linear_conditions' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+'DirectedEuler.follows_append' does not depend on any axioms
+'DirectedEuler.follows_append_split' does not depend on any axioms
+'DirectedEuler.follows_imbalance' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.exists_maxTrail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.maxTrail_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.balanced_closed_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.directed_euler_trail' depends on axioms: [propext, Classical.choice, Quot.sound]

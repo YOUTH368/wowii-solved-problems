@@ -1,0 +1,6 @@
+'ParityFiveState.step_target_ne_untouched' does not depend on any axioms
+'ParityFiveState.project_suffix' depends on axioms: [propext]
+'ParityFiveState.countWalk_state_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.countWalk_step_invariant' depends on axioms: [propext, Quot.sound]
+'ParityFiveState.acceptedWalk_all_states_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityFiveState.exact_letter_walk_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
