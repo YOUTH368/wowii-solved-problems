@@ -1,0 +1,2 @@
+'OddEPG.odd_prime_prescribed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.odd_prime_odd_lengths_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

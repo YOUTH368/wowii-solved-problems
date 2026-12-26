@@ -1,0 +1,4 @@
+'EPGHole.joined_append_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_flatMap_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_target_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_partition' depends on axioms: [propext, Classical.choice, Quot.sound]

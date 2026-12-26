@@ -1,0 +1,5 @@
+'OddEPG.left_right_lengths_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aPairIndex_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bPairIndex_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_closed_pair_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_closed_pair_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]

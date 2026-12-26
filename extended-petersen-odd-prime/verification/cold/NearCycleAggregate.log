@@ -1,0 +1,4 @@
+'EPGHole.key_near_regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_near_reindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primeCycleBlock_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primeKeyNear_cover' depends on axioms: [propext, Classical.choice, Quot.sound]

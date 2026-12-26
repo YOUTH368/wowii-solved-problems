@@ -1,0 +1,4 @@
+'EPGHole.hasFactors_properEdgeColoring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.hasFactors_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.properEdgeColoring_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.hasFactors_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

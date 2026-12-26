@@ -1,0 +1,393 @@
+MODULES.txt: OK
+lean/CyclePathSplit.lean: OK
+lean/CyclicLengthCover.lean: OK
+lean/ExtendedPetersen.lean: OK
+lean/ExtendedPetersenDegree.lean: OK
+lean/GraphFactorColor.lean: OK
+lean/GraphFactors.lean: OK
+lean/HoleFactorsAssembly.lean: OK
+lean/HolePairing.lean: OK
+lean/JoinedPartition.lean: OK
+lean/JoinedPartitionKey.lean: OK
+lean/JoinedSym2Cover.lean: OK
+lean/NearCycleAggregate.lean: OK
+lean/OddEPGArithmetic.lean: OK
+lean/OddEPGCanonicalKey.lean: OK
+lean/OddEPGChromaticIndex.lean: OK
+lean/OddEPGClosedWalk.lean: OK
+lean/OddEPGFinal.lean: OK
+lean/OddEPGFullLabels.lean: OK
+lean/OddEPGHoleCore.lean: OK
+lean/OddEPGHoleEnumeration.lean: OK
+lean/OddEPGHoleNear.lean: OK
+lean/OddEPGKeyMatching.lean: OK
+lean/OddEPGLengthPartition.lean: OK
+lean/OddEPGStepArithmetic.lean: OK
+lean/OddEPGWideFamily.lean: OK
+lean/OrbitExactCover.lean: OK
+lean/OrbitListCover.lean: OK
+lean/PrimeCyclePath.lean: OK
+lean/PrimeSlotsFactors.lean: OK
+lean/SlotCycleCover.lean: OK
+lean/SpokeComplement.lean: OK
+verification/author/CyclePathSplit.exit: OK
+verification/author/CyclePathSplit.log: OK
+verification/author/CyclicLengthCover.exit: OK
+verification/author/CyclicLengthCover.log: OK
+verification/author/ExtendedPetersen.exit: OK
+verification/author/ExtendedPetersen.log: OK
+verification/author/ExtendedPetersenDegree.exit: OK
+verification/author/ExtendedPetersenDegree.log: OK
+verification/author/GraphFactorColor.exit: OK
+verification/author/GraphFactorColor.log: OK
+verification/author/GraphFactors.exit: OK
+verification/author/GraphFactors.log: OK
+verification/author/HoleFactorsAssembly.exit: OK
+verification/author/HoleFactorsAssembly.log: OK
+verification/author/HolePairing.exit: OK
+verification/author/HolePairing.log: OK
+verification/author/JoinedPartition.exit: OK
+verification/author/JoinedPartition.log: OK
+verification/author/JoinedPartitionKey.exit: OK
+verification/author/JoinedPartitionKey.log: OK
+verification/author/JoinedSym2Cover.exit: OK
+verification/author/JoinedSym2Cover.log: OK
+verification/author/NearCycleAggregate.exit: OK
+verification/author/NearCycleAggregate.log: OK
+verification/author/OddEPGArithmetic.exit: OK
+verification/author/OddEPGArithmetic.log: OK
+verification/author/OddEPGCanonicalKey.exit: OK
+verification/author/OddEPGCanonicalKey.log: OK
+verification/author/OddEPGChromaticIndex.exit: OK
+verification/author/OddEPGChromaticIndex.log: OK
+verification/author/OddEPGClosedWalk.exit: OK
+verification/author/OddEPGClosedWalk.log: OK
+verification/author/OddEPGFinal.exit: OK
+verification/author/OddEPGFinal.log: OK
+verification/author/OddEPGFullLabels.exit: OK
+verification/author/OddEPGFullLabels.log: OK
+verification/author/OddEPGHoleCore.exit: OK
+verification/author/OddEPGHoleCore.log: OK
+verification/author/OddEPGHoleEnumeration.exit: OK
+verification/author/OddEPGHoleEnumeration.log: OK
+verification/author/OddEPGHoleNear.exit: OK
+verification/author/OddEPGHoleNear.log: OK
+verification/author/OddEPGKeyMatching.exit: OK
+verification/author/OddEPGKeyMatching.log: OK
+verification/author/OddEPGLengthPartition.exit: OK
+verification/author/OddEPGLengthPartition.log: OK
+verification/author/OddEPGStepArithmetic.exit: OK
+verification/author/OddEPGStepArithmetic.log: OK
+verification/author/OddEPGWideFamily.exit: OK
+verification/author/OddEPGWideFamily.log: OK
+verification/author/OrbitExactCover.exit: OK
+verification/author/OrbitExactCover.log: OK
+verification/author/OrbitListCover.exit: OK
+verification/author/OrbitListCover.log: OK
+verification/author/PrimeCyclePath.exit: OK
+verification/author/PrimeCyclePath.log: OK
+verification/author/PrimeSlotsFactors.exit: OK
+verification/author/PrimeSlotsFactors.log: OK
+verification/author/SlotCycleCover.exit: OK
+verification/author/SlotCycleCover.log: OK
+verification/author/SpokeComplement.exit: OK
+verification/author/SpokeComplement.log: OK
+verification/checkpoint-count.txt: OK
+verification/independent-receipts.tsv: OK
+verification/lean.version: OK
+verification/neutral/CyclePathSplit.exit: OK
+verification/neutral/CyclePathSplit.log: OK
+verification/neutral/CyclicLengthCover.exit: OK
+verification/neutral/CyclicLengthCover.log: OK
+verification/neutral/ExtendedPetersen.exit: OK
+verification/neutral/ExtendedPetersen.log: OK
+verification/neutral/ExtendedPetersenDegree.exit: OK
+verification/neutral/ExtendedPetersenDegree.log: OK
+verification/neutral/GraphFactorColor.exit: OK
+verification/neutral/GraphFactorColor.log: OK
+verification/neutral/GraphFactors.exit: OK
+verification/neutral/GraphFactors.log: OK
+verification/neutral/HoleFactorsAssembly.exit: OK
+verification/neutral/HoleFactorsAssembly.log: OK
+verification/neutral/HolePairing.exit: OK
+verification/neutral/HolePairing.log: OK
+verification/neutral/JoinedPartition.exit: OK
+verification/neutral/JoinedPartition.log: OK
+verification/neutral/JoinedPartitionKey.exit: OK
+verification/neutral/JoinedPartitionKey.log: OK
+verification/neutral/JoinedSym2Cover.exit: OK
+verification/neutral/JoinedSym2Cover.log: OK
+verification/neutral/NearCycleAggregate.exit: OK
+verification/neutral/NearCycleAggregate.log: OK
+verification/neutral/OddEPGArithmetic.exit: OK
+verification/neutral/OddEPGArithmetic.log: OK
+verification/neutral/OddEPGCanonicalKey.exit: OK
+verification/neutral/OddEPGCanonicalKey.log: OK
+verification/neutral/OddEPGChromaticIndex.exit: OK
+verification/neutral/OddEPGChromaticIndex.log: OK
+verification/neutral/OddEPGClosedWalk.exit: OK
+verification/neutral/OddEPGClosedWalk.log: OK
+verification/neutral/OddEPGFinal.exit: OK
+verification/neutral/OddEPGFinal.log: OK
+verification/neutral/OddEPGFullLabels.exit: OK
+verification/neutral/OddEPGFullLabels.log: OK
+verification/neutral/OddEPGHoleCore.exit: OK
+verification/neutral/OddEPGHoleCore.log: OK
+verification/neutral/OddEPGHoleEnumeration.exit: OK
+verification/neutral/OddEPGHoleEnumeration.log: OK
+verification/neutral/OddEPGHoleNear.exit: OK
+verification/neutral/OddEPGHoleNear.log: OK
+verification/neutral/OddEPGKeyMatching.exit: OK
+verification/neutral/OddEPGKeyMatching.log: OK
+verification/neutral/OddEPGLengthPartition.exit: OK
+verification/neutral/OddEPGLengthPartition.log: OK
+verification/neutral/OddEPGStepArithmetic.exit: OK
+verification/neutral/OddEPGStepArithmetic.log: OK
+verification/neutral/OddEPGWideFamily.exit: OK
+verification/neutral/OddEPGWideFamily.log: OK
+verification/neutral/OrbitExactCover.exit: OK
+verification/neutral/OrbitExactCover.log: OK
+verification/neutral/OrbitListCover.exit: OK
+verification/neutral/OrbitListCover.log: OK
+verification/neutral/PrimeCyclePath.exit: OK
+verification/neutral/PrimeCyclePath.log: OK
+verification/neutral/PrimeSlotsFactors.exit: OK
+verification/neutral/PrimeSlotsFactors.log: OK
+verification/neutral/SlotCycleCover.exit: OK
+verification/neutral/SlotCycleCover.log: OK
+verification/neutral/SpokeComplement.exit: OK
+verification/neutral/SpokeComplement.log: OK
+Fresh replay output: <fresh-build-directory>
+Compiling OddEPGArithmetic
+'OddEPG.ordinaryMiddle_ranges' depends on axioms: [propext, Quot.sound]
+'OddEPG.ordinaryMiddle_distinct' depends on axioms: [propext, Quot.sound]
+'OddEPG.aMiddle_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseA_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseB_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+3d25281aab6d597c3d3aeec0a35a8c73c5f73c4805855afd79a8320586b5d0e0  <fresh-build-directory>/objects/OddEPGArithmetic.olean
+Compiling OddEPGFullLabels
+'OddEPG.aLabel_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bLabel_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aMiddle_wide_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_wide_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aMiddle_wide_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_wide_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aLabel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bLabel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+e3ab471ebdf230b71360261facebbec8e6e90a33b555f7ce1314fe4f42acee7f  <fresh-build-directory>/objects/OddEPGFullLabels.olean
+Compiling OddEPGStepArithmetic
+'OddEPG.caseA_index_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseB_index_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseA_ordinary_length_pairs' depends on axioms: [propext, Quot.sound]
+'OddEPG.caseB_ordinary_length_pairs' depends on axioms: [propext, Quot.sound]
+'OddEPG.caseA_special_length_pairs' depends on axioms: [propext, Quot.sound]
+'OddEPG.caseB_special_length_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.stepRep_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+21566375e86faa62cefb4180fb7ba4e4437818ffd776e95aaf96d9fc7108e26d  <fresh-build-directory>/objects/OddEPGStepArithmetic.olean
+Compiling HolePairing
+'EPGHole.deg_append' depends on axioms: [propext, Quot.sound]
+'EPGHole.deg_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.deg_spokes' depends on axioms: [propext, Quot.sound]
+'EPGHole.joined_deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.paired_hole_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+2c5ef1e9e43346d2ffb6d5fb677289c8a5452d68bf355122bf2219f6b1db8e1f  <fresh-build-directory>/objects/HolePairing.olean
+Compiling CyclePathSplit
+'EPGHole.paired_even_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.paired_append_single' depends on axioms: [propext, Quot.sound]
+'EPGHole.path_split' depends on axioms: [propext]
+'EPGHole.tail_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.first_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.odd_path_near_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+1b930947101ee705848f8978445018066383c7b4c558c33428001ed83a40f4e9  <fresh-build-directory>/objects/CyclePathSplit.olean
+Compiling OrbitExactCover
+'EPGOrbit.orbitEdge_eq_iff' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.translated_rep_eq' depends on axioms: [propext]
+'EPGOrbit.edgeOrbit_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.edgeCover_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.edgeOrbit_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_edgeOrbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_edgeCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.edgeCover_unique_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.edgeCover_no_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.split_edgeCover_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.split_edgeCover_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+43f871eb6234d0c5a6ba67deeea21429b60c8273be133b663feba8f43b2bc662  <fresh-build-directory>/objects/OrbitExactCover.olean
+Compiling CyclicLengthCover
+'EPGOrbit.mem_positiveLengths_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_noOpposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_positiveLengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_one_orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_complete_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_complete_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.cyclic_split_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_complete_cyclic_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+ab4bb4fa0f2a8c9b851fee4aaf72a94a7a6752186194b93eaae19f61458d9f23  <fresh-build-directory>/objects/CyclicLengthCover.olean
+Compiling OddEPGClosedWalk
+'OddEPG.left_right_lengths_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aPairIndex_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bPairIndex_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_closed_pair_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_closed_pair_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+d556a3d3bd3d7d4f755e2987927ca422248ea906476ea0a86b958d9cd655bfd7  <fresh-build-directory>/objects/OddEPGClosedWalk.olean
+Compiling PrimeCyclePath
+'EPGHole.pathEdges_ofFn' depends on axioms: [propext, Quot.sound]
+'EPGHole.primeWalk_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primePath_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primeWalk_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.prime_cycle_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.prime_cycle_near_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+c65cfd3e1f4a54e956f7acb2b53d38a21abfc3f88d9436879b4b93a3f2edc195  <fresh-build-directory>/objects/PrimeCyclePath.olean
+Compiling OddEPGKeyMatching
+'OddEPG.left_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.right_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.leftEdges_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.rightEdges_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aZLabel_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bZLabel_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.cyclicDist_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_key_edge_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_key_edge_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+3989c58b1f9d83d280faa0cc2fb967f5666ee943e2ae775f108c530019125186  <fresh-build-directory>/objects/OddEPGKeyMatching.olean
+Compiling OrbitListCover
+'EPGOrbit.unordered_directedOrbitList' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.orbitEdge_injective_of_ne_neg' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.directedOrbitList_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.ofFn_directedOrbit_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.orbitLists_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+bd695dd568c07a5de9616ad0f6e5d2a9159c0a39334ed9e548394e03924e95e5  <fresh-build-directory>/objects/OrbitListCover.olean
+Compiling OddEPGLengthPartition
+'OddEPG.lrLength_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.lrLength_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.slotDiff_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.slotDiff_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sideDiffs_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sideDiffs_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_key_slot_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_key_slot_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+c6d55e6f936134c7ecc0136ad7d6de6b464c67c86775535efa667f81e7ef0906  <fresh-build-directory>/objects/OddEPGLengthPartition.olean
+Compiling JoinedSym2Cover
+'EPGLayer.layerEdge_injective' depends on axioms: [propext, Quot.sound]
+'EPGLayer.spokeEdge_injective' depends on axioms: [propext, Quot.sound]
+'EPGLayer.layerEdge_ne_of_bool_ne' depends on axioms: [propext, Quot.sound]
+'EPGLayer.layerEdge_ne_spoke' depends on axioms: [propext, Quot.sound]
+'EPGLayer.opposite_layer_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.layer_spoke_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.prismCover_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.joined_unordered' depends on axioms: [propext, Quot.sound]
+'EPGLayer.joined_unordered_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.joined_unordered_nodup' depends on axioms: [propext, Quot.sound]
+392a41a7955efa247cff0f9a7d89937aee3302f411c39d6b96210eecac1c91a9  <fresh-build-directory>/objects/JoinedSym2Cover.olean
+Compiling OddEPGCanonicalKey
+'OddEPG.orientPair_incidence' depends on axioms: [propext]
+'OddEPG.orientPair_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientedKey_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientedKey_cycle_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_key_canonical_reps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_key_canonical_reps' depends on axioms: [propext, Classical.choice, Quot.sound]
+827bd01d05021498d2990835c6405d7d1523b25f28e47dd013509a453de9d004  <fresh-build-directory>/objects/OddEPGCanonicalKey.olean
+Compiling JoinedPartition
+'EPGHole.joined_append_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_flatMap_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_target_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+4108c41cba3effaf61c8962ad1ab3da37cf4fcb08b194da4217a0e5adfbbdcf3  <fresh-build-directory>/objects/JoinedPartition.olean
+Compiling GraphFactors
+'EPGHole.incidence_card_eq_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.graph_factors_of_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+af36a1a929caa93c29689ca5007e90801aa80406b326f199fbf4771b707a7a80  <fresh-build-directory>/objects/GraphFactors.olean
+Compiling JoinedPartitionKey
+'EPGHole.joined_partition_of_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_partition_block_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+65bad94173d2535c4f71b3d1dae6d3d01575bb1bb4de57c7e9d109a96632a127  <fresh-build-directory>/objects/JoinedPartitionKey.olean
+Compiling ExtendedPetersen
+'EPGLayer.layerEdge_image_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.spokeEdge_image_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.sideLengths_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.sideLengths_noOpposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.epgEdges_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.epgEdges_no_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.extendedPetersen_edgeSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.extendedPetersen_adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.joined_cover_is_edgeSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+6b168e95da6faf893f76a96749ce2d45743ce429bbd75bb286ce9d12c417a4f8  <fresh-build-directory>/objects/ExtendedPetersen.olean
+Compiling OddEPGHoleCore
+'OddEPG.sidePos_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sidePos_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientedSidePos_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.keyHoleMap_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+9c04d68d1cb8e487d26027316538bc96bcfd225fe7e46fbc86dfd4b3062811df  <fresh-build-directory>/objects/OddEPGHoleCore.olean
+Compiling OddEPGHoleNear
+'OddEPG.holeEquiv_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.slotDiff_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.nearAtSlot_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.nearAtHole_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+e851d1fdd130f23ac3e19814f78e533012e1aa5cf8db78985f3274e769b729a7  <fresh-build-directory>/objects/OddEPGHoleNear.olean
+Compiling OddEPGHoleEnumeration
+'OddEPG.supportAt_bijective' does not depend on any axioms
+'OddEPG.support_near_perm_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.support_near_flatten_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.supportVertices_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.outsideVertices_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.support_outside_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+59978724dc1765cf1ec411ac0bc3f89909c9181a733928c65f6580a15c864e75  <fresh-build-directory>/objects/OddEPGHoleEnumeration.olean
+Compiling NearCycleAggregate
+'EPGHole.key_near_regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_near_reindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primeCycleBlock_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primeKeyNear_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+0a26ecba3e460eb56c420d512ca147175161e239beebd6c8625e3e4d24f93217  <fresh-build-directory>/objects/NearCycleAggregate.olean
+Compiling ExtendedPetersenDegree
+'EPGGraph.horizontalNeighbors_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.horizontalNeighbors_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.horizontal_spoke_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.extendedPetersen_neighborFinset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.extendedPetersen_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.extendedPetersen_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+722a8d6ffb26a971a436470a1a40f3a44161e5f06fbf19433f61cb3c0741dcd5  <fresh-build-directory>/objects/ExtendedPetersenDegree.olean
+Compiling HoleFactorsAssembly
+'EPGHole.assemblyBlocks_left' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_right' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_spokes' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.concrete_hole_assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
+b0fc87c3ac27fe9c72dd121713a166222f609c7cbc761eb564d62e703f5293f3  <fresh-build-directory>/objects/HoleFactorsAssembly.olean
+Compiling SpokeComplement
+'EPGHole.allSpokes_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.complementSpokes_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.spoke_complement_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_with_complement_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+187b5a6130e4088e656c7b754f368cd4ce0f4cc64d0e256ec757d29ae1dc5e82  <fresh-build-directory>/objects/SpokeComplement.olean
+Compiling SlotCycleCover
+'EPGHole.slotCycle_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.slotDiff_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.slotCycles_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+40a12cca076f31ba251bb736afb0488f723d603d276e4ce6363406b0e08b4c66  <fresh-build-directory>/objects/SlotCycleCover.olean
+Compiling PrimeSlotsFactors
+'EPGHole.prime_slots_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+17e86a4e750e46ff7479738272624d573e89bebef8ed7020330392c83f5b33fe  <fresh-build-directory>/objects/PrimeSlotsFactors.olean
+Compiling OddEPGFinal
+'OddEPG.nearOnLabel_flatMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.rainbow_key_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseA_actual_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseB_actual_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+31299ad05b4931e6121926a997b5d7f1fecca89b6fa9d4e0a80913a720169d4e  <fresh-build-directory>/objects/OddEPGFinal.olean
+Compiling OddEPGWideFamily
+'OddEPG.sideDiffs_eq_prescribed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.prescribedLengths_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.prescribedLengths_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.odd_prime_prescribed_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.odd_prime_odd_lengths_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+e8ee3a433fdac005caa1cd017b6ea8851973853122f61c244a1ae136f613eb39  <fresh-build-directory>/objects/OddEPGWideFamily.olean
+Compiling GraphFactorColor
+'EPGHole.hasFactors_properEdgeColoring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.hasFactors_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.properEdgeColoring_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.hasFactors_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+28b83f8415e87b5a6d675a923f16f75eb79f5543c428ae106b1d2d79b3094aa0  <fresh-build-directory>/objects/GraphFactorColor.olean
+Compiling OddEPGChromaticIndex
+'OddEPG.odd_prime_prescribed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.odd_prime_odd_lengths_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+4fc768cd63f3381fa0cb48feea30deb509454161710122d043a6fd789be28058  <fresh-build-directory>/objects/OddEPGChromaticIndex.olean
+PASS 31 modules; 170 standard-axiom (or axiom-free) checks
