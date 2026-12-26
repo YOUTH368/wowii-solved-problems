@@ -1,0 +1,5 @@
+'MultipartiteParity.potential_step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.deletion_attains_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.deletion_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.exact_min_violations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.typeA_classification' depends on axioms: [propext, Classical.choice, Quot.sound]

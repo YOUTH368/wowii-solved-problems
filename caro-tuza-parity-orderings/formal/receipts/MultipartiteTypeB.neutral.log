@@ -1,0 +1,3 @@
+'MultipartiteParity.normalizedB_oddParts_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.normalizedB_of_oddParts_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.normalizedB_classification' depends on axioms: [propext, Classical.choice, Quot.sound]

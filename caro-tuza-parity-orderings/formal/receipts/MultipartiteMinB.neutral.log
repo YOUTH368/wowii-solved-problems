@@ -1,0 +1,10 @@
+'MultipartiteParity.BWordCost_le_wordCost' depends on axioms: [propext, Quot.sound]
+'MultipartiteParity.BWordCost_eq_zero_iff' depends on axioms: [propext]
+'MultipartiteParity.mixed_seen_BWordCost_eq' does not depend on any axioms
+'MultipartiteParity.BWordCost_empty_split' depends on axioms: [propext, Quot.sound]
+'MultipartiteParity.minB_le_potential_block' depends on axioms: [propext, Quot.sound]
+'MultipartiteParity.minB_lower_word' depends on axioms: [propext, choice, Quot.sound]
+'MultipartiteParity.potential_after_odd_deletion_eq_minB' depends on axioms: [propext, Quot.sound]
+'MultipartiteParity.exact_min_BWord_violations' depends on axioms: [propext, choice, Quot.sound]
+'MultipartiteParity.actualBCost_eq_BWordCost' depends on axioms: [propext, Quot.sound]
+'MultipartiteParity.general_complete_multipartite_min_Bviolations' depends on axioms: [propext, choice, Quot.sound]

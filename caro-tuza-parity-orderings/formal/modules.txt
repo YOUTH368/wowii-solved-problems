@@ -1,0 +1,7 @@
+MultipartiteParity
+MultipartiteTypeB
+MultipartiteOrderWord
+MultipartiteTypeBWord
+MultipartiteGeneralOrder
+MultipartiteMinB
+MultipartiteGap

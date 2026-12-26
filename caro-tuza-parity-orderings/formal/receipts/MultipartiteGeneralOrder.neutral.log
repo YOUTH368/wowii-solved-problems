@@ -1,0 +1,10 @@
+'MultipartiteParity.lift_label_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.realize_vertex_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.actualDegree_eq_wordDegree' depends on axioms: [propext, Quot.sound]
+'MultipartiteParity.actualCost_eq_wordCost' depends on axioms: [propext, Quot.sound]
+'MultipartiteParity.actualB_iff_BWord' depends on axioms: [propext, Quot.sound]
+'MultipartiteParity.general_complete_multipartite_min_violations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MultipartiteParity.general_complete_multipartite_typeA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.general_complete_multipartite_typeB' depends on axioms: [propext, Classical.choice, Quot.sound]

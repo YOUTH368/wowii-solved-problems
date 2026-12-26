@@ -1,0 +1,5 @@
+'MultipartiteParity.realizes_step_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.deletion_to_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.word_to_deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.deletion_iff_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultipartiteParity.exact_min_word_violations' depends on axioms: [propext, Classical.choice, Quot.sound]

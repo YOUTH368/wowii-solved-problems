@@ -1,0 +1,16 @@
+# Complete multipartite parity-driven vertex ordering: exact verified seven-module kernel source closure
+
+Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. Public source original Workshop 2024 §7 https://arxiv.org/html/2411.10046v1#S7. This is a partial solution for complete multipartite graphs only, not unrestricted graph complexity.
+
+Let p be the number of odd-sized partite classes. For graphs with >=2 nonempty parts:
+- Type A exists iff p=1 or 2; minimum violating vertices = 1 when p=0, otherwise ceil(p/2)-1.
+- Type B exists iff p<=3; minimum violations = max(0,floor((p-2)/2)).
+Edgeless graph (<=1 nonempty part) has both optima 0. The improvement from Type A to Type B is at most one, and is exactly one iff there are at least two nonempty parts and either p=0 or p is odd with p>=3. Type A allows zero or odd predecessor degree, Type B also permits no later neighbor.
+
+Main exact graph endpoints general_complete_multipartite_min_violations and general_complete_multipartite_typeA/B in MultipartiteGeneralOrder, and general_complete_multipartite_min_Bviolations in MultipartiteMinB. MultipartiteGap proves the two exact closed-form gap corollaries. Under global complete multipartite adjacency labeling, base being a complete duplicate-free vertex enumeration and declared label size counts, the endpoints quantify all permutations of that list and include actual graph adjacent predecessor/successor counts in reverse-order interpretation.
+
+Evidence: all seven source modules rebuilt in independent isolated stages, exact module dependencies signed and fresh (four core sources serial, GeneralOrder separately atop exact neutral core, MinB separately atop exact neutral core + GeneralOrder, Gap separately atop the exact neutral six-module closure). All 38 printed checkpoints strict Lean, axiom-free or standard subsets; unqualified choice in MinB log is Classical.choice opened in namespace. All seven neutral objects and logs byte-match prior author. This is compositional independent source rebuild of the project closure with cached pinned external dependencies, not one cold run in the specific source-only staging directory. No .olean files distributed here; object digests serve evidence only. Source and logs checksums contained in manifests.
+
+To reproduce, configure Lean 4.33.1 and Mathlib at the exact revision above (and its pinned transitive packages listed in EXTERNAL-REVISIONS.tsv), set LEAN_BIN and MATHLIB_PATH to the executable and colon-separated library directories, then invoke bash replay.sh from a fresh source-only snapshot. The script checks source hashes, writes all local replay logs and exit codes, validates each expected printed axiom report against the standard whitelist, and fails on diagnostics or missing reports. External Git revisions must be verified when preparing the dependency environment. No human peer-review or absolute originality claim.
+
+The independent receipt logs bundled in receipts/ can be validated without recompiling using python3 check-receipts.py receipts. This checks formatting, completeness and allowed axiom reports, not provenance or actual compiler execution. The fresh compiler replay independently checks those separately.
