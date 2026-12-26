@@ -1,8 +1,8 @@
-# An explicit odd-prime family of class-1 extended Petersen graphs
+# Explicit odd- and even-parameter prime-order families of class-1 extended Petersen graphs
 
-**Mathematical report and Lean formalization.** This project concerns Conjecture 3.1 of the 32nd Workshop on Cycles and Colourings, originally proposed by Horák and Rosa in 2005. It proves a particular infinite-parameter family of class-1 extended Petersen graphs, not the full conjecture.
+**Mathematical report and Lean formalization.** This project concerns Conjecture 3.1 of the 32nd Workshop on Cycles and Colourings, originally proposed by Horák and Rosa in 2005. It proves specified odd- and even-parameter prime-order families of class-1 extended Petersen graphs, not the full conjecture.
 
-## Result
+## Odd-parameter result
 
 Let k be odd, k >= 3, and n = 4k+1 be prime. Let S choose one length from each pair {2i-1,2i}, i=1,...,k. The exact admissible swap choices, signed rainbow-cycle construction, and factorization are specified in [proofs/THEOREM.md](proofs/THEOREM.md). Every graph in this family admits a decomposition into exactly 2k+1 edge-disjoint perfect matchings.
 
@@ -17,13 +17,27 @@ The main formal endpoints are:
 
 An optimal edge coloring is formally proved by coloring each perfect factor differently and using the degree lower bound.
 
-The broader counting/isomorphism observation in the theorem note is paper-level; Dirichlet's theorem and the external isomorphism results are not reproven here. No claim is made for arbitrary sets S, for composite n, for priority over all related work, or for journal peer-review.
+The broader counting/isomorphism observation in the odd-family theorem note is paper-level; Dirichlet's theorem and the external isomorphism results are not reproven here. No claim is made for arbitrary sets S, for composite n, for priority over all related work, or for journal peer-review.
+
+## Even-parameter extension
+
+Let k=2h with h >= 1 and n=4k+1=8h+1 prime. The exact independent swap choices and two-block signed cycle are stated in [proofs/EVEN-THEOREM.md](proofs/EVEN-THEOREM.md). Every such prescribed graph likewise has a decomposition into 2k+1 perfect factors and chromatic index exactly 2k+1.
+
+The additional main endpoints in lean/EvenEPGActual.lean are EvenEPG.even_prime_prescribed_factors and EvenEPG.even_prime_prescribed_chromaticIndex. The latter includes a proper edge coloring of the actual graph edge set and a lower bound for every coloring. The five additional modules explicitly discharge all label and length conditions of a generic rainbow-key factorization theorem. A further dependent-swap extension is specified below; neither construction settles arbitrary S or composite n.
+
+Prior work already proves the balanced family for even k, and the no-swap all-odd connection set is multiplier-isomorphic to a balanced graph. We claim the specified construction and its exact formal theorem, not novelty over every known graph class. The count of distinct connection sets in the even proof is a paper-level observation, not an isomorphism count.
+
+### Dependent-swap extension
+
+For the same even parameter k=2h and prime n=8h+1, certain further first-block swaps can be enabled provided their corresponding second-block partner is also swapped. The precise admissibility condition and construction are in [proofs/DEPENDENT-THEOREM.md](proofs/DEPENDENT-THEOREM.md).
+
+The three extra Lean modules culminate in EvenEPG.even_prime_dependent_factors and EvenEPG.even_prime_dependent_chromaticIndex in lean/EvenEPGDependentActual.lean. They prove an actual one-factorization and exact chromatic index 4h+1 for every such dependent swap function. This includes the earlier independent-swap family. The separate paper-level counting argument shows the constructed connection-set family eventually exceeds the multiplier-balanced family from Theorem 7, including an exponential number of isomorphism classes outside that particular known family under the original squarefree isomorphism characterization. Neither the count nor that comparison is formalized in these Lean endpoints, and no claim of absolute historical priority or of a solution for arbitrary S is made.
 
 ## Formal evidence
 
 See MODULES.txt for the dependency order and verification/checkpoint-count.txt for exact counts. verification/independent-receipts.tsv records source SHA-256, independently compiled artifact SHA-256, both log hashes, and the independent exit code per module. The full author and independently replayed logs are under verification/author and verification/neutral. Their printed axiom dependencies are subsets of propext, Classical.choice and Quot.sound (or empty).
 
-All 31 project modules were independently compiled from exact source, and a subsequent **complete one-shot clean source replay** of the whole project succeeded using a fresh temporary project build directory and pinned, previously prepared external Mathlib libraries. It exited 0 with all 170 standard-axiom or axiom-free checks. Every cold module log is byte-identical to both earlier author and independent replay logs. Thirty of 31 cold artifact hashes match the earlier independent artifacts; the remaining module, OddEPGArithmetic, has the same exact source and log and its cold artifact matches the original author artifact. See [verification/cold/RUN-REPORT.md](verification/cold/RUN-REPORT.md) and the hash table there. No compiled .olean or .ilean files are included. External dependency cache retrieval was not part of this full project replay; binary hashes are historical receipts, not a required reproducibility condition.
+All **39 project modules (222 printed checkpoints)** were independently compiled from exact source. The original odd-family prefix of 31 modules also passed a **complete one-shot clean source replay**, with 170 standard-axiom or axiom-free checks, using a fresh temporary project build directory and pinned, previously prepared external Mathlib libraries. All 31 cold logs are byte-identical to both earlier author and independent logs; thirty cold artifact hashes match the historical independent artifacts, while OddEPGArithmetic has the same exact source and log and its cold artifact matches the original author artifact. See [verification/cold/RUN-REPORT.md](verification/cold/RUN-REPORT.md). The cold evidence is retained unchanged and applies only to the first 31 modules, not the eight added even-family modules. Those eight passed strict independent source-first replay from independently verified cold-prefix and newly independently verified dependencies, all author and independent logs and objects matching byte-for-byte. A new whole-project fresh rebuild of all 39 modules has not yet been performed. No compiled .olean or .ilean files are included; external dependency cache retrieval was not tested. Binary hashes are historical receipts, not a required reproducibility condition.
 
 The finite JavaScript checks in tests/ are supplementary examples, not substitutes for the general Lean proofs.
 
@@ -46,7 +60,7 @@ Alternatively, supply the directory containing the pinned Mathlib checkout and s
 
 ## Acknowledgments and scope
 
-The key-factor splitting technique is due to Horák–Rosa (2005); the contribution is the explicit prescribed alternating-length construction for an odd-prime family, not the unprescribed rainbow-cycle existence known from classical rho-labeling. See proofs/THEOREM.md for references and limitations. AI assistance was used in developing and formalizing the proof; independent source replay is machine verification, not human referee certification.
+The key-factor splitting technique is due to Horák–Rosa (2005); the construction supplies explicit prescribed alternating-length families for odd and even parameters, not the unprescribed rainbow-cycle existence known from classical rho-labeling. See proofs/THEOREM.md, proofs/EVEN-THEOREM.md and proofs/DEPENDENT-THEOREM.md for references and limitations. AI assistance was used in developing and formalizing the proof; independent source replay is machine verification, not human referee certification.
 
 ## Licenses
 

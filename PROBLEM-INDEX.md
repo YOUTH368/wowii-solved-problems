@@ -24,7 +24,7 @@ This catalogue distinguishes independent repositories from artifacts still in th
 
 ## Partial research in staging
 
-[Horák–Rosa extended Petersen graphs: prescribed odd-prime family](extended-petersen-odd-prime/README.md): for every odd k≥3 with prime n=4k+1 and every admissible swap set, the actual graph has chromatic index 2k+1 and a one-factorization into 2k+1 perfect matchings. Full formal proof for this family (31 Lean modules, 170 independently replayed declaration checks); the unrestricted conjecture is not resolved. Exponential counts and isomorphism consequences are paper-level. Pending dedicated repository.
+[Horák–Rosa extended Petersen graphs: prescribed prime-order families](extended-petersen-odd-prime/README.md): actual chromatic index 2k+1 and one-factorization for the explicit odd k≥3 and even k≥2 admissible independent/dependent-swap families with prime n=4k+1. 39 Lean modules, 222 independently replayed declaration checks; the original 31-module odd-family prefix additionally passed a full fresh source build. Arbitrary S and composite n are outside the theorem. No claim of historical priority. Pending dedicated repository.
 
 [Caro–Tuza neighborhood-diversity extension](caro-tuza-parity-orderings/neighborhood-diversity/README.md): fixed-parameter recognition and exact defect minimization for both order types; 11 Lean modules, 67 independent checks for the graph-to-integer-formulation equivalence; running time is a paper-level consequence of the cited standard Parikh theorem. Same problem, not a general solution.
 

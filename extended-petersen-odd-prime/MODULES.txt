@@ -29,3 +29,11 @@ OddEPGFinal
 OddEPGWideFamily
 GraphFactorColor
 OddEPGChromaticIndex
+EvenEPGLabels
+EvenEPGSteps
+GenericRainbowKey
+IntegerRainbowKey
+EvenEPGActual
+EvenEPGDependentLabels
+EvenEPGDependentSteps
+EvenEPGDependentActual
