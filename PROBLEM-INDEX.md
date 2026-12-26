@@ -24,6 +24,8 @@ This catalogue distinguishes independent repositories from artifacts still in th
 
 ## Partial research in staging
 
+[Horák–Rosa extended Petersen graphs: prescribed odd-prime family](extended-petersen-odd-prime/README.md): for every odd k≥3 with prime n=4k+1 and every admissible swap set, the actual graph has chromatic index 2k+1 and a one-factorization into 2k+1 perfect matchings. Full formal proof for this family (31 Lean modules, 170 independently replayed declaration checks); the unrestricted conjecture is not resolved. Exponential counts and isomorphism consequences are paper-level. Pending dedicated repository.
+
 [Caro–Tuza neighborhood-diversity extension](caro-tuza-parity-orderings/neighborhood-diversity/README.md): fixed-parameter recognition and exact defect minimization for both order types; 11 Lean modules, 67 independent checks for the graph-to-integer-formulation equivalence; running time is a paper-level consequence of the cited standard Parikh theorem. Same problem, not a general solution.
 
 [Caro–Tuza parity vertex orderings](caro-tuza-parity-orderings/README.md): exact A/B existence and minimum-violation formulas for all finite complete multipartite graphs; seven independently replayed Lean modules, 38 checked declarations. This is a verified special case, not a solution for arbitrary graphs. Initial staging snapshot pending dedicated repository.

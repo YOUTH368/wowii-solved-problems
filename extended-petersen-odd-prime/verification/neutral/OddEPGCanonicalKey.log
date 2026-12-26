@@ -1,0 +1,6 @@
+'OddEPG.orientPair_incidence' depends on axioms: [propext]
+'OddEPG.orientPair_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientedKey_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientedKey_cycle_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_key_canonical_reps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_key_canonical_reps' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'EPGHole.incidence_card_eq_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.graph_factors_of_lists' depends on axioms: [propext, Classical.choice, Quot.sound]

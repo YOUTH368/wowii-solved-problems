@@ -1,0 +1,8 @@
+'OddEPG.lrLength_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.lrLength_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.slotDiff_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.slotDiff_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sideDiffs_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sideDiffs_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_key_slot_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_key_slot_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]

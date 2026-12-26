@@ -1,0 +1,6 @@
+.lake/
+.replay/
+*.olean
+*.ilean
+*.c
+*.o

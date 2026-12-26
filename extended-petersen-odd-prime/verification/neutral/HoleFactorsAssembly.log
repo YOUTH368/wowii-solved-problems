@@ -1,0 +1,5 @@
+'EPGHole.assemblyBlocks_left' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_right' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_spokes' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.concrete_hole_assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
