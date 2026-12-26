@@ -30,5 +30,5 @@ for m in mods:
             raise SystemExit(f"{m}: unexpected axioms: {axs}")
     print(f"{m}: {len(matches)} expected reports")
     total+=len(matches)
-if total!=32: raise SystemExit(f"Expected 32 named reports, got {total}")
-print("PASS: seven modules, 32 expected standard-subset or axiom-free reports")
+if total!=52: raise SystemExit(f"Expected 52 named reports, got {total}")
+print("PASS: ten modules, 52 expected standard-subset or axiom-free reports")

@@ -5,3 +5,6 @@ HallProfileCost
 ActualOneSumOrder
 ActualBlockSequence
 ActualOneSumDefect
+AttachedUnitSpan
+ActualCliqueSlots
+ActualSeparatorRank

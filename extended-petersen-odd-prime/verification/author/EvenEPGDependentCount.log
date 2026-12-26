@@ -1,0 +1,7 @@
+'EvenEPG.partner_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.partner_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.choiceSwap_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.choiceSwap_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.choice_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.finiteDependentFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.finiteDependentFamily_class1' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -37,3 +37,6 @@ EvenEPGActual
 EvenEPGDependentLabels
 EvenEPGDependentSteps
 EvenEPGDependentActual
+EvenEPGDependentDistinct
+EvenEPGDependentCount
+EvenEPGDependentCountClosed
