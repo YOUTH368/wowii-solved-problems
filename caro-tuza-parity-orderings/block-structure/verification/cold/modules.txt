@@ -1,0 +1,10 @@
+BlockSignature
+SignatureBuckets
+HallDefect
+HallProfileCost
+ActualOneSumOrder
+ActualBlockSequence
+ActualOneSumDefect
+AttachedUnitSpan
+ActualCliqueSlots
+ActualSeparatorRank

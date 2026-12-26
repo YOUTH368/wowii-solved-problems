@@ -1,0 +1,3 @@
+'EPGOrbit.translated_orbit_injective' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.card_shifts_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.odd_two_orbit_separating_shift' depends on axioms: [propext, Classical.choice, Quot.sound]

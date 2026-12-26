@@ -1,0 +1,4 @@
+'ParityBlock.attachMin_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.attachMin_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.attachMin_unit_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.attachMin_preference_profile' depends on axioms: [propext, Classical.choice, Quot.sound]

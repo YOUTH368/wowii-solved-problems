@@ -1,0 +1,6 @@
+'ParityBlock.separatorBucket_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.rankKey_eq_offsets' depends on axioms: [propext, Quot.sound]
+'ParityBlock.separatorRank_lt_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.separatorRank_lt_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.separatorRank_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_separator_order' depends on axioms: [propext, Classical.choice, Quot.sound]

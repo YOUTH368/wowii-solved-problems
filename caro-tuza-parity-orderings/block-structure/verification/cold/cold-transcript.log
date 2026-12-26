@@ -1,0 +1,74 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+source/ActualBlockSequence.lean: OK
+source/ActualCliqueSlots.lean: OK
+source/ActualOneSumDefect.lean: OK
+source/ActualOneSumOrder.lean: OK
+source/ActualSeparatorRank.lean: OK
+source/AttachedUnitSpan.lean: OK
+source/BlockSignature.lean: OK
+source/HallDefect.lean: OK
+source/HallProfileCost.lean: OK
+source/SignatureBuckets.lean: OK
+'ParityBlock.merge_signature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.merge_assoc' does not depend on any axioms
+'ParityBlock.merge_comm' does not depend on any axioms
+'ParityBlock.zero_merge' does not depend on any axioms
+'ParityBlock.signature_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.penaltyA_eq_zero_iff' depends on axioms: [propext]
+'ParityBlock.penaltyB_eq_zero_iff' depends on axioms: [propext]
+'ParityBlock.penaltyA_le_one' depends on axioms: [propext, Quot.sound]
+'ParityBlock.penaltyB_le_penaltyA' does not depend on any axioms
+'ParityBlock.signature_valid' depends on axioms: [propext, Quot.sound]
+'ParityBlock.merge_valid' depends on axioms: [propext]
+'ParityBlock.clique_bucket_signature' depends on axioms: [propext, Quot.sound]
+'ParityBlock.bucket_eq_signature_eq' depends on axioms: [propext, Quot.sound]
+'ParityBlock.assignment_budget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.assignment_attained_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.cost_eq_baseline_add_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.profile_attained_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.clique_profile_attained_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.gluedRank_lt_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.gluedRank_lt_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.gluedRank_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.rankCount_glued_at_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.rankCount_glued_away_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.rankCount_glued_away_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.orderSignature_glued_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_one_sum_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.orderSignature_restrict_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_one_sum_signature_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.aggregateSignature_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_piece_assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.rankDefect_eq_oneSumCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_one_sum_defect_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.attachMin_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.attachMin_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.attachMin_unit_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.attachMin_preference_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.rankPosition_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.rankPosition_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.clique_lower_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.clique_counts_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_clique_signature_from_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.slotRank_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.slotRank_lowerNumber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_clique_signature_from_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_clique_profile_iff_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_clique_cost_iff_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.separatorBucket_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.rankKey_eq_offsets' depends on axioms: [propext, Quot.sound]
+'ParityBlock.separatorRank_lt_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.separatorRank_lt_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.separatorRank_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_separator_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+BlockSignature: 9 expected reports
+SignatureBuckets: 4 expected reports
+HallDefect: 2 expected reports
+HallProfileCost: 3 expected reports
+ActualOneSumOrder: 10 expected reports
+ActualBlockSequence: 2 expected reports
+ActualOneSumDefect: 2 expected reports
+AttachedUnitSpan: 4 expected reports
+ActualCliqueSlots: 10 expected reports
+ActualSeparatorRank: 6 expected reports
+PASS: ten modules, 52 expected standard-subset or axiom-free reports
