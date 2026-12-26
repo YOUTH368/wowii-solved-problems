@@ -1,0 +1,15 @@
+Try this:
+  [apply] abel_nf
+Try this:
+  [apply] abel_nf
+Try this:
+  [apply] abel_nf
+'EPGGeneral.cyclicOrderPath_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrderPath_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrderPath_last' depends on axioms: [propext, Quot.sound]
+'EPGGeneral.cyclicOrderEdges_eq' depends on axioms: [propext, Quot.sound]
+'EPGGeneral.cyclicOrderEdges_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrderEdges_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrder_rotate_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrder_reverse_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrder_cut' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'ParityBlock.rankCount_congr_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.orderSignature_union_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_separator_outside_signature_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_separator_join_with_interior_signatures' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -8,6 +8,9 @@ logs=Path(sys.argv[1]) if len(sys.argv)>1 else root/"receipts"
 mods=(root/"modules.txt").read_text().splitlines()
 kind=sys.argv[2] if len(sys.argv)>2 else "neutral"
 if kind not in ("author","neutral"): raise SystemExit("Expected author or neutral receipt kind")
+cold=(len(sys.argv)>3 and sys.argv[3]=="--cold-prefix")
+if cold: mods=(root/"verification"/"cold"/"modules.txt").read_text().splitlines()
+expected=52 if cold else 63
 total=0
 allowed={"propext","Classical.choice","choice","Quot.sound"}
 for m in mods:
@@ -30,5 +33,5 @@ for m in mods:
             raise SystemExit(f"{m}: unexpected axioms: {axs}")
     print(f"{m}: {len(matches)} expected reports")
     total+=len(matches)
-if total!=52: raise SystemExit(f"Expected 52 named reports, got {total}")
-print("PASS: ten modules, 52 expected standard-subset or axiom-free reports")
+if total!=expected: raise SystemExit(f"Expected {expected} named reports, got {total}")
+print(f"PASS: {len(mods)} modules, {expected} expected standard-subset or axiom-free reports")

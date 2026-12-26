@@ -1,0 +1,6 @@
+'EPGGeneral.c_nearAtSlot_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_cycleBlock_perm' depends on axioms: [propext, Quot.sound]
+'EPGGeneral.c_nearAtHole_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_support_near_perm_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_support_near_flatten_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_nearOnLabel_flatMap' depends on axioms: [propext, Classical.choice, Quot.sound]

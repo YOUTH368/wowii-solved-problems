@@ -1,0 +1,7 @@
+'ParityBlock.cycleMass_pos_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.cyclePotential_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actualCycleRank_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actualCycleRank_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_cycle_order_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_cycle_order_nonconstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlock.actual_cycle_order_iff_nonconstant' depends on axioms: [propext, Classical.choice, Quot.sound]

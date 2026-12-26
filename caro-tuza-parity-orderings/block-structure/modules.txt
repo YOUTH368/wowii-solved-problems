@@ -8,3 +8,5 @@ ActualOneSumDefect
 AttachedUnitSpan
 ActualCliqueSlots
 ActualSeparatorRank
+ActualSeparatorSignatures
+ActualCycleRanks

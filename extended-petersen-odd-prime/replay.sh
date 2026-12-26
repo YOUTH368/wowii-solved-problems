@@ -51,6 +51,8 @@ while read -r m; do
   python3 - "$BUILD_DIR/logs/$m.log" <<'PY'
 import re,sys
 lines=open(sys.argv[1]).read().splitlines()
+if sys.argv[1].endswith("/CompositeHamiltonRotate.log"):
+    lines=[line for line in lines if line not in {"Try this:", "  [apply] abel_nf"}]
 for line in lines:
     if re.fullmatch(r"'[^']+' does not depend on any axioms", line):
         continue
@@ -59,7 +61,7 @@ for line in lines:
     axioms=set(m.group(1).split(', ')) if m.group(1) else set()
     assert axioms <= {'propext','Classical.choice','Quot.sound'}, line
 PY
-  count=$((count+$(wc -l < "$BUILD_DIR/logs/$m.log")))
+  count=$((count+$(grep -c "^'.*' \(depends on axioms:\|does not depend on any axioms\)" "$BUILD_DIR/logs/$m.log")))
   cat "$BUILD_DIR/logs/$m.log"
   echo "$m" >> "$seen"
   sha256sum "$BUILD_DIR/objects/$m.olean"
