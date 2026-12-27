@@ -1,0 +1,6 @@
+'ParityTreeDP.nodup_of_cover_filters' depends on axioms: [propext, Quot.sound]
+'ParityTreeDP.filter_take_before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityTreeDP.filter_drop_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityTreeDP.filter_countP_of_subset' depends on axioms: [propext]
+'ParityTreeDP.preserve_incoming' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityTreeDP.preserve_outgoing' depends on axioms: [propext, Classical.choice, Quot.sound]

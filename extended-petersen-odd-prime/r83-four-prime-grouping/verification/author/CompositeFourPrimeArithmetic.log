@@ -1,0 +1,7 @@
+'CompositeFourPrime.unit_surplus' depends on axioms: [propext, Quot.sound]
+'CompositeFourPrime.exceptional_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrime.exceptional_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrime.repair_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrime.residual_bound' depends on axioms: [propext, Quot.sound]
+'CompositeFourPrime.opposite_half_not_same_block' depends on axioms: [propext, Quot.sound]
+'CompositeFourPrime.reciprocal_checks' depends on axioms: [propext, Classical.choice, Quot.sound]

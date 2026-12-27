@@ -1,0 +1,1 @@
+PASS 126 graph/decomposition pairs, 252 exact A/B optima and returned witnesses; 15 explicit width-4 joins with independently assigned bag-edge ownership; maximum width 6; direct full-permutation oracle and independent decomposition validation.

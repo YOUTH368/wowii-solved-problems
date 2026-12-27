@@ -1,0 +1,2 @@
+exhaustive n=0..7 k=0..min(3,n) 17568 objective+witness checks; all PASS 15.433 sec
+random n<=10,k<=4, 300 tests with DP & witness PASS 16.112 sec

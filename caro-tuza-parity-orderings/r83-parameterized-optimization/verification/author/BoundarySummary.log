@@ -1,0 +1,6 @@
+'ParityTreeDP.merge_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityTreeDP.badA_counts' depends on axioms: [propext, Quot.sound]
+'ParityTreeDP.badB_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityTreeDP.merge_assoc' does not depend on any axioms
+'ParityTreeDP.glue_filter_left' depends on axioms: [propext]
+'ParityTreeDP.glue_filter_right' depends on axioms: [propext]

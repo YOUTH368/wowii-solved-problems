@@ -1,0 +1,8 @@
+'TwinCoverParity.gap_min_exact' depends on axioms: [propext, Quot.sound]
+'TwinCoverParity.signature_penalty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinCoverParity.sigSum_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinCoverParity.sigSum_penalty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinCoverParity.sig_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinCoverParity.interval_diff' depends on axioms: [propext, Quot.sound]
+'TwinCoverParity.scan_lower' depends on axioms: [propext, Quot.sound]
+'TwinCoverParity.scan_attained' depends on axioms: [propext, Quot.sound]
