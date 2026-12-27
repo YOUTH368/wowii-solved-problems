@@ -1,0 +1,5 @@
+'CompositeUnitCertificates25.cert5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.cert10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.normalized25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.oneUnit25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.bfm25' depends on axioms: [propext, Classical.choice, Quot.sound]

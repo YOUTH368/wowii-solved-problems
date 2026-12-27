@@ -1,0 +1,4 @@
+'CompositeThreeTorsionActual.actual_three_torsion_unit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsionActual.normalized9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsionActual.oneUnit9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsionActual.bfm9' depends on axioms: [propext, Classical.choice, Quot.sound]

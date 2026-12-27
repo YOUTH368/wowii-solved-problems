@@ -1,0 +1,6 @@
+'CompositeUnitCertificates21.cert3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.cert6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.cert7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.cert9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.normalized21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.oneUnit21' depends on axioms: [propext, Classical.choice, Quot.sound]

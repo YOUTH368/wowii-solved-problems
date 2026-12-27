@@ -1,0 +1,5 @@
+'CompositePrimeSquareEPG.prime_square_even_parameter' depends on axioms: [propext, Quot.sound]
+'CompositePrimeSquareEPG.prime_square_default_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSquareEPG.square_default_even_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSquareEPG.square_default_odd_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSquareEPG.square_odd_partition_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

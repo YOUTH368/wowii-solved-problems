@@ -1,0 +1,6 @@
+'EPGHole.deg_append' depends on axioms: [propext, Quot.sound]
+'EPGHole.deg_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.deg_spokes' depends on axioms: [propext, Quot.sound]
+'EPGHole.joined_deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.paired_hole_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]

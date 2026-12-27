@@ -1,0 +1,4 @@
+'OneUnitGrouping.unit_grouping_of_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.count_of_unit_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.unit_grouping_iff_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.universal_grouping_sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]

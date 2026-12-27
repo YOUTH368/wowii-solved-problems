@@ -1,0 +1,6 @@
+'EPGHole.paired_even_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.paired_append_single' depends on axioms: [propext, Quot.sound]
+'EPGHole.path_split' depends on axioms: [propext]
+'EPGHole.tail_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.first_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.odd_path_near_split' depends on axioms: [propext, Classical.choice, Quot.sound]

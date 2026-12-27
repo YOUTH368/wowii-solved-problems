@@ -1,0 +1,3 @@
+'CompositeDivisorPair.divisor_pair_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDivisorPair.divisor_pair_decomposition_auto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDivisorPair.divisor_pair_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]

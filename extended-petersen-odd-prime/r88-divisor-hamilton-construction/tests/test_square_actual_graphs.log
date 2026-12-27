@@ -1,0 +1,8 @@
+PASS p=3 n=9 k=2, exact 5 factors
+PASS p=5 n=25 k=6, exact 13 factors
+PASS p=7 n=49 k=12, exact 25 factors
+PASS p=11 n=121 k=30, exact 61 factors
+PASS p=13 n=169 k=42, exact 85 factors
+PASS p=17 n=289 k=72, exact 145 factors
+PASS p=19 n=361 k=90, exact 181 factors
+{'pair_blocks': 34, 'graphs': 7, 'factors': 515, 'edges': 130587}

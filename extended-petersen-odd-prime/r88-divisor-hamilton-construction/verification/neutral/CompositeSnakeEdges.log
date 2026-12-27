@@ -1,0 +1,2 @@
+'CompositeSnakeEdges.snake_edge_class' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeEdges.other_edge_class' depends on axioms: [propext, Quot.sound]

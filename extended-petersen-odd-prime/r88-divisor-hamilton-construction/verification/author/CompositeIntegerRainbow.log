@@ -1,0 +1,1 @@
+'CompositeIntegerRainbow.integer_four_prime_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]

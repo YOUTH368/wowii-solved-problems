@@ -1,0 +1,8 @@
+'CompositeSnakeCover.snake_flat' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeCover.class_disjoint' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeCover.edge_pair_of_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeCover.edge_pair_of_add_rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeCover.snake_edge_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeCover.other_edge_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeCover.next_val' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeCover.natural_cover_pair' depends on axioms: [propext, Classical.choice, Quot.sound]

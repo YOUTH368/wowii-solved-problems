@@ -1,0 +1,6 @@
+'CompositeSnakePermutations.snake_index_bound' depends on axioms: [propext, Quot.sound]
+'CompositeSnakePermutations.snake_index_injective' depends on axioms: [propext, Quot.sound]
+'CompositeSnakePermutations.other_index_bound' depends on axioms: [propext, Quot.sound]
+'CompositeSnakePermutations.other_index_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakePermutations.snake_cycle_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakePermutations.other_cycle_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]

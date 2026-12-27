@@ -1,0 +1,3 @@
+'EPGGeneral.c_key_near_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.composite_cutHamilton_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.composite_cutHamilton_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'CompositeFourPrimeEPG.keyed_slot_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeEPG.four_prime_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeEPG.four_prime_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

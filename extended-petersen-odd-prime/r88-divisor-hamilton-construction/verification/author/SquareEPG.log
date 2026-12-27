@@ -1,0 +1,3 @@
+'SquareEPG.keyed_slot_layer_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareEPG.square_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareEPG.square_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
