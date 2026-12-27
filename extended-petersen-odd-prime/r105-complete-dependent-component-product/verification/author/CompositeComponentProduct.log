@@ -1,0 +1,8 @@
+'CompositeComponentProduct.mem_localMasks_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeComponentProduct.localMasks_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeComponentProduct.localMasks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeComponentProduct.assemble_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeComponentProduct.assemble_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeComponentProduct.assemble_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeComponentProduct.componentMasks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeComponentProduct.mem_componentMasks_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

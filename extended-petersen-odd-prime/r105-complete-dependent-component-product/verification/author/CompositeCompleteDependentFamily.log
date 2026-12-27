@@ -1,0 +1,11 @@
+'CompositeCompleteDependentFamily.rank_map_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCompleteDependentFamily.completeRankMasks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCompleteDependentFamily.completeRankMasks_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCompleteDependentFamily.completeGraphFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCompleteDependentFamily.completeGraphFamily_mem_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeCompleteDependentFamily.completeGraphFamily_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCompleteDependentFamily.complete_dependent_graph_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

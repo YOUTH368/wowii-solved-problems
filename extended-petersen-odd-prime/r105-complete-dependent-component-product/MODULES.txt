@@ -1,0 +1,12 @@
+CompositeComponentProduct
+CompositeDependentSlotComponents
+CompositeDependentSlotLegality
+CompositeCompleteSlotMasks
+CompositeDependentRankLegality
+CompositeCompleteDependentFamily
+DependentBadInventory
+DependentFactorProduct
+DependentRootInventory
+DependentCountClasses
+DependentClosedProduct
+CompositeClosedDependentGraphCount

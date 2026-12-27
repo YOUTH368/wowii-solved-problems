@@ -1,0 +1,12 @@
+'CompositeDependentRankLegality.slotRank_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.slotRank_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.free_slot_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.rank_mask_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.slot_switch_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.slotLegal_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.slotLegal_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.toRanks_fromRanks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.fromRanks_switch_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentRankLegality.admissible_compatible_slotLegal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,4 @@
+'DependentRootInventory.leaves_cover_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DependentRootInventory.sum_leaves_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DependentRootInventory.zeroRoots_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DependentRootInventory.closed_component_product' depends on axioms: [propext, Classical.choice, Quot.sound]

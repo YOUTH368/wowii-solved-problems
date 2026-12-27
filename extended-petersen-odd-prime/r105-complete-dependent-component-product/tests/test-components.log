@@ -1,0 +1,2 @@
+PASS exhaustive mask equality h=2..17, valid masks 330328
+PASS exact component support, disjointness and exponent inventory h=2..2000

@@ -1,0 +1,2 @@
+1001 exact closed-product tests, q=0..1000; exhaustive masks q<=4: PASS
+q,h,count [(1, 4, 8), (2, 7, 64), (3, 10, 384), (4, 13, 3072), (5, 16, 18432), (6, 19, 73728)]
