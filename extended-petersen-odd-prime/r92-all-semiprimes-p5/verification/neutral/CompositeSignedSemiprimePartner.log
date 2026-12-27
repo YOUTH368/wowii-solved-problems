@@ -1,0 +1,10 @@
+'CompositeSignedSemiprimePartner.signedPPartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedSemiprimePartner.qPartner_shift_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedSemiprimePartner.qPartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedSemiprimePartner.signedSemiprimePartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedSemiprimePartner.signedSemiprimePartner_bands' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedSemiprimePartner.signedSemiprimePartner_injOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

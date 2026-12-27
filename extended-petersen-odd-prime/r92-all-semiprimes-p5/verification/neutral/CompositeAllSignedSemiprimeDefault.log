@@ -1,0 +1,16 @@
+'CompositeAllSignedSemiprimeDefault.smallCert_parity_matching' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_5_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_5_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_5_29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_5_37' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_5_41' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_5_53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_7_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_7_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.smallCert_7_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.semiprime_band_or_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSignedSemiprimeDefault.all_signed_semiprime_default' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

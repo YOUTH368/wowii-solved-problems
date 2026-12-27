@@ -1,0 +1,15 @@
+PASS full signed semiprime graph p=5 q=61 n=305, swaps=1, factors=153
+PASS full signed semiprime graph p=5 q=61 n=305, swaps=1, factors=153
+PASS full signed semiprime graph p=5 q=73 n=365, swaps=3, factors=183
+PASS full signed semiprime graph p=5 q=73 n=365, swaps=2, factors=183
+PASS full signed semiprime graph p=5 q=229 n=1145, swaps=2, factors=573
+PASS full signed semiprime graph p=5 q=229 n=1145, swaps=1, factors=573
+PASS full signed semiprime graph p=5 q=233 n=1165, swaps=2, factors=583
+PASS full signed semiprime graph p=5 q=233 n=1165, swaps=1, factors=583
+PASS full signed semiprime graph p=5 q=241 n=1205, swaps=2, factors=603
+PASS full signed semiprime graph p=5 q=241 n=1205, swaps=1, factors=603
+PASS signed key + matching (not full graph) p=7 q=211 n=1477, swaps=3
+PASS signed key + matching (not full graph) p=7 q=211 n=1477, swaps=1
+PASS signed key + matching (not full graph) p=11 q=211 n=2321, swaps=5
+PASS signed key + matching (not full graph) p=11 q=211 n=2321, swaps=2
+{'pair_blocks': 852, 'graphs': 10, 'factors': 4190, 'edges': 4350710}

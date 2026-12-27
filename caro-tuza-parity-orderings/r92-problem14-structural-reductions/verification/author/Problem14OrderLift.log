@@ -1,0 +1,5 @@
+'Problem14.defectA_odd' depends on axioms: [propext, Quot.sound]
+'Problem14.rawCostA_append' depends on axioms: [propext, Quot.sound]
+'Problem14.append_block_cost_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Problem14.odd_block_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Problem14.safe_block_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]

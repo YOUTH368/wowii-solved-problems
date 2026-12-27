@@ -1,0 +1,16 @@
+'CompositeSignedSemiprimeExponentialFamily.middle_not_protected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedSemiprimeExponentialFamily.signed_semiprime_even_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedSemiprimeExponentialFamily.signed_semiprime_odd_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedSemiprimeExponentialFamily.signed_semiprime_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedSemiprimeExponentialFamily.signed_semiprime_score_linear' depends on axioms: [propext, Quot.sound]
+'CompositeSignedSemiprimeExponentialFamily.signed_semiprime_uniform_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

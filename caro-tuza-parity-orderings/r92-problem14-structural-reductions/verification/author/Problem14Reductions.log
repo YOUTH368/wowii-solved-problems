@@ -1,0 +1,5 @@
+'Problem14.isolated_or_leaf_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Problem14.isolate_safe' depends on axioms: [propext, Quot.sound]
+'Problem14.leaf_even_neighbor_safe' depends on axioms: [propext, Quot.sound]
+'Problem14.twin_odd_pair_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Problem14.twin_odd_pair_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]

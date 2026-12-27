@@ -1,0 +1,4 @@
+'Problem14.erase_append_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Problem14.minimal_not_isolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Problem14.degree_one_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Problem14.minimal_degree_two_of_saturated' depends on axioms: [propext, Classical.choice, Quot.sound]

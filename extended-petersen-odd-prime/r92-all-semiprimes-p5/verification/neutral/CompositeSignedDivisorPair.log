@@ -1,0 +1,2 @@
+'CompositeSignedDivisorPair.divisor_reverse_congruent_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedDivisorPair.divisor_signed_congruent_pair' depends on axioms: [propext, Classical.choice, Quot.sound]

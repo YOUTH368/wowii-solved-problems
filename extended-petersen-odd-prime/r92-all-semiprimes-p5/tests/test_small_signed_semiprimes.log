@@ -1,0 +1,10 @@
+PASS p=5,q=13,n=65,k=16, 33 exact factors
+PASS p=5,q=17,n=85,k=21, 43 exact factors
+PASS p=5,q=29,n=145,k=36, 73 exact factors
+PASS p=5,q=37,n=185,k=46, 93 exact factors
+PASS p=5,q=41,n=205,k=51, 103 exact factors
+PASS p=5,q=53,n=265,k=66, 133 exact factors
+PASS p=7,q=11,n=77,k=19, 39 exact factors
+PASS p=7,q=19,n=133,k=33, 67 exact factors
+PASS p=7,q=23,n=161,k=40, 81 exact factors
+{'pair_blocks': 138, 'graphs': 9, 'factors': 665, 'edges': 114905}

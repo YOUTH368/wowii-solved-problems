@@ -1,0 +1,10 @@
+'CompositeSignedSemiprimeEPG.signed_semiprime_parity_matching' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedSemiprimeEPG.signed_semiprime_default_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedSemiprimeEPG.signed_semiprime_mod_four_odd_partition_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedSemiprimeEPG.signed_semiprime_large_q_band' depends on axioms: [propext, Quot.sound]
