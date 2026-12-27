@@ -1,0 +1,8 @@
+# Explicit finite-dimensional local model
+
+Let the number of refined labels be n, cover profile length r, and number of actual outside vertices m. The new verified reduction uses (at most)
+- 6^n(r+1) states;
+- 2n·6^n(r+1) integer multiplicity variables, one per actual allowed arc;
+- one integer balance equation per enumerated state, n emission equations, one linear objective-value equation, and positivity/zero restrictions for the chosen support.
+
+The six flags per cover position give 6^r possible signatures once the cover order is fixed. The penalty is between 0 and m because each outside vertex contributes at most one. One may check each charge in that polynomial-size range (or minimize the linear charge) for each support/profile. Every arc coefficient is determined by the finite state and emitted label; multiplicities are bounded by the corresponding target label count. The input numbers therefore have polynomially bounded bit length. A support's weak connectivity depends only on the finite underlying state graph, not the integer values. Fixed-dimensional ILP feasibility with these parameter-bounded variable counts is polynomial in bit length by Lenstra's theorem. Extending across fixed cover orders, components, and min-plus six-signature aggregation yields the paper-level FPT bound for the supplied modulator and local types. The known algorithm for finding the modulator by small obstructions is a separate step. The Lean sources verify the exact feasibility and objective/witness correspondence and finite arc dimension, not an ILP solver's implementation or formal bit complexity.

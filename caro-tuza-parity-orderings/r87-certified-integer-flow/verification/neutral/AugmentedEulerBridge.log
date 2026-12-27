@@ -1,0 +1,4 @@
+'ParityAutomaton.ArcWalk.directed' does not depend on any axioms
+'ParityAutomaton.DirectedEuler.Walk.augmented' does not depend on any axioms
+'ParityAutomaton.trace_euler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowAcceptance_euler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

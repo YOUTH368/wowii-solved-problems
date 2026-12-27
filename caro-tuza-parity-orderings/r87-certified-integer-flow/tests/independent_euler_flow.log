@@ -1,0 +1,2 @@
+10000 independent directed multigraph tests PASS; exact exhaustive walk existence vs balance+connectivity, valid reconstructed walk cases 2824
+2000 actual augmented-word traces PASS: shuffled parallel occurrences reconstructed through Euler, exact emitted multiplicities, prescribed cover profile and outside cost preserved.

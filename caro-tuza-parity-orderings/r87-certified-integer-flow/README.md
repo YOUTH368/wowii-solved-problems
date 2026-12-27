@@ -1,0 +1,15 @@
+# Certified finite integer-flow reduction for parity vertex orderings
+
+R87 adds **12 new Lean modules / 101 new checks**, with 27 historical modules / 192 historical checks included solely for replay. Lean 4.33.1, no Mathlib dependency. Independently compiled source and logs exactly matched; only standard logical axioms or no axioms.
+
+Prior R86 certified an exact but factorial-reference global optimizer. The new mathematical closure removes the key gap in the efficient local candidate generation argument: actual refined graph local order with given fixed cover subsequence, profile and penalty is equivalent to a finite set of linear integer equations with positive support conditions. The graph of possible transitions has a genuinely finite enumerated state set, exactly 6^n(r+1) states where n=k+t·2^k is the refined type bound and r is the cover-profile length. There are at most 2n·6^n(r+1) distinct actual allowed directed arcs, because a transition chooses only the emitted type and next live bit. The allowed predicate is a computable Boolean test. All 2^|arcs| possible supports can be enumerated without duplicate supports. For each support, positive multiplicities are ≥1, absent multiplicities zero, with fixed finite balances, label counts, linear charge, and weak support connectivity. Directed Euler trail existence is **proved in Lean** for actual lists of edge occurrences, including parallel arcs and loops, not supplied as an axiom. Every feasible row has exactly the intended physical witness; every physical row is accepted.
+
+Principal endpoint: ParityAutomaton.rowAcceptance_finiteFlow_iff, via RefinedLocalRow.refined_local_row_iff. Generic DirectedEuler.finiteSupportFlow_exists_iff provides exact restriction to finite states and labels. R86 global combination remains unchanged.
+The profile enumeration has 6^r candidates and charge is at most the number of outside vertices. Explicit bound lemmas in FiniteRowBounds.lean.
+Weak connectivity can itself be checked by a finite Boolean closed-subset enumeration independent of multiplicities (ConnectedSupportCheck.lean).
+
+**Scope:** this is the exact mathematical reduction, not an implemented or verified Lenstra solver or a Lean time-complexity proof. The fixed-parameter tractability argument uses the published fixed-dimensional integer programming theorem and standard bit-complexity reasoning. The original problem asks for unrestricted polynomial time; this work addresses the modulator/component-diversity parameterization, and does not solve the unrestricted problem. The modulator-recognition branching lemma and whole runtime remain paper-level. No claim of first priority against unknown or private results.
+
+References: Y. Caro and Z. Tuza, DOI 10.3390/math12233665; 32nd Workshop on Cycles and Colourings §7, https://arxiv.org/abs/2411.10046; H. W. Lenstra, Jr., *Integer Programming with a Fixed Number of Variables*, DOI 10.1287/moor.8.4.538. The general Euler criterion and integer programming theorem are classical; the contribution is the explicit exact reduction for this objective.
+
+Replay: LEAN_BIN=/path/to/lean ./replay.sh

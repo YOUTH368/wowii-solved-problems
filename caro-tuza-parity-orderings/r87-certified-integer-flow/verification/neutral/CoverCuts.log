@@ -1,0 +1,7 @@
+'ComponentOrderCost.beforeAt_filter' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.afterAt_filter' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.beforeAt_subset' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.afterAt_subset' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.maskCost_cuts' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.same_projection_cover_vertex_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.same_projections_same_total_cost' depends on axioms: [propext, Classical.choice, Quot.sound]

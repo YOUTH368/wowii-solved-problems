@@ -1,0 +1,5 @@
+'ParityAutomaton.getElem_append_here' depends on axioms: [propext]
+'ParityAutomaton.FiniteCoverTrace.toArcWalk' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.ArcWalk.pastExact_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.terminalFinite_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.finite_trace_walk' depends on axioms: [propext, Classical.choice, Quot.sound]

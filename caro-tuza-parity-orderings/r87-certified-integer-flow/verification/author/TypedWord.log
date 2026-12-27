@@ -1,0 +1,8 @@
+'ParityAutomaton.lift_exact_multiplicities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.exact_multiplicities_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.physical_neighbors' depends on axioms: [propext]
+'ParityAutomaton.physical_charge_exact' depends on axioms: [propext]
+'ParityAutomaton.physical_objective_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.lift_word_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.lift_automaton_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.physical_automaton_cost' depends on axioms: [propext, Classical.choice, Quot.sound]

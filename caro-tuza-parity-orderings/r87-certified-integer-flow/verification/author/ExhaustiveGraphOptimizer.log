@@ -1,0 +1,6 @@
+'ComponentOrderCost.actualOptions_exact' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.actualOptions_valid' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.exhaustive_feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fixed_cover_graph_optimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.cover_order_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fixed_cover_optimizer_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
