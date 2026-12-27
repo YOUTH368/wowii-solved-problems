@@ -1,0 +1,2 @@
+'CompositeTwistActual.placed_list_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeTwistActual.pair_from_full_lists' depends on axioms: [propext, Classical.choice, Quot.sound]

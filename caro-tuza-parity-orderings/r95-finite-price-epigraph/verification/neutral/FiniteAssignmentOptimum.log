@@ -1,0 +1,4 @@
+'AssignmentPrices.assignmentCandidates_lift' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.assignment_agree_quota' depends on axioms: [propext]
+'AssignmentPrices.finite_assignment_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.finite_price_epigraph' depends on axioms: [propext, Classical.choice, Quot.sound]

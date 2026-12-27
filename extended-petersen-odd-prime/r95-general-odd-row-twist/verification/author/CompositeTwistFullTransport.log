@@ -1,0 +1,4 @@
+'CompositeTwistFullTransport.base_nat_val_step' depends on axioms: [propext, Quot.sound]
+'CompositeTwistFullTransport.base_value_flag' depends on axioms: [propext, Quot.sound]
+'CompositeTwistFullTransport.forward_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeTwistFullTransport.full_class_color' depends on axioms: [propext, Classical.choice, Quot.sound]

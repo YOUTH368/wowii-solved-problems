@@ -1,0 +1,5 @@
+'AssignmentPrices.universalPriceEdges_mem' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.incomingPriceEdges_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.universal_incoming_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.universal_incoming_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.universalPriceCandidates_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

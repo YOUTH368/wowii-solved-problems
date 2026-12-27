@@ -1,0 +1,7 @@
+'CompositeFixedSnakeEdges.cols_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedSnakeEdges.cols_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedSnakeEdges.cols_last_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedSnakeEdges.rowPath_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedSnakeEdges.snake_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedSnakeEdges.fixed_snake_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedSnakeEdges.fixed_snake_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'AssignmentPrices.parentLists_sound' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.decodeParent_sound' depends on axioms: [propext]
+'AssignmentPrices.evalParent_abs_bound' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.parentPrices_abs_bound' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.universalPriceCandidates_abs_bound' depends on axioms: [propext, Quot.sound]

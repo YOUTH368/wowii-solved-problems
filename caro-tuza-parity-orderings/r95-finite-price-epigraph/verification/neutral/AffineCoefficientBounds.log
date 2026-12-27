@@ -1,0 +1,3 @@
+'AssignmentPrices.sum_abs_bound' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.minOffset_abs_bound' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.universal_affine_constant_bound' depends on axioms: [propext, Quot.sound]

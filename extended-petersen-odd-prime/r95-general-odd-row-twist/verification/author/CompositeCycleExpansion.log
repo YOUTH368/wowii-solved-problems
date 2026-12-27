@@ -1,0 +1,8 @@
+'CompositeCycleExpansion.block_nodup' depends on axioms: [propext, Quot.sound]
+'CompositeCycleExpansion.block_disjoint' depends on axioms: [propext, Quot.sound]
+'CompositeCycleExpansion.expand_nodup' depends on axioms: [propext, Quot.sound]
+'CompositeCycleExpansion.expand_mem_old' depends on axioms: [propext, Quot.sound]
+'CompositeCycleExpansion.expand_mem_new' depends on axioms: [propext, Quot.sound]
+'CompositeCycleExpansion.expand_spanning' depends on axioms: [propext, Quot.sound]
+'CompositeCycleExpansion.chain_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCycleExpansion.expand_chain' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,6 @@
+'CompositeFullRowExpansion.fullClass_symm' depends on axioms: [propext, Quot.sound]
+'CompositeFullRowExpansion.path_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFullRowExpansion.path_backward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFullRowExpansion.interior_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFullRowExpansion.interior_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFullRowExpansion.interior_chain' depends on axioms: [propext, Classical.choice, Quot.sound]

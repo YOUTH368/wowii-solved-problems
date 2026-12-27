@@ -1,0 +1,19 @@
+# R95 independent review — finite assignment price epigraph
+
+Problem 14 remains stopped. This advance is solely in heterogeneous parity-order cost optimization.
+
+## Actual mathematical scope
+The finite price epigraph now has a complete machine-checked derivation, for the quota of any feasible physical assignment on a duplicate-free item list and a complete duplicate-free category list. No supplied optimal assignment is assumed: finite assignment candidate enumeration provides an actual optimum existence theorem, then the exact integer exchange-cycle/dual argument and lex shortest predecessor construction supply an attaining candidate. The finite epigraph is equivalent to existence of a physical assignment with the same quotas and cost at most the requested integer threshold.
+
+The reference candidate list enumerates each category's incoming root option or universal item/old/new edge. Self-edges excluded, and per-target edge count is at most m(d−1). The product list length is at most (1+(d−1)m)^d. The parent evaluation follows pointers with d fuel, even for choices with cycles. All extra cyclic choices produce legitimate integer price vectors and hence weak dual lower bounds. Every rank-decreasing tight parent choice is evaluated exactly and attains the optimum. Thus filtering cycles is optional; the paper's tree enumeration can discard them, but the verified superset needs no tree-recognition theorem. Both variants have the same worst-case cardinal bound.
+
+No gap found in predecessor construction: minimum-weight walk from any start gives root-equivalent prices <=0; the lex minimum among tight walks has finite depth below category count. A last-edge predecessor has a tight prefix (by lower-bound and edge inequality), whose lex-optimal depth is no greater than prefix length. The parent depth strictly decreases. Converting exchange edges to the universal item/old/new arcs preserves edge cost; a self-loop cannot be chosen by strict depth. The finite list of actual reduced-cost minima gives exact affine values, and weak duality applies to all candidates including duplicates/cycles.
+
+Machine-checked magnitude bounds: if all original |cost|<=H then every candidate price has abs <=2dH, even cyclic ones; the affine sum-of-reduced-minima constant has abs <=m(H+2dH). For d=6, enumerating at most (1+5m)^6 choices, evaluating each path with bounded fuel and finite category minima is polynomial bit time in paper argument, using these explicit magnitude bounds. Fixed integer dimension and the Lenstra external algorithm are still paper-level; no Lean solver implementation or runtime theorem. The assignment optimum existence proof uses exhaustive finite candidates, not efficient executable min-cost assignment. The epigraph theorem starts with a feasible quota represented by a physical assignment; arithmetic feasibility of arbitrary quota count vectors and full flow/assignment epigraph wiring remain separate tasks, not concealed assumptions.
+
+## Strict replays
+Own four files: PriceParentEnumeration6, UniversalPriceEdges5, PriceCoefficientBounds5, AffineCoefficientBounds3, 19 strict author checkpoints, with independent peer byte-equal replays. Exact source/object/log manifest R95-ASSIGNMENT.sha256.
+Independent neutral replay of peer four files: TightPredecessors3, FinitePriceEpigraph6, OptimalPriceForest2, FiniteAssignmentOptimum4 = 15, all source/object/log byte identical (author-replay/R95-NEUTRAL.sha256).
+
+## Concrete test
+Actual Lean testParentCandidates.lean, d=2,m=3, integer costs including negatives. Full 16 parent choices (including cycles) return exact max-affine values [7,-3,3,10] for category-true quotas 0,1,2,3, agreeing with direct assignment (cost increments -10,6,7). Magnitude bound verified on all candidate coordinates. No tests presented as universal theorem.

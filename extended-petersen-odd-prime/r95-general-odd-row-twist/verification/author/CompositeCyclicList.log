@@ -1,0 +1,5 @@
+'CompositeCyclicList.listCycle_bijective' depends on axioms: [propext, Quot.sound]
+'CompositeCyclicList.listCycle_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCyclicList.list_length_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCyclicList.cyclic_list_enumeration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCyclicList.enumeration_to_list' depends on axioms: [propext, Classical.choice, Quot.sound]

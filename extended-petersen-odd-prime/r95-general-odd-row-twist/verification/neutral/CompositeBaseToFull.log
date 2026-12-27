@@ -1,0 +1,4 @@
+'CompositeBaseToFull.J_false_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeBaseToFull.J_true_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeBaseToFull.baseColor_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeBaseToFull.base_to_full_lists' depends on axioms: [propext, Classical.choice, Quot.sound]

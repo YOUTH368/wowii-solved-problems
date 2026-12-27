@@ -1,0 +1,6 @@
+'AssignmentPrices.incomingChoices_mem' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.parentLists_complete' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.parentLists_length_bound' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.evalParent_exact' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.parentPrices_bound' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.parentPrices_complete' depends on axioms: [propext, Quot.sound]

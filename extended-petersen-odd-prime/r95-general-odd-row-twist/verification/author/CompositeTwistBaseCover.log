@@ -1,0 +1,6 @@
+'CompositeTwistBaseCover.base_cycle_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeTwistBaseCover.base_classes_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeTwistBaseCover.base_first_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeTwistBaseCover.base_second_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeTwistBaseCover.base_exact_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeTwistBaseCover.base_origin_index' depends on axioms: [propext, Classical.choice, Quot.sound]

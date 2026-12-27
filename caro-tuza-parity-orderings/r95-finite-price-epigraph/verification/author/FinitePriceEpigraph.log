@@ -1,0 +1,6 @@
+'AssignmentPrices.intMin_le' depends on axioms: [propext]
+'AssignmentPrices.intMin_mem' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.minOffset_lower' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.minOffset_exact' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.affinePrice_lower' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.affinePrice_exact' depends on axioms: [propext, Quot.sound]
