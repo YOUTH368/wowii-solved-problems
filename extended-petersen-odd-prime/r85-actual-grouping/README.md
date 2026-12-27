@@ -1,0 +1,11 @@
+# Complete four-prime coprime grouping in Lean
+
+This is a strict Lean supplement to the R83 paper-level four-prime grouping theorem. The final core endpoint is about actual sets, not postulated counts or symbolic pair labels.
+
+For every n=4k+1, k≥1, with at most four distinct prime divisors all at least 5, every actual size-k subset X of the positive folded length interval admits a partition into coprime-compatible pairs, together with exactly k mod 2 reserved coprime elements. The endpoint returns finite sets R,A,B, pairwise disjoint as specified, A∪B=X\R and a bijection A≃B, every pair satisfying gcd(n,gcd(a,b))=1. The proof uses the exact periodic folded counts, actual selected repair pools, a reserve/unit-matching lemma, a verified residual class cap, and a genuine finite matching completion via sorted opposite halves.
+
+The ordinary-prime criterion constructs the complete grouping from divisor floor-sum bounds, and the four-prime discharge proves those bounds without numerical premises for all nonexceptional prime sets of the stated size/minimum. The exceptional prime set {5,7,11,13} is handled by the actual exceptional pairing proof. The canonical prime-factor endpoint joins the two cases with no supplied support, count, pair-cap or witness assumptions. The underlying grouping is sufficient for the R83 signed alternating rainbow-key families when used with the external published Bermond–Favaron–Mahéo degree-four Cayley Hamilton decomposition theorem and the previous graph assembly. This package neither proves that external theorem in Lean nor solves the unrestricted extended Petersen conjecture.
+
+References: Horák–Rosa DOI 10.1016/j.disc.2005.03.023; 2024 workshop arXiv:2411.10046 §3; BFM DOI 10.1016/0095-8956(89)90040-3. AI assistance was used. Lean source/tests MIT and mathematical documentation CC BY 4.0, see parent licenses. Exact pinned Mathlib and previous modules copied only for reproducibility, not counted as new.
+
+Primary endpoint: CompositeFourPrimeGrouping.four_prime_grouping_canonical. It uses Lean's actual Nat.primeFactors of the modulus and produces actual reserve/partition/bijection data. This completes the R83 arithmetic grouping theorem for the stated class. It is not an unrestricted graph edge-coloring result.

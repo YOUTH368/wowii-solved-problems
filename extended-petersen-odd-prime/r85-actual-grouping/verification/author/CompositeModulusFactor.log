@@ -1,0 +1,2 @@
+'CompositeModulusFactor.exceptional_modulus_odd_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeModulusFactor.exceptional_grouping_actual' depends on axioms: [propext, Classical.choice, Quot.sound]

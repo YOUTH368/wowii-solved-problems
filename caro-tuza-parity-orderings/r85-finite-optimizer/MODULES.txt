@@ -1,0 +1,11 @@
+AutomatonTrace
+AutomatonCost
+AutomatonObjective
+ExactMinPlus
+ExactChoiceWitness
+SixSignatureDP
+TypedWord
+CoverTrace
+PhysicalCover
+FiniteFlags
+FiniteCoverTrace

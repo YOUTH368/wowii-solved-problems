@@ -1,0 +1,3 @@
+Max reciprocal sum (ordinary): (Fraction(3224, 6545), (5, 7, 11, 17))
+Max singleton/multi bound: (Fraction(1156, 5005), (5, 7, 11, 13), 5)
+Checks: 29874

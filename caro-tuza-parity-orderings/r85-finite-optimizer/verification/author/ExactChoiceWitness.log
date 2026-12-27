@@ -1,0 +1,6 @@
+'ExactMinPlus.choices_length' depends on axioms: [propext]
+'ExactMinPlus.raw_iff_choices' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.chosen_witness_fold' depends on axioms: [propext]
+'ExactMinPlus.chosen_cost_fold' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.chosen_signature_fold' depends on axioms: [propext]
+'ExactMinPlus.optimizer_choice_witness' depends on axioms: [propext, Quot.sound]

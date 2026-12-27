@@ -1,0 +1,9 @@
+# Unified arithmetic main theorem
+
+Let k≥1 and n=4k+1. Suppose the canonical set of distinct prime divisors of n has at most four members, each ≥5. For every X⊆{1,...,2k} with |X|=k, there exist R,A,B⊆X such that |R|=k mod 2, each reserve element is coprime to n, A∩B=∅ and A∪B=X\R, and a bijection e:A→B satisfying gcd(n,a,e(a))=1 for every a in A.
+
+The ordinary proof covers all supplied prime supports other than {5,7,11,13}. For the exceptional case, pairwise coprimality of 5,7,11,13 and their divisibility of n imply 5005 divides n. Because n is odd, its quotient by 5005 is odd, so n=5005(2q+1). Thus the previously established exceptional cardinalities and actual pool selection theorem apply to every such modulus, without an extra representation premise. The final proof splits the exact prime set into those two cases and invokes the support/gcd equivalence. Lean's canonical Nat.primeFactors gives the exact primality/divisibility specification, eliminating a separately supplied prime-support assumption.
+
+This is the complete finite arithmetic pairing theorem of the R83 paper for its stated class. Applying it twice gives compatible groups for the two connection sets S and its complement; the external degree-four Cayley Hamilton decomposition result and the required alternating rainbow key are separate graph-level ingredients, so the general EPG edge-coloring conjecture is not settled here. No independent novelty claim is made for classical arithmetic or finite-set tools.
+
+For intuition, at n=65=5·13 and k=16, if X={1,...,16} the lengths 5,10,15 have common prime 5 and length 13 has prime 13. Two lengths both divisible by 5 should not be paired, because their joint gcd with the modulus is divisible by 5. But pairing 5 with 13 or 10 with a unit gives a compatible pair. The theorem treats *every* size-16 subset of the full 1,...,32 folded interval, not merely this example, and all larger moduli in the prime-support class.

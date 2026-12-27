@@ -1,0 +1,3 @@
+t= 1 {'sets': 80, 'pairs': 50000, 'nonzero_repairs': 11, 'reserved_units': 80}
+t= 5 {'sets': 160, 'pairs': 300240, 'nonzero_repairs': 27, 'reserved_units': 80}
+t= 13 {'sets': 240, 'pairs': 950880, 'nonzero_repairs': 42, 'reserved_units': 80}
