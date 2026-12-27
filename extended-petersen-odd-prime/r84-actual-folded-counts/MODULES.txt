@@ -1,0 +1,5 @@
+CompositeFoldedCounts
+CompositeSupportBridge
+CompositeHalfPairing
+CompositeMonotonePairing
+CompositeResidualArrangement
