@@ -1,0 +1,3 @@
+'CompositeAbstractKeyedEPG.keyed_slot_layer_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAbstractKeyedEPG.keyed_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAbstractKeyedEPG.keyed_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

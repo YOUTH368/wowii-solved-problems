@@ -1,0 +1,7 @@
+'CompositeSignedLayerImages.rankSwitch_eq_subsetSwitch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedLayerImages.switchedLength_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedLayerImages.even_switch_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedLayerImages.even_slot_switched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedLayerImages.even_layer_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedLayerImages.odd_slot_switched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedLayerImages.odd_layer_image' depends on axioms: [propext, Classical.choice, Quot.sound]

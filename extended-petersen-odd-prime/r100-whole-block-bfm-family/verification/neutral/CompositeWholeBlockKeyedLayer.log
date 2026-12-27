@@ -1,0 +1,4 @@
+'CompositeWholeBlockKeyedLayer.switched_block_gcd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeBlockKeyedLayer.whole_keyed_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeBlockKeyedLayer.whole_keyed_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeBlockKeyedLayer.whole_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

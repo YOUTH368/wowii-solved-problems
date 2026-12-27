@@ -1,0 +1,11 @@
+'CompositeWholeExponentialFamily.blockSwitch_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeExponentialFamily.wholeEvenFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeExponentialFamily.wholeOddFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeExponentialFamily.whole_block_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeExponentialFamily.empty_blockSwitch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeExponentialFamily.empty_subsetSwitch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeExponentialFamily.default_even_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeExponentialFamily.default_odd_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeExponentialFamily.whole_default_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

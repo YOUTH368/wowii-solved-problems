@@ -1,0 +1,23 @@
+PASS actual EPG 9 k 2 phi/n 0.6666666666666666 switched blocks 0 factors 5
+PASS actual EPG 13 k 3 phi/n 0.9230769230769231 switched blocks 0 factors 7
+PASS actual EPG 105 k 26 phi/n 0.45714285714285713 switched blocks 1 factors 53
+PASS actual EPG 105 k 26 phi/n 0.45714285714285713 switched blocks 0 factors 53
+PASS actual EPG 141 k 35 phi/n 0.6524822695035462 switched blocks 2 factors 71
+PASS actual EPG 141 k 35 phi/n 0.6524822695035462 switched blocks 0 factors 71
+PASS actual EPG 141 k 35 phi/n 0.6524822695035462 switched blocks 1 factors 71
+PASS actual EPG 149 k 37 phi/n 0.9932885906040269 switched blocks 2 factors 75
+PASS actual EPG 149 k 37 phi/n 0.9932885906040269 switched blocks 0 factors 75
+PASS actual EPG 149 k 37 phi/n 0.9932885906040269 switched blocks 1 factors 75
+PASS actual EPG 165 k 41 phi/n 0.48484848484848486 switched blocks 2 factors 83
+PASS actual EPG 165 k 41 phi/n 0.48484848484848486 switched blocks 0 factors 83
+PASS actual EPG 165 k 41 phi/n 0.48484848484848486 switched blocks 1 factors 83
+PASS actual EPG 285 k 71 phi/n 0.5052631578947369 switched blocks 1 factors 143
+PASS actual EPG 285 k 71 phi/n 0.5052631578947369 switched blocks 4 factors 143
+PASS actual EPG 285 k 71 phi/n 0.5052631578947369 switched blocks 0 factors 143
+PASS actual EPG 385 k 96 phi/n 0.6233766233766234 switched blocks 1 factors 193
+PASS actual EPG 385 k 96 phi/n 0.6233766233766234 switched blocks 6 factors 193
+PASS actual EPG 385 k 96 phi/n 0.6233766233766234 switched blocks 0 factors 193
+PASS actual EPG 945 k 236 phi/n 0.45714285714285713 switched blocks 1 factors 473
+PASS actual EPG 945 k 236 phi/n 0.45714285714285713 switched blocks 0 factors 473
+PASS actual EPG 945 k 236 phi/n 0.45714285714285713 switched blocks 14 factors 473
+{'pair_blocks': 1592, 'graphs': 22, 'factors': 3232, 'edges': 1802044, 'both_nonunit': 258}

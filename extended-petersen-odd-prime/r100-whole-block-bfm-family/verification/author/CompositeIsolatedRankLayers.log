@@ -1,0 +1,7 @@
+'CompositeIsolatedRankLayers.switched_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsolatedRankLayers.switched_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsolatedRankLayers.switched_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsolatedRankLayers.switched_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsolatedRankLayers.switched_pair_gcd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsolatedRankLayers.keyed_rank_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsolatedRankLayers.isolated_keyed_layer' depends on axioms: [propext, Classical.choice, Quot.sound]

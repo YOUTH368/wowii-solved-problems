@@ -1,0 +1,2 @@
+C3xC3 base [[(0, 0), (0, 1), (0, 2), (1, 2), (1, 0), (1, 1), (2, 1), (2, 2), (2, 0)], [(0, 0), (0, 2), (2, 2), (1, 2), (1, 1), (0, 1), (2, 1), (2, 0), (1, 0)]]
+PASS {'consecutive_both_nonunit': 2985, 'edges': 5483754, 'zero_twist': 423, 'parallel_twist': 0, 'general_connected': 3762}

@@ -1,0 +1,5 @@
+'CompositeWholeSignedFamily.blockSwitch_no_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeSignedFamily.whole_even_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeSignedFamily.whole_order_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeSignedFamily.whole_odd_allowed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWholeSignedFamily.whole_odd_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
