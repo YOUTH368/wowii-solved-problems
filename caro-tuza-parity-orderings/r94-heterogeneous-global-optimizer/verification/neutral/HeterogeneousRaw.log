@@ -1,0 +1,2 @@
+'GraphDeletionBridge.mapped_rawSignatureCost' depends on axioms: [propext]
+'GraphDeletionBridge.raw_signature_optimum_from_tags' depends on axioms: [propext, Classical.choice, Quot.sound]

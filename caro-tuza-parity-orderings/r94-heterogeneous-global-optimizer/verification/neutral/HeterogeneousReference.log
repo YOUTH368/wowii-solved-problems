@@ -1,0 +1,2 @@
+'ComponentOrderCost.heterogeneousReferenceRows_exact' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.heterogeneousReferenceOrder_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

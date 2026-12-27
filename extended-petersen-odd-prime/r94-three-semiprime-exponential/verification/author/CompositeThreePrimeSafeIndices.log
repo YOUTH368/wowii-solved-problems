@@ -1,0 +1,5 @@
+'CompositeThreePrimeSafeIndices.threeSafeRanks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreePrimeSafeIndices.threeSafeRanks_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreePrimeSafeIndices.threeSafeRanks_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreePrimeSafeIndices.threeSafeRanks_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreePrimeSafeIndices.threeSafeRanks_nondiv' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'CompositeThreeSignedPartner.three_signed_partner_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSignedPartner.three_signed_partner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSignedPartner.three_signed_partner_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSignedPartner.three_signed_middle_unprotected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSignedPartner.three_signed_parity_matching' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,11 @@
+# Exact global optimization for vertex-specific signature costs
+
+This extension proves exact global aggregation and constructive reconstruction for arbitrary nonnegative integer vertex-specific charges on the six realizable local parity signatures. Cover costs are evaluated with the physical cover order before minimizing across its permutations; outside costs depend only on the associated component projection. No homogeneous cost assumption is imposed within a graph label.
+
+**Verification:** 12 new Lean modules / 42 strict checkpoints independently replayed with exact source, compiled-object and log matches; 106 pinned modules / 617 base checkpoints. All endpoints use only standard Lean axioms. See MODULES.txt, verification/EXACT-BUILD-HASHES.txt and the exact source and replay logs.
+
+The executable heterogeneous global reference returns an actual minimum-cost physical permutation of the original finite graph after bounded modulator recognition. Failure is equivalent to the nonexistence of a suitable deletion set. It enumerates physical local permutations and retains dominating local rows, not the efficient price-tree solver. The actual connected-support count-flow and category-assignment feasibility model is separately proved equivalent to exact physical local order cost and separator profile, including the typed-to-tagged embedding. The checked signature-table provider verifies positive physical witnesses, recomputes their actual charges and has at most six states per cover vertex. Its dominance is guaranteed under explicit external solver completeness/optimality. The certified typed-to-tagged row provider directly satisfies the global DP row soundness and dominance hypotheses under that explicit solver premise. The finite price-tree enumeration and fixed-dimensional integer programming time are paper-level results; Lean has neither implemented Lenstra nor established its bit complexity. The unrestricted parity-order existence problems, including Problem 14, are not solved.
+
+The executable reference was checked against all physical permutations on 113 small graphs, including nonempty covers, and one infeasible modulator case. These tests supplement universal formal proofs; they are not a runtime benchmark.
+
+Proof code MIT; explanatory material CC BY 4.0. The private manuscript is intentionally not part of this release.

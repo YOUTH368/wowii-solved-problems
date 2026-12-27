@@ -1,0 +1,4 @@
+'ComponentOrderCost.heterogeneousFixedEntry_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.heterogeneousCoverResults_exact' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.heterogeneousFullEntry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.heterogeneousFullEntry_exists' depends on axioms: [propext, Classical.choice, Quot.sound]

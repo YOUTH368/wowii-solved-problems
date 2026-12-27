@@ -1,0 +1,3 @@
+'ParityAutomaton.full_categories_assigned' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.assigned_charge_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.physical_cost_int_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

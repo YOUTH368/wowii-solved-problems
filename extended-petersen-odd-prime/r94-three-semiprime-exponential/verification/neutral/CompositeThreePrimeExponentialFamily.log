@@ -1,0 +1,12 @@
+'CompositeThreePrimeExponentialFamily.three_signed_even_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeThreePrimeExponentialFamily.three_signed_odd_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeThreePrimeExponentialFamily.three_signed_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeThreePrimeExponentialFamily.all_semiprime_uniform_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

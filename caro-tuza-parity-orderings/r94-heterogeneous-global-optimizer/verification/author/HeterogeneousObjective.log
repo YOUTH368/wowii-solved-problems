@@ -1,0 +1,6 @@
+'ComponentOrderCost.signatureMaskCost_cuts' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.heterogeneous_cover_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.actual_heterogeneous_cover_from_flags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.actual_heterogeneous_from_flags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.heterogeneous_objective_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.heterogeneousObjective_vector' depends on axioms: [propext, Quot.sound]

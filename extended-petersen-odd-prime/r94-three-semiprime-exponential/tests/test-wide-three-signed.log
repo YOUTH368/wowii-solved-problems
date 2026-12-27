@@ -1,0 +1,13 @@
+PASS full signed 3q graph q=211 n=633 k=158 swaps=5 / capacity=5, exact 317 factors
+PASS full signed 3q graph q=211 n=633 k=158 swaps=3 / capacity=5, exact 317 factors
+PASS full signed 3q graph q=223 n=669 k=167 swaps=5 / capacity=5, exact 335 factors
+PASS full signed 3q graph q=223 n=669 k=167 swaps=5 / capacity=5, exact 335 factors
+PASS full signed 3q graph q=227 n=681 k=170 swaps=5 / capacity=5, exact 341 factors
+PASS full signed 3q graph q=227 n=681 k=170 swaps=2 / capacity=5, exact 341 factors
+PASS full signed 3q graph q=239 n=717 k=179 swaps=5 / capacity=5, exact 359 factors
+PASS full signed 3q graph q=239 n=717 k=179 swaps=3 / capacity=5, exact 359 factors
+PASS full signed 3q graph q=251 n=753 k=188 swaps=6 / capacity=6, exact 377 factors
+PASS full signed 3q graph q=251 n=753 k=188 swaps=3 / capacity=6, exact 377 factors
+PASS full signed 3q graph q=263 n=789 k=197 swaps=6 / capacity=6, exact 395 factors
+PASS full signed 3q graph q=263 n=789 k=197 swaps=2 / capacity=6, exact 395 factors
+{'pair_blocks': 1420, 'graphs': 12, 'factors': 4248, 'edges': 3019872}

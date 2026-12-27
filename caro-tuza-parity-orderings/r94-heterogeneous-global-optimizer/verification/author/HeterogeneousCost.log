@@ -1,0 +1,7 @@
+'ComponentOrderCost.signatureCost' does not depend on any axioms
+'ComponentOrderCost.outside_signature_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.selectedSignatureCost_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.same_component_signature_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.selectedSignature_eq_mask' depends on axioms: [propext]
+'ComponentOrderCost.heterogeneous_partition' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.heterogeneous_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'ParityAutomaton.checkedSignatureEntry_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.checkedSignatureTable_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.checkedSignatureTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.checkedSignatureTable_size' depends on axioms: [propext, Classical.choice, Quot.sound]

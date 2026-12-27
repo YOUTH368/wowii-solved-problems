@@ -1,0 +1,12 @@
+HeterogeneousCost
+HeterogeneousObjective
+HeterogeneousDP
+HeterogeneousFull
+HeterogeneousReference
+HeterogeneousRaw
+HeterogeneousRecognize
+AssignmentFromOrder
+SignatureFlowRow
+HeterogeneousEmbedding
+CertifiedSignatureRows
+TaggedSignatureRows
