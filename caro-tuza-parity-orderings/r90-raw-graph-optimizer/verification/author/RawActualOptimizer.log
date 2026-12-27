@@ -1,0 +1,3 @@
+'GraphDeletionBridge.actualFamilyFor_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.rawActualOptimize_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.rawActualOptimize_failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

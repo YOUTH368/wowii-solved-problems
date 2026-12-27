@@ -1,0 +1,4 @@
+CompositeOddPowerSafeIndices
+CompositeOddPowerSafeSwaps
+CompositeOddPowerSwapCount
+CompositeAllPowerExponentialFamily

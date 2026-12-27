@@ -1,0 +1,5 @@
+'CompositeOddPowerSwapCount.odd_unswapped_length_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerSwapCount.odd_prescribed_recovers_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerSwapCount.oddSafeLayer_injOn_powerset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerSwapCount.oddSafeFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerSwapCount.oddSafeFamily_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

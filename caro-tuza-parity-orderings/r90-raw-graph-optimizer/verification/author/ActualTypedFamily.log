@@ -1,0 +1,2 @@
+'GraphDeletionBridge.componentMatrix_sym' depends on axioms: [propext]
+'GraphDeletionBridge.actualTypedFamily_valid' depends on axioms: [propext, Classical.choice, Quot.sound]

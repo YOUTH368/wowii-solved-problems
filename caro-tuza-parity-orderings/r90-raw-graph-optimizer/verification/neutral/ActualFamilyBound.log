@@ -1,0 +1,4 @@
+'GraphDeletionBridge.componentMatrix_eq_indexed' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.optional_component_mem' depends on axioms: [propext]
+'GraphDeletionBridge.actualTypedFamily_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.actual_family_label_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

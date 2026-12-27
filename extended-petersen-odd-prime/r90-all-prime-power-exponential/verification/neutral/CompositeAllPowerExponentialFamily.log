@@ -1,0 +1,6 @@
+'CompositeAllPowerExponentialFamily.odd_power_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeAllPowerExponentialFamily.all_power_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

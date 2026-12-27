@@ -1,0 +1,5 @@
+'GraphDeletionBridge.indexedAdj_symm' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.indexed_get_inj' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.indexed_twin_of_raw' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.finite_rep_bound' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.internalAdj_indexed' depends on axioms: [propext, Quot.sound]

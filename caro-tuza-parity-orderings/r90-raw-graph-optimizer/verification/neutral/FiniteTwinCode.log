@@ -1,0 +1,6 @@
+'LinearTwinAnchors.repValue_mem' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.base_eq_iff_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.finBase_eq_iff_twin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.finTypeAdj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.finTypeAdj_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.finReps_le_cover' depends on axioms: [propext, Classical.choice, Quot.sound]

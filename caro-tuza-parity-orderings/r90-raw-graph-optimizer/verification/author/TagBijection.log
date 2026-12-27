@@ -1,0 +1,4 @@
+'GraphDeletionBridge.tags_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.flatten_component_nodup' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.flatten_component_disjoint' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.decode_injective' depends on axioms: [propext, Quot.sound]

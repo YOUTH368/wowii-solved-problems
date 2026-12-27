@@ -1,0 +1,3 @@
+97b9209a24f5f16e7c17e3f3efa79f4ba7bbfcd0  r89-prime-power-families
+e789b7c2938bf3a8cbe24b1a4f62df3cc5ee68ec9dd6869287a08eaddb7e2b40  SHA256SUMS
+r88-divisor-hamilton-construction  200f09df7dc97ddd634dcf35bf8e6ef39641bb104b521c1df8012aeb6b57e253

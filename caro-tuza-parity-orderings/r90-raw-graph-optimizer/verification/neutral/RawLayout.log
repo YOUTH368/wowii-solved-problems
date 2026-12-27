@@ -1,0 +1,5 @@
+'GraphDeletionBridge.rawLayout_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.rawLayout_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.decodeDefault_inj' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.decodeTags_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.decoded_adjacency' depends on axioms: [propext, Classical.choice, Quot.sound]

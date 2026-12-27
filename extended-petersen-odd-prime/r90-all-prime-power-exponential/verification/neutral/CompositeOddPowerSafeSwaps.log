@@ -1,0 +1,9 @@
+'CompositeOddPowerSafeSwaps.odd_slot_switch' depends on axioms: [propext, Quot.sound]
+'CompositeOddPowerSafeSwaps.odd_power_signed_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerSafeSwaps.power_signed_order_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeOddPowerSafeSwaps.odd_order_safe_from_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerSafeSwaps.odd_power_safe_prescribed_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

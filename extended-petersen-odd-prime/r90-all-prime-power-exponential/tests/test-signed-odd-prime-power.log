@@ -1,0 +1,11 @@
+PASS full swapped graph p=5 e=3 n=125, swaps=10, factors=63
+PASS full swapped graph p=5 e=3 n=125, swaps=4, factors=63
+PASS full swapped graph p=37 e=1 n=37, swaps=4, factors=19
+PASS full swapped graph p=37 e=1 n=37, swaps=2, factors=19
+PASS swapped key + matching (not full graph) p=5 e=5 n=3125, swaps=6
+PASS swapped key + matching (not full graph) p=5 e=5 n=3125, swaps=3
+PASS swapped key + matching (not full graph) p=37 e=3 n=50653, swaps=108
+PASS swapped key + matching (not full graph) p=37 e=3 n=50653, swaps=54
+PASS swapped key + matching (not full graph) p=13 e=3 n=2197, swaps=308
+PASS swapped key + matching (not full graph) p=13 e=3 n=2197, swaps=153
+{'pair_blocks': 24, 'graphs': 4, 'factors': 164, 'edges': 17156}

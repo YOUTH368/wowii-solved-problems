@@ -1,0 +1,11 @@
+# R90: exponential signed families for every prime-power order 1 mod 4
+
+R89 already gives the default odd/even connection sets for every odd prime power n=p^e=4k+1≥9, and exponentially many literal signed sets for n≡1 mod8. This extension closes the previously missing odd-k signed family.
+
+Let B=p^(e−1)≥200. The canonical nonunit-to-unit partner b from R89 satisfies b<B. Any switch that exchanges two units with positive folded lengths exceeding B cannot move nonunits or their partners. In the odd-key construction, a switch at pair index i exchanges exactly 2i−1 and 2i. The same-layer matching is thus preserved if both lengths are nonmultiples of p and exceed B. Combined with the original exact oddAllowed condition, every such independent switch gives class-1 graph.
+
+For odd k choose i=p(floor(B/5)+j)+r, 0≤j<floor(B/200), 1≤r≤floor(p/2). The lower and upper bounds place these ranks beyond the special index but below the collision rank in both odd key constructions (k≡1 and 3 mod4). Both switched lengths are units exceeding B. The rank map is injective. Every subset gives a literal connection set, and membership of each rank's original odd length recovers the swap bit. Hence exactly 2^(floor(B/200)*floor(p/2)) different literal sets are produced for odd k. The R89 even-k family already produces at least that many.
+
+Final endpoint: for every odd prime p≥3, positive e, n=p^e≡1 mod4 with B=p^(e−1)≥200, an explicit family of at least 2^(floor(B/200)*floor(p/2)) distinct literal connection sets is constructed, and every associated extended Petersen graph has chromatic index (n+1)/2. The count grows exponentially in n, including fixed p and increasing valid exponents. No claim is made that the resulting graphs are pairwise nonisomorphic, or that arbitrary connection sets satisfy the conjecture. No external BFM or OneUnitAt hypothesis is needed.
+
+Four new modules, 17 standard-axiom checkpoints. Independent source/object/log equality was obtained for every module. Finite regression: four complete signed odd graph factor tests at n=125 and 37 (164 factors, 17156 distinct edges), plus six key/matching-only checks at n=3125,50653,2197. The latter are not complete finite-graph factor tests.
