@@ -1,0 +1,3 @@
+'LayerSpecific21.layer_counts21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecific21.threshold_fails21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecific21.actual_graph21' depends on axioms: [propext, Classical.choice, Quot.sound]

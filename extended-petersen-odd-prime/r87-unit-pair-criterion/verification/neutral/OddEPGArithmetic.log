@@ -1,0 +1,6 @@
+'OddEPG.ordinaryMiddle_ranges' depends on axioms: [propext, Quot.sound]
+'OddEPG.ordinaryMiddle_distinct' depends on axioms: [propext, Quot.sound]
+'OddEPG.aMiddle_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseA_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseB_separation' depends on axioms: [propext, Classical.choice, Quot.sound]

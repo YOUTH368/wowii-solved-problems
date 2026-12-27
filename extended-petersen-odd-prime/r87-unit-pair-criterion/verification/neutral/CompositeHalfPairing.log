@@ -1,0 +1,7 @@
+'CompositeHalfPairing.low_ne_high' depends on axioms: [propext, Quot.sound]
+'CompositeHalfPairing.block_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.block_pairwise_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.block_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.block_cover_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.support_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.half_partition' depends on axioms: [propext, Classical.choice, Quot.sound]

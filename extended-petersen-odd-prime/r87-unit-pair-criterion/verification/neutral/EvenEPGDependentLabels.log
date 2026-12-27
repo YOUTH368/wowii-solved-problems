@@ -1,0 +1,9 @@
+'EvenEPG.admissible_implies_dependent' does not depend on any axioms
+'EvenEPG.swapped_second_dep' depends on axioms: [propext, Quot.sound]
+'EvenEPG.swapped_closing_false_dep' depends on axioms: [propext, Quot.sound]
+'EvenEPG.dependent_cross_neq' depends on axioms: [propext, Quot.sound]
+'EvenEPG.middle_bands_dep' depends on axioms: [propext, Quot.sound]
+'EvenEPG.middle_range_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.middle_inj_dep' depends on axioms: [propext, Quot.sound]
+'EvenEPG.label_range_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.label_inj_dep' depends on axioms: [propext, Classical.choice, Quot.sound]

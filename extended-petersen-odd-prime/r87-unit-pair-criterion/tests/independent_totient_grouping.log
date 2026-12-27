@@ -1,0 +1,2 @@
+{'groupable_subsets': 7807, 'subsets_checked': 8351, 'moduli_checked': 250, 'nongroupable_subsets': 544, 'explicit_universal_failure_witnesses': 90}
+Two-prime classification {'moduli': 13031, 'threshold_true': 13011, 'threshold_false': 20}

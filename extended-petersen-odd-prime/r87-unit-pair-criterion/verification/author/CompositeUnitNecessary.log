@@ -1,0 +1,7 @@
+'CompositeUnitNecessary.nonunit_prime_pow_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.walk_cast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.connected_not_common_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.connected_prime_pow_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.triple_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.degree_four_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.bfm_prime_pow_from_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'TotientKeyedLayer.keyed_pair_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientKeyedLayer.keyed_layer_totient' depends on axioms: [propext, Classical.choice, Quot.sound]

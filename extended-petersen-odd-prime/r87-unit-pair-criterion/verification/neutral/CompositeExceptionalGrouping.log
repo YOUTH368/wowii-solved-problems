@@ -1,0 +1,6 @@
+'CompositeExceptionalGrouping.multis_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.units_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.units_add_nonunit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.repair_numeric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.exceptional_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.exceptional_coprime_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'CompositeFourPrimeGrouping.four_prime_grouping_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeGrouping.four_prime_support_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeGrouping.four_prime_coprime_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]

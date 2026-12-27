@@ -1,0 +1,5 @@
+'CompositeOrdinaryCriterion.divisor_card_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.support_incidence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.unit_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.singleton_multi_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.ordinary_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]

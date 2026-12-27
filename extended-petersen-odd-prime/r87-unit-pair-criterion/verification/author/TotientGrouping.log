@@ -1,0 +1,6 @@
+'OneUnitGrouping.folded_unit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.folded_nonunit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.folded_count_iff_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.totient_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.universal_grouping_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.universal_grouping_iff_totient' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'TotientEPG.keyed_slot_layer_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientEPG.totient_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientEPG.totient_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

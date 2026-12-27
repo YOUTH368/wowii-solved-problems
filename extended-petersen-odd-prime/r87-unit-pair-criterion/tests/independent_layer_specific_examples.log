@@ -1,0 +1,3 @@
+21 k 5 totient 12 nonunits/side [2, 2] lengths [[1, 3, 5, 7, 10], [2, 4, 6, 8, 9]]
+45 k 11 totient 24 nonunits/side [5, 5] lengths [[1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21], [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]]
+{'pair_blocks': 14, 'graphs': 2, 'factors': 34, 'edges': 1266}

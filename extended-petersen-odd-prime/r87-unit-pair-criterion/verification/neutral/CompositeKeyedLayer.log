@@ -1,0 +1,8 @@
+'CompositeKeyedLayer.cast_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.lengths_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.edges_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_biUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_layer_four_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
