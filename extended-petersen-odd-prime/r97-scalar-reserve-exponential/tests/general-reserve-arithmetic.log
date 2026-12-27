@@ -1,0 +1,4 @@
+PASS 6218 moduli, 2438234 high ranks, 1573138 unit-pair reserves, 2651 sparse exponential cases.
+ARITHMETIC example n=17017, phi=11520, exact safe ranks=235, reserve capacity=1506, usable exponent=235.
+ARITHMETIC example n=85085, phi=46080, exact safe ranks=698, reserve capacity=1769, usable exponent=698.
+ARITHMETIC example n=6409, phi=5376, exact safe ranks=139, reserve capacity=1086, usable exponent=139.

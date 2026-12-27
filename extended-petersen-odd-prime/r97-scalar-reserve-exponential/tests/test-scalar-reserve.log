@@ -1,0 +1,2 @@
+PASS 2469 moduli n≤10001; 2415 feasible scalar capacity; 249994 selected safe ranks; 1105323 matched nonunit pairs; 887 positive-exponential cases beyond older universal threshold.
+Dense 3*5*19 examples (n,L,capacity,safe): [(285, 1, 1, 1), (1425, 4, 4, 8), (2565, 7, 7, 14), (7125, 19, 19, 41)]

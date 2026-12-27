@@ -1,0 +1,6 @@
+'CompositeGeneralReserveFamily.high_rank_oddAllowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGeneralReserveFamily.reserve_even_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGeneralReserveFamily.reserve_odd_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGeneralReserveFamily.reserve_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGeneralReserveFamily.reserve_sum_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGeneralReserveFamily.sparse_support_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]

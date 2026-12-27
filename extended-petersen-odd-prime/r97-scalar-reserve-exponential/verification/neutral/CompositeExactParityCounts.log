@@ -1,0 +1,5 @@
+'CompositeExactParityCounts.even_units_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExactParityCounts.parity_units_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExactParityCounts.exact_parity_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExactParityCounts.parity_count_iff_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExactParityCounts.scalar_parity_default' depends on axioms: [propext, Classical.choice, Quot.sound]

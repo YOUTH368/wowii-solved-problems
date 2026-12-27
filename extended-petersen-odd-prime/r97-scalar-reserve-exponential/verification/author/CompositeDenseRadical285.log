@@ -1,0 +1,5 @@
+'CompositeDenseRadical285.denseRanks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDenseRadical285.dense_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDenseRadical285.denseRanks_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDenseRadical285.dense_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDenseRadical285.dense_radical_285_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,6 @@
+'CompositeQuarterCount.mobius_indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeQuarterCount.count_multiples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeQuarterCount.copCount_mobius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeQuarterCount.copCount_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeQuarterCount.quarter_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeQuarterCount.quarter_formula' depends on axioms: [propext, Classical.choice, Quot.sound]

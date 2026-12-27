@@ -1,0 +1,3 @@
+'CompositeScalarReserveFamily.scalar_reserve_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeScalarReserveFamily.scalar_reserve_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeScalarReserveFamily.scalar_reserve_from_set' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'CompositeParityCorrectionProduct.chiFourNat_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCorrectionProduct.correction_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCorrectionProduct.correction_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCorrectionProduct.correction_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCorrectionProduct.correction_odd_formula' depends on axioms: [propext, Classical.choice, Quot.sound]

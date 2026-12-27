@@ -1,0 +1,5 @@
+PASS arbitrary composite n=1001, k=250, phi=720, switches=15/15, exact 501 factors
+PASS arbitrary composite n=1001, k=250, phi=720, switches=7/15, exact 501 factors
+PASS arbitrary composite n=1309, k=327, phi=960, switches=21/21, exact 655 factors
+PASS arbitrary composite n=1309, k=327, phi=960, switches=5/21, exact 655 factors
+{'pair_blocks': 628, 'graphs': 4, 'factors': 2312, 'edges': 2717792}
