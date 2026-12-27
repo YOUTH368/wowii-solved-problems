@@ -1,0 +1,5 @@
+'CompositeRadicalRanks.radicalRanks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeRadicalRanks.radicalRank_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeRadicalRanks.radical_coprime_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeRadicalRanks.radicalRanks_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeRadicalRanks.radical_exponent_eq' depends on axioms: [propext, Quot.sound]

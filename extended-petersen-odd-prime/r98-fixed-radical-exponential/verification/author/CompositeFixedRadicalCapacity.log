@@ -1,0 +1,6 @@
+'CompositeFixedRadicalCapacity.radical_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedRadicalCapacity.radical_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedRadicalCapacity.radical_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedRadicalCapacity.imbalance_le_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedRadicalCapacity.radical_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFixedRadicalCapacity.radical_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]

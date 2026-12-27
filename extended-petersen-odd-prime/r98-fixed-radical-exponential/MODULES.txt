@@ -1,0 +1,3 @@
+CompositeFixedRadicalCapacity
+CompositeRadicalRanks
+CompositeFixedRadicalFamily
