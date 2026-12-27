@@ -1,0 +1,5 @@
+'CompositeOddBFMActual.zero_grid_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddBFMActual.odd_connected_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddBFMActual.bfm_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddBFMActual.whole_block_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddBFMActual.whole_default_actual' depends on axioms: [propext, Classical.choice, Quot.sound]

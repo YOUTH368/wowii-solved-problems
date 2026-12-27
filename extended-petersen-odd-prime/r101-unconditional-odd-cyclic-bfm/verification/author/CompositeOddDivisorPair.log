@@ -1,0 +1,3 @@
+'CompositeOddDivisorPair.snake_cycle_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddDivisorPair.other_cycle_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddDivisorPair.divisor_pair_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]

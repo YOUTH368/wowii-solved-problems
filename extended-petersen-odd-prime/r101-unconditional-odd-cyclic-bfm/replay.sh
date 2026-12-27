@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+ROOT="$PWD"
+LEAN_BIN="${LEAN_BIN:-lean}"
+"$LEAN_BIN" --version | grep -F 'version 4.33.1'
+BASE0="$(cd "../r88-divisor-hamilton-construction" && pwd)"
+(cd "$BASE0"; echo "200f09df7dc97ddd634dcf35bf8e6ef39641bb104b521c1df8012aeb6b57e253  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE1="$(cd "../r89-prime-power-families" && pwd)"
+(cd "$BASE1"; echo "e789b7c2938bf3a8cbe24b1a4f62df3cc5ee68ec9dd6869287a08eaddb7e2b40  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE2="$(cd "../r90-all-prime-power-exponential" && pwd)"
+(cd "$BASE2"; echo "d870743ccaf8fdf5c90f4b9077bcf475dfc7b7b6d556edbeb0ea36e683b866f7  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE3="$(cd "../r91-semiprime-exponential" && pwd)"
+(cd "$BASE3"; echo "9c7801cf99657854cec53dad5844e803a9ce7ba611aacf6a5d52e6eba074ce38  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE4="$(cd "../r92-all-semiprimes-p5" && pwd)"
+(cd "$BASE4"; echo "026cf85cb6b934b42c2b7206f9ebb137876925e320f054876dd198de3132a960  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE5="$(cd "../r93-all-distinct-odd-semiprimes" && pwd)"
+(cd "$BASE5"; echo "803939798ab63428d1e4e7980286d195eff481cd821442f36723319641a9719e  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE6="$(cd "../r94-three-semiprime-exponential" && pwd)"
+(cd "$BASE6"; echo "625b1bdf5b9d5d86649744d2bb236e6efa2df3f0f0f0ff78822a96f3d87b3739  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE7="$(cd "../r95-general-odd-row-twist" && pwd)"
+(cd "$BASE7"; echo "64ff237485235bd6c7663faf263fc6e129c478bcb081091a8b5b9ecba5993c60  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE8="$(cd "../r96-universal-unit-parity-criterion" && pwd)"
+(cd "$BASE8"; echo "50620196a206b09db3009c32fa78918108f31604c6ff1976f4a34a842eaabc9b  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE9="$(cd "../r97-scalar-reserve-exponential" && pwd)"
+(cd "$BASE9"; echo "a821e47b5507e22f1e387027833ce8f97de66e75b5aab1411fdc0ddb1d0dead7  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE10="$(cd "../r98-fixed-radical-exponential" && pwd)"
+(cd "$BASE10"; echo "8794632fc5e14c4e1c34eb2f1d50607d1d5467d678c4717e880c7f9c61a3022e  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE11="$(cd "../r99-density-coefficient-reserve" && pwd)"
+(cd "$BASE11"; echo "cf32f3781fad3979aeeeead4c4cb4e62e724857d16539dc08f487c75e9d62e88  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+BASE12="$(cd "../r100-whole-block-bfm-family" && pwd)"
+(cd "$BASE12"; echo "746025127dcd717349d41a6cd93c08c187d4f663a5a03d072f850243213ac585  SHA256SUMS" | sha256sum -c -; sha256sum -c SHA256SUMS)
+sha256sum -c SHA256SUMS
+out=$(mktemp -d); trap 'rm -rf "$out"' EXIT; mkdir "$out/objects"
+unset LEAN_SRC_PATH
+: "${MATHLIB_PACKAGES:?Set path to pinned prebuilt Mathlib & sibling packages}"
+external=""
+while read -r p sha; do
+ [ "$(git -C "$MATHLIB_PACKAGES/$p" rev-parse HEAD)" = "$sha" ]
+ d="$MATHLIB_PACKAGES/$p/.lake/build/lib/lean"; [ ! -d "$d" ] || external="${external:+$external:}$d"
+done < "$ROOT/external-pins.txt"
+export LEAN_PATH="$out/objects:$external"
+for pack in "$BASE0" "$BASE1" "$BASE2" "$BASE3" "$BASE4" "$BASE5" "$BASE6" "$BASE7" "$BASE8" "$BASE9" "$BASE10" "$BASE11" "$BASE12" "$ROOT"; do
+ while read -r m; do
+  (cd "$pack/lean"; "$LEAN_BIN" -j1 -DElab.async=false -DwarningAsError=true -o "$out/objects/$m.olean" "$m.lean") > "$out/$m.log" 2>&1
+  cmp "$out/$m.log" "$pack/verification/author/$m.log"
+  cmp "$out/$m.log" "$pack/verification/neutral/$m.log"
+  cat "$out/$m.log"
+ done < "$pack/MODULES.txt"
+done
+echo 'PASS strict base + extension source-only replay'

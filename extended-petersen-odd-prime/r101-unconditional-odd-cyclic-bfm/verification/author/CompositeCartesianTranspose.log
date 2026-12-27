@@ -1,0 +1,8 @@
+'CompositeCartesianTranspose.trVert_bijective' does not depend on any axioms
+'CompositeCartesianTranspose.trTag_bijective' depends on axioms: [propext]
+'CompositeCartesianTranspose.trStep' depends on axioms: [propext, Quot.sound]
+'CompositeCartesianTranspose.trRep' depends on axioms: [propext, Quot.sound]
+'CompositeCartesianTranspose.trPos_bijective' does not depend on any axioms
+'CompositeCartesianTranspose.trPos_next' does not depend on any axioms
+'CompositeCartesianTranspose.trCycle_H_of_V' depends on axioms: [propext, Quot.sound]
+'CompositeCartesianTranspose.trCycle_V_of_H' depends on axioms: [propext, Quot.sound]

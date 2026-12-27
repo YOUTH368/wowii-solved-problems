@@ -1,0 +1,7 @@
+'CompositeOddGridCoordinates.generalCoord_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddGridCoordinates.generalCoord_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddGridCoordinates.general_twist_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddGridCoordinates.general_column_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddGridCoordinates.general_vertical_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddGridCoordinates.general_horizontal_edge' depends on axioms: [propext, Quot.sound]
+'CompositeOddGridCoordinates.general_wrap_edge' depends on axioms: [propext, Classical.choice, Quot.sound]

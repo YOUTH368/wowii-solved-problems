@@ -1,0 +1,4 @@
+'CompositeOddUniversalOneUnit.folded_gcd_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddUniversalOneUnit.folded_nonunit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddUniversalOneUnit.universal_normalized_nonunit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddUniversalOneUnit.odd_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]

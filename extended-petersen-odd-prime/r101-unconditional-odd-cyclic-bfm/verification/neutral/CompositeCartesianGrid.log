@@ -1,0 +1,2 @@
+'CompositeCartesianGrid.cartesian_extend_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCartesianGrid.cartesian_grid' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,1 @@
+'CompositeAllNonzeroBase.odd_nonzero_colored_base' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'CompositeNonparallelBase.odd_noOpposite_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeNonparallelBase.odd_base_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeNonparallelBase.odd_base_nonparallel' depends on axioms: [propext, Classical.choice, Quot.sound]

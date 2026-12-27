@@ -1,0 +1,5 @@
+'CompositeMixedBaseCycles.single_direction_cycle_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedBaseCycles.nonunit_cycle_uses_seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedBaseCycles.mapped_grid_seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedBaseCycles.build_colored_seams' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedBaseCycles.odd_base_nonunit' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'CompositeColoredGrid.step_column' depends on axioms: [propext]
+'CompositeColoredGrid.step_row' depends on axioms: [propext]
+'CompositeColoredGrid.step_wrap' depends on axioms: [propext]

@@ -1,0 +1,7 @@
+'CompositeConnectedOddPairs.folded_pair_of_zero_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeConnectedOddPairs.connected_gcd_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeConnectedOddPairs.doubleLoop_neg_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeConnectedOddPairs.doubleLoop_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeConnectedOddPairs.doubleLoop_neg_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeConnectedOddPairs.actual_positive_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeConnectedOddPairs.actual_connected_pair' depends on axioms: [propext, Classical.choice, Quot.sound]

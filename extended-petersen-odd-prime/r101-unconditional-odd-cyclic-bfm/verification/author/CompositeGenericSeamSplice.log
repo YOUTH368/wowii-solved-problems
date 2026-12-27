@@ -1,0 +1,7 @@
+'CompositeGenericSeamSplice.lift_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGenericSeamSplice.interior_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGenericSeamSplice.interior_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGenericSeamSplice.lift_forward_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGenericSeamSplice.lift_backward_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGenericSeamSplice.seam_block_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeGenericSeamSplice.splice_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,11 @@
+'CompositeParallelBase.nextIndex_val' depends on axioms: [propext, Quot.sound]
+'CompositeParallelBase.nextIndex_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParallelBase.pcol_bijective' does not depend on any axioms
+'CompositeParallelBase.pcol_next' depends on axioms: [propext]
+'CompositeParallelBase.pvert_bijective' depends on axioms: [propext, Quot.sound]
+'CompositeParallelBase.origin_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParallelBase.ptag_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParallelBase.ptag_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParallelBase.ptag_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParallelBase.ptag_incidence' depends on axioms: [propext, Quot.sound]
+'CompositeParallelBase.parallelBothSeams' depends on axioms: [propext, Classical.choice, Quot.sound]

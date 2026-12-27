@@ -1,0 +1,3 @@
+'CompositeEPGBFMBridge.bfm_from_zero_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeEPGBFMBridge.whole_block_from_zero_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeEPGBFMBridge.whole_default_from_zero_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
