@@ -1,0 +1,2 @@
+'GraphDeletionBridge.findSome_first' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.firstPath_shortest' depends on axioms: [propext, Classical.choice, Quot.sound]

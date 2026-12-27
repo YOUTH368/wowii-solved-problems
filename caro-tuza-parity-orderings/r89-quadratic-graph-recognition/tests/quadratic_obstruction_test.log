@@ -1,0 +1,1 @@
+PASS 8164 connected obstruction comparisons (946 long-path, 7218 short-anchor) on 1699 graphs; 21439 deletion-hit checks; quadratic bound exact check for all.

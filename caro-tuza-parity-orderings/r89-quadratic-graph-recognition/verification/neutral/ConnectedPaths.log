@@ -1,0 +1,12 @@
+'NeighborhoodObstruction.VPath.reverse_exists' depends on axioms: [propext]
+'NeighborhoodObstruction.VPath.restrict' does not depend on any axioms
+'NeighborhoodObstruction.VPath.split_destination' depends on axioms: [propext]
+'NeighborhoodObstruction.VPath.split_member' depends on axioms: [propext]
+'NeighborhoodObstruction.VPath.split_take' depends on axioms: [propext]
+'NeighborhoodObstruction.connected_from_root' depends on axioms: [propext]
+'NeighborhoodObstruction.path_vertices_connected' depends on axioms: [propext]
+'NeighborhoodObstruction.shortest_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NeighborhoodObstruction.shortest_tail' depends on axioms: [propext]
+'NeighborhoodObstruction.shortest_head_fresh' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.shortest_head_no_chord' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.shortest_induced' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,4 @@
+'AnchorConnectivity.reach_mono' does not depend on any axioms
+'AnchorConnectivity.path_reach' depends on axioms: [propext]
+'AnchorConnectivity.connect_anchors' depends on axioms: [propext, Quot.sound]
+'AnchorConnectivity.quadratic_connected_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]

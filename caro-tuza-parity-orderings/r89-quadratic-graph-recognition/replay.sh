@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+ROOT="$PWD"
+BASE="$(cd "../r88-executable-flow-optimizer" && pwd)"
+LEAN_BIN="${LEAN_BIN:-lean}"
+"$LEAN_BIN" --version | grep -F 'version 4.33.1'
+(cd "$BASE"; echo '46015aed18ce40407b0b7c64005ef55b172596209393231ca14318efe31f6cef  SHA256SUMS' | sha256sum -c -; sha256sum -c SHA256SUMS)
+sha256sum -c SHA256SUMS
+out=$(mktemp -d); trap 'rm -rf "$out"' EXIT; mkdir "$out/objects"
+unset LEAN_SRC_PATH
+export LEAN_PATH="$out/objects"
+for pack in "$BASE" "$ROOT"; do
+ while read -r m; do
+  (cd "$pack/lean"; "$LEAN_BIN" -j1 -DElab.async=false -DwarningAsError=true -o "$out/objects/$m.olean" "$m.lean") > "$out/$m.log" 2>&1
+  cmp "$out/$m.log" "$pack/verification/author/$m.log"
+  cmp "$out/$m.log" "$pack/verification/neutral/$m.log"
+  cat "$out/$m.log"
+ done < "$pack/MODULES.txt"
+done
+echo 'PASS strict base + extension source-only replay'

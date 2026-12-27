@@ -1,0 +1,5 @@
+'NeighborhoodObstruction.twin_refl' does not depend on any axioms
+'NeighborhoodObstruction.twin_symm' does not depend on any axioms
+'NeighborhoodObstruction.twin_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NeighborhoodObstruction.notTwin_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NeighborhoodObstruction.notTwin_mono' does not depend on any axioms

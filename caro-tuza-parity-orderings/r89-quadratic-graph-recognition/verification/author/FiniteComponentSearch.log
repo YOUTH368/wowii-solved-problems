@@ -1,0 +1,5 @@
+'GraphDeletionBridge.reachTo_mem' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.induced_nodup' depends on axioms: [propext]
+'GraphDeletionBridge.bounded_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.componentList_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.componentList_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

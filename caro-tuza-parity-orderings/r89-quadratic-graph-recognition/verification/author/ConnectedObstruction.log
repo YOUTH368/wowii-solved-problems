@@ -1,0 +1,5 @@
+'NeighborhoodObstruction.VPath.target_in_vertices' does not depend on any axioms
+'NeighborhoodObstruction.connect_anchors_at_root' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.connect_anchors_bounded' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.pairwise_separated' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.quadratic_connected_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]

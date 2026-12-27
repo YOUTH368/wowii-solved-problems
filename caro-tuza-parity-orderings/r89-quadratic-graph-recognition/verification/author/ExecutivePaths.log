@@ -1,0 +1,5 @@
+'GraphDeletionBridge.pathExec_sound' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.pathExec_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.pathExec_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.firstPath_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.firstPath_sound' depends on axioms: [propext, Quot.sound]

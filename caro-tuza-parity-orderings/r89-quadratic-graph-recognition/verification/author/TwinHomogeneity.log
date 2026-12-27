@@ -1,0 +1,5 @@
+'LinearTwinAnchors.classOf_defined' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.classOf_same_iff_twin' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.cross_homogeneous' does not depend on any axioms
+'LinearTwinAnchors.internal_homogeneous' does not depend on any axioms
+'LinearTwinAnchors.repExec_class_exact' depends on axioms: [propext, Quot.sound]

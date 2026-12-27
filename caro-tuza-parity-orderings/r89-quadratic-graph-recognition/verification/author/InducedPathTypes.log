@@ -1,0 +1,4 @@
+'NeighborhoodObstruction.induced_word_nodup' depends on axioms: [propext]
+'NeighborhoodObstruction.induced_word_separated' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.shortest_prefix' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.long_path_obstruction' depends on axioms: [propext, Quot.sound]

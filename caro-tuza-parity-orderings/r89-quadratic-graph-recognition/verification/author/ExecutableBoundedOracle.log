@@ -1,0 +1,7 @@
+'GraphDeletionBridge.shrinkConnected_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBoundedOracle_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBoundedOracle_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBoundedOracle_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBoundedOracle_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBounded_search_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBounded_search_failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

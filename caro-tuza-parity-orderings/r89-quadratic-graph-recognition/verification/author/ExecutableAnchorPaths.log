@@ -1,0 +1,3 @@
+'GraphDeletionBridge.longPrefix_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.longPrefix_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.connectExec_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

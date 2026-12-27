@@ -1,0 +1,5 @@
+'LinearTwinAnchors.twin_refl' does not depend on any axioms
+'LinearTwinAnchors.repExec_correct' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.separated_le_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.repExec_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.repExec_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'LinearTwinAnchors.witnessB_iff' depends on axioms: [propext]
+'LinearTwinAnchors.twinB_iff' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.anchorExec_correct' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.anchorExec_quadratic' depends on axioms: [propext, Quot.sound]

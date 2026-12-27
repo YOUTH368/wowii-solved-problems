@@ -1,0 +1,7 @@
+'LinearTwinAnchors.twin_symm' does not depend on any axioms
+'LinearTwinAnchors.twin_trans' does not depend on any axioms
+'LinearTwinAnchors.twin_of_subset' does not depend on any axioms
+'LinearTwinAnchors.separated_mono' does not depend on any axioms
+'LinearTwinAnchors.unique_old_twin' does not depend on any axioms
+'LinearTwinAnchors.linear_anchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.quadratic_obstruction_anchors' depends on axioms: [propext, Classical.choice, Quot.sound]
