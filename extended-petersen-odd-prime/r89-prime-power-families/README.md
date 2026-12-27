@@ -1,6 +1,6 @@
 # Prime-power Petersen graph families and exponentially many connection sets
 
-R89 contributes **11 Lean modules / 46 independently checked endpoints**. Replay includes 87 prior source modules / 467 historical endpoints in the adjacent, unchanged R88 package. All new source, compilation object and compiler log bytes agree with an independently rerun build. No unproved external Hamilton-decomposition premise is used for the graph endpoints.
+R89 contributes **14 Lean modules / 59 independently checked endpoints**. Replay includes 87 prior source modules / 467 historical endpoints in the adjacent, unchanged R88 package. All new source, compilation object and compiler log bytes agree with an independently rerun build. No unproved external Hamilton-decomposition premise is used for the graph endpoints.
 
 ## Explicit prime-power matching
 
@@ -11,6 +11,10 @@ The actual graph-level endpoint `CompositeOddPowerEPG.power_mod_four_odd_partiti
 ## Exponentially many distinct literal connection sets at n=p²
 
 For p≥100 prime, `CompositeSquareExponentialFamily.square_explicit_exponential_family` constructs exactly 2^((p/100)*(p/2)) different literal connection subsets (integer division). Each associated graph is Class 1. Safe switches in the alternating rainbow key protect both the nonunit lengths and quotient partners. The connection set determines all switched bits, giving exact cardinality; this is NOT a count of distinct graph isomorphism classes.
+
+## Exponentially many general prime-power connection sets (even k)
+
+For n=p^e≡1 (mod 8), B=p^(e−1)≥100, the same signed-switch principle protects every valuation partner below B. `CompositePowerExponentialFamily.power_explicit_exponential_family` constructs exactly 2^((B/100)*(p/2)) distinct literal connection sets with chromatic index (n+1)/2. This is exponential in n, including fixed p=3 along growing even exponents. The signed result currently covers n≡1 mod8; the default result covers all n≡1 mod4. Literal connection sets are not counted as nonisomorphic graph classes. Independent actual numerical key and closure tests checked 32 switched keys, 256,368 key vertices, 483 safe ranks across eight moduli.
 
 ## Prior art and scope
 

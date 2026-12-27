@@ -1,0 +1,9 @@
+PASS 3 6 729 safe rank count 2
+PASS 3 8 6561 safe rank count 21
+PASS 3 10 59049 safe rank count 196
+PASS 5 4 625 safe rank count 2
+PASS 5 6 15625 safe rank count 62
+PASS 7 4 2401 safe rank count 9
+PASS 11 4 14641 safe rank count 65
+PASS 13 4 28561 safe rank count 126
+32 actual complete rainbow keys and partner-closed partitions, 483 safe ranks, 256368 key vertices

@@ -9,3 +9,6 @@ CompositePowerPartner
 CompositePowerPairBridge
 CompositePrimePowerEPG
 CompositeOddPowerEPG
+CompositePowerSafeIndices
+CompositePowerSafeSwaps
+CompositePowerExponentialFamily

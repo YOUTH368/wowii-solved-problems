@@ -1,0 +1,5 @@
+'CompositePowerSafeSwaps.powerPartner_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.power_signed_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.power_safe_signed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.power_firstBlock_is_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.power_safeFamily_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

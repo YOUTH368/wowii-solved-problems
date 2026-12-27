@@ -1,0 +1,773 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+SHA256SUMS: OK
+MODULES.txt: OK
+README.md: OK
+lean/ActualGlobalOptimizer.lean: OK
+lean/ActualRowMin.lean: OK
+lean/AllowedArcUniverse.lean: OK
+lean/AugmentedEulerBridge.lean: OK
+lean/AugmentedTrace.lean: OK
+lean/AugmentedTraceConverse.lean: OK
+lean/AutomatonCost.lean: OK
+lean/AutomatonObjective.lean: OK
+lean/AutomatonTrace.lean: OK
+lean/BoundedCountOracle.lean: OK
+lean/CertifiedLocalTable.lean: OK
+lean/CheckedExtraction.lean: OK
+lean/ComponentAmalgamation.lean: OK
+lean/ComponentOrderCost.lean: OK
+lean/ComponentVectorDP.lean: OK
+lean/ConnectedSupportCheck.lean: OK
+lean/CountFlow.lean: OK
+lean/CoverCuts.lean: OK
+lean/CoverNeighbourCounts.lean: OK
+lean/CoverTrace.lean: OK
+lean/DPReplacement.lean: OK
+lean/DirectedEuler.lean: OK
+lean/EmbeddedGlobalOptimizer.lean: OK
+lean/EmbeddedLocalRows.lean: OK
+lean/EmbeddedReferenceTable.lean: OK
+lean/ExactChoiceWitness.lean: OK
+lean/ExactMinPlus.lean: OK
+lean/ExecutableComponentMerge.lean: OK
+lean/ExecutableEuler.lean: OK
+lean/ExecutableFamilyMerge.lean: OK
+lean/ExecutableGraphWitness.lean: OK
+lean/ExecutableLabelLift.lean: OK
+lean/ExecutableMerge.lean: OK
+lean/ExecutablePhysicalTable.lean: OK
+lean/ExecutableRefinedRow.lean: OK
+lean/ExhaustiveGraphOptimizer.lean: OK
+lean/FamilyMerge.lean: OK
+lean/FastGraphDP.lean: OK
+lean/FiniteArcUniverse.lean: OK
+lean/FiniteConstraints.lean: OK
+lean/FiniteCountChecker.lean: OK
+lean/FiniteCoverTrace.lean: OK
+lean/FiniteFlags.lean: OK
+lean/FiniteRowBounds.lean: OK
+lean/FiniteRowFlow.lean: OK
+lean/FullGraphOptimizer.lean: OK
+lean/GlobalProfileBridge.lean: OK
+lean/GlobalTypedBridge.lean: OK
+lean/GreedyTrail.lean: OK
+lean/LocalEmbeddingBridge.lean: OK
+lean/LocalSignatureCost.lean: OK
+lean/PhysicalCover.lean: OK
+lean/ProjectionMerge.lean: OK
+lean/ReferenceLocalTable.lean: OK
+lean/RefineLabels.lean: OK
+lean/RefinedCountChecker.lean: OK
+lean/RefinedLocalRow.lean: OK
+lean/ScopedEmbeddingBridge.lean: OK
+lean/SixSignatureDP.lean: OK
+lean/SupportEnumeration.lean: OK
+lean/TypedWord.lean: OK
+proofs/EMBEDDED-OPTIMIZER.md: OK
+proofs/EULER-EXTRACTION.md: OK
+proofs/WITNESS.md: OK
+replay.sh: OK
+tests/ExtractionTest.lean: OK
+tests/ExtractionTest.log: OK
+tests/TestTypedReference.lean: OK
+tests/TestTypedReference.log: OK
+tests/testExecutableGraphWitness.lean: OK
+tests/testExecutableGraphWitness.log: OK
+verification/author/ActualGlobalOptimizer.log: OK
+verification/author/ActualRowMin.log: OK
+verification/author/AllowedArcUniverse.log: OK
+verification/author/AugmentedEulerBridge.log: OK
+verification/author/AugmentedTrace.log: OK
+verification/author/AugmentedTraceConverse.log: OK
+verification/author/AutomatonCost.log: OK
+verification/author/AutomatonObjective.log: OK
+verification/author/AutomatonTrace.log: OK
+verification/author/BoundedCountOracle.log: OK
+verification/author/CertifiedLocalTable.log: OK
+verification/author/CheckedExtraction.log: OK
+verification/author/ComponentAmalgamation.log: OK
+verification/author/ComponentOrderCost.log: OK
+verification/author/ComponentVectorDP.log: OK
+verification/author/ConnectedSupportCheck.log: OK
+verification/author/CountFlow.log: OK
+verification/author/CoverCuts.log: OK
+verification/author/CoverNeighbourCounts.log: OK
+verification/author/CoverTrace.log: OK
+verification/author/DPReplacement.log: OK
+verification/author/DirectedEuler.log: OK
+verification/author/EmbeddedGlobalOptimizer.log: OK
+verification/author/EmbeddedLocalRows.log: OK
+verification/author/EmbeddedReferenceTable.log: OK
+verification/author/ExactChoiceWitness.log: OK
+verification/author/ExactMinPlus.log: OK
+verification/author/ExecutableComponentMerge.log: OK
+verification/author/ExecutableEuler.log: OK
+verification/author/ExecutableFamilyMerge.log: OK
+verification/author/ExecutableGraphWitness.log: OK
+verification/author/ExecutableLabelLift.log: OK
+verification/author/ExecutableMerge.log: OK
+verification/author/ExecutablePhysicalTable.log: OK
+verification/author/ExecutableRefinedRow.log: OK
+verification/author/ExhaustiveGraphOptimizer.log: OK
+verification/author/FamilyMerge.log: OK
+verification/author/FastGraphDP.log: OK
+verification/author/FiniteArcUniverse.log: OK
+verification/author/FiniteConstraints.log: OK
+verification/author/FiniteCountChecker.log: OK
+verification/author/FiniteCoverTrace.log: OK
+verification/author/FiniteFlags.log: OK
+verification/author/FiniteRowBounds.log: OK
+verification/author/FiniteRowFlow.log: OK
+verification/author/FullGraphOptimizer.log: OK
+verification/author/GlobalProfileBridge.log: OK
+verification/author/GlobalTypedBridge.log: OK
+verification/author/GreedyTrail.log: OK
+verification/author/LocalEmbeddingBridge.log: OK
+verification/author/LocalSignatureCost.log: OK
+verification/author/PhysicalCover.log: OK
+verification/author/ProjectionMerge.log: OK
+verification/author/ReferenceLocalTable.log: OK
+verification/author/RefineLabels.log: OK
+verification/author/RefinedCountChecker.log: OK
+verification/author/RefinedLocalRow.log: OK
+verification/author/ScopedEmbeddingBridge.log: OK
+verification/author/SixSignatureDP.log: OK
+verification/author/SupportEnumeration.log: OK
+verification/author/TypedWord.log: OK
+verification/neutral/ActualGlobalOptimizer.log: OK
+verification/neutral/ActualRowMin.log: OK
+verification/neutral/AllowedArcUniverse.log: OK
+verification/neutral/AugmentedEulerBridge.log: OK
+verification/neutral/AugmentedTrace.log: OK
+verification/neutral/AugmentedTraceConverse.log: OK
+verification/neutral/AutomatonCost.log: OK
+verification/neutral/AutomatonObjective.log: OK
+verification/neutral/AutomatonTrace.log: OK
+verification/neutral/BoundedCountOracle.log: OK
+verification/neutral/CertifiedLocalTable.log: OK
+verification/neutral/CheckedExtraction.log: OK
+verification/neutral/ComponentAmalgamation.log: OK
+verification/neutral/ComponentOrderCost.log: OK
+verification/neutral/ComponentVectorDP.log: OK
+verification/neutral/ConnectedSupportCheck.log: OK
+verification/neutral/CountFlow.log: OK
+verification/neutral/CoverCuts.log: OK
+verification/neutral/CoverNeighbourCounts.log: OK
+verification/neutral/CoverTrace.log: OK
+verification/neutral/DPReplacement.log: OK
+verification/neutral/DirectedEuler.log: OK
+verification/neutral/EmbeddedGlobalOptimizer.log: OK
+verification/neutral/EmbeddedLocalRows.log: OK
+verification/neutral/EmbeddedReferenceTable.log: OK
+verification/neutral/ExactChoiceWitness.log: OK
+verification/neutral/ExactMinPlus.log: OK
+verification/neutral/ExecutableComponentMerge.log: OK
+verification/neutral/ExecutableEuler.log: OK
+verification/neutral/ExecutableFamilyMerge.log: OK
+verification/neutral/ExecutableGraphWitness.log: OK
+verification/neutral/ExecutableLabelLift.log: OK
+verification/neutral/ExecutableMerge.log: OK
+verification/neutral/ExecutablePhysicalTable.log: OK
+verification/neutral/ExecutableRefinedRow.log: OK
+verification/neutral/ExhaustiveGraphOptimizer.log: OK
+verification/neutral/FamilyMerge.log: OK
+verification/neutral/FastGraphDP.log: OK
+verification/neutral/FiniteArcUniverse.log: OK
+verification/neutral/FiniteConstraints.log: OK
+verification/neutral/FiniteCountChecker.log: OK
+verification/neutral/FiniteCoverTrace.log: OK
+verification/neutral/FiniteFlags.log: OK
+verification/neutral/FiniteRowBounds.log: OK
+verification/neutral/FiniteRowFlow.log: OK
+verification/neutral/FullGraphOptimizer.log: OK
+verification/neutral/GlobalProfileBridge.log: OK
+verification/neutral/GlobalTypedBridge.log: OK
+verification/neutral/GreedyTrail.log: OK
+verification/neutral/LocalEmbeddingBridge.log: OK
+verification/neutral/LocalSignatureCost.log: OK
+verification/neutral/PhysicalCover.log: OK
+verification/neutral/ProjectionMerge.log: OK
+verification/neutral/ReferenceLocalTable.log: OK
+verification/neutral/RefineLabels.log: OK
+verification/neutral/RefinedCountChecker.log: OK
+verification/neutral/RefinedLocalRow.log: OK
+verification/neutral/ScopedEmbeddingBridge.log: OK
+verification/neutral/SixSignatureDP.log: OK
+verification/neutral/SupportEnumeration.log: OK
+verification/neutral/TypedWord.log: OK
+BASE-REVISION.txt: OK
+MODULES.txt: OK
+README.md: OK
+lean/AnchorConnectivity.lean: OK
+lean/BoundedComponentOracle.lean: OK
+lean/BoundedSearchTree.lean: OK
+lean/CertifiedDeletionSearch.lean: OK
+lean/ComponentOracle.lean: OK
+lean/ConnectedObstruction.lean: OK
+lean/ConnectedPaths.lean: OK
+lean/ExecutableAnchorPaths.lean: OK
+lean/ExecutableBoundedOracle.lean: OK
+lean/ExecutableTwinAnchors.lean: OK
+lean/ExecutivePaths.lean: OK
+lean/FiniteComponentSearch.lean: OK
+lean/GraphDeletionBridge.lean: OK
+lean/InducedPathTypes.lean: OK
+lean/LinearTwinAnchors.lean: OK
+lean/ShortestPathExec.lean: OK
+lean/TwinHomogeneity.lean: OK
+lean/TwinRelation.lean: OK
+lean/TwinRepresentatives.lean: OK
+proofs/NEUTRAL-REVIEW.md: OK
+proofs/QUADRATIC-CONNECTED-OBSTRUCTION.md: OK
+replay.sh: OK
+tests/quadratic_obstruction_test.log: OK
+tests/quadratic_obstruction_test.py: OK
+tests/testFastCorpus.lean: OK
+tests/testFastCorpus.log: OK
+tests/testFastRecognition.lean: OK
+tests/testFastRecognition.log: OK
+tests/testRecognition.lean: OK
+tests/testRecognition.log: OK
+verification/EXACT-BUILD-HASHES.txt: OK
+verification/author/AnchorConnectivity.log: OK
+verification/author/BoundedComponentOracle.log: OK
+verification/author/BoundedSearchTree.log: OK
+verification/author/CertifiedDeletionSearch.log: OK
+verification/author/ComponentOracle.log: OK
+verification/author/ConnectedObstruction.log: OK
+verification/author/ConnectedPaths.log: OK
+verification/author/ExecutableAnchorPaths.log: OK
+verification/author/ExecutableBoundedOracle.log: OK
+verification/author/ExecutableTwinAnchors.log: OK
+verification/author/ExecutivePaths.log: OK
+verification/author/FiniteComponentSearch.log: OK
+verification/author/GraphDeletionBridge.log: OK
+verification/author/InducedPathTypes.log: OK
+verification/author/LinearTwinAnchors.log: OK
+verification/author/ShortestPathExec.log: OK
+verification/author/TwinHomogeneity.log: OK
+verification/author/TwinRelation.log: OK
+verification/author/TwinRepresentatives.log: OK
+verification/neutral/AnchorConnectivity.log: OK
+verification/neutral/BoundedComponentOracle.log: OK
+verification/neutral/BoundedSearchTree.log: OK
+verification/neutral/CertifiedDeletionSearch.log: OK
+verification/neutral/ComponentOracle.log: OK
+verification/neutral/ConnectedObstruction.log: OK
+verification/neutral/ConnectedPaths.log: OK
+verification/neutral/ExecutableAnchorPaths.log: OK
+verification/neutral/ExecutableBoundedOracle.log: OK
+verification/neutral/ExecutableTwinAnchors.log: OK
+verification/neutral/ExecutivePaths.log: OK
+verification/neutral/FiniteComponentSearch.log: OK
+verification/neutral/GraphDeletionBridge.log: OK
+verification/neutral/InducedPathTypes.log: OK
+verification/neutral/LinearTwinAnchors.log: OK
+verification/neutral/ShortestPathExec.log: OK
+verification/neutral/TwinHomogeneity.log: OK
+verification/neutral/TwinRelation.log: OK
+verification/neutral/TwinRepresentatives.log: OK
+'ParityAutomaton.live_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.fresh_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.past_step_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.current_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.consume_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.concrete_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.concrete_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.groupCount_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.groupCount_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.xorParity_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.anySeen_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.anyLive_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.transitionSignature_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.signature_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.automaton_defect_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.CostTrace.trace' does not depend on any axioms
+'ParityAutomaton.localCharge_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.CostTrace.objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.concrete_costTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactMinPlus.insert_unique' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.prune_unique' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.dp_unique' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.chooseMinimum_spec' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.optimizer_exact' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.insert_subset' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.insert_dominates' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.prune_subset' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.prune_dominates' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.expand_member' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.expand_subset' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.expand_dominates' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.dp_exact_general' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.dp_exact' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.final_cost_exact' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.choices_length' depends on axioms: [propext]
+'ExactMinPlus.raw_iff_choices' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.chosen_witness_fold' depends on axioms: [propext]
+'ExactMinPlus.chosen_cost_fold' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.chosen_signature_fold' depends on axioms: [propext]
+'ExactMinPlus.optimizer_choice_witness' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.leftKind_add' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.summary_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixSignatureDP.penalty_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixSignatureDP.vectors_length' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.vector_member' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.combine_length' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.dp_signature_length' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.dp_size_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.lift_exact_multiplicities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.exact_multiplicities_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.physical_neighbors' depends on axioms: [propext]
+'ParityAutomaton.physical_charge_exact' depends on axioms: [propext]
+'ParityAutomaton.physical_objective_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.lift_word_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.lift_automaton_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.physical_automaton_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.CoverTrace.costTrace' does not depend on any axioms
+'ParityAutomaton.signature_countP_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.CoverTrace.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.concrete_coverTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.wordCoverProfile_order' depends on axioms: [propext]
+'ParityAutomaton.CoverTrace.profile_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.CoverTrace.acceptance_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.physical_outside_homogeneous' depends on axioms: [propext]
+'ParityAutomaton.physical_profile_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.physical_profile_order' depends on axioms: [propext]
+'ParityAutomaton.cover_list_injective' depends on axioms: [propext]
+'ParityAutomaton.physical_cover_order_exact' depends on axioms: [propext]
+'ParityAutomaton.typed_cover_acceptance_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.typed_cover_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.decode_valid' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.decode_encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.encode_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.restrict_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.embed_supported' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.embed_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.past_flags_valid' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.step_supported' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.finiteStep_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.FiniteCoverTrace.coverTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.CoverTrace.finiteCoverTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.start_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.concrete_supported' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.concrete_start' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.finite_cover_acceptance_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.finite_typed_cover_acceptance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.sum_mask_point' depends on axioms: [propext]
+'ComponentOrderCost.exact_partition_cost' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.component_masks_count' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.cover_masks_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.exact_component_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.outside_neighbour_visible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.outside_count_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.outside_cost_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.selectedCost_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.same_component_view_same_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.count_mask_point' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.exact_partition_neighbours' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.component_id_masks_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.exact_cover_neighbours' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.mask_count_filter' depends on axioms: [propext]
+'ComponentOrderCost.component_contribution_local' depends on axioms: [propext]
+'ComponentOrderCost.cover_contribution_local' depends on axioms: [propext]
+'ComponentOrderCost.cover_cost_local_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.packBits_bound' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.unpack_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.packBits_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.encodeInfo_lt' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.decode_encodeInfo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.encodeInfo_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.decodeInfo_none' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.refined_label_bound' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.refined_homogeneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.coverLabel_refined' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.cover_refined_inj' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.bounded_exactLists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.refined_exactLists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.refined_restrictedLists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.localVertices_nodup' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.localVertices_all' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.refined_cover_filter' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.mapped_cover_labels' depends on axioms: [propext]
+'ParityAutomaton.FiniteCoverTrace.wordBound' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.refined_local_row_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.allPermutations_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.flagFromSignature_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.actualLocalRow_membership' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.actualLocalRow_from_physical' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.actualLocalRow_to_physical' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.minimumLocalRow_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.minimumLocalRow_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.signature_unique_entry' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.minimumLocalRow_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.minimumLocalRow_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.numeric_defect_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.selected_physical_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.selected_physical_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.projected_physical_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.local_outside_mask' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.projected_cover_count' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.component_profile_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.global_physical_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.physicalCharge_map' depends on axioms: [propext]
+'GlobalTypedBridge.physicalObjective_map' depends on axioms: [propext]
+'GlobalTypedBridge.physicalCoverProfile_map' depends on axioms: [propext]
+'GlobalTypedBridge.physical_projection_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionMerge.merge_exists' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.nodup_from_projections' depends on axioms: [propext]
+'ProjectionMerge.merge_nodup' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.unionMask_true' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.filter_nested' depends on axioms: [propext]
+'ProjectionMerge.family_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.localView_intersection' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.componentRows_pairwise' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.component_order_amalgamation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.component_amalgamation_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.beforeAt_filter' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.afterAt_filter' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.beforeAt_subset' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.afterAt_subset' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.maskCost_cuts' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.same_projection_cover_vertex_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.same_projections_same_total_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.folded_summary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.folded_counts' depends on axioms: [propext]
+'ComponentOrderCost.numericPenalty_eq_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.actual_cover_penalty_from_flags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.actual_objective_from_flags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.local_flag_objective_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.combineKind_assoc' depends on axioms: [propext]
+'ComponentOrderCost.combineFlag_assoc' depends on axioms: [propext]
+'ComponentOrderCost.combineFlag_zero_right' depends on axioms: [propext]
+'ComponentOrderCost.foldFlags_acc' depends on axioms: [propext]
+'ComponentOrderCost.foldFlags_eq_left' depends on axioms: [propext]
+'ComponentOrderCost.combineVector_map' depends on axioms: [propext]
+'ComponentOrderCost.foldVector_map' depends on axioms: [propext]
+'ComponentOrderCost.localFlagObjective_vector' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.choices_from_local' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.choices_to_local' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.entry_list_value' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.actual_global_optimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.actual_global_optimizer_no_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.actualOptions_exact' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.actualOptions_valid' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.exhaustive_feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fixed_cover_graph_optimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.cover_order_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fixed_cover_optimizer_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.coverResults_exact' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.full_graph_optimizer_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.full_graph_optimizer_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.full_graph_optimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.Walk.append' does not depend on any axioms
+'DirectedEuler.Walk.edges_visited' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.Walk.split' depends on axioms: [propext]
+'DirectedEuler.Walk.balance' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.balanced_no_out_no_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.maximalTrail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.partialTrail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.connected_iff_reachable' does not depend on any axioms
+'DirectedEuler.Walk.connected' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.incident_unused' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.unused_nonempty' depends on axioms: [propext]
+'DirectedEuler.splice_perm' depends on axioms: [propext]
+'DirectedEuler.completeTrail_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.euler_trail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.euler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.mem_expandCounts' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.support_expand_iff' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.countP_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.expandCounts_length' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.edgeCount_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.expand_perm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.weighted_expand' depends on axioms: [propext]
+'DirectedEuler.weighted_perm' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.balance_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.labelCount_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.countFlow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.allSupports_length' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.allSupports_exact' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.allSupports_nodup' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.positiveSupport_enumerated' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.actual_support_constraints' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.support_mem_constraints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.support_connected_constraints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.count_bound_by_label' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.feasibleOnSupport_variable_bound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.supportFlow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.supportFlow_exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.balance_zero_outside' depends on axioms: [propext]
+'DirectedEuler.labelCount_zero_outside' depends on axioms: [propext]
+'DirectedEuler.finite_balance_iff' depends on axioms: [propext]
+'DirectedEuler.finite_labelCount_iff' depends on axioms: [propext]
+'DirectedEuler.finiteFeasible_iff' depends on axioms: [propext]
+'DirectedEuler.finiteSupportFlow_exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.drop_eq_cons_of_getElem' depends on axioms: [propext]
+'ParityAutomaton.ArcWalk.finiteTrace' depends on axioms: [propext]
+'ParityAutomaton.emittedWord_perm' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.emittedCount_perm' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.traceWeight_perm' depends on axioms: [propext]
+'ParityAutomaton.terminalFinite_dead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.multiset_walk_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.getElem_append_here' depends on axioms: [propext]
+'ParityAutomaton.FiniteCoverTrace.toArcWalk' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.ArcWalk.pastExact_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.terminalFinite_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.finite_trace_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.ArcWalk.directed' does not depend on any axioms
+'ParityAutomaton.DirectedEuler.Walk.augmented' does not depend on any axioms
+'ParityAutomaton.trace_euler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowAcceptance_euler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.state_list_injective' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.cross_mem' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.cross_length' depends on axioms: [propext]
+'ParityAutomaton.cross_nodup' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.consState_inj' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.allFlagStates_mem' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.allFlagStates_length' depends on axioms: [propext]
+'ParityAutomaton.allFlagStates_nodup' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.cursorStates_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.cursorStates_length' depends on axioms: [propext]
+'ParityAutomaton.cursorStates_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.stepState_of_finiteStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.candidateArc_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.candidateArcs_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.candidateArcs_length' depends on axioms: [propext]
+'ParityAutomaton.allowedArc_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.finiteStepBool_iff' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.allowedArcBool_iff' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.allowedArcs_mem' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.allowedArcs_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.allowedArcs_length' depends on axioms: [propext]
+'ParityAutomaton.allowedArc_cursor_mono' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.ArcWalk.cursor_mono' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.ArcWalk.arc_source_le_terminal' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.ArcWalk.mem_allowedArcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.candidate_source_cursor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.allowedArc_dst_cursor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.allowedArc_endpoint_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.emission_labelCount' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.finiteRowFeasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowLabel_zero_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowAcceptance_finiteFlow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.support_count_bound' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.signature_summary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.candidateProfiles_length' depends on axioms: [propext]
+'ParityAutomaton.physical_profile_enumerated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.physical_objective_count_bound' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.local_outside_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.accepted_row_finite_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.accepted_profile_dimension_bounds' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.closedSubsetCheck_iff' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.connectedSupportCheck_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.checkCounts_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.checkCounts_exists_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.checkedCounts_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowCountCheck_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowAcceptance_checked_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowCountCheck_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowQueries_length' depends on axioms: [propext]
+'ParityAutomaton.checkedOracleEntry_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.acceptedOracleRows_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.certifiedLocalTable_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.certifiedLocalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.certifiedLocalTable_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.certifiedLocalTable_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.countAssignments_complete' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.checkCounts_congr' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.checkedCounts_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.firstAccepted_sound' does not depend on any axioms
+'DirectedEuler.firstAccepted_complete' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.referenceCountOracle_sound' depends on axioms: [propext]
+'DirectedEuler.referenceCountOracle_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.refinedReferenceOracle_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceLocalTable_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceLocalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceLocalTable_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceLocalTable_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.pickOutgoing_sound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.pickOutgoing_none' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.greedyTrail_sound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.greedyTrail_maximal' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.greedyTrail_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.greedyTrail_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.cutWalk_sound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.cutWalk_exists' depends on axioms: [propext]
+'DirectedEuler.extendOnce_sound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.extendOnce_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.completeExec_sound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.completeExec_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.eulerExec_sound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.eulerExec_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.eulerExec_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.checkedExtract_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.checkedExtract_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.checkedExtract_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.checkedExtract_none_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.pickLabel_sound' depends on axioms: [propext]
+'ParityAutomaton.pickLabel_complete' depends on axioms: [propext]
+'ParityAutomaton.liftWordExec_sound' depends on axioms: [propext]
+'ParityAutomaton.liftWordExec_complete' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.liftWordExec_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractRowArcs_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractRowArcs_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractLocalOrder_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractLocalOrder_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceEntry_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractCertifiedEntry_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractCertifiedEntry_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.executablePhysicalTable_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.executablePhysicalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referencePhysicalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.executablePhysicalTable_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactMinPlus.expand_bi_subset' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.expand_bi_dominates' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.dp_replace_rows' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.replacement_optimizer' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.zipperAux_exact' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.zipperMerge_exact' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.zipperMerge_nodup' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.zipperFamily_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.zipperComponent_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.zipperComponent_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.zip_map_function' depends on axioms: [propext]
+'ComponentOrderCost.mergeWitnessWords_eq' depends on axioms: [propext]
+'ComponentOrderCost.optimizer_stored_local_words' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.reconstructOrder_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fullOptimalOrder_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fullOptimalOrder_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fastFixedEntry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fastFixedEntry_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fastCoverResults_exact' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.fastFullEntry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fastFullEntry_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.componentProfile_cutFlags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.componentProfile_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.embedded_profile_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.scoped_outside_mask' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.scoped_mask_count' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.scoped_profileFlags' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.scoped_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.scoped_embedded_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.lift_map_perm' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.list_map_inj_of_inj' depends on axioms: [propext]
+'GlobalTypedBridge.extracted_embedded_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.tagged_option_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.map_local_entry_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.embeddedPhysicalTable_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.embeddedPhysicalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.typedProvider_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.typedGlobalOrder_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.typedReferenceOrder_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.twin_symm' does not depend on any axioms
+'LinearTwinAnchors.twin_trans' does not depend on any axioms
+'LinearTwinAnchors.twin_of_subset' does not depend on any axioms
+'LinearTwinAnchors.separated_mono' does not depend on any axioms
+'LinearTwinAnchors.unique_old_twin' does not depend on any axioms
+'LinearTwinAnchors.linear_anchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.quadratic_obstruction_anchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.witnessB_iff' depends on axioms: [propext]
+'LinearTwinAnchors.twinB_iff' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.anchorExec_correct' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.anchorExec_quadratic' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.twin_refl' does not depend on any axioms
+'LinearTwinAnchors.repExec_correct' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.separated_le_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.repExec_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.repExec_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTwinAnchors.classOf_defined' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.classOf_same_iff_twin' depends on axioms: [propext, Quot.sound]
+'LinearTwinAnchors.cross_homogeneous' does not depend on any axioms
+'LinearTwinAnchors.internal_homogeneous' does not depend on any axioms
+'LinearTwinAnchors.repExec_class_exact' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.twin_refl' does not depend on any axioms
+'NeighborhoodObstruction.twin_symm' does not depend on any axioms
+'NeighborhoodObstruction.twin_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NeighborhoodObstruction.notTwin_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NeighborhoodObstruction.notTwin_mono' does not depend on any axioms
+'NeighborhoodObstruction.VPath.reverse_exists' depends on axioms: [propext]
+'NeighborhoodObstruction.VPath.restrict' does not depend on any axioms
+'NeighborhoodObstruction.VPath.split_destination' depends on axioms: [propext]
+'NeighborhoodObstruction.VPath.split_member' depends on axioms: [propext]
+'NeighborhoodObstruction.VPath.split_take' depends on axioms: [propext]
+'NeighborhoodObstruction.connected_from_root' depends on axioms: [propext]
+'NeighborhoodObstruction.path_vertices_connected' depends on axioms: [propext]
+'NeighborhoodObstruction.shortest_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NeighborhoodObstruction.shortest_tail' depends on axioms: [propext]
+'NeighborhoodObstruction.shortest_head_fresh' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.shortest_head_no_chord' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.shortest_induced' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.induced_word_nodup' depends on axioms: [propext]
+'NeighborhoodObstruction.induced_word_separated' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.shortest_prefix' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.long_path_obstruction' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.VPath.target_in_vertices' does not depend on any axioms
+'NeighborhoodObstruction.connect_anchors_at_root' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.connect_anchors_bounded' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.pairwise_separated' depends on axioms: [propext, Quot.sound]
+'NeighborhoodObstruction.quadratic_connected_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CertifiedDeletion.survivor_mem' depends on axioms: [propext, Quot.sound]
+'CertifiedDeletion.delete_mem' depends on axioms: [propext]
+'CertifiedDeletion.survivor_cons' depends on axioms: [propext]
+'CertifiedDeletion.survivor_erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CertifiedDeletion.findSome_witness' depends on axioms: [propext, Quot.sound]
+'CertifiedDeletion.findSome_exists' depends on axioms: [propext, Quot.sound]
+'CertifiedDeletion.search_sound' depends on axioms: [propext, Quot.sound]
+'CertifiedDeletion.search_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CertifiedDeletion.search_failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CertifiedDeletion.sum_bound' depends on axioms: [propext, Quot.sound]
+'CertifiedDeletion.treeNodes_bound' depends on axioms: [propext, Quot.sound]
+'AnchorConnectivity.reach_mono' does not depend on any axioms
+'AnchorConnectivity.path_reach' depends on axioms: [propext]
+'AnchorConnectivity.connect_anchors' depends on axioms: [propext, Quot.sound]
+'AnchorConnectivity.quadratic_connected_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.component_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.component_connected' depends on axioms: [propext]
+'GraphDeletionBridge.connected_subset_component' does not depend on any axioms
+'GraphDeletionBridge.good_iff_components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.bad_connected_hit' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.graph_oracle_valid' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.graph_search_failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.reachTo_mem' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.induced_nodup' depends on axioms: [propext]
+'GraphDeletionBridge.bounded_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.componentList_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.componentList_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.dedup_mem' depends on axioms: [propext]
+'GraphDeletionBridge.dedup_nodup' depends on axioms: [propext]
+'GraphDeletionBridge.repsOf_correct' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.repsOf_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.wholeComponentOracle_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.wholeComponentOracle_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.wholeComponentOracle_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.recognizeWhole_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.recognizeWhole_failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.bad_smaller' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.connectedB_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.badB_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.subsetLists_sublist' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.filter_mem_subsetLists' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.bad_filter_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.boundedOracle_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.boundedOracle_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.boundedOracle_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.boundedOracle_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.boundedOracle_failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.pathExec_sound' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.pathExec_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.pathExec_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.firstPath_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.firstPath_sound' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.findSome_first' depends on axioms: [propext, Quot.sound]
+'GraphDeletionBridge.firstPath_shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.longPrefix_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.longPrefix_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.connectExec_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.shrinkConnected_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBoundedOracle_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBoundedOracle_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBoundedOracle_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBoundedOracle_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBounded_search_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GraphDeletionBridge.fastBounded_search_failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS strict base + extension source-only replay

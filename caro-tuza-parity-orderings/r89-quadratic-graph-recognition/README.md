@@ -16,4 +16,6 @@ The Boolean representative and anchor scans are actual executable functions. The
 
 Caro–Tuza objective: 2024 workshop §7 https://arxiv.org/html/2411.10046v1#S7. Neighborhood diversity and twin partitions: Lampis, Algorithmica 64 (2012), DOI 10.1007/s00453-011-9554-x. General scattered-class deletion framework: Jacob et al., JCSS 138 (2023), DOI 10.1016/j.jcss.2023.05.005. Fixed-dimension ILP: Lenstra, Math. Oper. Res. 8 (1983), DOI 10.1287/moor.8.4.538. No novelty claim about these general tools. The new technical contribution is the explicit quadratic connected witness and checked recognition for the specific component-diversity threshold. Targeted searches on 2026-12-27 did not find this exact sharpened certificate combined with the Type-A/B optimization, but private and unpublished work cannot be ruled out. AI-assisted proofs and independent AI replay are not human peer review.
 
+An additional complete source-only replay compiled all 80 modules (61 inherited + 19 new), with all 503 axiom records matching both prior logs; exit 0. Independent actual Lean exhaustive graph audit on 13,200 simple-graph/threshold/budget combinations reported zero failures.
+
 Reproduction: check out the repository containing this directory and the adjacent R88 package; `LEAN_BIN=/path/to/lean ./replay.sh`. 

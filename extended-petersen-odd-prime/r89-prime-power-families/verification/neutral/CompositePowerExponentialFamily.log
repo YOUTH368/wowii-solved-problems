@@ -1,0 +1,7 @@
+'CompositePowerExponentialFamily.power_explicit_safe_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerExponentialFamily.power_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositePowerExponentialFamily.even_power_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -23,3 +23,15 @@ The scaled divisor-direction Hamilton cycles decompose precisely the two paired 
 Thus for every odd prime power n≥9 with n≡1 mod4, the literal odd/even positive-folded partition gives a class-1 extended Petersen graph, with chromatic index 2k+1. This includes all even positive exponents of every odd prime and also odd exponents wherever n≡1 mod4. No additional BFM, OneUnitAt, key or matching premise remains in the final theorem. The full conjecture for arbitrary connection sets or arbitrary composite modulus is not proved.
 
 This report distinguishes the established BFM existence theorem for double-loop decompositions from the explicit R88/R89 algebraic constructions and complete Lean closure. No first-priority claim is made.
+
+## 3. Exponential families at general prime powers (even k)
+
+The partner b of any nonunit is always below B=p^(e−1). Thus any admissible swap of two unit lengths each exceeding B preserves the same-layer matching. For n=p^e=8h+1 with B≥100, choose explicit first-block ranks
+i=p(floor(B/5)+j)+r, 0≤j<floor(B/100), 1≤r≤floor(p/2).
+The same arithmetic proves that these ranks are admissible, both corresponding lengths exceed B and neither is divisible by p. Distinct ranks permit independent switches and still recover every switch bit from the literal connection set.
+
+Consequently exactly 2^(floor(B/100)*floor(p/2)) such connection sets are produced, all class-1. This remains exponential in n for a fixed odd prime p (including p=3) as the exponents grow under n≡1 mod8. The default odd/even theorem above covers all prime powers n≡1 mod4, but the exponential signed-family theorem currently covers n≡1 mod8 only. No claim about unlabelled graph isomorphism classes is made.
+
+## Verification
+
+All 59 endpoint checks across the 14 graph/safe-count modules have dual strict Lean replay with identical source, object and log checksums. An independent finite regression checks the actual graph factors at n=81,125,625,729 (782 factors and 472906 distinct graph edges), and checks the odd case B key and matching at n=2197. Separately the auxiliary twisted-coordinate foundation has 7 dual-checked endpoints, but does not itself establish a general twisted-direction decomposition.

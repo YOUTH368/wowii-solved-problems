@@ -1,0 +1,1 @@
+General rectangle p≥3 odd, B≥100, n=pB=8h+1. i=p*(B/5+j)+r, 0≤j<B/100, 1≤r≤p/2. Bounds pB≤5i+4p, 100i≤21pB+50p, pB≥100p, pB≥3B prove h<i≤2h, 4h+1≤3i, B<2i−1. Residue 2r and 2r−1 positive <p gives nondivisibility. Injectivity by recovering r mod p and cancelling p, exact cardinal floor(B/100)floor(p/2). Exact author/reverse independent checks all five. 
