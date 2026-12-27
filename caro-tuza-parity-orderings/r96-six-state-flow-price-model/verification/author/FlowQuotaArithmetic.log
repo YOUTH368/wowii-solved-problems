@@ -1,0 +1,6 @@
+'AssignmentPrices.linear_category_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.signatureUniverse_nodup' does not depend on any axioms
+'ParityAutomaton.arc_category_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.rowLabel_length_class' depends on axioms: [propext]
+'ParityAutomaton.actual_flow_quota_margins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.actual_flow_quota_realizable' depends on axioms: [propext, Classical.choice, Quot.sound]

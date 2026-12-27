@@ -1,0 +1,6 @@
+'ParityAutomaton.fromFlag_inverse' does not depend on any axioms
+'ParityAutomaton.flag_inverse_valid' depends on axioms: [propext]
+'ParityAutomaton.xorParity_false_of_unseen' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.arc_signature_canonical' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.canonical_signature_inj' does not depend on any axioms
+'ParityAutomaton.sixFlag_universe' depends on axioms: [propext]

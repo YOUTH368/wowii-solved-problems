@@ -1,0 +1,9 @@
+'CompositeUniversalTotientEPG.universal_totient_rainbow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUniversalTotientEPG.universal_layer_count_rainbow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUniversalTotientEPG.universal_odd_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUniversalTotientEPG.universal_even_independent_totient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeUniversalTotientEPG.universal_even_dependent_totient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

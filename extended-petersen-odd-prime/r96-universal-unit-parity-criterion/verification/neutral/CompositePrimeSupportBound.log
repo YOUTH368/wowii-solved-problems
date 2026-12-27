@@ -1,0 +1,7 @@
+'CompositePrimeSupportBound.odd_div_parity' depends on axioms: [propext]
+'CompositePrimeSupportBound.parity_multiples_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSupportBound.nonunit_prime_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSupportBound.odd_modulus_prime_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSupportBound.parity_bad_support_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSupportBound.support_sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSupportBound.parity_bad_sparse_support' depends on axioms: [propext, Classical.choice, Quot.sound]

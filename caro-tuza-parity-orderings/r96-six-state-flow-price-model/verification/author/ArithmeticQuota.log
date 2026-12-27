@@ -1,0 +1,3 @@
+'AssignmentPrices.decodeAssignment_word' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.quota_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.labeled_quota_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]

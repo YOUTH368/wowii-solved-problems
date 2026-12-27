@@ -1,0 +1,3 @@
+PASS n=1001, k=250, totient=720, degree=501, exact graph factors
+PASS n=1309, k=327, totient=960, degree=655, exact graph factors
+{'pair_blocks': 314, 'graphs': 2, 'factors': 1156, 'edges': 1358896}

@@ -1,0 +1,6 @@
+'ParityAutomaton.arc_flag_quota_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.raw_invalid_quota_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.arc_flag_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.actual_flag_quota_margins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.flag_assignment_raw_quota' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.raw_assignment_flag_quota' depends on axioms: [propext]

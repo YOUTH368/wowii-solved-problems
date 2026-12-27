@@ -1,0 +1,1 @@
+'AssignmentPrices.labelPartition_epigraph' depends on axioms: [propext, Classical.choice, Quot.sound]

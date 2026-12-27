@@ -1,0 +1,5 @@
+CompositeUniversalOneUnit
+CompositeParityCountMatching
+CompositePrimeSupportBound
+CompositeUniversalTotientEPG
+CompositeSparseSupportEPG

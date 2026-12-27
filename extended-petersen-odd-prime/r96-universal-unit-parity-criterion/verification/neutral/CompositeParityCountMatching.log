@@ -1,0 +1,6 @@
+'CompositeParityCountMatching.paritySet_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCountMatching.parity_counts_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCountMatching.parity_matching_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCountMatching.parity_matching_from_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCountMatching.parity_matching_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityCountMatching.parity_matching_iff_counts' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'AssignmentPrices.labelClass_mem' depends on axioms: [propext]
+'AssignmentPrices.label_charge_partition' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.label_pair_quota' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.label_quota_sum' depends on axioms: [propext, Quot.sound]

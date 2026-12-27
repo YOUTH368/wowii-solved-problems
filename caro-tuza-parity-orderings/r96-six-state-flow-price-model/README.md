@@ -1,0 +1,11 @@
+# Exact six-category flow epigraph for heterogeneous parity ordering
+
+Arithmetic quota feasibility, physical assignment charge partition over actual labels, and the local finite flow / affine price epigraph are now integrated without assuming that the quota is physically realized. Finite emission counts imply the arithmetic margins, from which actual assignments exist. Distinct labels can independently realize their quotas and prices, and the total charge is the sum over the classes.
+
+All finite transition arcs (before any positive support is chosen) have one of the six realizable full parity/emptiness signatures. The two impossible Boolean triples are excluded without losing any actual category count. Thus the six-category formulation preserves the (1+5m)^6 per-label price-candidate bound for m physical vertices of one label. There are only integer transition multiplicities and an integer charge bound per label; the physical assignment is not a variable of the finite flow-epigraph system. The precise local graph/profile threshold equivalence is ParityAutomaton.physical_sixflag_threshold_iff. GlobalTypedBridge.tagged_sixflag_threshold_iff additionally identifies this exact threshold with a real local row for the raw tagged graph, with the same separator flags and outside charge. Previous checked row-witness and global min-plus theorems supply the assembly.
+
+**Verification:** 9 new Lean modules / 32 independently strict checkpoints with exact source, compiled-object and log matches; 126 pinned modules / 693 base checkpoints. Standard Lean axioms only. See MODULES.txt, verification/EXACT-BUILD-HASHES.txt and independent review.
+
+Scope: all equivalences are mathematical correctness theorems about actual finite graphs and actual arithmetic systems. The bounded-integer-dimension argument and use of Lenstra remain paper-level complexity; Lean does not implement a fast ILP solver or establish its running time. The separate executable reference uses exhaustive local permutations, and an external optimal row provider retains explicit completeness/optimality premises. The unrestricted parity-ordering problems, including Problem 14, are not solved. No new claim of originality against nonpublic results.
+
+Proof code MIT; explanatory material CC BY 4.0. The private manuscript is not part of this release.

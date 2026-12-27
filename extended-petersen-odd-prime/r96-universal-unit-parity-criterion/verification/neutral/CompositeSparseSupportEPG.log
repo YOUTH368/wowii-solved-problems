@@ -1,0 +1,8 @@
+'CompositeSparseSupportEPG.parity_count_default_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSparseSupportEPG.prime_support_sum_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSparseSupportEPG.sparse_support_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSparseSupportEPG.three_sparse_prime_support_default' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
