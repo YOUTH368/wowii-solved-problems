@@ -1,0 +1,4 @@
+'CompositeIsomorphismQuotient.isoClass_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsomorphismQuotient.class_fiber_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsomorphismQuotient.distinct_iso_representatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIsomorphismQuotient.distinct_iso_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]

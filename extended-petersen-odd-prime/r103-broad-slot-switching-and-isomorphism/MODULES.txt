@@ -1,0 +1,5 @@
+CompositeMultiplierCandidates
+CompositeIsomorphismQuotient
+CompositeMixedNonisomorphic
+CompositeWideRankMasks
+CompositeWideMaskBounds

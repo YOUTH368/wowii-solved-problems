@@ -1,0 +1,7 @@
+'CompositeWideMaskBounds.badBlock_mod_general' depends on axioms: [propext, Quot.sound]
+'CompositeWideMaskBounds.topBad_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideMaskBounds.topGood_add_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideMaskBounds.topGoodRanks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideMaskBounds.goodRank_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideMaskBounds.badBlock_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideMaskBounds.wideMask_exponent_lower' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,32 @@
+PASS exact slot compatibility 16608 patterns
+PASS dependent EPG 33 switches 2 lower 1
+PASS dependent EPG 33 switches 2 lower 1
+PASS dependent EPG 33 switches 2 lower 1
+PASS dependent EPG 49 switches 3 lower 0
+PASS dependent EPG 49 switches 4 lower 1
+PASS dependent EPG 49 switches 2 lower 1
+PASS dependent EPG 57 switches 3 lower 0
+PASS dependent EPG 57 switches 4 lower 1
+PASS dependent EPG 57 switches 2 lower 0
+PASS dependent EPG 81 switches 4 lower 2
+PASS dependent EPG 81 switches 5 lower 2
+PASS dependent EPG 81 switches 3 lower 1
+PASS dependent EPG 105 switches 5 lower 2
+PASS dependent EPG 105 switches 6 lower 2
+PASS dependent EPG 105 switches 4 lower 2
+PASS dependent EPG 121 switches 8 lower 3
+PASS dependent EPG 121 switches 7 lower 3
+PASS dependent EPG 121 switches 8 lower 3
+PASS dependent EPG 161 switches 15 lower 5
+PASS dependent EPG 161 switches 13 lower 2
+PASS dependent EPG 161 switches 11 lower 1
+PASS dependent EPG 193 switches 14 lower 4
+PASS dependent EPG 193 switches 8 lower 1
+PASS dependent EPG 193 switches 10 lower 3
+PASS dependent EPG 321 switches 15 lower 2
+PASS dependent EPG 321 switches 23 lower 8
+PASS dependent EPG 321 switches 12 lower 3
+PASS dependent EPG 521 switches 39 lower 13
+PASS dependent EPG 521 switches 32 lower 10
+PASS dependent EPG 521 switches 33 lower 8
+{'pair_blocks': 1224, 'both_nonunit': 29, 'graphs': 30, 'factors': 2478, 'edges': 717390}
