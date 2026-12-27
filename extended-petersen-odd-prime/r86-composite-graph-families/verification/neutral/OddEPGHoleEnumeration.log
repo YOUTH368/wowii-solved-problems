@@ -1,0 +1,6 @@
+'OddEPG.supportAt_bijective' does not depend on any axioms
+'OddEPG.support_near_perm_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.support_near_flatten_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.supportVertices_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.outsideVertices_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.support_outside_perm' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+'ParityAutomaton.live_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.fresh_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.past_step_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.current_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.consume_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.concrete_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.concrete_trace' depends on axioms: [propext, Classical.choice, Quot.sound]

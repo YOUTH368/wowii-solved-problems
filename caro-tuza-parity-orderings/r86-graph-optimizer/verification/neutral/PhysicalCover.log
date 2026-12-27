@@ -1,0 +1,7 @@
+'ParityAutomaton.physical_outside_homogeneous' depends on axioms: [propext]
+'ParityAutomaton.physical_profile_exact' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.physical_profile_order' depends on axioms: [propext]
+'ParityAutomaton.cover_list_injective' depends on axioms: [propext]
+'ParityAutomaton.physical_cover_order_exact' depends on axioms: [propext]
+'ParityAutomaton.typed_cover_acceptance_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.typed_cover_witness' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'GlobalTypedBridge.physicalCharge_map' depends on axioms: [propext]
+'GlobalTypedBridge.physicalObjective_map' depends on axioms: [propext]
+'GlobalTypedBridge.physicalCoverProfile_map' depends on axioms: [propext]
+'GlobalTypedBridge.physical_projection_embed' depends on axioms: [propext, Classical.choice, Quot.sound]

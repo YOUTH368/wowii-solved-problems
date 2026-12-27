@@ -1,0 +1,3 @@
+'EPGHole.slotCycle_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.slotDiff_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.slotCycles_exact' depends on axioms: [propext, Classical.choice, Quot.sound]

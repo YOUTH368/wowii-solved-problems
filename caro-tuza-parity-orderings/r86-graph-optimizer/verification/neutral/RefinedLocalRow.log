@@ -1,0 +1,6 @@
+'ParityAutomaton.localVertices_nodup' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.localVertices_all' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.refined_cover_filter' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.mapped_cover_labels' depends on axioms: [propext]
+'ParityAutomaton.FiniteCoverTrace.wordBound' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.refined_local_row_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

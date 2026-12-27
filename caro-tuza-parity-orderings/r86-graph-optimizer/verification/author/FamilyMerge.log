@@ -1,0 +1,3 @@
+'ProjectionMerge.unionMask_true' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.filter_nested' depends on axioms: [propext]
+'ProjectionMerge.family_merge' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'EvenEPG.left_cyclic_length_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.right_cyclic_length_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.even_prime_dependent_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.even_prime_dependent_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

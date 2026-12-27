@@ -1,0 +1,8 @@
+'EPGOrbit.mem_positiveLengths_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_noOpposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_positiveLengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_one_orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_complete_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_complete_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.cyclic_split_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_complete_cyclic_edges' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,8 @@
+'ComponentOrderCost.count_mask_point' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.exact_partition_neighbours' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.component_id_masks_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.exact_cover_neighbours' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.mask_count_filter' depends on axioms: [propext]
+'ComponentOrderCost.component_contribution_local' depends on axioms: [propext]
+'ComponentOrderCost.cover_contribution_local' depends on axioms: [propext]
+'ComponentOrderCost.cover_cost_local_formula' depends on axioms: [propext, Classical.choice, Quot.sound]

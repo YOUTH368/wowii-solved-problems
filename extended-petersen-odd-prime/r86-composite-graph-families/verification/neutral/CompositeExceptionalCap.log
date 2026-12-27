@@ -1,0 +1,11 @@
+'CompositeExceptionalCap.heavyOrDiv_periodic' depends on axioms: [propext]
+'CompositeExceptionalCap.cap5_full' does not depend on any axioms
+'CompositeExceptionalCap.cap5_half' does not depend on any axioms
+'CompositeExceptionalCap.cap7_full' does not depend on any axioms
+'CompositeExceptionalCap.cap7_half' does not depend on any axioms
+'CompositeExceptionalCap.cap11_full' does not depend on any axioms
+'CompositeExceptionalCap.cap11_half' does not depend on any axioms
+'CompositeExceptionalCap.cap13_full' does not depend on any axioms
+'CompositeExceptionalCap.cap13_half' does not depend on any axioms
+'CompositeExceptionalCap.folded_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalCap.exceptional_singleton_cap' depends on axioms: [propext, Classical.choice, Quot.sound]

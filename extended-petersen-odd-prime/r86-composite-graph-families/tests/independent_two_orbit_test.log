@@ -1,0 +1,6 @@
+PASS 13 1 2 DFS nodes 0 orbit hits 13 0 key origins 169
+PASS 25 1 5 DFS nodes 24556 orbit hits 17 8 key origins 625
+PASS 25 3 10 DFS nodes 30277 orbit hits 17 8 key origins 625
+PASS 65 5 13 DFS nodes 950 orbit hits 19 46 key origins 4225
+DFS budget reached (no conclusion) 85 5 17 200001
+DFS budget reached (no conclusion) 105 3 35 200001

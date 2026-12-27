@@ -1,0 +1,8 @@
+'OddEPG.aLabel_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bLabel_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aMiddle_wide_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_wide_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aMiddle_wide_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_wide_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aLabel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bLabel_range' depends on axioms: [propext, Classical.choice, Quot.sound]

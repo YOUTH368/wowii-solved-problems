@@ -1,0 +1,9 @@
+PASS 77 19 [] reserve lengths [[1], [2]]
+PASS 77 19 [8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19] reserve lengths [[1], [2]]
+PASS 77 19 [8, 10, 11, 13, 16, 17] reserve lengths [[1], [2]]
+PASS 77 19 [14, 17] reserve lengths [[1], [2]]
+PASS 77 19 [9, 11, 16, 18, 19] reserve lengths [[1], [2]]
+PASS 77 19 [8, 12, 14, 18] reserve lengths [[1], [2]]
+PASS 77 19 [8, 9, 10, 12, 14, 17] reserve lengths [[1], [2]]
+PASS 77 19 [8, 9, 11, 12, 14, 17, 18] reserve lengths [[1], [2]]
+{'pair_blocks': 60, 'graphs': 8, 'factors': 312, 'edges': 24024}

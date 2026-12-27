@@ -1,0 +1,3 @@
+'CompositePairingAssembly.pairing_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairingAssembly.pairing_of_enum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairingAssembly.residual_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]

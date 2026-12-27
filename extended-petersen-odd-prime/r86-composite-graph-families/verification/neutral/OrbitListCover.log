@@ -1,0 +1,5 @@
+'EPGOrbit.unordered_directedOrbitList' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.orbitEdge_injective_of_ne_neg' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.directedOrbitList_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.ofFn_directedOrbit_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.orbitLists_exact' depends on axioms: [propext, Classical.choice, Quot.sound]

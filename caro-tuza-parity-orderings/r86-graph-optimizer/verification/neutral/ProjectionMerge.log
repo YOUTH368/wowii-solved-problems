@@ -1,0 +1,3 @@
+'ProjectionMerge.merge_exists' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.nodup_from_projections' depends on axioms: [propext]
+'ProjectionMerge.merge_nodup' depends on axioms: [propext, Quot.sound]

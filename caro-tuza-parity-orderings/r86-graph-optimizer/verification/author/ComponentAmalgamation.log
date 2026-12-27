@@ -1,0 +1,4 @@
+'ComponentOrderCost.localView_intersection' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.componentRows_pairwise' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.component_order_amalgamation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.component_amalgamation_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
