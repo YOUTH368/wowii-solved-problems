@@ -1,0 +1,5 @@
+'CompositeEvenSlotCriterion.slot_value_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeEvenSlotCriterion.upper_block_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeEvenSlotCriterion.dep_sw_one_two_false' depends on axioms: [propext, Quot.sound]
+'CompositeEvenSlotCriterion.dependent_slots_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeEvenSlotCriterion.dependent_slots_no_three' depends on axioms: [propext, Classical.choice, Quot.sound]

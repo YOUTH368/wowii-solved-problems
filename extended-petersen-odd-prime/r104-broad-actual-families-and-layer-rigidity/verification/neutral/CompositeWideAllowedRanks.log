@@ -1,0 +1,6 @@
+'CompositeWideAllowedRanks.oddExceptions_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideAllowedRanks.odd_rank_allowed_of_not_exception' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideAllowedRanks.odd_top_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideAllowedRanks.even_top_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideAllowedRanks.odd_exponent_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideAllowedRanks.even_exponent_lower' depends on axioms: [propext, Classical.choice, Quot.sound]

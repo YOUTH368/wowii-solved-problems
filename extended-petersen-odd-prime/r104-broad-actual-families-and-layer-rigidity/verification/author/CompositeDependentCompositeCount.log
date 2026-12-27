@@ -1,0 +1,1 @@
+'CompositeDependentCompositeCount.dependent_composite_count' depends on axioms: [propext, Classical.choice, Quot.sound]

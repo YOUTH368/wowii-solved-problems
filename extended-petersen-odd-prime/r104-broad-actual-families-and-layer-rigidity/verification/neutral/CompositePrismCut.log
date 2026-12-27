@@ -1,0 +1,8 @@
+'CompositePrismCut.same_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrismCut.split_same_layer' depends on axioms: [propext]
+'CompositePrismCut.split_orientation' depends on axioms: [propext]
+'CompositePrismCut.same_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrismCut.opposite_card_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrismCut.nbrs_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrismCut.no_same_with_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrismCut.unique_layer_cut' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,6 @@
+'CompositeBroadSignedFamily.dependent_label_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeBroadSignedFamily.dependent_even_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeBroadSignedFamily.dependent_even_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeBroadSignedFamily.broad_order_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeBroadSignedFamily.broad_odd_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeBroadSignedFamily.broad_even_upper_actual' depends on axioms: [propext, Classical.choice, Quot.sound]

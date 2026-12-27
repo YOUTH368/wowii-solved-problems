@@ -1,0 +1,4 @@
+'CompositeDependentMaskFamilies.int_left_odd_iff' depends on axioms: [propext, Quot.sound]
+'CompositeDependentMaskFamilies.odd_mem_dependentLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentMaskFamilies.dependentLayer_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDependentMaskFamilies.dependent_mask_family' depends on axioms: [propext, Classical.choice, Quot.sound]

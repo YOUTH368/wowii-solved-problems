@@ -1,0 +1,5 @@
+'LowerSlotCompatibility.diff3_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowerSlotCompatibility.lower_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowerSlotCompatibility.lower_mixed_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowerSlotCompatibility.lower_mixed_short' depends on axioms: [propext, Quot.sound]
+'LowerSlotCompatibility.lower_block_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

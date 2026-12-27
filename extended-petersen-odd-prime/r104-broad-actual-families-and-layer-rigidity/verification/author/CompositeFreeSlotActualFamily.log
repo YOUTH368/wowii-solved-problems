@@ -1,0 +1,7 @@
+'CompositeFreeSlotActualFamily.free_mask_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFreeSlotActualFamily.free_mask_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFreeSlotActualFamily.free_slot_actual_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFreeSlotActualFamily.free_slot_actual_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFreeSlotActualFamily.free_slot_actual_uniform_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,8 @@
+'CompositeWideRankGraph.wideMasks_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideRankGraph.wideMasks_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideRankGraph.wide_odd_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideRankGraph.wide_even_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideRankGraph.wide_odd_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideRankGraph.wide_even_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideRankGraph.wide_odd_graph_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeWideRankGraph.wide_even_graph_lower' depends on axioms: [propext, Classical.choice, Quot.sound]

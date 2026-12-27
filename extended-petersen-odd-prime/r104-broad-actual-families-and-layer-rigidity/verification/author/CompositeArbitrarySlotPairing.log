@@ -1,0 +1,5 @@
+'CompositeArbitrarySlotPairing.slotBlock_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeArbitrarySlotPairing.slotBlock_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeArbitrarySlotPairing.slotBlock_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeArbitrarySlotPairing.slot_keyed_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeArbitrarySlotPairing.slot_paired_rainbow' depends on axioms: [propext, Classical.choice, Quot.sound]
