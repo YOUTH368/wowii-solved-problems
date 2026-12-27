@@ -1,0 +1,18 @@
+PASS mixed arithmetic 2016 moduli, exhaustive small masks
+PASS mixed EPG 129 k 32 bad 1 switches 3 mixed blocks 1 factors 65
+PASS mixed EPG 129 k 32 bad 1 switches 0 mixed blocks 0 factors 65
+PASS mixed EPG 145 k 36 bad 0 switches 2 mixed blocks 2 factors 73
+PASS mixed EPG 145 k 36 bad 0 switches 0 mixed blocks 0 factors 73
+PASS mixed EPG 165 k 41 bad 1 switches 3 mixed blocks 1 factors 83
+PASS mixed EPG 165 k 41 bad 1 switches 0 mixed blocks 0 factors 83
+PASS mixed EPG 165 k 41 bad 1 switches 4 mixed blocks 0 factors 83
+PASS mixed EPG 285 k 71 bad 1 switches 0 mixed blocks 0 factors 143
+PASS mixed EPG 285 k 71 bad 1 switches 5 mixed blocks 1 factors 143
+PASS mixed EPG 285 k 71 bad 1 switches 5 mixed blocks 3 factors 143
+PASS mixed EPG 385 k 96 bad 0 switches 0 mixed blocks 0 factors 193
+PASS mixed EPG 385 k 96 bad 0 switches 6 mixed blocks 6 factors 193
+PASS mixed EPG 385 k 96 bad 0 switches 5 mixed blocks 3 factors 193
+PASS mixed EPG 945 k 236 bad 5 switches 17 mixed blocks 3 factors 473
+PASS mixed EPG 945 k 236 bad 5 switches 0 mixed blocks 0 factors 473
+PASS mixed EPG 945 k 236 bad 5 switches 19 mixed blocks 9 factors 473
+{'pair_blocks': 1462, 'graphs': 16, 'factors': 2952, 'edges': 1765160, 'both_nonunit': 251}

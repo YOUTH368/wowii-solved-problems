@@ -1,0 +1,4 @@
+'CompositeMixedCountArithmetic.badBlock_mod_three' depends on axioms: [propext, Quot.sound]
+'CompositeMixedCountArithmetic.badBlocks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedCountArithmetic.goodBlocks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedCountArithmetic.mixedMasks_card_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]

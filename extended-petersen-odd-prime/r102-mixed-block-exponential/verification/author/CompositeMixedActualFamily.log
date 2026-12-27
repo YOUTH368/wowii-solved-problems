@@ -1,0 +1,6 @@
+'CompositeMixedActualFamily.allowed_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedActualFamily.allowed_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedActualFamily.allowed_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedActualFamily.mixedEvenFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedActualFamily.mixedOddFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMixedActualFamily.mixed_block_actual_family' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'CompositeCompatibleKeyedLayer.compatible_keyed_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCompatibleKeyedLayer.compatible_keyed_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeCompatibleKeyedLayer.compatible_rainbow_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
