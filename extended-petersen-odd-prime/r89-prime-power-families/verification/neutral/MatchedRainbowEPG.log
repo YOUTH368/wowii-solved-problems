@@ -1,0 +1,3 @@
+'MatchedRainbowEPG.keyed_slot_layer_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MatchedRainbowEPG.matched_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MatchedRainbowEPG.matched_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

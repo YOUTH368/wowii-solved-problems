@@ -1,0 +1,7 @@
+'CompositeSignedEvenKey.signedEvenDiff_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenLabel_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEven_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_switch' depends on axioms: [propext, Quot.sound]

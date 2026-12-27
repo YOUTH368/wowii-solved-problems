@@ -1,0 +1,11 @@
+CompositeSignedEvenKey
+CompositeSafeSquareSwaps
+CompositeSafeSwapCount
+CompositeSquareSafeIndices
+CompositeSquareExponentialFamily
+MatchedKeyedLayer
+MatchedRainbowEPG
+CompositePowerPartner
+CompositePowerPairBridge
+CompositePrimePowerEPG
+CompositeOddPowerEPG

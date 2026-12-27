@@ -1,0 +1,4 @@
+'CompositeSafeSquareSwaps.signed_square_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSquareSwaps.safe_square_signed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSquareSwaps.unswapped_length_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSquareSwaps.signed_layer_recovers_bit' depends on axioms: [propext, Classical.choice, Quot.sound]

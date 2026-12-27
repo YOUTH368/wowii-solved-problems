@@ -1,0 +1,3 @@
+'CompositePowerPartner.powerPartner_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerPartner.powerPartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerPartner.powerPartner_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]

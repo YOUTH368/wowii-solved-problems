@@ -1,0 +1,6 @@
+'CompositeSafeSwapCount.firstBlock_is_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.subsetSwitch_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.safeLayer_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.safeLayer_injOn_powerset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.safeFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.safeFamily_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

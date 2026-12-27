@@ -1,0 +1,9 @@
+'CompositeOddPowerEPG.order_default_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.order_default_partner_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.order_default_odd_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.power_order_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.odd_power_default_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.all_power_odd_partition_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.power_mod_four_odd_partition_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
