@@ -1,0 +1,8 @@
+'GlobalTypedBridge.numeric_defect_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.selected_physical_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.selected_physical_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.projected_physical_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.local_outside_mask' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.projected_cover_count' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.component_profile_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.global_physical_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]

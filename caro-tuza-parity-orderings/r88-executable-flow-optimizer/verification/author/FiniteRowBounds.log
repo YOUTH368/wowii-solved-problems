@@ -1,0 +1,7 @@
+'ParityAutomaton.signature_summary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.candidateProfiles_length' depends on axioms: [propext]
+'ParityAutomaton.physical_profile_enumerated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.physical_objective_count_bound' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.local_outside_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.accepted_row_finite_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.accepted_profile_dimension_bounds' depends on axioms: [propext, Quot.sound]

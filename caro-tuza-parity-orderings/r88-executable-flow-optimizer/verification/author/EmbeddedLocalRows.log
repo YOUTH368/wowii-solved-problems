@@ -1,0 +1,4 @@
+'GlobalTypedBridge.lift_map_perm' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.list_map_inj_of_inj' depends on axioms: [propext]
+'GlobalTypedBridge.extracted_embedded_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.tagged_option_physical' depends on axioms: [propext, Classical.choice, Quot.sound]

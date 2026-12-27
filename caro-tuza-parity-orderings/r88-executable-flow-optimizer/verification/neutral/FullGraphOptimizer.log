@@ -1,0 +1,4 @@
+'ComponentOrderCost.coverResults_exact' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.full_graph_optimizer_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.full_graph_optimizer_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.full_graph_optimizer' depends on axioms: [propext, Classical.choice, Quot.sound]

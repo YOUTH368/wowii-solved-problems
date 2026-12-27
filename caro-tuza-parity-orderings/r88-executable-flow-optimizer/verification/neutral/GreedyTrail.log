@@ -1,0 +1,6 @@
+'DirectedEuler.pickOutgoing_sound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.pickOutgoing_none' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.greedyTrail_sound' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.greedyTrail_maximal' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.greedyTrail_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.greedyTrail_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]

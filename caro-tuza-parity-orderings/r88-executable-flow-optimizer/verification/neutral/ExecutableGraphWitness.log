@@ -1,0 +1,3 @@
+'ComponentOrderCost.reconstructOrder_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fullOptimalOrder_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fullOptimalOrder_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'GlobalTypedBridge.map_local_entry_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.embeddedPhysicalTable_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.embeddedPhysicalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]

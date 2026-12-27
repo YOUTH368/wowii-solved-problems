@@ -1,0 +1,5 @@
+'ParityAutomaton.refinedReferenceOracle_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceLocalTable_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceLocalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceLocalTable_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceLocalTable_size' depends on axioms: [propext, Classical.choice, Quot.sound]

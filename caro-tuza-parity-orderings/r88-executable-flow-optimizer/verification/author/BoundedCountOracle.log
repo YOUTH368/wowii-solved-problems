@@ -1,0 +1,7 @@
+'DirectedEuler.countAssignments_complete' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.checkCounts_congr' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.checkedCounts_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.firstAccepted_sound' does not depend on any axioms
+'DirectedEuler.firstAccepted_complete' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.referenceCountOracle_sound' depends on axioms: [propext]
+'DirectedEuler.referenceCountOracle_complete' depends on axioms: [propext, Classical.choice, Quot.sound]

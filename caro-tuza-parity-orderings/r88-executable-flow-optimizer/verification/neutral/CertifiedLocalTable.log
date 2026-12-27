@@ -1,0 +1,7 @@
+'ParityAutomaton.rowQueries_length' depends on axioms: [propext]
+'ParityAutomaton.checkedOracleEntry_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.acceptedOracleRows_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.certifiedLocalTable_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.certifiedLocalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.certifiedLocalTable_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.certifiedLocalTable_size' depends on axioms: [propext, Classical.choice, Quot.sound]

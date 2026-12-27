@@ -1,0 +1,8 @@
+'ComponentOrderCost.combineKind_assoc' depends on axioms: [propext]
+'ComponentOrderCost.combineFlag_assoc' depends on axioms: [propext]
+'ComponentOrderCost.combineFlag_zero_right' depends on axioms: [propext]
+'ComponentOrderCost.foldFlags_acc' depends on axioms: [propext]
+'ComponentOrderCost.foldFlags_eq_left' depends on axioms: [propext]
+'ComponentOrderCost.combineVector_map' depends on axioms: [propext]
+'ComponentOrderCost.foldVector_map' depends on axioms: [propext]
+'ComponentOrderCost.localFlagObjective_vector' depends on axioms: [propext, Quot.sound]

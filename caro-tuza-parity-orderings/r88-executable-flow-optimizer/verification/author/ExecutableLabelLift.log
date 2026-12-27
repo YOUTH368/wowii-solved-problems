@@ -1,0 +1,5 @@
+'ParityAutomaton.pickLabel_sound' depends on axioms: [propext]
+'ParityAutomaton.pickLabel_complete' depends on axioms: [propext]
+'ParityAutomaton.liftWordExec_sound' depends on axioms: [propext]
+'ParityAutomaton.liftWordExec_complete' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.liftWordExec_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

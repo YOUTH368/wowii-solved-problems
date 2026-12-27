@@ -1,0 +1,6 @@
+'ParityAutomaton.extractCertifiedEntry_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractCertifiedEntry_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.executablePhysicalTable_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.executablePhysicalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referencePhysicalTable_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.executablePhysicalTable_size' depends on axioms: [propext, Classical.choice, Quot.sound]

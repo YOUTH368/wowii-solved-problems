@@ -1,0 +1,4 @@
+'ExactMinPlus.expand_bi_subset' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.expand_bi_dominates' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.dp_replace_rows' depends on axioms: [propext, Quot.sound]
+'ExactMinPlus.replacement_optimizer' depends on axioms: [propext, Quot.sound]

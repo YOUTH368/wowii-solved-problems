@@ -1,0 +1,8 @@
+'SixSignatureDP.leftKind_add' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.summary_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixSignatureDP.penalty_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixSignatureDP.vectors_length' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.vector_member' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.combine_length' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.dp_signature_length' depends on axioms: [propext, Quot.sound]
+'SixSignatureDP.dp_size_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

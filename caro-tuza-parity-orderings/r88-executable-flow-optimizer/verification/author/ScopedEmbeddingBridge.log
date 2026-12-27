@@ -1,0 +1,5 @@
+'GlobalTypedBridge.scoped_outside_mask' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.scoped_mask_count' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.scoped_profileFlags' depends on axioms: [propext, Quot.sound]
+'GlobalTypedBridge.scoped_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.scoped_embedded_entry' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'GlobalTypedBridge.componentProfile_cutFlags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.componentProfile_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.embedded_profile_entry' depends on axioms: [propext, Classical.choice, Quot.sound]

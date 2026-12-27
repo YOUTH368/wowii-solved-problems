@@ -1,0 +1,6 @@
+'ComponentOrderCost.folded_summary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.folded_counts' depends on axioms: [propext]
+'ComponentOrderCost.numericPenalty_eq_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.actual_cover_penalty_from_flags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.actual_objective_from_flags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.local_flag_objective_realized' depends on axioms: [propext, Classical.choice, Quot.sound]

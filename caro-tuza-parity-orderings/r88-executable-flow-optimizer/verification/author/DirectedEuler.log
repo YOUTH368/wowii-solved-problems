@@ -1,0 +1,15 @@
+'DirectedEuler.Walk.append' does not depend on any axioms
+'DirectedEuler.Walk.edges_visited' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.Walk.split' depends on axioms: [propext]
+'DirectedEuler.Walk.balance' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.balanced_no_out_no_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.maximalTrail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.partialTrail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.connected_iff_reachable' does not depend on any axioms
+'DirectedEuler.Walk.connected' depends on axioms: [propext, Quot.sound]
+'DirectedEuler.incident_unused' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.unused_nonempty' depends on axioms: [propext]
+'DirectedEuler.splice_perm' depends on axioms: [propext]
+'DirectedEuler.completeTrail_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.euler_trail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedEuler.euler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+'ParityAutomaton.drop_eq_cons_of_getElem' depends on axioms: [propext]
+'ParityAutomaton.ArcWalk.finiteTrace' depends on axioms: [propext]
+'ParityAutomaton.emittedWord_perm' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.emittedCount_perm' depends on axioms: [propext, Quot.sound]
+'ParityAutomaton.traceWeight_perm' depends on axioms: [propext]
+'ParityAutomaton.terminalFinite_dead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.multiset_walk_trace' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'ComponentOrderCost.zipperComponent_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.zipperComponent_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.zip_map_function' depends on axioms: [propext]
+'ComponentOrderCost.mergeWitnessWords_eq' depends on axioms: [propext]
+'ComponentOrderCost.optimizer_stored_local_words' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,5 @@
+'ComponentOrderCost.fastFixedEntry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fastFixedEntry_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fastCoverResults_exact' depends on axioms: [propext, Quot.sound]
+'ComponentOrderCost.fastFullEntry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComponentOrderCost.fastFullEntry_exists' depends on axioms: [propext, Classical.choice, Quot.sound]

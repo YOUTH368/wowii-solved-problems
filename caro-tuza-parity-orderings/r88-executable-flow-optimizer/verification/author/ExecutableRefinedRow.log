@@ -1,0 +1,5 @@
+'ParityAutomaton.extractRowArcs_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractRowArcs_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractLocalOrder_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.extractLocalOrder_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityAutomaton.referenceEntry_extract' depends on axioms: [propext, Classical.choice, Quot.sound]

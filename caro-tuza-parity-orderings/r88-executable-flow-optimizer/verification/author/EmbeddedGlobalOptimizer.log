@@ -1,0 +1,3 @@
+'GlobalTypedBridge.typedProvider_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.typedGlobalOrder_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlobalTypedBridge.typedReferenceOrder_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'ProjectionMerge.zipperAux_exact' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.zipperMerge_exact' depends on axioms: [propext, Quot.sound]
+'ProjectionMerge.zipperMerge_nodup' depends on axioms: [propext, Quot.sound]
