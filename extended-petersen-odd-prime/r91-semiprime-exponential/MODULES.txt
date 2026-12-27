@@ -1,0 +1,9 @@
+CompositeSemiprimePartner
+CompositeSemiprimeBand
+CompositeParityMatchingEPG
+CompositeSemiprimeBandEPG
+CompositeMatchingSafeEven
+CompositeMatchingSafeOdd
+SemiprimeSafeIndices
+CompositeSemiprimeExponentialFamily
+SemiprimeUniformExponent

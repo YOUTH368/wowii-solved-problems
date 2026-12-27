@@ -1,0 +1,17 @@
+# Explicit Class-1 families at distinct-prime semiprime moduli
+
+9 new Lean modules / 45 independently checked declarations. 105 inherited modules / 543 prior declarations in pinned adjacent R88–R90 packages. Every new exact source, strict author and independent .olean and log bytes agree. Prior R89 base+extension full cold source replay (101 modules/526 declarations) also completed successfully; its log is included separately, not represented as a full replay of R91.
+
+## Results and scope
+
+1. General parity-preserving matching theorem for the actual default odd/even folded partition: **CompositeParityMatchingEPG.matching_default_chromaticIndex**. Given injective unit partners of all positive folded nonunits in the same parity, and an actual Hamilton pair decomposition for each, the existing explicit alternating rainbow construction yields maximum-degree edge coloring. It is a sufficient condition, not a characterization. Local decompositions are classical in general, but this artifact uses the previously constructed exact divisor snake (not an unproved external Hamilton premise).
+2. **CompositeSemiprimeBandEPG.semiprime_band_mod_four_odd_partition_chromaticIndex**. For distinct primes 7 ≤ p < q, n=pq≡1 mod4, with 5q < p(q−11), the literal odd/even default folded partition is Class-1. The matching sends a=pv to v or v+2q, and a=qw to w+2pj for j=floor(q/4)−1 or −2, choosing a unit. The low/high partner bands are disjoint. Both parities of k=(n−1)/4 are covered. This is an infinite family with more than one distinct prime factor, including all such p≥17.
+3. **CompositeSemiprimeExponentialFamily.semiprime_explicit_exponential_family** and **SemiprimeUniformExponent.semiprime_uniform_exponential_family**. For distinct primes 7≤p<q, q≥200, pq≡1 mod4, at least 2^{floor(q/200)(floor(p/2)−1)} ≥ 2^{floor(pq/1600)} different literal connection sets produce Class-1 graphs. Candidate ranks are i=p(floor(q/5)+j)+r with 0≤j<floor(q/200) and 1≤r≤floor(p/2). They avoid the two protected partner bands. Every row has at most one rank where either adjacent length is divisible by q; the p-factor is excluded by construction. Safe swaps preserve matching and the rainbow key. Distinct bit selections produce distinct literal sets. This does not count pairwise nonisomorphic graph classes.
+
+The unrestricted Horák–Rosa conjecture is not solved: the proof does not cover all moduli or arbitrary connection sets. The finite regression includes full graph and key/partner-only checks; see logs. The older p≥17 default graph wrapper was separately checked, but is omitted here as superseded by the more general band theorem. All necessary arithmetic definitions/proofs remain included.
+
+## Sources and reproduction
+
+Horák and Rosa, Discrete Mathematics 299 (2005), 129–140, DOI 10.1016/j.disc.2005.03.023; 2024 Workshop on Cycles and Colourings §3, arXiv:2411.10046; standard Hamilton decomposition of connected 4-regular Cayley graphs on abelian groups: Bermond–Favaron–Mahéo, JCTB 46 (1989), 142–153. These established tools are not claimed as novel. Targeted public searches through 2026-12-27 did not locate these exact semiprime family/count statements; this does not establish priority over unindexed or private work. AI-assisted formal verification and independent AI replay are not human peer review.
+
+To replay, keep adjacent R88/R89/R90 packages in the same checkout and use Lean 4.33.1 with the pinned existing Mathlib build. Set LEAN_BIN and MATHLIB_PACKAGES, then run ./replay.sh.

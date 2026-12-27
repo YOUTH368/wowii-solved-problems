@@ -1,0 +1,8 @@
+'CompositeSemiprimePartner.pPartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimePartner.qPartner_shift_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimePartner.qPartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimePartner.semiprime_nonunit_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimePartner.folded_quotient_bounds' depends on axioms: [propext, Quot.sound]
+'CompositeSemiprimePartner.semiprimePartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimePartner.semiprimePartner_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimePartner.semiprimePartner_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]

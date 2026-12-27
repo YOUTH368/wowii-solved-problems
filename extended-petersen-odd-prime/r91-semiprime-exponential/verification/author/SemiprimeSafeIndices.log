@@ -1,0 +1,7 @@
+'SemiprimeSafeIndices.bad_row_union_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeSafeIndices.card_qBad_union_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeSafeIndices.card_goodPairs_sharp_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeSafeIndices.card_safeRanks_sharp_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeSafeIndices.safeRanks_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeSafeIndices.safeRanks_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeSafeIndices.safeRanks_even_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]

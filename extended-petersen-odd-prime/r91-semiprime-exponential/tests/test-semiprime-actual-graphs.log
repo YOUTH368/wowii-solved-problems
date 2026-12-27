@@ -1,0 +1,7 @@
+PASS complete semiprime factors p=17 q=29 n=493 k=123; exact 247 factors
+PASS complete semiprime factors p=19 q=23 n=437 k=109; exact 219 factors
+PASS complete semiprime factors p=17 q=41 n=697 k=174; exact 349 factors
+PASS complete semiprime factors p=13 q=17 n=221 k=55; exact 111 factors
+PASS complete semiprime factors p=7 q=43 n=301 k=75; exact 151 factors
+PASS complete semiprime factors p=11 q=23 n=253 k=63; exact 127 factors
+{'pair_blocks': 124, 'graphs': 6, 'factors': 1204, 'edges': 562840}

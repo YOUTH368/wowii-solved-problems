@@ -1,0 +1,4 @@
+'SemiprimeUniformExponent.semiprime_score_linear' depends on axioms: [propext, Quot.sound]
+'SemiprimeUniformExponent.semiprime_uniform_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

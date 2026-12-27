@@ -1,0 +1,7 @@
+'ParityWeights.count_total' depends on axioms: [propext, Quot.sound]
+'ParityWeights.badSlots_sublist' depends on axioms: [propext]
+'ParityWeights.badSlots_length' depends on axioms: [propext]
+'ParityWeights.fillSlots_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityWeights.weightedSlots_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityWeights.weightedSlots_attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityWeights.weightedSlots_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]

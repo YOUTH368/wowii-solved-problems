@@ -1,0 +1,11 @@
+'CompositeParityMatchingEPG.order_default_same_parity_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeParityMatchingEPG.matching_order_default_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeParityMatchingEPG.matching_even_default_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeParityMatchingEPG.matching_odd_default_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeParityMatchingEPG.matching_default_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

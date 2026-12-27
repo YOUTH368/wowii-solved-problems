@@ -1,0 +1,5 @@
+'ParityWeights.classFlags_length' depends on axioms: [propext]
+'ParityWeights.classFlags_badCount' depends on axioms: [propext]
+'ParityWeights.badCount_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityWeights.linearBadCount_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityWeights.weightedFlowClass_exact' depends on axioms: [propext, Classical.choice, Quot.sound]

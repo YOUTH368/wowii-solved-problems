@@ -1,0 +1,4 @@
+62ba615908b7589df3489ec26b2977211f0ff3c8  r89-quadratic-graph-recognition
+4647fe3638f10a9f48514efd5650bf4d5c0f8fcff29a565c309b7ecc67b8cdb9  SHA256SUMS
+r88-executable-flow-optimizer  46015aed18ce40407b0b7c64005ef55b172596209393231ca14318efe31f6cef
+r90-raw-graph-optimizer  e119e93bc2f60bf7922a5e5b497c883abe37ef4d37aae6c57295f3ba06555a2e

@@ -1,0 +1,8 @@
+'CompositeSemiprimeBandEPG.semiprime_band_parity_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimeBandEPG.semiprime_band_default_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSemiprimeBandEPG.semiprime_band_mod_four_odd_partition_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSemiprimeBandEPG.semiprime_large_q_band' depends on axioms: [propext, Quot.sound]

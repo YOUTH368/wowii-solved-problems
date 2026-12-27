@@ -1,0 +1,8 @@
+'CompositeMatchingSafeOdd.odd_matching_signed_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMatchingSafeOdd.matching_signed_order_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeMatchingSafeOdd.matching_odd_order_safe_from_indices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeMatchingSafeOdd.matching_safe_odd_from_indices' depends on axioms: [propext, Classical.choice, Quot.sound]

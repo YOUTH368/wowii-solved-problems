@@ -1,0 +1,7 @@
+'ParityWeights.prefix_increment' depends on axioms: [propext]
+'ParityWeights.telescoping_lower' depends on axioms: [propext, Quot.sound]
+'ParityWeights.telescoping_upper' depends on axioms: [propext, Quot.sound]
+'ParityWeights.prefix_support' depends on axioms: [propext, Quot.sound]
+'ParityWeights.prefix_epigraph' depends on axioms: [propext, Quot.sound]
+'ParityWeights.sorted_prefix_le_sublist' depends on axioms: [propext, Quot.sound]
+'ParityWeights.sorted_prefix_minimum' depends on axioms: [propext, Quot.sound]

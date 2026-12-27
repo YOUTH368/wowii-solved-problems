@@ -1,0 +1,19 @@
+PASS full signed semiprime graph p=7 q=43 n=301, swaps=1, factors=151
+PASS full signed semiprime graph p=7 q=43 n=301, swaps=0, factors=151
+PASS full signed semiprime graph p=7 q=47 n=329, swaps=2, factors=165
+PASS full signed semiprime graph p=7 q=47 n=329, swaps=1, factors=165
+PASS full signed semiprime graph p=7 q=67 n=469, swaps=10, factors=235
+PASS full signed semiprime graph p=7 q=67 n=469, swaps=5, factors=235
+PASS full signed semiprime graph p=11 q=23 n=253, swaps=3, factors=127
+PASS full signed semiprime graph p=11 q=23 n=253, swaps=2, factors=127
+PASS full signed semiprime graph p=11 q=31 n=341, swaps=12, factors=171
+PASS full signed semiprime graph p=11 q=31 n=341, swaps=6, factors=171
+PASS signed key + matching (not full graph) p=7 q=211 n=1477, swaps=3
+PASS signed key + matching (not full graph) p=7 q=211 n=1477, swaps=1
+PASS signed key + matching (not full graph) p=11 q=211 n=2321, swaps=5
+PASS signed key + matching (not full graph) p=11 q=211 n=2321, swaps=2
+PASS signed key + matching (not full graph) p=17 q=229 n=3893, swaps=8
+PASS signed key + matching (not full graph) p=17 q=229 n=3893, swaps=4
+PASS signed key + matching (not full graph) p=19 q=227 n=4313, swaps=9
+PASS signed key + matching (not full graph) p=19 q=227 n=4313, swaps=5
+{'pair_blocks': 244, 'graphs': 10, 'factors': 1698, 'edges': 600786}

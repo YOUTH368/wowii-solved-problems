@@ -1,0 +1,6 @@
+'CompositeSemiprimeExponentialFamily.middle_not_protected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimeExponentialFamily.semiprime_even_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimeExponentialFamily.semiprime_odd_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSemiprimeExponentialFamily.semiprime_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,888 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+SHA256SUMS: OK
+MODULES.txt: OK
+README.md: OK
+external-pins.txt: OK
+lean/CompositeComplementaryPools.lean: OK
+lean/CompositeDefaultEvenKey.lean: OK
+lean/CompositeDivisorPair.lean: OK
+lean/CompositeDoubleLoop.lean: OK
+lean/CompositeExceptionalCap.lean: OK
+lean/CompositeExceptionalGrouping.lean: OK
+lean/CompositeExceptionalSelection.lean: OK
+lean/CompositeFoldedCounts.lean: OK
+lean/CompositeFourPrimeDischarge.lean: OK
+lean/CompositeFourPrimeEPG.lean: OK
+lean/CompositeFourPrimeGrouping.lean: OK
+lean/CompositeHalfPairing.lean: OK
+lean/CompositeHamiltonAssembly.lean: OK
+lean/CompositeHamiltonCyclicBridge.lean: OK
+lean/CompositeHamiltonPaths.lean: OK
+lean/CompositeHamiltonRotate.lean: OK
+lean/CompositeIntegerRainbow.lean: OK
+lean/CompositeKeyedLayer.lean: OK
+lean/CompositeModulusFactor.lean: OK
+lean/CompositeMonotonePairing.lean: OK
+lean/CompositeOneUnitKeyed.lean: OK
+lean/CompositeOrbitSeparation.lean: OK
+lean/CompositeOrdinaryCriterion.lean: OK
+lean/CompositePairCycles.lean: OK
+lean/CompositePairingAssembly.lean: OK
+lean/CompositePrimeSquareEPG.lean: OK
+lean/CompositeReserveCompletion.lean: OK
+lean/CompositeResidualArrangement.lean: OK
+lean/CompositeSignedFamilies.lean: OK
+lean/CompositeSnakeCover.lean: OK
+lean/CompositeSnakeEdges.lean: OK
+lean/CompositeSnakePermutations.lean: OK
+lean/CompositeSupportBridge.lean: OK
+lean/CompositeThreeTorsion.lean: OK
+lean/CompositeThreeTorsionActual.lean: OK
+lean/CompositeUnitCertificates21.lean: OK
+lean/CompositeUnitCertificates25.lean: OK
+lean/CompositeUnitNecessary.lean: OK
+lean/CompositeUnitNormalize.lean: OK
+lean/CyclePathSplit.lean: OK
+lean/CyclicLengthCover.lean: OK
+lean/EvenEPGActual.lean: OK
+lean/EvenEPGDependentActual.lean: OK
+lean/EvenEPGDependentLabels.lean: OK
+lean/EvenEPGDependentSteps.lean: OK
+lean/EvenEPGLabels.lean: OK
+lean/EvenEPGSteps.lean: OK
+lean/ExtendedPetersen.lean: OK
+lean/GenericRainbowKey.lean: OK
+lean/GraphFactorColor.lean: OK
+lean/GraphFactors.lean: OK
+lean/HoleFactorsAssembly.lean: OK
+lean/HolePairing.lean: OK
+lean/IntegerRainbowKey.lean: OK
+lean/JoinedPartition.lean: OK
+lean/JoinedSym2Cover.lean: OK
+lean/LayerSpecific21.lean: OK
+lean/LayerSpecificEPG.lean: OK
+lean/LayerSpecificKeyed.lean: OK
+lean/NearCycleAggregate.lean: OK
+lean/OddEPGArithmetic.lean: OK
+lean/OddEPGCanonicalKey.lean: OK
+lean/OddEPGClosedWalk.lean: OK
+lean/OddEPGFinal.lean: OK
+lean/OddEPGFullLabels.lean: OK
+lean/OddEPGHoleCore.lean: OK
+lean/OddEPGHoleEnumeration.lean: OK
+lean/OddEPGHoleNear.lean: OK
+lean/OddEPGKeyMatching.lean: OK
+lean/OddEPGLengthPartition.lean: OK
+lean/OddEPGStepArithmetic.lean: OK
+lean/OddEPGWideFamily.lean: OK
+lean/OneUnitGrouping.lean: OK
+lean/OrbitExactCover.lean: OK
+lean/OrbitListCover.lean: OK
+lean/PrimeCyclePath.lean: OK
+lean/PrimeSlotsFactors.lean: OK
+lean/SlotCycleCover.lean: OK
+lean/SpokeComplement.lean: OK
+lean/SquareEPG.lean: OK
+lean/SquareKeyedLayer.lean: OK
+lean/TotientEPG.lean: OK
+lean/TotientGrouping.lean: OK
+lean/TotientIntegerRainbow.lean: OK
+lean/TotientKeyedLayer.lean: OK
+lean/TotientSignedFamilies.lean: OK
+lean/UnconditionalLayer21.lean: OK
+proofs/DIVISOR-SNAKE.md: OK
+proofs/PRIME-SQUARE.md: OK
+replay.sh: OK
+tests/independent_full_composite_examples.py: OK
+tests/independent_square_graphs.log: OK
+tests/independent_square_graphs.py: OK
+tests/independent_two_orbit_test.py: OK
+tests/test_divisor_snake.log: OK
+tests/test_divisor_snake.py: OK
+tests/test_square_actual_graphs.log: OK
+tests/test_square_actual_graphs.py: OK
+verification/author/CompositeComplementaryPools.log: OK
+verification/author/CompositeDefaultEvenKey.log: OK
+verification/author/CompositeDivisorPair.log: OK
+verification/author/CompositeDoubleLoop.log: OK
+verification/author/CompositeExceptionalCap.log: OK
+verification/author/CompositeExceptionalGrouping.log: OK
+verification/author/CompositeExceptionalSelection.log: OK
+verification/author/CompositeFoldedCounts.log: OK
+verification/author/CompositeFourPrimeDischarge.log: OK
+verification/author/CompositeFourPrimeEPG.log: OK
+verification/author/CompositeFourPrimeGrouping.log: OK
+verification/author/CompositeHalfPairing.log: OK
+verification/author/CompositeHamiltonAssembly.log: OK
+verification/author/CompositeHamiltonCyclicBridge.log: OK
+verification/author/CompositeHamiltonPaths.log: OK
+verification/author/CompositeHamiltonRotate.log: OK
+verification/author/CompositeIntegerRainbow.log: OK
+verification/author/CompositeKeyedLayer.log: OK
+verification/author/CompositeModulusFactor.log: OK
+verification/author/CompositeMonotonePairing.log: OK
+verification/author/CompositeOneUnitKeyed.log: OK
+verification/author/CompositeOrbitSeparation.log: OK
+verification/author/CompositeOrdinaryCriterion.log: OK
+verification/author/CompositePairCycles.log: OK
+verification/author/CompositePairingAssembly.log: OK
+verification/author/CompositePrimeSquareEPG.log: OK
+verification/author/CompositeReserveCompletion.log: OK
+verification/author/CompositeResidualArrangement.log: OK
+verification/author/CompositeSignedFamilies.log: OK
+verification/author/CompositeSnakeCover.log: OK
+verification/author/CompositeSnakeEdges.log: OK
+verification/author/CompositeSnakePermutations.log: OK
+verification/author/CompositeSupportBridge.log: OK
+verification/author/CompositeThreeTorsion.log: OK
+verification/author/CompositeThreeTorsionActual.log: OK
+verification/author/CompositeUnitCertificates21.log: OK
+verification/author/CompositeUnitCertificates25.log: OK
+verification/author/CompositeUnitNecessary.log: OK
+verification/author/CompositeUnitNormalize.log: OK
+verification/author/CyclePathSplit.log: OK
+verification/author/CyclicLengthCover.log: OK
+verification/author/EvenEPGActual.log: OK
+verification/author/EvenEPGDependentActual.log: OK
+verification/author/EvenEPGDependentLabels.log: OK
+verification/author/EvenEPGDependentSteps.log: OK
+verification/author/EvenEPGLabels.log: OK
+verification/author/EvenEPGSteps.log: OK
+verification/author/ExtendedPetersen.log: OK
+verification/author/GenericRainbowKey.log: OK
+verification/author/GraphFactorColor.log: OK
+verification/author/GraphFactors.log: OK
+verification/author/HoleFactorsAssembly.log: OK
+verification/author/HolePairing.log: OK
+verification/author/IntegerRainbowKey.log: OK
+verification/author/JoinedPartition.log: OK
+verification/author/JoinedSym2Cover.log: OK
+verification/author/LayerSpecific21.log: OK
+verification/author/LayerSpecificEPG.log: OK
+verification/author/LayerSpecificKeyed.log: OK
+verification/author/NearCycleAggregate.log: OK
+verification/author/OddEPGArithmetic.log: OK
+verification/author/OddEPGCanonicalKey.log: OK
+verification/author/OddEPGClosedWalk.log: OK
+verification/author/OddEPGFinal.log: OK
+verification/author/OddEPGFullLabels.log: OK
+verification/author/OddEPGHoleCore.log: OK
+verification/author/OddEPGHoleEnumeration.log: OK
+verification/author/OddEPGHoleNear.log: OK
+verification/author/OddEPGKeyMatching.log: OK
+verification/author/OddEPGLengthPartition.log: OK
+verification/author/OddEPGStepArithmetic.log: OK
+verification/author/OddEPGWideFamily.log: OK
+verification/author/OneUnitGrouping.log: OK
+verification/author/OrbitExactCover.log: OK
+verification/author/OrbitListCover.log: OK
+verification/author/PrimeCyclePath.log: OK
+verification/author/PrimeSlotsFactors.log: OK
+verification/author/SlotCycleCover.log: OK
+verification/author/SpokeComplement.log: OK
+verification/author/SquareEPG.log: OK
+verification/author/SquareKeyedLayer.log: OK
+verification/author/TotientEPG.log: OK
+verification/author/TotientGrouping.log: OK
+verification/author/TotientIntegerRainbow.log: OK
+verification/author/TotientKeyedLayer.log: OK
+verification/author/TotientSignedFamilies.log: OK
+verification/author/UnconditionalLayer21.log: OK
+verification/neutral/CompositeComplementaryPools.log: OK
+verification/neutral/CompositeDefaultEvenKey.log: OK
+verification/neutral/CompositeDivisorPair.log: OK
+verification/neutral/CompositeDoubleLoop.log: OK
+verification/neutral/CompositeExceptionalCap.log: OK
+verification/neutral/CompositeExceptionalGrouping.log: OK
+verification/neutral/CompositeExceptionalSelection.log: OK
+verification/neutral/CompositeFoldedCounts.log: OK
+verification/neutral/CompositeFourPrimeDischarge.log: OK
+verification/neutral/CompositeFourPrimeEPG.log: OK
+verification/neutral/CompositeFourPrimeGrouping.log: OK
+verification/neutral/CompositeHalfPairing.log: OK
+verification/neutral/CompositeHamiltonAssembly.log: OK
+verification/neutral/CompositeHamiltonCyclicBridge.log: OK
+verification/neutral/CompositeHamiltonPaths.log: OK
+verification/neutral/CompositeHamiltonRotate.log: OK
+verification/neutral/CompositeIntegerRainbow.log: OK
+verification/neutral/CompositeKeyedLayer.log: OK
+verification/neutral/CompositeModulusFactor.log: OK
+verification/neutral/CompositeMonotonePairing.log: OK
+verification/neutral/CompositeOneUnitKeyed.log: OK
+verification/neutral/CompositeOrbitSeparation.log: OK
+verification/neutral/CompositeOrdinaryCriterion.log: OK
+verification/neutral/CompositePairCycles.log: OK
+verification/neutral/CompositePairingAssembly.log: OK
+verification/neutral/CompositePrimeSquareEPG.log: OK
+verification/neutral/CompositeReserveCompletion.log: OK
+verification/neutral/CompositeResidualArrangement.log: OK
+verification/neutral/CompositeSignedFamilies.log: OK
+verification/neutral/CompositeSnakeCover.log: OK
+verification/neutral/CompositeSnakeEdges.log: OK
+verification/neutral/CompositeSnakePermutations.log: OK
+verification/neutral/CompositeSupportBridge.log: OK
+verification/neutral/CompositeThreeTorsion.log: OK
+verification/neutral/CompositeThreeTorsionActual.log: OK
+verification/neutral/CompositeUnitCertificates21.log: OK
+verification/neutral/CompositeUnitCertificates25.log: OK
+verification/neutral/CompositeUnitNecessary.log: OK
+verification/neutral/CompositeUnitNormalize.log: OK
+verification/neutral/CyclePathSplit.log: OK
+verification/neutral/CyclicLengthCover.log: OK
+verification/neutral/EvenEPGActual.log: OK
+verification/neutral/EvenEPGDependentActual.log: OK
+verification/neutral/EvenEPGDependentLabels.log: OK
+verification/neutral/EvenEPGDependentSteps.log: OK
+verification/neutral/EvenEPGLabels.log: OK
+verification/neutral/EvenEPGSteps.log: OK
+verification/neutral/ExtendedPetersen.log: OK
+verification/neutral/GenericRainbowKey.log: OK
+verification/neutral/GraphFactorColor.log: OK
+verification/neutral/GraphFactors.log: OK
+verification/neutral/HoleFactorsAssembly.log: OK
+verification/neutral/HolePairing.log: OK
+verification/neutral/IntegerRainbowKey.log: OK
+verification/neutral/JoinedPartition.log: OK
+verification/neutral/JoinedSym2Cover.log: OK
+verification/neutral/LayerSpecific21.log: OK
+verification/neutral/LayerSpecificEPG.log: OK
+verification/neutral/LayerSpecificKeyed.log: OK
+verification/neutral/NearCycleAggregate.log: OK
+verification/neutral/OddEPGArithmetic.log: OK
+verification/neutral/OddEPGCanonicalKey.log: OK
+verification/neutral/OddEPGClosedWalk.log: OK
+verification/neutral/OddEPGFinal.log: OK
+verification/neutral/OddEPGFullLabels.log: OK
+verification/neutral/OddEPGHoleCore.log: OK
+verification/neutral/OddEPGHoleEnumeration.log: OK
+verification/neutral/OddEPGHoleNear.log: OK
+verification/neutral/OddEPGKeyMatching.log: OK
+verification/neutral/OddEPGLengthPartition.log: OK
+verification/neutral/OddEPGStepArithmetic.log: OK
+verification/neutral/OddEPGWideFamily.log: OK
+verification/neutral/OneUnitGrouping.log: OK
+verification/neutral/OrbitExactCover.log: OK
+verification/neutral/OrbitListCover.log: OK
+verification/neutral/PrimeCyclePath.log: OK
+verification/neutral/PrimeSlotsFactors.log: OK
+verification/neutral/SlotCycleCover.log: OK
+verification/neutral/SpokeComplement.log: OK
+verification/neutral/SquareEPG.log: OK
+verification/neutral/SquareKeyedLayer.log: OK
+verification/neutral/TotientEPG.log: OK
+verification/neutral/TotientGrouping.log: OK
+verification/neutral/TotientIntegerRainbow.log: OK
+verification/neutral/TotientKeyedLayer.log: OK
+verification/neutral/TotientSignedFamilies.log: OK
+verification/neutral/UnconditionalLayer21.log: OK
+BASE-REVISION.txt: OK
+MODULES.txt: OK
+README.md: OK
+lean/CompositeOddPowerEPG.lean: OK
+lean/CompositePowerExponentialFamily.lean: OK
+lean/CompositePowerPairBridge.lean: OK
+lean/CompositePowerPartner.lean: OK
+lean/CompositePowerSafeIndices.lean: OK
+lean/CompositePowerSafeSwaps.lean: OK
+lean/CompositePrimePowerEPG.lean: OK
+lean/CompositeSafeSquareSwaps.lean: OK
+lean/CompositeSafeSwapCount.lean: OK
+lean/CompositeSignedEvenKey.lean: OK
+lean/CompositeSquareExponentialFamily.lean: OK
+lean/CompositeSquareSafeIndices.lean: OK
+lean/MatchedKeyedLayer.lean: OK
+lean/MatchedRainbowEPG.lean: OK
+proofs/POWER-EXPONENTIAL-REVIEW.md: OK
+proofs/POWER-INDICES-REVIEW.md: OK
+proofs/POWER-SAFE-SWAPS-REVIEW.md: OK
+proofs/PRIME-POWER-FULL-SCOPE.md: OK
+proofs/SAFE-INDICES-REVIEW.md: OK
+proofs/SAFE-SWAPS-REVIEW.md: OK
+proofs/SIGNED-KEY-REVIEW.md: OK
+replay.sh: OK
+tests/independent_prime_power_graphs.log: OK
+tests/independent_prime_power_graphs.py: OK
+tests/power-safe-swaps-test.log: OK
+tests/prime-power-partner-test.log: OK
+tests/safe-indices-test.log: OK
+tests/safe-swaps-rank-test.log: OK
+verification/EXACT-BUILD-HASHES.txt: OK
+verification/author/CompositeOddPowerEPG.log: OK
+verification/author/CompositePowerExponentialFamily.log: OK
+verification/author/CompositePowerPairBridge.log: OK
+verification/author/CompositePowerPartner.log: OK
+verification/author/CompositePowerSafeIndices.log: OK
+verification/author/CompositePowerSafeSwaps.log: OK
+verification/author/CompositePrimePowerEPG.log: OK
+verification/author/CompositeSafeSquareSwaps.log: OK
+verification/author/CompositeSafeSwapCount.log: OK
+verification/author/CompositeSignedEvenKey.log: OK
+verification/author/CompositeSquareExponentialFamily.log: OK
+verification/author/CompositeSquareSafeIndices.log: OK
+verification/author/MatchedKeyedLayer.log: OK
+verification/author/MatchedRainbowEPG.log: OK
+verification/neutral/CompositeOddPowerEPG.log: OK
+verification/neutral/CompositePowerExponentialFamily.log: OK
+verification/neutral/CompositePowerPairBridge.log: OK
+verification/neutral/CompositePowerPartner.log: OK
+verification/neutral/CompositePowerSafeIndices.log: OK
+verification/neutral/CompositePowerSafeSwaps.log: OK
+verification/neutral/CompositePrimePowerEPG.log: OK
+verification/neutral/CompositeSafeSquareSwaps.log: OK
+verification/neutral/CompositeSafeSwapCount.log: OK
+verification/neutral/CompositeSignedEvenKey.log: OK
+verification/neutral/CompositeSquareExponentialFamily.log: OK
+verification/neutral/CompositeSquareSafeIndices.log: OK
+verification/neutral/MatchedKeyedLayer.log: OK
+verification/neutral/MatchedRainbowEPG.log: OK
+'CompositeFoldedCounts.count_periods' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFoldedCounts.weight_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.nonunit_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.multi_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.poolA_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.poolB_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.folded_period_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFoldedCounts.nonunit_full' does not depend on any axioms
+'CompositeFoldedCounts.nonunit_half' does not depend on any axioms
+'CompositeFoldedCounts.multi_full' does not depend on any axioms
+'CompositeFoldedCounts.multi_half' does not depend on any axioms
+'CompositeFoldedCounts.poolA_full' does not depend on any axioms
+'CompositeFoldedCounts.poolA_half' does not depend on any axioms
+'CompositeFoldedCounts.poolB_full' does not depend on any axioms
+'CompositeFoldedCounts.poolB_half' does not depend on any axioms
+'CompositeFoldedCounts.exceptional_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.foldedCount_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.gcd_eq_one_iff_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.coprime_iff_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.support_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.weight_eq_support_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.nonunit_iff_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.multi_iff_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.poolA_iff_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.poolB_iff_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSupportBridge.exceptional_finset_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.low_ne_high' depends on axioms: [propext, Quot.sound]
+'CompositeHalfPairing.block_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.block_pairwise_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.block_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.block_cover_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.support_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHalfPairing.half_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMonotonePairing.sorted_labels_separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeResidualArrangement.exists_sorted_enum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeResidualArrangement.fiber_card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeResidualArrangement.actual_label_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeResidualArrangement.label_eq_of_common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeResidualArrangement.residual_label_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeResidualArrangement.actual_residual_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeComplementaryPools.complementary_pool_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalSelection.filter_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalSelection.poolA_implies_multi' depends on axioms: [propext]
+'CompositeExceptionalSelection.poolB_implies_multi' depends on axioms: [propext]
+'CompositeExceptionalSelection.multi_implies_nonunit' depends on axioms: [propext, Quot.sound]
+'CompositeExceptionalSelection.pool_loss_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalSelection.demand_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalSelection.demand_from_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalSelection.demand_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalSelection.exceptional_select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairingAssembly.pairing_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairingAssembly.pairing_of_enum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairingAssembly.residual_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeReserveCompletion.complete_from_repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalCap.heavyOrDiv_periodic' depends on axioms: [propext]
+'CompositeExceptionalCap.cap5_full' does not depend on any axioms
+'CompositeExceptionalCap.cap5_half' does not depend on any axioms
+'CompositeExceptionalCap.cap7_full' does not depend on any axioms
+'CompositeExceptionalCap.cap7_half' does not depend on any axioms
+'CompositeExceptionalCap.cap11_full' does not depend on any axioms
+'CompositeExceptionalCap.cap11_half' does not depend on any axioms
+'CompositeExceptionalCap.cap13_full' does not depend on any axioms
+'CompositeExceptionalCap.cap13_half' does not depend on any axioms
+'CompositeExceptionalCap.folded_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalCap.exceptional_singleton_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.divisor_card_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.support_incidence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.unit_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.singleton_multi_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOrdinaryCriterion.ordinary_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.multis_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.units_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.units_add_nonunit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.repair_numeric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.exceptional_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExceptionalGrouping.exceptional_coprime_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeDischarge.next_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeDischarge.small_prime_pairs' depends on axioms: [propext, Quot.sound]
+'CompositeFourPrimeDischarge.small_prime_pairs_no5' depends on axioms: [propext, Quot.sound]
+'CompositeFourPrimeDischarge.prime_ge7' depends on axioms: [propext, Quot.sound]
+'CompositeFourPrimeDischarge.P4_card' depends on axioms: [propext, Quot.sound]
+'CompositeFourPrimeDischarge.P4_reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeDischarge.reciprocal_sum_lt_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeDischarge.ordinary_incidence_condition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeDischarge.otherPairs_card_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeDischarge.floor_cap_from_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeDischarge.ordinary_cap_condition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeDischarge.ordinary_four_prime_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeModulusFactor.exceptional_modulus_odd_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeModulusFactor.exceptional_grouping_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeGrouping.four_prime_grouping_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeGrouping.four_prime_support_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeGrouping.four_prime_coprime_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.deg_append' depends on axioms: [propext, Quot.sound]
+'EPGHole.deg_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.deg_spokes' depends on axioms: [propext, Quot.sound]
+'EPGHole.joined_deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.paired_hole_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_append_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_flatMap_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_target_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.joined_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.incidence_card_eq_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.graph_factors_of_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.assemblyBlocks_left' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_right' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_spokes' depends on axioms: [propext]
+'EPGHole.assemblyBlocks_perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.concrete_hole_assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.allSpokes_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.complementSpokes_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.spoke_complement_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_with_complement_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.paired_even_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.paired_append_single' depends on axioms: [propext, Quot.sound]
+'EPGHole.path_split' depends on axioms: [propext]
+'EPGHole.tail_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.first_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.odd_path_near_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.pathEdges_ofFn' depends on axioms: [propext, Quot.sound]
+'EPGHole.primeWalk_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primePath_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primeWalk_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.prime_cycle_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.prime_cycle_near_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.orbitEdge_eq_iff' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.translated_rep_eq' depends on axioms: [propext]
+'EPGOrbit.edgeOrbit_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.edgeCover_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.edgeOrbit_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_edgeOrbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_edgeCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.edgeCover_unique_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.edgeCover_no_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.split_edgeCover_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.split_edgeCover_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.unordered_directedOrbitList' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.orbitEdge_injective_of_ne_neg' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.directedOrbitList_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.ofFn_directedOrbit_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.orbitLists_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.mem_positiveLengths_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_noOpposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_positiveLengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_one_orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_complete_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.positiveLengths_complete_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.cyclic_split_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.card_complete_cyclic_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.slotCycle_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.slotDiff_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.slotCycles_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.layerEdge_injective' depends on axioms: [propext, Quot.sound]
+'EPGLayer.spokeEdge_injective' depends on axioms: [propext, Quot.sound]
+'EPGLayer.layerEdge_ne_of_bool_ne' depends on axioms: [propext, Quot.sound]
+'EPGLayer.layerEdge_ne_spoke' depends on axioms: [propext, Quot.sound]
+'EPGLayer.opposite_layer_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.layer_spoke_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.prismCover_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.joined_unordered' depends on axioms: [propext, Quot.sound]
+'EPGLayer.joined_unordered_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.joined_unordered_nodup' depends on axioms: [propext, Quot.sound]
+'EPGLayer.layerEdge_image_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGLayer.spokeEdge_image_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.sideLengths_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.sideLengths_noOpposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.epgEdges_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.epgEdges_no_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.extendedPetersen_edgeSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.extendedPetersen_adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGraph.joined_cover_is_edgeSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.prime_slots_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.ordinaryMiddle_ranges' depends on axioms: [propext, Quot.sound]
+'OddEPG.ordinaryMiddle_distinct' depends on axioms: [propext, Quot.sound]
+'OddEPG.aMiddle_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseA_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseB_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aLabel_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bLabel_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aMiddle_wide_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_wide_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aMiddle_wide_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bMiddle_wide_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aLabel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bLabel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseA_index_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseB_index_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseA_ordinary_length_pairs' depends on axioms: [propext, Quot.sound]
+'OddEPG.caseB_ordinary_length_pairs' depends on axioms: [propext, Quot.sound]
+'OddEPG.caseA_special_length_pairs' depends on axioms: [propext, Quot.sound]
+'OddEPG.caseB_special_length_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.stepRep_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.left_right_lengths_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aPairIndex_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bPairIndex_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_closed_pair_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_closed_pair_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.left_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.right_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.leftEdges_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.rightEdges_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.aZLabel_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.bZLabel_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.cyclicDist_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_key_edge_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_key_edge_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.lrLength_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.lrLength_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.slotDiff_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.slotDiff_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sideDiffs_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sideDiffs_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_key_slot_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_key_slot_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientPair_incidence' depends on axioms: [propext]
+'OddEPG.orientPair_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientedKey_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientedKey_cycle_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.a_key_canonical_reps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.b_key_canonical_reps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sidePos_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sidePos_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.orientedSidePos_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.keyHoleMap_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.holeEquiv_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.slotDiff_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.nearAtSlot_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.nearAtHole_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.supportAt_bijective' does not depend on any axioms
+'OddEPG.support_near_perm_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.support_near_flatten_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.supportVertices_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.outsideVertices_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.support_outside_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_near_regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.key_near_reindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primeCycleBlock_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.primeKeyNear_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.nearOnLabel_flatMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.rainbow_key_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseA_actual_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.caseB_actual_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_orientedKey_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_orientedKey_cycle_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_orientedSidePos_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_keyHoleMap_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_holeEquiv_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_nearAtSlot_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_nearAtHole_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_support_near_perm_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_support_near_flatten_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.g_nearOnLabel_flatMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.arbitrary_rainbow_key_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Try this:
+  [apply] abel_nf
+Try this:
+  [apply] abel_nf
+Try this:
+  [apply] abel_nf
+'EPGGeneral.cyclicOrderPath_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrderPath_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrderPath_last' depends on axioms: [propext, Quot.sound]
+'EPGGeneral.cyclicOrderEdges_eq' depends on axioms: [propext, Quot.sound]
+'EPGGeneral.cyclicOrderEdges_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrderEdges_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrder_rotate_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrder_reverse_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.cyclicOrder_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_nearAtSlot_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_cycleBlock_perm' depends on axioms: [propext, Quot.sound]
+'EPGGeneral.c_nearAtHole_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_support_near_perm_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_support_near_flatten_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_nearOnLabel_flatMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.hasFactors_properEdgeColoring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.hasFactors_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.properEdgeColoring_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGHole.hasFactors_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.c_key_near_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.composite_cutHamilton_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.composite_cutHamilton_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.rotatedHamilton_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.composite_cyclicHamilton_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.composite_cyclicHamilton_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.translated_orbit_injective' depends on axioms: [propext, Quot.sound]
+'EPGOrbit.card_shifts_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGOrbit.odd_two_orbit_separating_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EPGGeneral.integer_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.pairIndex_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.pairIndex_inj' depends on axioms: [propext, Quot.sound]
+'EvenEPG.pairIndex_surj' depends on axioms: [propext, Quot.sound]
+'EvenEPG.swapped_first' depends on axioms: [propext, Quot.sound]
+'EvenEPG.swapped_second' depends on axioms: [propext, Quot.sound]
+'EvenEPG.swapped_closing_false' depends on axioms: [propext, Quot.sound]
+'EvenEPG.middle_bands' depends on axioms: [propext, Quot.sound]
+'EvenEPG.middle_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.middle_inj' depends on axioms: [propext, Quot.sound]
+'EvenEPG.label_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.label_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.evenIndex_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.evenIndex_inj' depends on axioms: [propext, Quot.sound]
+'EvenEPG.evenIndex_surj' depends on axioms: [propext, Quot.sound]
+'EvenEPG.lengths_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.slotInt_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.slotInt_inj' depends on axioms: [propext, Quot.sound]
+'EvenEPG.slotInt_surj' depends on axioms: [propext, Quot.sound]
+'EvenEPG.abs_signedStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.signed_pair_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.nextRank_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.left_cyclic_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.close_eq_next' depends on axioms: [propext, Quot.sound]
+'EvenEPG.right_cyclic_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.even_prime_prescribed_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.even_prime_prescribed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.admissible_implies_dependent' does not depend on any axioms
+'EvenEPG.swapped_second_dep' depends on axioms: [propext, Quot.sound]
+'EvenEPG.swapped_closing_false_dep' depends on axioms: [propext, Quot.sound]
+'EvenEPG.dependent_cross_neq' depends on axioms: [propext, Quot.sound]
+'EvenEPG.middle_bands_dep' depends on axioms: [propext, Quot.sound]
+'EvenEPG.middle_range_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.middle_inj_dep' depends on axioms: [propext, Quot.sound]
+'EvenEPG.label_range_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.label_inj_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.signed_pair_steps_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.left_cyclic_length_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.right_cyclic_length_dep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.even_prime_dependent_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenEPG.even_prime_dependent_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.sideDiffs_eq_prescribed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.prescribedLengths_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.prescribedLengths_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.odd_prime_prescribed_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddEPG.odd_prime_odd_lengths_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDoubleLoop.doubleLoop_adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDoubleLoop.reachable_gcd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDoubleLoop.doubleLoop_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDoubleLoop.doubleLoop_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.positive_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.doubleLoop_edgeSet_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.pair_cycles_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.translate_cycle_bijective' depends on axioms: [propext, Quot.sound]
+'CompositePairCycles.translated_cycle_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.translated_cycle_orbit_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.translated_pair_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.cyclic_cover_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.pair_cycles_keyed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePairCycles.singleton_cycle_keyed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.cast_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.lengths_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.edges_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_biUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeKeyedLayer.keyed_layer_four_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeEPG.keyed_slot_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeEPG.four_prime_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFourPrimeEPG.four_prime_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeIntegerRainbow.integer_four_prime_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedFamilies.rainbow_order_four_prime_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedFamilies.odd_four_prime_prescribed_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedFamilies.odd_four_prime_prescribed_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedFamilies.even_four_prime_independent_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedFamilies.even_four_prime_independent_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeSignedFamilies.even_four_prime_dependent_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedFamilies.even_four_prime_dependent_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeUnitNormalize.pair_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNormalize.pair_neg_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNormalize.mulUnit_bijective' depends on axioms: [propext, Quot.sound]
+'CompositeUnitNormalize.mulUnit_cycle_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNormalize.mulUnit_edge_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNormalize.pair_mulUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNormalize.pair_two_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNormalize.one_unit_from_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOneUnitKeyed.pair_cycles_keyed_of_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOneUnitKeyed.pair_cycles_keyed_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.nonunit_prime_pow_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.walk_cast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.connected_not_common_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.connected_prime_pow_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.triple_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.degree_four_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitNecessary.bfm_prime_pow_from_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.unit_grouping_of_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.count_of_unit_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.unit_grouping_iff_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.universal_grouping_sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.folded_unit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.folded_nonunit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.folded_count_iff_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.totient_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.universal_grouping_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneUnitGrouping.universal_grouping_iff_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientKeyedLayer.keyed_pair_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientKeyedLayer.keyed_layer_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientEPG.keyed_slot_layer_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientEPG.totient_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientEPG.totient_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientIntegerRainbow.integer_totient_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientSignedFamilies.rainbow_order_totient_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientSignedFamilies.odd_totient_prescribed_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientSignedFamilies.odd_totient_prescribed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientSignedFamilies.even_totient_independent_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientSignedFamilies.even_totient_independent_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TotientSignedFamilies.even_totient_dependent_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotientSignedFamilies.even_totient_dependent_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecificKeyed.keyed_layer_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecificEPG.keyed_slot_layer_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecificEPG.layer_count_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecificEPG.layer_count_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.cert3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.cert6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.cert7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.cert9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.normalized21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates21.oneUnit21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.cert5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.cert10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.normalized25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.oneUnit25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeUnitCertificates25.bfm25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecific21.layer_counts21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecific21.threshold_fails21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecific21.actual_graph21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerSpecific21.actual_graph21_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakePermutations.snake_index_bound' depends on axioms: [propext, Quot.sound]
+'CompositeSnakePermutations.snake_index_injective' depends on axioms: [propext, Quot.sound]
+'CompositeSnakePermutations.other_index_bound' depends on axioms: [propext, Quot.sound]
+'CompositeSnakePermutations.other_index_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakePermutations.snake_cycle_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakePermutations.other_cycle_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeEdges.snake_edge_class' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeEdges.other_edge_class' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeCover.snake_flat' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeCover.class_disjoint' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeCover.edge_pair_of_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeCover.edge_pair_of_add_rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeCover.snake_edge_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeCover.other_edge_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSnakeCover.next_val' depends on axioms: [propext, Quot.sound]
+'CompositeSnakeCover.natural_cover_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDivisorPair.divisor_pair_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDivisorPair.divisor_pair_decomposition_auto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDivisorPair.divisor_pair_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsion.three_torsion_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsion.normalized_three_torsion_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsion.three_torsion_unit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsionActual.actual_three_torsion_unit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsionActual.normalized9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsionActual.oneUnit9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeTorsionActual.bfm9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareKeyedLayer.keyed_pair_from_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareKeyedLayer.square_nonunit_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareKeyedLayer.square_nonunit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareKeyedLayer.keyed_layer_square_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareEPG.keyed_slot_layer_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareEPG.square_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareEPG.square_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDefaultEvenKey.defaultEvenDiff_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDefaultEvenKey.defaultEvenDiff_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDefaultEvenKey.defaultEvenDiff_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDefaultEvenKey.defaultEvenDiff_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDefaultEvenKey.defaultEvenLabel_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDefaultEvenKey.defaultEven_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDefaultEvenKey.defaultEvenDiff_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDefaultEvenKey.defaultEven_division_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSquareEPG.prime_square_even_parameter' depends on axioms: [propext, Quot.sound]
+'CompositePrimeSquareEPG.prime_square_default_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSquareEPG.square_default_even_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSquareEPG.square_default_odd_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimeSquareEPG.square_odd_partition_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenLabel_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEven_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSignedEvenKey.signedEvenDiff_switch' depends on axioms: [propext, Quot.sound]
+'CompositeSafeSquareSwaps.signed_square_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSquareSwaps.safe_square_signed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSquareSwaps.unswapped_length_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSquareSwaps.signed_layer_recovers_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.firstBlock_is_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.subsetSwitch_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.safeLayer_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.safeLayer_injOn_powerset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.safeFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeSwapCount.safeFamily_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSquareSafeIndices.safe_index_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSquareSafeIndices.safe_index_injective' depends on axioms: [propext]
+'CompositeSquareSafeIndices.card_safe_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSquareSafeIndices.safe_indices_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSquareSafeIndices.card_safe_switch_subsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSquareExponentialFamily.explicit_safe_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSquareExponentialFamily.square_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MatchedKeyedLayer.keyed_layer_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MatchedRainbowEPG.keyed_slot_layer_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MatchedRainbowEPG.matched_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MatchedRainbowEPG.matched_rainbow_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerPartner.powerPartner_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerPartner.powerPartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerPartner.powerPartner_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerPairBridge.divisor_congruent_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerPairBridge.defaultEven_same_parity_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimePowerEPG.power_partner_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimePowerEPG.power_default_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimePowerEPG.power_even_parameter' depends on axioms: [propext, Quot.sound]
+'CompositePrimePowerEPG.power_odd_partition_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePrimePowerEPG.even_power_mod_eight' depends on axioms: [propext, Quot.sound]
+'CompositePrimePowerEPG.even_power_odd_partition_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeOddPowerEPG.order_default_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.order_default_partner_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.order_default_odd_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.power_order_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.odd_power_default_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.all_power_odd_partition_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeOddPowerEPG.power_mod_four_odd_partition_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositePowerSafeIndices.power_safe_index_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeIndices.power_safe_index_injective' depends on axioms: [propext]
+'CompositePowerSafeIndices.card_power_safe_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeIndices.power_safe_indices_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeIndices.card_power_safe_switch_subsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.powerPartner_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.power_signed_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.power_safe_signed_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.power_firstBlock_is_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerSafeSwaps.power_safeFamily_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerExponentialFamily.power_explicit_safe_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositePowerExponentialFamily.power_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositePowerExponentialFamily.even_power_explicit_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+PASS strict base + extension source-only replay
