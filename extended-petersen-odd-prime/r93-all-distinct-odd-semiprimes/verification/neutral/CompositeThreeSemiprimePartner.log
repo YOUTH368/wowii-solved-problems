@@ -1,0 +1,5 @@
+'CompositeThreeSemiprimePartner.not_dvd_two_interval' depends on axioms: [propext, Quot.sound]
+'CompositeThreeSemiprimePartner.three_nonunit_q_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSemiprimePartner.threeSemiprimePartner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSemiprimePartner.threeSemiprimePartner_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSemiprimePartner.threeSemiprimePartner_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]

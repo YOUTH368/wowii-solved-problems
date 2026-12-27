@@ -1,0 +1,4 @@
+'AssignmentPrices.walkWeight_append' depends on axioms: [propext]
+'AssignmentPrices.target_visited' depends on axioms: [propext]
+'AssignmentPrices.visited_suffix_nodup' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.reduce_walk' depends on axioms: [propext, Classical.choice, Quot.sound]

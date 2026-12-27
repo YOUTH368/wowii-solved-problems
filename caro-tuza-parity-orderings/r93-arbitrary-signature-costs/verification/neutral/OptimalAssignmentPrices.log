@@ -1,0 +1,5 @@
+'AssignmentPrices.exchangeArcs_mem' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.exchange_source_nodup' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.exchange_weight_sum' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.optimal_no_negative_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.optimal_no_negative_closed' depends on axioms: [propext, Classical.choice, Quot.sound]

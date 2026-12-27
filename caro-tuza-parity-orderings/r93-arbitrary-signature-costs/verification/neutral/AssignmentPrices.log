@@ -1,0 +1,4 @@
+'AssignmentPrices.quotaPrice_eq' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.dual_lower' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.dual_exact' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.price_certifies_minimum' depends on axioms: [propext, Quot.sound]

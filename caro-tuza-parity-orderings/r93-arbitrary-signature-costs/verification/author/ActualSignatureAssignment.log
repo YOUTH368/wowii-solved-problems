@@ -1,0 +1,3 @@
+'ParityAutomaton.slot_physical_charge' depends on axioms: [propext]
+'ParityAutomaton.arc_category_label' depends on axioms: [propext]
+'ParityAutomaton.actual_assignment_lift' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'AssignmentPrices.reassign_outside' depends on axioms: [propext]
+'AssignmentPrices.reassign_at' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.reassign_map' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.charge_changes' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.exchange_improves' depends on axioms: [propext, Quot.sound]

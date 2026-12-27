@@ -1,0 +1,10 @@
+AssignmentPrices
+CategorySlots
+AssignmentExchange
+ActualArcCategories
+ActualSignatureAssignment
+ShortestPrices
+BoundedShortestPrices
+ClosedCycleReduction
+OptimalAssignmentPrices
+OptimalDuality

@@ -1,0 +1,5 @@
+'CompositeAllSemiprimeDefault.three_row_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSemiprimeDefault.three_row_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSemiprimeDefault.three_prime_one_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSemiprimeDefault.three_prime_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeAllSemiprimeDefault.all_semiprime_default' depends on axioms: [propext, Classical.choice, Quot.sound]

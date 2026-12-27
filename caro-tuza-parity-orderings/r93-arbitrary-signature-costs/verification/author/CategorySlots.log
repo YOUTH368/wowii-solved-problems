@@ -1,0 +1,5 @@
+'AssignmentPrices.lift_assignment_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.lift_assignment_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.charge_perm' depends on axioms: [propext, Quot.sound]
+'AssignmentPrices.slotCharge_map' depends on axioms: [propext]
+'AssignmentPrices.flow_assignment_lift' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'AssignmentPrices.walk_visited_sources' does not depend on any axioms
+'AssignmentPrices.closed_sources_perm' depends on axioms: [propext]
+'AssignmentPrices.split_source' depends on axioms: [propext]
+'AssignmentPrices.repeated_source_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.no_negative_closed_of_simple' depends on axioms: [propext, Classical.choice, Quot.sound]

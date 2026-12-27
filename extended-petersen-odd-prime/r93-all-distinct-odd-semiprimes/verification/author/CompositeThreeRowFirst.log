@@ -1,0 +1,6 @@
+'CompositeThreeRowFirst.threeCIndex_involutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeRowFirst.threeCIndex_bound' depends on axioms: [propext, Quot.sound]
+'CompositeThreeRowFirst.threeC_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeRowFirst.nat_origin_not_threeH' depends on axioms: [propext, Quot.sound]
+'CompositeThreeRowFirst.threeC_edge_class_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeRowFirst.threeC_edge_class' depends on axioms: [propext, Classical.choice, Quot.sound]

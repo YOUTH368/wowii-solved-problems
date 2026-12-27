@@ -1,0 +1,4 @@
+'CompositeReservedOrbitCover.reserved_class_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeReservedOrbitCover.mixed_class_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeReservedOrbitCover.complement_class_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeReservedOrbitCover.pair_from_reserved_classes' depends on axioms: [propext, Classical.choice, Quot.sound]

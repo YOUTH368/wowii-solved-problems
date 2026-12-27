@@ -1,0 +1,2 @@
+'CompositeThreePrimeDefault21.default21_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreePrimeDefault21.default21_chromaticIndex' depends on axioms: [propext, Classical.choice, Quot.sound]

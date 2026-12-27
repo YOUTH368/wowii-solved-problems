@@ -1,0 +1,7 @@
+'CompositeThreeSemiprimeEPG.three_folded_nonunit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSemiprimeEPG.three_normalized_nonunit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSemiprimeEPG.three_parity_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeThreeSemiprimeEPG.three_semiprime_default_from_rows' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeThreeSemiprimeEPG.all_semiprime_default_from_rows' depends on axioms: [propext, Classical.choice, Quot.sound]

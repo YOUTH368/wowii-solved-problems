@@ -1,0 +1,3 @@
+'AssignmentPrices.minimum_any_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.any_start_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AssignmentPrices.optimal_dual_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
