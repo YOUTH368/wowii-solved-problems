@@ -1,0 +1,5 @@
+'CompositeStrongActualQuotient.wide_even_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeStrongActualQuotient.complete_even_strong_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeStrongActualQuotient.odd_exponent_strong_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeStrongActualQuotient.strong_actual_literal_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeStrongActualQuotient.strong_uniform_noniso_family' depends on axioms: [propext, Classical.choice, Quot.sound]

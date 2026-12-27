@@ -1,0 +1,1 @@
+'CompositeStrongIsoGrowth.strong_uniform_iso_at_least' depends on axioms: [propext, Classical.choice, Quot.sound]

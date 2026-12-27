@@ -1,0 +1,13 @@
+45 11 16 odd exp 4 allowed ranks 5
+125 31 524288 odd exp 19 allowed ranks 19
+129 32 18432 even powers (2,3,5) (11, 2, 0)
+133 33 1048576 odd exp 20 allowed ranks 20
+137 34 196608 even powers (2,3,5) (16, 1, 0)
+141 35 131072 odd exp 17 allowed ranks 21
+145 36 589824 even powers (2,3,5) (16, 2, 0)
+149 37 4194304 odd exp 22 allowed ranks 22
+153 38 73728 even powers (2,3,5) (13, 2, 0)
+157 39 8388608 odd exp 23 allowed ranks 23
+exact slopes per k [0.6666666666666666, 0.5555555555555556, 0.5324979167067309, 0.44131276016455545]
+1999 uniform finite inequalities sampled k=2..2000: PASS
+sampled log2 remainder ranges [(-3.0, -1.666666666666515), (-2.4444444444445708, -1.7777777777777715), (-0.519966667307699, 0.3899750004809448), (-0.8826255203291566, 0.1239182228990785)]

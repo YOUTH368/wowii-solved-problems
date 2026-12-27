@@ -1,0 +1,11 @@
+'CompositeMultiplierCounterexample25.f25_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMultiplierCounterexample25.f25_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMultiplierCounterexample25.all_adj25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMultiplierCounterexample25.circulant25_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMultiplierCounterexample25.epg25_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMultiplierCounterexample25.no_multiplier25_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMultiplierCounterexample25.no_multiplier25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeMultiplierCounterexample25.multiplier_property25_false' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeMultiplierCounterexample25.hr_property25_false' depends on axioms: [propext, Classical.choice, Quot.sound]

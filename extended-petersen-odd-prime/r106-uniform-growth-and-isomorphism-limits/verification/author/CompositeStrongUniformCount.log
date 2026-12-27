@@ -1,0 +1,8 @@
+'CompositeStrongUniformCount.good_count_lower' depends on axioms: [propext, Quot.sound]
+'CompositeStrongUniformCount.free_loss_upper' depends on axioms: [propext, Quot.sound]
+'CompositeStrongUniformCount.exponents_nonnegative' depends on axioms: [propext, Quot.sound]
+'CompositeStrongUniformCount.closed_scaled_exponent' depends on axioms: [propext, Quot.sound]
+'CompositeStrongUniformCount.closed_count_lower' depends on axioms: [propext, Quot.sound]
+'CompositeStrongUniformCount.odd_exponent_strong' depends on axioms: [propext, Quot.sound]
+'CompositeStrongUniformCount.no_three_count_lower' depends on axioms: [propext, Quot.sound]
+'CompositeStrongUniformCount.stronger_uniform_literal' depends on axioms: [propext, Classical.choice, Quot.sound]

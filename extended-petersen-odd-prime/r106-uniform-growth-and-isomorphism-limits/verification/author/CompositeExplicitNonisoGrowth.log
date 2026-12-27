@@ -1,0 +1,7 @@
+'CompositeExplicitNonisoGrowth.productCount_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeExplicitNonisoGrowth.complete_even_explicit_quotient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeExplicitNonisoGrowth.strong_noniso_exponential_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

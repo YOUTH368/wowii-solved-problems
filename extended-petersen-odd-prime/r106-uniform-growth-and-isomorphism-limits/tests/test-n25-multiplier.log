@@ -1,0 +1,1 @@
+PASS n=25,k=6 explicit 625 circulant adjacency and 2500 EPG adjacency checks, 20 units x2 orientation candidates, no multiplier/complement equivalence. Distinct candidates 2

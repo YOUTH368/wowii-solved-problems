@@ -1,0 +1,7 @@
+'CompositeActualFamilyQuotient.dependentLayer_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeActualFamilyQuotient.complete_family_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeActualFamilyQuotient.wide_odd_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeActualFamilyQuotient.quotient_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeActualFamilyQuotient.complete_even_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeActualFamilyQuotient.closed_even_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeActualFamilyQuotient.broad_odd_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
