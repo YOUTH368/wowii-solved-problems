@@ -1,0 +1,4 @@
+'CompositeSafeRankResidues.coprime_radical_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeRankResidues.safeResidues_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeRankResidues.positive_rank_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeSafeRankResidues.safeResidues_card' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'CompositeHighRankBlocks.block_rank_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHighRankBlocks.blockRanks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeHighRankBlocks.blockRank_high' depends on axioms: [propext, Classical.choice, Quot.sound]

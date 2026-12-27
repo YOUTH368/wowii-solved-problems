@@ -1,0 +1,4 @@
+'CompositeDensityReserveFamily.highBlockRanks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDensityReserveFamily.highBlockRanks_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDensityReserveFamily.density_reserve_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeDensityReserveFamily.fixed_density_reserve_family' depends on axioms: [propext, Classical.choice, Quot.sound]

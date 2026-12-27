@@ -1,0 +1,2 @@
+PASS complete-block quota n=2025, D=15, k=506, phi=1080, switches=9/9, exact 1013 factors
+{'pair_blocks': 472, 'graphs': 1, 'factors': 1013, 'edges': 2051325}

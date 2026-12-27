@@ -1,0 +1,5 @@
+'CompositeRadicalQuota.adjacentMass_le_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeRadicalQuota.quota_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeRadicalQuota.rank_mass_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeRadicalQuota.reserve_capacity_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeRadicalQuota.quota_density_lower' depends on axioms: [propext, Classical.choice, Quot.sound]

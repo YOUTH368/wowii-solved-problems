@@ -1,0 +1,3 @@
+'CompositeQuotaUpper.rank_mass_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeQuotaUpper.reserve_capacity_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeQuotaUpper.quota_density_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
