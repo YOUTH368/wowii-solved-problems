@@ -1,0 +1,7 @@
+'ThreeRectanglePositions.noncrossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectanglePositions.position_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectanglePositions.residue_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectanglePositions.unit_starts_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectanglePositions.large_starts_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectanglePositions.small_starts_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectanglePositions.folded_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]

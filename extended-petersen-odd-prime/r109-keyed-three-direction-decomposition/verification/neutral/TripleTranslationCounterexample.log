@@ -1,0 +1,8 @@
+'TripleTranslationCounterexample.hamilton_cycles' depends on axioms: [propext]
+'TripleTranslationCounterexample.decomposition' depends on axioms: [propext]
+'TripleTranslationCounterexample.prescribed_disjoint' depends on axioms: [propext]
+'TripleTranslationCounterexample.prescribed_directions' depends on axioms: [propext]
+'TripleTranslationCounterexample.no_rainbow_translate' depends on axioms: [propext, Quot.sound]
+'TripleTranslationCounterexample.alt_hamilton_cycles' depends on axioms: [propext]
+'TripleTranslationCounterexample.alt_decomposition' depends on axioms: [propext]
+'TripleTranslationCounterexample.alt_rainbow_translate' depends on axioms: [propext, Quot.sound]

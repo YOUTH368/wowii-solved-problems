@@ -1,0 +1,6 @@
+'TripleRowCycle.cutD_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripleRowCycle.point_not_cutR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripleRowCycle.cut_vertical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripleRowCycle.cut_horizontal' depends on axioms: [propext, Quot.sound]
+'TripleRowCycle.D_edge_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripleRowCycle.cutD_edge_class' depends on axioms: [propext, Classical.choice, Quot.sound]

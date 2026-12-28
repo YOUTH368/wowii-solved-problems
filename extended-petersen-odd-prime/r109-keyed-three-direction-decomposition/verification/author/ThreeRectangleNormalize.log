@@ -1,0 +1,4 @@
+'ThreeRectangleNormalize.gcd_scale_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleNormalize.gcd_neg' depends on axioms: [propext, Quot.sound]
+'ThreeRectangleNormalize.folded_gcd_three' depends on axioms: [propext, Quot.sound]
+'ThreeRectangleNormalize.split_three' depends on axioms: [propext, Quot.sound]

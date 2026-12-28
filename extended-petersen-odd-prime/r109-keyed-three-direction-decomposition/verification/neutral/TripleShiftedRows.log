@@ -1,0 +1,4 @@
+'TripleShiftedRows.shiftedD_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripleShiftedRows.shiftedH_iff' depends on axioms: [propext, Quot.sound]
+'TripleShiftedRows.shiftedR_iff' depends on axioms: [propext, Quot.sound]
+'TripleShiftedRows.shifted_edge_class' depends on axioms: [propext, Classical.choice, Quot.sound]

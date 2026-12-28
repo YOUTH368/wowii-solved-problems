@@ -1,0 +1,2 @@
+'ThreeRectangleCoordinate.column_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleCoordinate.column_actual' depends on axioms: [propext, Classical.choice, Quot.sound]

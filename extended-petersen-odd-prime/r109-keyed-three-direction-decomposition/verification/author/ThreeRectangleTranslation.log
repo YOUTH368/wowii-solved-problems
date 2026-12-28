@@ -1,0 +1,2 @@
+'ThreeRectangleTranslation.common_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleTranslation.actual_rectangle_translation' depends on axioms: [propext, Classical.choice, Quot.sound]

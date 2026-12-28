@@ -1,0 +1,3 @@
+'SemiprimeTripleDirections.gcd_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeTripleDirections.true_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeTripleDirections.threes_others_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'TripleGreenCycle.green_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripleGreenCycle.green_edge_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripleGreenCycle.green_edge_class' depends on axioms: [propext, Classical.choice, Quot.sound]

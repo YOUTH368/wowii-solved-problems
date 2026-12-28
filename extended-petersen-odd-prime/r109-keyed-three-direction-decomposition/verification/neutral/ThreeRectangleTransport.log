@@ -1,0 +1,6 @@
+'ThreeRectangleTransport.orbit_neg' depends on axioms: [propext, Quot.sound]
+'ThreeRectangleTransport.cover_neg_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleTransport.triple_neg_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleTransport.triple_swap_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleTransport.triple_neg_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleTransport.triple_scale' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'ThreeRectangleGeneral.folded_keyed_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleGeneral.unit_one_keyed_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleGeneral.one_unit_two_threes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeRectangleGeneral.keyed_three_block' depends on axioms: [propext, Classical.choice, Quot.sound]
