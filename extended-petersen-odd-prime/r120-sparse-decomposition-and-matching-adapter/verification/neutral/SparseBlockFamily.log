@@ -1,0 +1,3 @@
+'SparseBlockFamily.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseBlockFamily.active_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseBlockFamily.full_family' depends on axioms: [propext, Classical.choice, Quot.sound]

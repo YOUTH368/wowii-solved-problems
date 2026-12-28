@@ -1,0 +1,6 @@
+'ReserveBernoulliAdapter.bernoulli_weight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveBernoulliAdapter.bernoulli_weight_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveBernoulliAdapter.bernoulli_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveBernoulliAdapter.reserve_exists_bernoulli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveBernoulliAdapter.reserve_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveBernoulliAdapter.asymptotic_reserve_exists' depends on axioms: [propext, Classical.choice, Quot.sound]

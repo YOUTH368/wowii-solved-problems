@@ -1,0 +1,46 @@
+--- a/HadwigerLean/Hypergraph/AlmostPerfectMatching.lean
++++ b/HadwigerLean/Hypergraph/AlmostPerfectMatching.lean
+@@ -418,10 +418,10 @@
+   calc
+     (intersectingNeighbors H e).card ≤ U.card := Finset.card_le_card hsub
+     _ ≤ (H.edge e).sum H.degree := by
+-      simpa [U, IndexedHypergraph.degree] using
+-        (Finset.card_biUnion_le
+-          (s := H.edge e)
+-          (t := fun v => H.edges.filter (fun f => v ∈ H.edge f)))
++      unfold U IndexedHypergraph.degree
++      exact Finset.card_biUnion_le
++        (s := H.edge e)
++        (t := fun v => H.edges.filter (fun f => v ∈ H.edge f))
+     _ ≤ (H.edge e).sum (fun _ => D) := by
+       apply Finset.sum_le_sum
+       intro v hv
+@@ -1089,7 +1089,7 @@
+   norm_cast
+   apply Finset.sum_congr rfl
+   intro e he
+-  simp only [Set.mem_setOf_eq, ← edge_subset_survivors_iff H ω he]
++  simp only [Set.mem_ofPred_eq, ← edge_subset_survivors_iff H ω he]
+ 
+ theorem expect_inducedEdgeCount_ge (H : IndexedHypergraph V E)
+     {r D : ℕ} (hunif : H.IsUniform r)
+@@ -1309,7 +1309,7 @@
+   apply Finset.sum_congr rfl
+   intro e he
+   have heH : e ∈ H.edges := (Finset.mem_filter.mp he).1
+-  simp only [Set.mem_setOf_eq, ← edge_subset_survivors_iff H ω heH]
++  simp only [Set.mem_ofPred_eq, ← edge_subset_survivors_iff H ω heH]
+ 
+ theorem expect_inducedDegreeCount_le (H : IndexedHypergraph V E)
+     {r D B : ℕ} (hunif : H.IsUniform r)
+--- a/HadwigerLean/Hypergraph/Indexed.lean
++++ b/HadwigerLean/Hypergraph/Indexed.lean
+@@ -361,7 +361,7 @@
+       by_cases hcap : ∀ v ∈ K.vertices, K.degree v ≤ D
+       · refine ⟨K.edges, Finset.Subset.rfl, ?_, ?_⟩
+         · intro v hv
+-          simpa [degree, restrictEdges] using hcap v hv
++          exact (K.restrictEdges_degree_le K.edges Finset.Subset.rfl v).trans (hcap v hv)
+         · simp
+       · push Not at hcap
+         obtain ⟨v, hv, hover⟩ := hcap

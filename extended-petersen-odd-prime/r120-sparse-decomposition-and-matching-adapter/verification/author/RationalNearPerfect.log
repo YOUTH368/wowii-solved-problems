@@ -1,0 +1,4 @@
+'RationalNearPerfect.real_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalNearPerfect.real_codegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalNearPerfect.maxCodegree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalNearPerfect.weighted_nearPerfect' depends on axioms: [propext, Classical.choice, Quot.sound]

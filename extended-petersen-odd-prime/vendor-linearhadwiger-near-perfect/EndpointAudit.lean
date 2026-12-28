@@ -1,0 +1,11 @@
+import HadwigerLean.Quantitative.MatchingApplication
+import Mathlib.Util.AssertNoSorry
+
+assert_no_sorry HadwigerLean.Theorem2.exists_almostPerfectMatching_paper
+assert_no_sorry HadwigerLean.Theorem2.exists_almostPerfectMatching_of_degree_bounds
+assert_no_sorry HadwigerLean.MatchingRound.exists_matching_coverage_bound
+assert_no_sorry HadwigerLean.FiniteBernoulli.prob_count_le_mean_sub
+#print axioms HadwigerLean.Theorem2.exists_almostPerfectMatching_paper
+#print axioms HadwigerLean.Theorem2.exists_almostPerfectMatching_of_degree_bounds
+#print axioms HadwigerLean.MatchingRound.exists_matching_coverage_bound
+#print axioms HadwigerLean.FiniteBernoulli.prob_count_le_mean_sub

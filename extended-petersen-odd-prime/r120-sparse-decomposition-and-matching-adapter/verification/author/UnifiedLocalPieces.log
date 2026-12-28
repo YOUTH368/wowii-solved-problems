@@ -1,0 +1,3 @@
+'UnifiedLocalPieces.monoData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnifiedLocalPieces.mixedData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnifiedLocalPieces.oddData' depends on axioms: [propext, Classical.choice, Quot.sound]

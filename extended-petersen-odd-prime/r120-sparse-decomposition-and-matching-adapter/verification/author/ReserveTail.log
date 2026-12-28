@@ -1,0 +1,5 @@
+'ReserveTail.half_product_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveTail.exp_neg_one_le_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveTail.half_product_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveTail.avg_half_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveTail.success_lower_tail' depends on axioms: [propext, Classical.choice, Quot.sound]

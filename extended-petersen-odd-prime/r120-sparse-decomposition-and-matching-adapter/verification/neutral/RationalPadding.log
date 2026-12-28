@@ -1,0 +1,8 @@
+'RationalPadding.pad_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPadding.padWeight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPadding.pad_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPadding.pad_degree_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPadding.pad_degree_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPadding.pad_codegree_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPadding.pad_codegree_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPadding.pad_codegree_right' depends on axioms: [propext, Classical.choice, Quot.sound]

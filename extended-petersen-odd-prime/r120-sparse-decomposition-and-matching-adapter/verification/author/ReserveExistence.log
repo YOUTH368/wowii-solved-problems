@@ -1,0 +1,5 @@
+'ReserveExistence.markSet_size_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveExistence.prob_large_reserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveExistence.prob_small_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveExistence.success_count_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveExistence.reserve_exists_from_joint' depends on axioms: [propext, Classical.choice, Quot.sound]

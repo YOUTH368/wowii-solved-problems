@@ -1,0 +1,6 @@
+'HadwigerLean.Theorem2.exists_almostPerfectMatching_paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HadwigerLean.Theorem2.exists_almostPerfectMatching_of_degree_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'HadwigerLean.MatchingRound.exists_matching_coverage_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HadwigerLean.FiniteBernoulli.prob_count_le_mean_sub' depends on axioms: [propext, Classical.choice, Quot.sound]

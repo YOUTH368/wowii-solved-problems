@@ -1,0 +1,2 @@
+'SparseFamilyDegrees.degree_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseFamilyDegrees.sparse_degree_family' depends on axioms: [propext, Classical.choice, Quot.sound]

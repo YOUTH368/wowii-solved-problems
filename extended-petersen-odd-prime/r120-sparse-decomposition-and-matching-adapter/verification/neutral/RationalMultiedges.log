@@ -1,0 +1,7 @@
+'RationalMultiedges.scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalMultiedges.den_dvd_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalMultiedges.multiplicity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalMultiedges.expand_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalMultiedges.expand_codegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalMultiedges.expand_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalMultiedges.project_matching' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+'ReserveMoment.avg_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveMoment.avg_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveMoment.avg_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveMoment.avg_const_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveMoment.prod_indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveMoment.joint_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReserveMoment.joint_half_product' depends on axioms: [propext, Classical.choice, Quot.sound]
