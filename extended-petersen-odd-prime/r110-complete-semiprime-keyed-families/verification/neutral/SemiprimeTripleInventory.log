@@ -1,0 +1,6 @@
+'SemiprimeTripleInventory.prime_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeTripleInventory.no_overload_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeTripleInventory.no_overload_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeTripleInventory.threes_others_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeTripleInventory.threes_others_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeTripleInventory.balanced_residual' depends on axioms: [propext, Classical.choice, Quot.sound]

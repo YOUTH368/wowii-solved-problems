@@ -1,0 +1,2 @@
+'KeyedTripleMerge.keyed_triple_buckets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeyedTripleMerge.keyed_pair_buckets' depends on axioms: [propext, Classical.choice, Quot.sound]

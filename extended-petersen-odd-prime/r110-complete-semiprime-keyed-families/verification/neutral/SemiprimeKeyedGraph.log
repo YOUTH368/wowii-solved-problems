@@ -1,0 +1,8 @@
+'SemiprimeKeyedGraph.semiprime_all_keyed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeKeyedGraph.semiprime_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeKeyedGraph.semiprime_even_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeKeyedGraph.semiprime_odd_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeKeyedGraph.semiprime_even_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeKeyedGraph.semiprime_odd_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeKeyedGraph.semiprime_even_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemiprimeKeyedGraph.semiprime_odd_family' depends on axioms: [propext, Classical.choice, Quot.sound]

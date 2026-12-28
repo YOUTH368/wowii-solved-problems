@@ -1,0 +1,5 @@
+PASS 7 21 5 count 2 expected 2 overloaded 0 max A histogram {2: 2} graph stats {'graphs': 2, 'factors': 22, 'edges': 462} blocks {2: 8, 1: 4} seconds 0.0
+PASS 11 33 8 count 16 expected 16 overloaded 2 max A histogram {3: 8, 4: 6, 5: 2} graph stats {'graphs': 16, 'factors': 272, 'edges': 8976} blocks {2: 122, 3: 4} seconds 0.06
+PASS 19 57 14 count 192 expected 192 overloaded 4 max A histogram {5: 100, 6: 64, 7: 24, 8: 4} graph stats {'graphs': 192, 'factors': 5568, 'edges': 317376} blocks {2: 2676, 3: 8} seconds 2.5
+PASS 23 69 17 count 512 expected 512 overloaded 8 max A histogram {6: 280, 7: 168, 8: 56, 9: 8} graph stats {'graphs': 512, 'factors': 17920, 'edges': 1236480} blocks {2: 8184, 1: 1016, 3: 8} seconds 10.64
+TOTAL {'graphs': 722, 'factors': 23782, 'edges': 1563294} blocks {2: 10990, 1: 1020, 3: 20}

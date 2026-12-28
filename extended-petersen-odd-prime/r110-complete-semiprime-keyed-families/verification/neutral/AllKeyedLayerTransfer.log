@@ -1,0 +1,5 @@
+'AllKeyedLayerTransfer.all_keyed_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AllKeyedLayerTransfer.all_even_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AllKeyedLayerTransfer.all_odd_order_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AllKeyedLayerTransfer.all_odd_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AllKeyedLayerTransfer.all_odd_family_factors' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+PASS 31 93 23 count 8192 expected 8192 overloaded 32 max A histogram {8: 4032, 9: 2688, 10: 1152, 11: 288, 12: 32} graph stats {'graphs': 8192, 'factors': 385024, 'edges': 35807232} blocks {2: 16384, 3: 53248, 1: 184320} seconds 387.26
+TOTAL {'graphs': 8192, 'factors': 385024, 'edges': 35807232} blocks {2: 16384, 3: 53248, 1: 184320}
