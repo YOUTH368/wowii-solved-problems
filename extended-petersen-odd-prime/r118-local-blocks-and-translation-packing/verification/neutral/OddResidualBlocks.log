@@ -1,0 +1,8 @@
+'OddResidualBlocks.pairLabels_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddResidualBlocks.block_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddResidualBlocks.block_nat_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddResidualBlocks.local_pair_block_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddResidualBlocks.local_pair_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddResidualBlocks.pairLabels_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddResidualBlocks.residual_blocks_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddResidualBlocks.residual_blocks_union' depends on axioms: [propext, Classical.choice, Quot.sound]

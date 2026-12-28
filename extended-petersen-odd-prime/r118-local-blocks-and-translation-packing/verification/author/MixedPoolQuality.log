@@ -1,0 +1,4 @@
+'MixedPoolQuality.groupLabel_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedPoolQuality.badGroups_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedPoolQuality.diffGroups_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedPoolQuality.sparse_valid_pool' depends on axioms: [propext, Classical.choice, Quot.sound]

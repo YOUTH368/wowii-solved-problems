@@ -1,0 +1,6 @@
+'MixedRepairInventory.repairIndex_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedRepairInventory.sorted_roles' depends on axioms: [propext, Quot.sound]
+'MixedRepairInventory.repaired_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedRepairInventory.repaired_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedRepairInventory.repaired_label2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedRepairInventory.repaired_color' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'TranslationKey.translated_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranslationKey.key_of_aperfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranslationKey.class1_of_aperfect' depends on axioms: [propext, Classical.choice, Quot.sound]

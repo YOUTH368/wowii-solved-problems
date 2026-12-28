@@ -1,0 +1,2 @@
+'TranslationPacking.placements_of_aperfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranslationPacking.aperfect_of_placements' depends on axioms: [propext, Classical.choice, Quot.sound]

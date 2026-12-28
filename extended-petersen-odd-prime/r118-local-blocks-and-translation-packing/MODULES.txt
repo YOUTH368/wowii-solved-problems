@@ -1,0 +1,16 @@
+TranslationDegrees
+TranslationPacking
+TranslationKey
+OddAbsorberResidual
+OddResidualActual
+OddResidualBlocks
+OddLocalDecomposition
+MixedEightActualBlock
+MixedEightInventory
+MixedPairRepair
+MixedRepairInventory
+MixedRepairCertificate
+DifferenceBudget
+MonoDifferenceInventory
+MixedPoolGrouping
+MixedPoolQuality

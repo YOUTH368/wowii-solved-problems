@@ -1,0 +1,5 @@
+'MixedPairRepair.label2_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedPairRepair.length2_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedPairRepair.pair_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedPairRepair.label2_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedPairRepair.repair_two' depends on axioms: [propext, Classical.choice, Quot.sound]

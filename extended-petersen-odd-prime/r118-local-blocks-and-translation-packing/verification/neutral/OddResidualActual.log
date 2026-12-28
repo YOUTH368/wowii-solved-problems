@@ -1,0 +1,2 @@
+'OddResidualActual.residual_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddResidualActual.residual_partition_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]

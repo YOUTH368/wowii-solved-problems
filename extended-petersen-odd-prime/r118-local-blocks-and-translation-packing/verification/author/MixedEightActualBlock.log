@@ -1,0 +1,7 @@
+'MixedEightActualBlock.direction_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightActualBlock.direction_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightActualBlock.vertex_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightActualBlock.step_fold' depends on axioms: [propext, Quot.sound]
+'MixedEightActualBlock.match8_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightActualBlock.match8_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightActualBlock.block8_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]

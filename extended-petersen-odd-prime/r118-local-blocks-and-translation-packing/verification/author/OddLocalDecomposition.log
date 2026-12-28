@@ -1,0 +1,3 @@
+'OddLocalDecomposition.dirSet6_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddLocalDecomposition.residual_union_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddLocalDecomposition.odd_local_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]

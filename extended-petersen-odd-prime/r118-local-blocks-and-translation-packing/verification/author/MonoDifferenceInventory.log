@@ -1,0 +1,4 @@
+'MonoDifferenceInventory.signed_length_unique' depends on axioms: [propext, Quot.sound]
+'MonoDifferenceInventory.mono_edge_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoDifferenceInventory.edgeTags_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoDifferenceInventory.mono_active_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

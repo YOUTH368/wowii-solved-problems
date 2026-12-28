@@ -1,0 +1,8 @@
+'DifferenceBudget.mono_support_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DifferenceBudget.repair_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DifferenceBudget.small_pool_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DifferenceBudget.large_mono_bound' depends on axioms: [propext, Quot.sound]
+'DifferenceBudget.large_mixed_bound' depends on axioms: [propext, Quot.sound]
+'DifferenceBudget.aggregate_bound' depends on axioms: [propext, Quot.sound]
+'DifferenceBudget.active_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DifferenceBudget.codegree_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
