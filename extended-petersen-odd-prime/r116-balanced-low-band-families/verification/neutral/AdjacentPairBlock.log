@@ -1,0 +1,8 @@
+'AdjacentPairBlock.adjacent_sign_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairBlock.direction_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairBlock.cast_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairBlock.cast_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairBlock.signed_class' depends on axioms: [propext, Quot.sound]
+'AdjacentPairBlock.signed_sum_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairBlock.signed_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairBlock.adjacent_block' depends on axioms: [propext, Classical.choice, Quot.sound]

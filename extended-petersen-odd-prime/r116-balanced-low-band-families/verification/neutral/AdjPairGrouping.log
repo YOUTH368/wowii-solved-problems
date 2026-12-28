@@ -1,0 +1,5 @@
+'AdjPairGrouping.score_le' depends on axioms: [propext, Quot.sound]
+'AdjPairGrouping.bucket_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjPairGrouping.halfSwap_involutive' depends on axioms: [propext, Quot.sound]
+'AdjPairGrouping.halfSwap_ne' depends on axioms: [propext, Quot.sound]
+'AdjPairGrouping.pairing' depends on axioms: [propext, Classical.choice, Quot.sound]

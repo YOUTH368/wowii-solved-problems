@@ -1,0 +1,7 @@
+'LowLayerCount.lowCast_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowLayerCount.lowCast_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowLayerCount.lowCast_not_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowLayerCount.low_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowLayerCount.lowLayer_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowLayerCount.lowFamily_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowLayerCount.layer_eq_lowLayer' depends on axioms: [propext, Classical.choice, Quot.sound]

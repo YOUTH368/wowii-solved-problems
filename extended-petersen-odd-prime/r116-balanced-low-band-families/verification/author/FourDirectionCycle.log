@@ -1,0 +1,8 @@
+'FourDirectionCycle.walk_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionCycle.walk_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionCycle.endPos_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionCycle.endPos_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionCycle.match4_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionCycle.range_match4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionCycle.translate4_injective' does not depend on any axioms
+'FourDirectionCycle.translate4_step' depends on axioms: [propext]

@@ -1,0 +1,8 @@
+PASS independent arbitrary balanced low-band family: 4620 keys 864968 folded edges
+PASS full semiprime n 33 h 4 m 1 literal sets 6
+PASS full semiprime n 57 h 7 m 1 literal sets 6
+PASS full semiprime n 129 h 16 m 3 literal sets 10
+PASS full semiprime n 177 h 22 m 4 literal sets 10
+PASS full semiprime n 201 h 25 m 4 literal sets 10
+PASS full semiprime n 249 h 31 m 5 literal sets 10
+TOTAL graph factors {'graphs': 52, 'factors': 4076, 'edges': 768924} block counts {2: 96, 3: 614, 1: 1990}

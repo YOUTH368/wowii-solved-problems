@@ -1,0 +1,2 @@
+'LowBlockCertificate.extend_eq' depends on axioms: [propext, Quot.sound]
+'LowBlockCertificate.low_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]

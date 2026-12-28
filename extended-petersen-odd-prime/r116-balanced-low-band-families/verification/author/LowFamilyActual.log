@@ -1,0 +1,5 @@
+'LowFamilyActual.low_semiprime_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowFamilyActual.low_semiprime_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowFamilyActual.low_family_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowFamilyActual.low_family_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowFamilyActual.low_family_modulus' depends on axioms: [propext, Classical.choice, Quot.sound]

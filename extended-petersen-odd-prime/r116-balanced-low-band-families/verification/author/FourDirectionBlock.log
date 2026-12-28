@@ -1,0 +1,5 @@
+'FourDirectionBlock.cycle_vertex_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionBlock.cycle_vertex_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionBlock.block4_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionBlock.block4_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourDirectionBlock.block4_edge' depends on axioms: [propext, Classical.choice, Quot.sound]

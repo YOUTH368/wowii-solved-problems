@@ -1,0 +1,7 @@
+'AdjacentPairInteger.sign_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairInteger.sign_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairInteger.distinct_sum_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairInteger.sign_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairInteger.pair_sum_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairInteger.walk_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdjacentPairInteger.bounded_adjacent_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

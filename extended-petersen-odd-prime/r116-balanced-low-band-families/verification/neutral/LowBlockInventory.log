@@ -1,0 +1,3 @@
+'LowBlockInventory.block_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowBlockInventory.block_nat_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LowBlockInventory.local_templates' depends on axioms: [propext, Classical.choice, Quot.sound]
