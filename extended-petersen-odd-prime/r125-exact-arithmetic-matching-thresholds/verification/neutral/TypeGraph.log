@@ -1,0 +1,5 @@
+'TypeGraph.meet_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TypeGraph.meet_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TypeGraph.isolated_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TypeGraph.noniso_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TypeGraph.noniso_comp_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'FoldedThresholdAssembly.exact_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedThresholdAssembly.card_host' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedThresholdAssembly.universal_even_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedThresholdAssembly.universal_odd_exact' depends on axioms: [propext, Classical.choice, Quot.sound]

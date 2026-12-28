@@ -1,0 +1,4 @@
+'ActualDeficiency.defect_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualDeficiency.defect_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualDeficiency.worst_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualDeficiency.folded_worst_defect' depends on axioms: [propext, Classical.choice, Quot.sound]

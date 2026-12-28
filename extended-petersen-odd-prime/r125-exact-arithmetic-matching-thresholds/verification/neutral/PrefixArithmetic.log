@@ -1,0 +1,3 @@
+'PrimeExtremal.prefix_low_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeExtremal.prefix_high_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeExtremal.candidate_formula' depends on axioms: [propext, Classical.choice, Quot.sound]

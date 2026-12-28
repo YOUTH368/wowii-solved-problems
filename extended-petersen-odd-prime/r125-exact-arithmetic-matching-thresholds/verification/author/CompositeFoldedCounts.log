@@ -1,0 +1,16 @@
+'CompositeFoldedCounts.count_periods' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFoldedCounts.weight_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.nonunit_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.multi_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.poolA_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.poolB_periodic' depends on axioms: [propext]
+'CompositeFoldedCounts.folded_period_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeFoldedCounts.nonunit_full' does not depend on any axioms
+'CompositeFoldedCounts.nonunit_half' does not depend on any axioms
+'CompositeFoldedCounts.multi_full' does not depend on any axioms
+'CompositeFoldedCounts.multi_half' does not depend on any axioms
+'CompositeFoldedCounts.poolA_full' does not depend on any axioms
+'CompositeFoldedCounts.poolA_half' does not depend on any axioms
+'CompositeFoldedCounts.poolB_full' does not depend on any axioms
+'CompositeFoldedCounts.poolB_half' does not depend on any axioms
+'CompositeFoldedCounts.exceptional_counts' depends on axioms: [propext, Classical.choice, Quot.sound]

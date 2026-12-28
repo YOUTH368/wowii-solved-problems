@@ -1,0 +1,4 @@
+'BooleanMeasure.gap_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.gap_empty_left_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.gap_full_one_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.gap_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]

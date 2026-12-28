@@ -1,0 +1,4 @@
+'ExplicitGcdThreshold.lambda_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitGcdThreshold.universal_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitGcdThreshold.universal_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitGcdThreshold.exact_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]

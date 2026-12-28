@@ -1,0 +1,5 @@
+'FoldedGrouping.lift_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedGrouping.lift_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedGrouping.lift_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedGrouping.matching_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedGrouping.coprime_of_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]

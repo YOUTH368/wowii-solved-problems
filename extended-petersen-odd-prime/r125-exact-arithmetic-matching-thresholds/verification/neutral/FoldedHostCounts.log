@@ -1,0 +1,8 @@
+'FoldedHostCounts.sat_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHostCounts.sat_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHostCounts.full_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHostCounts.paired_sat_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHostCounts.iso_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHostCounts.active_subsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHostCounts.isoVerts_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHostCounts.active_sat' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'ThresholdKeyTransfer.keyed_of_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThresholdKeyTransfer.class1_of_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThresholdKeyTransfer.class1_of_prefix_test' depends on axioms: [propext, Classical.choice, Quot.sound]

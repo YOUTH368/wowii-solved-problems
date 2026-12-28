@@ -1,0 +1,4 @@
+'BlowupBounds.odd_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlowupBounds.comp_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlowupBounds.odd_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlowupBounds.noniso_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

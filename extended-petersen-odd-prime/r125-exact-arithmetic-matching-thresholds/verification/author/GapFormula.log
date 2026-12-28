@@ -1,0 +1,6 @@
+'BooleanMeasure.mu_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.mu_disj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.gap_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.gap_equal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.gap_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.complementary_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]

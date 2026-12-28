@@ -1,0 +1,8 @@
+'BooleanMeasure.dual_inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.dual_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.dual_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.dual_sect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.sum_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.mu_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.weight_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.mu_strict' depends on axioms: [propext, Classical.choice, Quot.sound]

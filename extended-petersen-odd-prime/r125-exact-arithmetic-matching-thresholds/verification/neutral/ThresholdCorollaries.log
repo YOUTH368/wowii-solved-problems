@@ -1,0 +1,6 @@
+'ThresholdCorollaries.scaled_floor_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThresholdCorollaries.density_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThresholdCorollaries.prefix_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThresholdCorollaries.balanced_numeric' depends on axioms: [propext, Quot.sound]
+'ThresholdCorollaries.lambda_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThresholdCorollaries.balanced_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]

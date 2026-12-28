@@ -1,0 +1,6 @@
+'BlowupComponents.isolated_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlowupComponents.iso_supp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlowupComponents.reach_noniso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlowupComponents.reach_iff_noniso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlowupComponents.noniso_supp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlowupComponents.iso_lift_supp' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,1 @@
+'DummyExtension.extend_matching' depends on axioms: [propext, Classical.choice, Quot.sound]

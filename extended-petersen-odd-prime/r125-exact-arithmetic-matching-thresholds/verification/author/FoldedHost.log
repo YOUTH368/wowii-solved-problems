@@ -1,0 +1,8 @@
+'FoldedHost.adj_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHost.unit_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHost.isolated_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHost.fiber_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHost.fiber_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHost.active_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHost.active_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedHost.active_comap' depends on axioms: [propext, Classical.choice, Quot.sound]

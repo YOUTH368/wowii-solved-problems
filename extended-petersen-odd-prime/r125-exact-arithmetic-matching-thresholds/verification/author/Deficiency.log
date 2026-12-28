@@ -1,0 +1,4 @@
+'Deficiency.bound_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficiency.induced_bound_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficiency.defect_even_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficiency.worst_deficiency' depends on axioms: [propext, Classical.choice, Quot.sound]

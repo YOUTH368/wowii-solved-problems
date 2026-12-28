@@ -1,0 +1,6 @@
+'ActualGcdThreshold.graph_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualGcdThreshold.nonunits_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualGcdThreshold.primes_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualGcdThreshold.m_ge_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualGcdThreshold.actual_even_gcd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualGcdThreshold.actual_odd_gcd' depends on axioms: [propext, Classical.choice, Quot.sound]

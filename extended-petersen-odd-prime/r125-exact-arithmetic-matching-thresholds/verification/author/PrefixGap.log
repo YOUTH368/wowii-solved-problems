@@ -1,0 +1,3 @@
+'BooleanMeasure.prefix_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.rank_le' depends on axioms: [propext, Quot.sound]
+'BooleanMeasure.prefix_product_gap' depends on axioms: [propext, Classical.choice, Quot.sound]

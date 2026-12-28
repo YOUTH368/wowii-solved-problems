@@ -1,0 +1,7 @@
+'BooleanMeasure.drop_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.extend_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.splitEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.section_inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.section_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.family_eq_sections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.mu_sections' depends on axioms: [propext, Classical.choice, Quot.sound]

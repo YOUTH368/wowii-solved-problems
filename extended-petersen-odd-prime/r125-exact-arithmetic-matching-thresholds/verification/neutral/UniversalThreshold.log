@@ -1,0 +1,5 @@
+'UniversalThreshold.barrier_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalThreshold.barrier_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalThreshold.isolated_odd_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalThreshold.full_nonunit_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalThreshold.universal_even' depends on axioms: [propext, Classical.choice, Quot.sound]

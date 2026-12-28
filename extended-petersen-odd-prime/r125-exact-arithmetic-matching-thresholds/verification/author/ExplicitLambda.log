@@ -1,0 +1,3 @@
+'PrimeExtremal.prefix_deficit_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeExtremal.prefix_product_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeExtremal.explicit_lambda' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'SupportFamily.isolated_disj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SupportFamily.obj_disj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SupportFamily.prefix_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SupportFamily.reduce_objective' depends on axioms: [propext, Classical.choice, Quot.sound]

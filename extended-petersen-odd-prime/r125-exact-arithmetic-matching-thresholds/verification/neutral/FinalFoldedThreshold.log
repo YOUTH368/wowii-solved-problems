@@ -1,0 +1,4 @@
+'FinalFoldedThreshold.extremal_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalFoldedThreshold.exact_barrier_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalFoldedThreshold.even_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalFoldedThreshold.odd_actual' depends on axioms: [propext, Classical.choice, Quot.sound]

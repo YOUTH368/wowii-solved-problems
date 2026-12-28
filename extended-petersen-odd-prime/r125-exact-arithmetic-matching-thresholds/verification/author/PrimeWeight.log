@@ -1,0 +1,5 @@
+'PrimeIndex.decode_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeIndex.prod_idx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeIndex.weight_idx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeIndex.normalized_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeIndex.normalized_family' depends on axioms: [propext, Classical.choice, Quot.sound]

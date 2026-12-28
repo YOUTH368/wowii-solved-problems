@@ -1,0 +1,7 @@
+'HostBarrierBounds.coeff_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HostBarrierBounds.active_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HostBarrierBounds.barrier_upper_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HostBarrierBounds.barrier_coarse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HostBarrierBounds.top_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HostBarrierBounds.barrier_top_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HostBarrierBounds.barrier_top_attained' depends on axioms: [propext, Classical.choice, Quot.sound]

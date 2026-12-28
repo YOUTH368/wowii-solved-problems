@@ -1,0 +1,5 @@
+'BooleanMeasure.obj_empty_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.obj_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.obj_equal_sections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.obj_strict_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BooleanMeasure.weighted_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]

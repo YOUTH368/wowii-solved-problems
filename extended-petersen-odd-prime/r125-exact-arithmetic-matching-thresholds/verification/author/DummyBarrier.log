@@ -1,0 +1,2 @@
+'DummyBarrier.barrier_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DummyBarrier.augment_tutte' depends on axioms: [propext, Classical.choice, Quot.sound]
