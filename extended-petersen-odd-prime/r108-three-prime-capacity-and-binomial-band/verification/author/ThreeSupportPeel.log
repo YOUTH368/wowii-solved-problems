@@ -1,0 +1,2 @@
+'ThreeSupportPeel.peel_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeSupportPeel.prepend_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]

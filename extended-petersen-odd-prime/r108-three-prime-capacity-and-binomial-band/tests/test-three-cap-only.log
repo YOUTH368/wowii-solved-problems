@@ -1,0 +1,13 @@
+three-prime fixed→variable gain 105 26 slots {6} multiples3 [8, 9]
+three-prime fixed→variable gain 273 68 slots {12} multiples3 [22, 23]
+three-prime fixed→variable gain 345 86 slots {18} multiples3 [28, 29]
+three-prime fixed→variable gain 465 116 slots {19} multiples3 [40, 37]
+three-prime fixed→variable gain 561 140 slots {24} multiples3 [46, 47]
+three-prime fixed→variable gain 585 146 slots {24} multiples3 [48, 49]
+three-prime fixed→variable gain 609 152 slots {25} multiples3 [52, 49]
+three-prime fixed→variable gain 705 176 slots {30} multiples3 [58, 59]
+three-prime fixed→variable gain 777 194 slots {36} multiples3 [64, 65]
+three-prime fixed→variable gain 825 206 slots {36} multiples3 [68, 69]
+three-prime fixed→variable gain 897 224 slots {37} multiples3 [76, 73]
+three-prime fixed→variable gain 945 236 slots {42} multiples3 [78, 79]
+PASS 207 arbitrary three-prime direction sets; negative tests 24 distinct moduli with actual-template gains 12

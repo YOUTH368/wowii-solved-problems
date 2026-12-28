@@ -1,0 +1,5 @@
+'ThreePrimeReserveArithmetic.distinct_prime_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreePrimeReserveArithmetic.nonthree_full_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreePrimeReserveArithmetic.remove_third_monotone' depends on axioms: [propext, Quot.sound]
+'ThreePrimeReserveArithmetic.nonthree_subset_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreePrimeReserveArithmetic.three_floor_reserve' depends on axioms: [propext, Quot.sound]

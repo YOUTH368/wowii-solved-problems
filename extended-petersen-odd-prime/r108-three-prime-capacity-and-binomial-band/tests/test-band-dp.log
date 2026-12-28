@@ -1,0 +1,1 @@
+PASS 100 odd three-divisible orders: direct DP of every allowed switch choice equals exact binomial-band count

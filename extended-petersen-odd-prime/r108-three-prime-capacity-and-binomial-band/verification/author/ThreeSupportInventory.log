@@ -1,0 +1,7 @@
+'ThreeSupportInventory.inventory_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeSupportInventory.inventory_multis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeSupportInventory.inventory_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeSupportInventory.inventory_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeSupportInventory.supportTypes_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeSupportInventory.supportTypes_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeSupportInventory.inventory_filter' depends on axioms: [propext, Classical.choice, Quot.sound]

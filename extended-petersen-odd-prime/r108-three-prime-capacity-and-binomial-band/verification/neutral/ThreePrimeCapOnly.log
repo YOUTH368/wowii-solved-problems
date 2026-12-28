@@ -1,0 +1,4 @@
+'ThreePrimeCapOnly.unit_reserve_of_three_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreePrimeCapOnly.cap_only_ordered_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreePrimeCapOnly.no_three_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreePrimeCapOnly.cap_only_three_primes' depends on axioms: [propext, Classical.choice, Quot.sound]

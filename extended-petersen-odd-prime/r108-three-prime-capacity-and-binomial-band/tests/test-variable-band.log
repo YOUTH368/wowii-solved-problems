@@ -1,0 +1,2 @@
+true n,k,allowed,fixed,variable examples [(21, 5, 1, 2, 2), (45, 11, 5, 16, 32), (69, 17, 9, 128, 504), (93, 23, 13, 2048, 8160)]
+PASS 4 moduli 8738 masks

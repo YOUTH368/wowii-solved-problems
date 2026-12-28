@@ -1,0 +1,2 @@
+'ThreePrimeCapOnly.cap_only_even_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreePrimeCapOnly.cap_only_odd_actual' depends on axioms: [propext, Classical.choice, Quot.sound]

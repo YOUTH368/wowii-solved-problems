@@ -1,0 +1,2 @@
+'CompositeVariableOddThreePrime.variableFamily_three_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariableOddThreePrime.allAllowed_three_no_three' depends on axioms: [propext, Classical.choice, Quot.sound]
