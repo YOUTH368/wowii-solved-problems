@@ -1,0 +1,5 @@
+'MultiQuartetActual.admissible_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetActual.extendChoice_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetActual.multi_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetActual.multi_semiprime_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetActual.multi_semiprime_class1' depends on axioms: [propext, Classical.choice, Quot.sound]

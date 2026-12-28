@@ -1,0 +1,7 @@
+'MultiQuartetCore.coreLength_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetCore.coreLength_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetCore.coreLength_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetCore.coreMiddle_regular_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetCore.coreMiddle_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetCore.coreLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetCore.coreRight' depends on axioms: [propext, Classical.choice, Quot.sound]

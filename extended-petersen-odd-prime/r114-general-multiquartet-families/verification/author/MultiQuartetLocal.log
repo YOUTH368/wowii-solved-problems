@@ -1,0 +1,7 @@
+'MultiQuartetLocal.qVertex_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetLocal.qVertex_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetLocal.qLength_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetLocal.qLength_inj' depends on axioms: [propext, Quot.sound]
+'MultiQuartetLocal.qLength_onto' depends on axioms: [propext, Quot.sound]
+'MultiQuartetLocal.qLength_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MultiQuartetLocal.qLeft_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
