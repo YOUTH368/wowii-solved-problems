@@ -1,0 +1,4 @@
+'MonoPoolSparse.support_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoPoolSparse.lower_cast_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoPoolSparse.sparse_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoPoolSparse.mono_sparse_family' depends on axioms: [propext, Classical.choice, Quot.sound]

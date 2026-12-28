@@ -1,0 +1,8 @@
+'MixedFamilyLabels.roleStart_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyLabels.good_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyLabels.repair_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyLabels.tail_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyLabels.familyLabel_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyLabels.familyLabel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyLabels.familySlot_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyLabels.familyLabel_color' depends on axioms: [propext, Classical.choice, Quot.sound]

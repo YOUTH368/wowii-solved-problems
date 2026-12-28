@@ -1,0 +1,5 @@
+'MonoPoolInventory.poolLabel_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoPoolInventory.poolLabel_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoPoolInventory.pairLengths_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoPoolInventory.pairLengths_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoPoolInventory.pool_color' depends on axioms: [propext, Classical.choice, Quot.sound]

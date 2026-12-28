@@ -1,0 +1,5 @@
+'MonoActualBlock.lower_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoActualBlock.coord_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoActualBlock.matching_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoActualBlock.matching_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoActualBlock.matching_edge' depends on axioms: [propext, Classical.choice, Quot.sound]

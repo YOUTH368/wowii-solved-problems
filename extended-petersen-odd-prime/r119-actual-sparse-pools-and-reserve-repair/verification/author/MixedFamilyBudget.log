@@ -1,0 +1,8 @@
+'MixedFamilyBudget.keepValid_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyBudget.bad_card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyBudget.tag_card_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyBudget.support_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyBudget.goodActive_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyBudget.active_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyBudget.large_active_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyBudget.choose_mixed_family' depends on axioms: [propext, Classical.choice, Quot.sound]

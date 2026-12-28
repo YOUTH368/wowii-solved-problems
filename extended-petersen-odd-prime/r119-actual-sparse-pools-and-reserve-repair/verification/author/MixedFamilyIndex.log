@@ -1,0 +1,8 @@
+'MixedFamilyIndex.tailIndex_inj' depends on axioms: [propext, Quot.sound]
+'MixedFamilyIndex.tailIndex_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyIndex.tailSorted_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyIndex.repairRole_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyIndex.slotPosition_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyIndex.slotPosition_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyIndex.pairOfSlot_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedFamilyIndex.pairOfSlot_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
