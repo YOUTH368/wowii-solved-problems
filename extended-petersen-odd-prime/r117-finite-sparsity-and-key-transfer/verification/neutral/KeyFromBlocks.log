@@ -1,0 +1,2 @@
+'KeyFromBlocks.key_of_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeyFromBlocks.key_of_disjoint_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]

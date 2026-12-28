@@ -1,0 +1,4 @@
+'OddAbsorberActual.localLabel_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberActual.label_len' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberActual.local_color_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberActual.selected_odd_absorber' depends on axioms: [propext, Classical.choice, Quot.sound]

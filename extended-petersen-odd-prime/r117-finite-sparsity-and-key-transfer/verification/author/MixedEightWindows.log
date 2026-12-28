@@ -1,0 +1,7 @@
+'MixedEightWindows.role_red_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightWindows.role_blue_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightWindows.singleton_role' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightWindows.singleton_position' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightWindows.sign_cases' depends on axioms: [propext]
+'MixedEightWindows.role_sign_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightWindows.offset_sign_sum' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'MonoPairExposure.diagCandidates_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoPairExposure.mono_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]

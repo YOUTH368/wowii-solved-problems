@@ -1,0 +1,5 @@
+'OddAbsorberCycle.walk6_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberCycle.walk6_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberCycle.steps_sum_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberCycle.triple_mod_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberCycle.odd_absorber_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

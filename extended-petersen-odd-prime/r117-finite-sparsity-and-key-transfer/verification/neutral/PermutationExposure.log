@@ -1,0 +1,8 @@
+'PermutationExposure.swapInput_at_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermutationExposure.swapInput_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermutationExposure.swapInput_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermutationExposure.swap_encoding_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermutationExposure.swap_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermutationExposure.oneSlot_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermutationExposure.oneSlot_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermutationExposure.oneSlot_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]

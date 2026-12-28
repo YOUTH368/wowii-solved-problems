@@ -1,0 +1,8 @@
+'OddAbsorberArithmetic.len_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberArithmetic.step_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberArithmetic.len_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberArithmetic.sum_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberArithmetic.triples_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberArithmetic.triple_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberArithmetic.triple_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddAbsorberArithmetic.zmod_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]

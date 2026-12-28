@@ -1,0 +1,4 @@
+'FactorialBudget.square_le_two_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FactorialBudget.exponential_lt_factorial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FactorialBudget.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FactorialBudget.sqrt_budget' depends on axioms: [propext, Classical.choice, Quot.sound]

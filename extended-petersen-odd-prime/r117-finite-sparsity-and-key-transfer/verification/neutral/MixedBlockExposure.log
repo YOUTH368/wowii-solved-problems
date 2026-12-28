@@ -1,0 +1,4 @@
+'MixedBlockExposure.freeSlots_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedBlockExposure.one_window_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedBlockExposure.block_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedBlockExposure.sparse_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+'MixedEightClosure.base_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightClosure.offset_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedEightClosure.step_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
