@@ -1,0 +1,8 @@
+'GreedyQuartetScalar.vSlotShift_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetScalar.vSlotShift_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetScalar.qCyclicShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetScalar.vLeftShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetScalar.vRightShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetScalar.packing_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetScalar.shifted_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetScalar.greedy_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]

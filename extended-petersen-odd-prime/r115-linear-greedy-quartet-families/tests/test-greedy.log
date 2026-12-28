@@ -1,0 +1,10 @@
+PASS greedy linear boundary keys: 3771 edges 1953540
+PASS full semiprime n 33 h 4 m 1 literal sets 6
+PASS full semiprime n 57 h 7 m 1 literal sets 6
+PASS full semiprime n 129 h 16 m 3 literal sets 10
+PASS full semiprime n 177 h 22 m 4 literal sets 10
+PASS full semiprime n 201 h 25 m 4 literal sets 10
+PASS full semiprime n 249 h 31 m 5 literal sets 10
+PASS full semiprime n 321 h 40 m 7 literal sets 10
+PASS full semiprime n 393 h 49 m 8 literal sets 10
+TOTAL graph factors {'graphs': 72, 'factors': 7656, 'edges': 2059944} block counts {2: 142, 3: 1181, 1: 3757}

@@ -1,0 +1,5 @@
+'GreedyQuartetPacking.forbidden_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetPacking.shifted_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetPacking.one_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetPacking.prefix_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetPacking.linear_band_pack' depends on axioms: [propext, Classical.choice, Quot.sound]

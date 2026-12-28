@@ -1,0 +1,6 @@
+'GreedyQuartetActual.greedy_multi_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetActual.greedy_multi_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetActual.greedy_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetActual.linear_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetActual.greedy_exponential_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreedyQuartetActual.greedy_exponential_modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
