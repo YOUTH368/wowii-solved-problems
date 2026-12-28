@@ -1,0 +1,2 @@
+'TwoRegularCover.cycle_of_connected_two_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoRegularCover.actual_two_regular_cover' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'GridKeyedAssembly.toActual_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridKeyedAssembly.actual_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridKeyedAssembly.cover_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridKeyedAssembly.factor_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridKeyedAssembly.keyed_from_grid' depends on axioms: [propext, Classical.choice, Quot.sound]

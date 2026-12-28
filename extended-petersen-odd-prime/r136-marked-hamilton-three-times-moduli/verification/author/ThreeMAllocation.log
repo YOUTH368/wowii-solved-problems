@@ -1,0 +1,8 @@
+'ThreeMAllocation.partition_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMAllocation.partition_singleBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMAllocation.partition_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMAllocation.Compatible.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMAllocation.sdiff_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMAllocation.sdiff_block_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMAllocation.allocate_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMAllocation.allocate_ABU' depends on axioms: [propext, Classical.choice, Quot.sound]

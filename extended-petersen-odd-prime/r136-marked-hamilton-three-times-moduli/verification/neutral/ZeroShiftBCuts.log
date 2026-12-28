@@ -1,0 +1,7 @@
+'ZeroShiftBCuts.bList_strict' depends on axioms: [propext, Quot.sound]
+'ZeroShiftBCuts.bList_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftBCuts.bList_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftBCuts.bList_label' depends on axioms: [propext, Quot.sound]
+'ZeroShiftBCuts.cut0_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftBCuts.cut1_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftBCuts.bcut_connected' depends on axioms: [propext, Classical.choice, Quot.sound]

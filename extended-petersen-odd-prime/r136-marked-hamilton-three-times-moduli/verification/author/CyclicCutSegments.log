@@ -1,0 +1,4 @@
+'CyclicCutSegments.retained_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CyclicCutSegments.first_cut_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CyclicCutSegments.reaches_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CyclicCutSegments.between_cuts' depends on axioms: [propext, Classical.choice, Quot.sound]

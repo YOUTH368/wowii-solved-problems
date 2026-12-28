@@ -1,0 +1,3 @@
+'GridLabelRect.endpoint_h' depends on axioms: [propext, Quot.sound]
+'GridLabelRect.endpoint_v' depends on axioms: [propext, Quot.sound]
+'GridLabelRect.label_balance' depends on axioms: [propext, Classical.choice, Quot.sound]

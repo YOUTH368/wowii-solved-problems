@@ -1,0 +1,3 @@
+'PacketOrbit.rowStep_eq' depends on axioms: [propext, Quot.sound]
+'PacketOrbit.snake_class_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketOrbit.snake_class_shift' depends on axioms: [propext, Classical.choice, Quot.sound]

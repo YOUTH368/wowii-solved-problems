@@ -1,0 +1,7 @@
+'ThreeMClassCount.coprime_reflect' depends on axioms: [propext, Quot.sound]
+'ThreeMClassCount.folded_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMClassCount.cls_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMClassCount.cls_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMClassCount.cls_count_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMClassCount.cls_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMClassCount.cls_gcd_mem' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'CommonGcdKeyed.normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CommonGcdKeyed.folded_nontrivial' depends on axioms: [propext, Classical.choice, Quot.sound]

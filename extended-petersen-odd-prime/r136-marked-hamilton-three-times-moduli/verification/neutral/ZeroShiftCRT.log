@@ -1,0 +1,2 @@
+'ZeroShiftNormalize.crt_normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftNormalize.normalized_zero_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]

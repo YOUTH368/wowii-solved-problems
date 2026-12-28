@@ -1,0 +1,4 @@
+'GridOrbitTransport.edgeMap_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridOrbitTransport.edgeMap_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridOrbitTransport.image_incident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridOrbitTransport.connected_image' depends on axioms: [propext, Classical.choice, Quot.sound]

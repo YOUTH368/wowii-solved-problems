@@ -1,0 +1,4 @@
+'LabelledSwitch.exchange_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LabelledSwitch.exchange_incident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LabelledSwitch.exchange_both_incident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LabelledSwitch.exchange_third' depends on axioms: [propext, Classical.choice, Quot.sound]

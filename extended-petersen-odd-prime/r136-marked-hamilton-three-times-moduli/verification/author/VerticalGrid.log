@@ -1,0 +1,5 @@
+'VerticalGrid.through' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VerticalGrid.to_port' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VerticalGrid.cover_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VerticalGrid.end_pairings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VerticalGrid.connected' depends on axioms: [propext, Classical.choice, Quot.sound]

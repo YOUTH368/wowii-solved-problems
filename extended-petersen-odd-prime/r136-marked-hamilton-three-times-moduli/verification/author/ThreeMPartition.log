@@ -1,0 +1,3 @@
+'ThreeMPartition.selected_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMPartition.selected_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMPartition.keyed_partition' depends on axioms: [propext, Classical.choice, Quot.sound]

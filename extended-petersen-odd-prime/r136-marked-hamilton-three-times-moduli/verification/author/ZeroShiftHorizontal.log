@@ -1,0 +1,3 @@
+'ZeroShiftHorizontal.first_cover' depends on axioms: [propext, Quot.sound]
+'ZeroShiftHorizontal.inner_cover' depends on axioms: [propext, Quot.sound]
+'ZeroShiftHorizontal.connected' depends on axioms: [propext, Quot.sound]

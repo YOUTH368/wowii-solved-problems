@@ -1,0 +1,4 @@
+'PacketPlaced.path2_bounds' depends on axioms: [propext, Quot.sound]
+'PacketPlaced.path2_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketPlaced.unit_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketPlaced.good2_edge' depends on axioms: [propext, Classical.choice, Quot.sound]

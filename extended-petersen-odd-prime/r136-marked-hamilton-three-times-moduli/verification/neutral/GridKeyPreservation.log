@@ -1,0 +1,3 @@
+'GridKeyPreservation.avoid_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridKeyPreservation.point_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridKeyPreservation.key_labels' depends on axioms: [propext, Classical.choice, Quot.sound]

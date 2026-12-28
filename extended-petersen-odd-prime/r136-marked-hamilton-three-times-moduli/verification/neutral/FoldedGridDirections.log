@@ -1,0 +1,3 @@
+'FoldedGridDirections.cast_inj' depends on axioms: [propext, Quot.sound]
+'FoldedGridDirections.cast_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedGridDirections.folded' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'ThreeMCrossAllocation.cross_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCrossAllocation.cf_subC'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCrossAllocation.unit_not_C'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCrossAllocation.allocateCross' depends on axioms: [propext, Classical.choice, Quot.sound]

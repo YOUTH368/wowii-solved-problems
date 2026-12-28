@@ -1,0 +1,2 @@
+'GridLabelLegality.hlabels_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridLabelLegality.vlabels_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'ThreeMUnequalClosure.unequal_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMUnequalClosure.keyed_layer_of_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMUnequalClosure.eventual_three_m_of_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMUnequalClosure.eventual_five_sixths_of_equal' depends on axioms: [propext, Classical.choice, Quot.sound]

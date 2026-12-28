@@ -1,0 +1,4 @@
+'UnitShiftFive.folded' depends on axioms: [propext, Quot.sound]
+'UnitShiftFive.scaled_fold' depends on axioms: [propext, Quot.sound]
+'UnitShiftFive.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitShiftFive.keyed' depends on axioms: [propext, Classical.choice, Quot.sound]

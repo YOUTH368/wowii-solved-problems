@@ -1,0 +1,2 @@
+'FiveHorizontalActual.lift_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveHorizontalActual.connected' depends on axioms: [propext, Classical.choice, Quot.sound]

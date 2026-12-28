@@ -1,0 +1,8 @@
+'PacketAssembly.target_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketAssembly.assigned_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketAssembly.cast_unit_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketAssembly.green_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketAssembly.left_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketAssembly.right_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketAssembly.avoid_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketAssembly.mark_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

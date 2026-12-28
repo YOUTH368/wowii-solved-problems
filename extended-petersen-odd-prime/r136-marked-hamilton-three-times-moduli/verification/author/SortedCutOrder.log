@@ -1,0 +1,5 @@
+'SortedCutOrder.starts_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SortedCutOrder.gap_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SortedCutOrder.gap_wrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SortedCutOrder.cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SortedCutOrder.sorted_connected' depends on axioms: [propext, Classical.choice, Quot.sound]

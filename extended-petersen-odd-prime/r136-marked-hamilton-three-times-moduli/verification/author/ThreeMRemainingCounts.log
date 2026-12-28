@@ -1,0 +1,4 @@
+'ThreeMRemainingCounts.original_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMRemainingCounts.remaining_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMRemainingCounts.remaining_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMRemainingCounts.selected_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]

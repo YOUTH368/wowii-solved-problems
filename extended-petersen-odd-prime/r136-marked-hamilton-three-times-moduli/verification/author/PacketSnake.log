@@ -1,0 +1,8 @@
+'PacketSnake.coordinate_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketSnake.index_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketSnake.index_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketSnake.coordinates_block' depends on axioms: [propext, Quot.sound]
+'PacketSnake.row_internal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketSnake.row_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketSnake.start_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PacketSnake.last_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]

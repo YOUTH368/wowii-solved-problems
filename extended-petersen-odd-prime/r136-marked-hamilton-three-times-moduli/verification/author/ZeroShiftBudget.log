@@ -1,0 +1,3 @@
+'ZeroShiftBudget.B_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftBudget.C_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftBudget.budget' depends on axioms: [propext, Classical.choice, Quot.sound]

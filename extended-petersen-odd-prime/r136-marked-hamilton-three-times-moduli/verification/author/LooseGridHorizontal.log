@@ -1,0 +1,2 @@
+'LooseGridHorizontal.gadget_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LooseGridHorizontal.connected' depends on axioms: [propext, Classical.choice, Quot.sound]

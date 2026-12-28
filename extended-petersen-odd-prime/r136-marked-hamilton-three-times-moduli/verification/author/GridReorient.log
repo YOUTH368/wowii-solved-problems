@@ -1,0 +1,2 @@
+'GridReorient.signs_suffice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridReorient.swap_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]

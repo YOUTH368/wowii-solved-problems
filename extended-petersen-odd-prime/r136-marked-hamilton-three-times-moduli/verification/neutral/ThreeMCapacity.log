@@ -1,0 +1,3 @@
+'ThreeMCapacity.cross_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCapacity.cost_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCapacity.capacities' depends on axioms: [propext, Classical.choice, Quot.sound]

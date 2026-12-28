@@ -1,0 +1,3 @@
+'ParallelSwitches.biUnion_incident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParallelSwitches.simultaneous_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParallelSwitches.parallel_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]

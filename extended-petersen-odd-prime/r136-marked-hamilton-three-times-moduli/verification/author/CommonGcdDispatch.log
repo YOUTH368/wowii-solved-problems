@@ -1,0 +1,3 @@
+'CommonGcdDispatch.odd_factor' depends on axioms: [propext, Quot.sound]
+'CommonGcdDispatch.gcd_cases' depends on axioms: [propext, Quot.sound]
+'CommonGcdDispatch.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]

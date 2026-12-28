@@ -1,0 +1,6 @@
+'FiveRowConnectivity.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveRowConnectivity.every_row_reaches_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveRowConnectivity.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveRowConnectivity.cut_connected_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveRowConnectivity.cut_connected_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveRowConnectivity.connected' depends on axioms: [propext, Classical.choice, Quot.sound]

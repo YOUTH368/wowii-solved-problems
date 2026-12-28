@@ -1,0 +1,4 @@
+'ZeroShiftHorizontalLift.path_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftHorizontalLift.free_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftHorizontalLift.HF_path_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftHorizontalLift.zero_horizontal_connected' depends on axioms: [propext, Classical.choice, Quot.sound]

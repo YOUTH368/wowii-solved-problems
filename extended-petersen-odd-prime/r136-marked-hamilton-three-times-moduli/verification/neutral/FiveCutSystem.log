@@ -1,0 +1,4 @@
+'FiveCutSystem.pair_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveCutSystem.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveCutSystem.disjointCuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveCutSystem.budget' depends on axioms: [propext, Classical.choice, Quot.sound]

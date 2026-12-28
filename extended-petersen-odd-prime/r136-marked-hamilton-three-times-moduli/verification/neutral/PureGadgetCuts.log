@@ -1,0 +1,3 @@
+'PureGadgetCuts.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PureGadgetCuts.disjointCuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PureGadgetCuts.budget' depends on axioms: [propext, Classical.choice, Quot.sound]

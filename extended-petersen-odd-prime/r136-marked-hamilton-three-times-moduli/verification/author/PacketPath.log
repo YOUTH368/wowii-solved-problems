@@ -1,0 +1,6 @@
+'PacketPath.path_bounds' depends on axioms: [propext, Quot.sound]
+'PacketPath.inverse_path' depends on axioms: [propext, Quot.sound]
+'PacketPath.path_start' depends on axioms: [propext]
+'PacketPath.path_end' depends on axioms: [propext, Quot.sound]
+'PacketPath.path_inj' depends on axioms: [propext, Quot.sound]
+'PacketPath.path_edge' depends on axioms: [propext, Classical.choice, Quot.sound]

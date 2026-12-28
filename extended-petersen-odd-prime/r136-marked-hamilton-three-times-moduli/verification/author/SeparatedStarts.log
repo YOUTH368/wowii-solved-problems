@@ -1,0 +1,3 @@
+'SeparatedStarts.positions_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SeparatedStarts.C0_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SeparatedStarts.C1_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

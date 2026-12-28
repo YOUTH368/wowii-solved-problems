@@ -1,0 +1,7 @@
+'LooseTreeConnectivity.growth_used' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LooseTreeConnectivity.base_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LooseTreeConnectivity.connected_of_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LooseTreeConnectivity.connected_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LooseTreeConnectivity.cut_reach' depends on axioms: [propext, Quot.sound]
+'LooseTreeConnectivity.fresh_cut_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LooseTreeConnectivity.merge_gadget' depends on axioms: [propext, Classical.choice, Quot.sound]

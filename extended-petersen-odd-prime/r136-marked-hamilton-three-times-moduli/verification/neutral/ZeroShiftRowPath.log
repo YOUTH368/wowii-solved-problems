@@ -1,0 +1,8 @@
+'ZeroShiftRowPath.row_invol' depends on axioms: [propext, Quot.sound]
+'ZeroShiftRowPath.perm' depends on axioms: [propext, Quot.sound]
+'ZeroShiftRowPath.row_edge' depends on axioms: [propext, Quot.sound]
+'ZeroShiftRowPath.BCut_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroShiftRowPath.label_start' depends on axioms: [propext, Quot.sound]
+'ZeroShiftRowPath.label_end' depends on axioms: [propext, Quot.sound]
+'ZeroShiftRowPath.label_alternate' depends on axioms: [propext, Quot.sound]
+'ZeroShiftRowPath.label_bridge' depends on axioms: [propext, Quot.sound]

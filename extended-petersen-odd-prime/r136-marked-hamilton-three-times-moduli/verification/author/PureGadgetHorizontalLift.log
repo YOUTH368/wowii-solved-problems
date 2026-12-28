@@ -1,0 +1,2 @@
+'PureGadgetHorizontalLift.loose_h_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PureGadgetHorizontalLift.loose_horizontal_actual' depends on axioms: [propext, Classical.choice, Quot.sound]

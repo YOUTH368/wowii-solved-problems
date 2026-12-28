@@ -1,0 +1,4 @@
+'ThreeMClassAllocation.pair_unit' depends on axioms: [propext, Quot.sound]
+'ThreeMClassAllocation.triple_unit' depends on axioms: [propext, Quot.sound]
+'ThreeMClassAllocation.allocateClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMClassAllocation.allocateFamily' depends on axioms: [propext, Classical.choice, Quot.sound]

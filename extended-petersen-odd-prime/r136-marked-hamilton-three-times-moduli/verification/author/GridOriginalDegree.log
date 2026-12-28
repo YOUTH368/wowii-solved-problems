@@ -1,0 +1,2 @@
+'GridOriginalDegree.original_H_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridOriginalDegree.original_V_degree' depends on axioms: [propext, Classical.choice, Quot.sound]

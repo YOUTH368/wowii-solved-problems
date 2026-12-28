@@ -1,0 +1,3 @@
+'PortConnectivity.lift_connected' does not depend on any axioms
+'PortConnectivity.port_link' depends on axioms: [propext, Quot.sound]
+'PortConnectivity.vertical_connected' depends on axioms: [propext, Quot.sound]

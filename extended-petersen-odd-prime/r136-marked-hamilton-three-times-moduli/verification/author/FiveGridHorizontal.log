@@ -1,0 +1,2 @@
+'FiveGridHorizontal.gadget_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveGridHorizontal.connected' depends on axioms: [propext, Classical.choice, Quot.sound]

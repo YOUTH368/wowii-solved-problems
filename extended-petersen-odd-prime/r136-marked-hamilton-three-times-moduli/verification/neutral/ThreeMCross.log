@@ -1,0 +1,6 @@
+'ThreeMCross.fold_gcd' depends on axioms: [propext, Quot.sound]
+'ThreeMCross.folded_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCross.unit_fold_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCross.five_totient_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCross.quotient_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeMCross.cross_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]

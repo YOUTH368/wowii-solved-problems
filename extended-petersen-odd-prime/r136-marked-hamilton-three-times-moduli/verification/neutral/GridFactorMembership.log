@@ -1,0 +1,6 @@
+'GridFactorMembership.VX_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridFactorMembership.HX_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridFactorMembership.VF_retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridFactorMembership.VF_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridFactorMembership.HF_retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridFactorMembership.HF_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
