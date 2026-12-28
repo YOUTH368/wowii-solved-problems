@@ -1,0 +1,11 @@
+'CompositeVariablePairApplications.two_prime_grouping_iff_capacity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeVariablePairApplications.evenGain_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairApplications.oddGain_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairApplications.evenObstruction_no_grouping' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CompositeVariablePairApplications.oddObstruction_no_grouping' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

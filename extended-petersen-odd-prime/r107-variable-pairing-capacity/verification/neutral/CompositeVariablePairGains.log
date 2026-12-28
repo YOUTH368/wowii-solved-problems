@@ -1,0 +1,7 @@
+'CompositeVariablePairGains.evenGain_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairGains.oddGain_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairGains.oddGain_zero_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairGains.evenGain_fixed_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairGains.oddGain_fixed_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairGains.evenGain_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairGains.oddGain_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+'CompositeVariablePairPrimeThree.nonthree_prime_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairPrimeThree.prime_capacity_iff_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairPrimeThree.grouping_of_three_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairPrimeThree.even_actual_of_three_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairPrimeThree.odd_actual_of_three_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairPrimeThree.even_actual_no_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairPrimeThree.odd_actual_no_three' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'PrimePackingObstruction.packing_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimePackingObstruction.prime_packing_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]

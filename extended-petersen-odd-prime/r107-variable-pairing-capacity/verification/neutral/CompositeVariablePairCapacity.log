@@ -1,0 +1,6 @@
+'CompositeVariablePairCapacity.support_incidence_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairCapacity.multi_full_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairCapacity.two_support_unit_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairCapacity.two_support_class_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairCapacity.two_support_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompositeVariablePairCapacity.two_prime_capacity_sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]

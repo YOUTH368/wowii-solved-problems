@@ -1,0 +1,1 @@
+'CompositeVariablePairCapacity.primeCapacity_iff_double' depends on axioms: [propext, Classical.choice, Quot.sound]

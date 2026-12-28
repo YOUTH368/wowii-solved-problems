@@ -1,0 +1,8 @@
+'InfiniteOddCapacityFailure.rankLen_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InfiniteOddCapacityFailure.oddMask_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InfiniteOddCapacityFailure.oddMask_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InfiniteOddCapacityFailure.baseMult_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InfiniteOddCapacityFailure.oddNatural_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InfiniteOddCapacityFailure.odd_mask_mult_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InfiniteOddCapacityFailure.odd_capacity_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InfiniteOddCapacityFailure.odd_no_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
