@@ -1,0 +1,5 @@
+'MainExtraction.coveredTag_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MainExtraction.missingTags_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MainExtraction.extract_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MainExtraction.complete_from_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MainExtraction.main_pad_budget' depends on axioms: [propext, Classical.choice, Quot.sound]

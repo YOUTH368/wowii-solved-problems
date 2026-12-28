@@ -1,0 +1,4 @@
+'EventualRainbowKey.tag_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EventualRainbowKey.eventual_label_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EventualRainbowKey.literal_label_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EventualRainbowKey.eventual_literal_keys' depends on axioms: [propext, Classical.choice, Quot.sound]

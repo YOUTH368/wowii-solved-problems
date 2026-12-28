@@ -1,0 +1,3 @@
+'PadMassBudget.weighted_incidence_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PadMassBudget.total_weight_le_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PadMassBudget.padMass_le_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]

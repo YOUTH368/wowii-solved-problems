@@ -1,0 +1,6 @@
+'CompleteMatchingProject.mem_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompleteMatchingProject.projected_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompleteMatchingProject.projected_covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompleteMatchingProject.projected_missed_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompleteMatchingProject.weighted_codegree_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompleteMatchingProject.exact_load_nearPerfect' depends on axioms: [propext, Classical.choice, Quot.sound]
