@@ -1,0 +1,4 @@
+'PrimaryAssemblyCounts.mixed_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryAssemblyCounts.mixed_residualB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryAssemblyCounts.pure_B_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryAssemblyCounts.pure_C_empty' depends on axioms: [propext, Classical.choice, Quot.sound]

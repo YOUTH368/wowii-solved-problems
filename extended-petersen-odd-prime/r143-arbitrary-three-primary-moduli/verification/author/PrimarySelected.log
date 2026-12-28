@@ -1,0 +1,8 @@
+'PrimarySelected.D_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelected.D'_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelected.selected_Q_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelected.omission_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelected.fullOdd_host' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelected.omitted_odd_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelected.parity_oddSel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelected.oddSel_le_D' depends on axioms: [propext, Classical.choice, Quot.sound]

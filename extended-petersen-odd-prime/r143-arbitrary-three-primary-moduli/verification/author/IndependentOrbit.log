@@ -1,0 +1,2 @@
+'IndependentOrbit.green_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IndependentOrbit.green_good' depends on axioms: [propext, Classical.choice, Quot.sound]

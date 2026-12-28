@@ -1,0 +1,4 @@
+'PrimaryFlexible.class_flexible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryFlexible.family_flexible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryFlexible.leftover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryFlexible.allocatePureFamily' depends on axioms: [propext, Classical.choice, Quot.sound]

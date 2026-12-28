@@ -1,0 +1,4 @@
+'PrimaryCrossAllocation.cross_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryCrossAllocation.cf_subD'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryCrossAllocation.unit_not_D'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryCrossAllocation.allocateCross' depends on axioms: [propext, Classical.choice, Quot.sound]

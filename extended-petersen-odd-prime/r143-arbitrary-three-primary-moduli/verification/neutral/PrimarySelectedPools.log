@@ -1,0 +1,5 @@
+'PrimarySelectedPools.full_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelectedPools.pool_cards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelectedPools.AC_cards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelectedPools.rem_card_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelectedPools.rem_C_cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]

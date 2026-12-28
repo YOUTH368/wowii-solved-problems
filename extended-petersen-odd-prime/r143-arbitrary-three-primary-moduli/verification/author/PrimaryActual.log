@@ -1,0 +1,7 @@
+'PrimaryActual.short_block_keyed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryActual.primary_block_keyed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryActual.keyed_of_primary_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryActual.mixed_keyed_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryActual.pure_keyed_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryActual.eventual_mixed_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryActual.eventual_pure_class1' depends on axioms: [propext, Classical.choice, Quot.sound]

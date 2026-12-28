@@ -1,0 +1,6 @@
+'IndependentAssembly.target_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IndependentAssembly.assigned_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IndependentAssembly.cast_unit_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IndependentAssembly.green_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IndependentAssembly.left_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IndependentAssembly.right_target' depends on axioms: [propext, Classical.choice, Quot.sound]

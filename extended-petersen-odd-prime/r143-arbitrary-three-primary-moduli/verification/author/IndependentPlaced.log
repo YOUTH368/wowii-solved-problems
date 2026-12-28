@@ -1,0 +1,3 @@
+'IndependentPlaced.path2_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IndependentPlaced.path2_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IndependentPlaced.good2_edge' depends on axioms: [propext, Classical.choice, Quot.sound]

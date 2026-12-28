@@ -1,0 +1,5 @@
+'PrimaryCounts.periodic_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryCounts.A_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryCounts.U_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryCounts.C_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryCounts.B_count' depends on axioms: [propext, Classical.choice, Quot.sound]

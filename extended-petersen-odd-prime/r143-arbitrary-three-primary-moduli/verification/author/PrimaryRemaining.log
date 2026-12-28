@@ -1,0 +1,4 @@
+'PrimaryRemaining.remaining_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryRemaining.rem_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryRemaining.C_cost_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryRemaining.R_card' depends on axioms: [propext, Classical.choice, Quot.sound]

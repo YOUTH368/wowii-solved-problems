@@ -1,0 +1,3 @@
+'PrimaryPartition.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryPartition.mixed_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimaryPartition.pure_partition' depends on axioms: [propext, Classical.choice, Quot.sound]

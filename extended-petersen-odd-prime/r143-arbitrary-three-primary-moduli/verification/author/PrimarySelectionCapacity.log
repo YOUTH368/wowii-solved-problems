@@ -1,0 +1,4 @@
+'PrimarySelectionCapacity.quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelectionCapacity.eligible_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelectionCapacity.host_Q_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimarySelectionCapacity.choose_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
