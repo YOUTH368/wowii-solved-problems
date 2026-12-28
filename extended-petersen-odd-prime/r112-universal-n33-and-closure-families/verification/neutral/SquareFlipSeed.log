@@ -1,0 +1,4 @@
+'SquareFlipSeed.rawLength_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareFlipSeed.rainbow_from_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareFlipSeed.partitionLeft_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareFlipSeed.flip_left_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]

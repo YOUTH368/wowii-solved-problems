@@ -1,0 +1,4 @@
+'FiniteKeyCoverage33.code_orbit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyCoverage33.disjoint_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyCoverage33.cover_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyCoverage33.all_sets_indexed' depends on axioms: [propext, Classical.choice, Quot.sound]

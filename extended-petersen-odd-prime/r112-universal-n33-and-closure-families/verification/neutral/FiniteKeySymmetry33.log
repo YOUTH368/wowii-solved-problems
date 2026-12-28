@@ -1,0 +1,6 @@
+'FiniteKeySymmetry33.folded_scaled_fin' does not depend on any axioms
+'FiniteKeySymmetry33.scaled_inj_fin' does not depend on any axioms
+'FiniteKeySymmetry33.folded_inj_fin' does not depend on any axioms
+'FiniteKeySymmetry33.foldMul_bounds_fin' does not depend on any axioms
+'FiniteKeySymmetry33.transform_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeySymmetry33.transform_side' depends on axioms: [propext, Classical.choice, Quot.sound]

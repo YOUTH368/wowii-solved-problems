@@ -1,0 +1,2 @@
+'FiniteKeyBase33.GoodIndexed' depends on axioms: [propext, Quot.sound]
+'FiniteKeyBase33.rotatedScaled' depends on axioms: [propext]

@@ -1,0 +1,8 @@
+'FiniteKeyOrbitAction33.unit_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyOrbitAction33.unit_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyOrbitAction33.fold_image_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyOrbitAction33.act_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyOrbitAction33.act_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyOrbitAction33.act_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyOrbitAction33.self_mem_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyOrbitAction33.orbit_equal_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]

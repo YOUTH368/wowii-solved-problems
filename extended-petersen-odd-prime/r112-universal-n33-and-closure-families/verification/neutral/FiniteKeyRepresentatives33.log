@@ -1,0 +1,2 @@
+'FiniteKeyRepresentatives33.reps_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyRepresentatives33.rep_good' depends on axioms: [propext, Classical.choice, Quot.sound]

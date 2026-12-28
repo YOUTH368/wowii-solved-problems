@@ -1,0 +1,4 @@
+'ConsecutiveAnchorClosureUnion.closureUnion_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorClosureUnion.closureUnion_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorClosureUnion.closureUnion_disjoint_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorClosureUnion.closureUnion_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
