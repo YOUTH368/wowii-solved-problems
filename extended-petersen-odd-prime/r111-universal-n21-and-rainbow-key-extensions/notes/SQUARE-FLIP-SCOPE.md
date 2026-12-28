@@ -1,0 +1,13 @@
+# Alternating rainbow-key square flips
+
+Let n=4k+1, and a cyclic sequence f_0,...,f_(2k−1) of pairwise distinct vertices of Z_n have every folded length 1,...,2k exactly once as consecutive cyclic differences. Assign lengths on even start indices to S and lengths on odd start indices to its complement T.
+
+At index j replace f_j by y=f_(j−1)+f_(j+1)−f_j, leaving the other vertices unchanged. If y is absent from the original order, the new cyclic order still has 2k distinct vertices. Its two incident oriented differences exchange: y−f_(j−1)=f_(j+1)−f_j and f_(j+1)−y=f_j−f_(j−1). All other differences are unchanged. Thus this operation preserves the exact signed step multiset and the rainbow property, and exchanges the two incident folded lengths between S and T. The new key has the same number of labels, still closes, and is not merely a signed-sum condition. The move is reversible: a second reflection restores f_j, now unused. It is usable at any index including the wrap-around vertex.
+
+At n=3q, q≥7 prime, R110's universal local keyed layer theorem converts every such actual key (including its reflected versions) into an exact partition of all EPG edges into 2k+1 perfect matchings.
+
+For the default odd templates, consider the first vertex at value 0. In Case A (k≡3 mod4, 4r=3(k+1)), the next/previous values are 4k and k+2r−2; in Case B (k≡1 mod4, 4r=3k+1, k≥5) they are 4k−2 and k+2r. The reflected vertex in both cases is k+2r−3 modulo 4k+1. It lies strictly between k+1 and the ordinary default middle labels (at least 3k in A, at least 3k−1 in B), and differs from the special labels. Hence the reflection is legal for every odd k≥3, giving a natural infinite extension to a partition different from the initial one.
+
+Finite BFS from the canonical key using these local reflections reached every partition for k=2,3,4,5,6. For k=5 (n=21), 252 distinct literal partitions were reached, and for k=6 (n=25), all 924. These tests do not prove that square flips reach every possible partition for larger k. In fact the signed step multiset is an invariant of a single flip component, so a claim of unrestricted connectivity of all keys would be false. The remaining mathematical question is whether each desired partition has some key in a reachable component, not whether the sum of the signed steps alone is zero.
+
+A concrete example at n=21 reaches S={1,5,7,8,9} by a single reflection at index 0; it has both lengths 7 and 8 and thus is not a transversal of the standard adjacent pairs {1,2},{3,4},... . This demonstrates a genuinely different family from those templates, rather than increasing a previous switch-mask count.

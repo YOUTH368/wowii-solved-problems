@@ -1,0 +1,6 @@
+k 2 states 5 total partitions 6 reached 6 full True queue 4
+k 3 states 19 total partitions 20 reached 20 full True queue 14
+k 4 states 168 total partitions 70 reached 70 full True queue 93
+k 5 states 4615 total partitions 252 reached 252 full True queue 2398
+new witness [1, 5, 7, 8, 9] (0, 8, 12, 7, 13, 4, 14, 15, 17, 3) flip path (0,)
+k 6 states 89658 total partitions 924 reached 924 full True queue 44082

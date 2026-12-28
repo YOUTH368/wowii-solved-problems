@@ -1,0 +1,5 @@
+'EqualSupportKeyPaths.c_key_near_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.equal_support_cutHamilton_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.equal_support_cutHamilton_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

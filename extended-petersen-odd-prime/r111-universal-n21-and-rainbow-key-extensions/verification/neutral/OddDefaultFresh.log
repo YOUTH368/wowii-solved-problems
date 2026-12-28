@@ -1,0 +1,8 @@
+'OddDefaultFresh.a_zero' depends on axioms: [propext, Quot.sound]
+'OddDefaultFresh.b_zero' depends on axioms: [propext, Quot.sound]
+'OddDefaultFresh.a_first' depends on axioms: [propext, Quot.sound]
+'OddDefaultFresh.b_first' depends on axioms: [propext, Quot.sound]
+'OddDefaultFresh.a_last' depends on axioms: [propext]
+'OddDefaultFresh.b_last' depends on axioms: [propext, Quot.sound]
+'OddDefaultFresh.a_fresh_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddDefaultFresh.b_fresh_int' depends on axioms: [propext, Classical.choice, Quot.sound]

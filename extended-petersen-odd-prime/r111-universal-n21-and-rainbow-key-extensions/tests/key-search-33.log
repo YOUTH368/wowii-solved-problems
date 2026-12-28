@@ -1,0 +1,7 @@
+progress n=33 reps=100 maxnodes=465
+progress n=33 reps=200 maxnodes=465
+progress n=33 reps=300 maxnodes=465
+progress n=33 reps=400 maxnodes=527
+progress n=33 reps=500 maxnodes=527
+progress n=33 reps=600 maxnodes=527
+TOTAL n=33 partitions=12870 orbit reps=659 found=659 absent=0 covered=12870 hardest=3879 maxnodes=527

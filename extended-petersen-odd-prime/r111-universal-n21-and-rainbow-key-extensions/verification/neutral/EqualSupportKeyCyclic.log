@@ -1,0 +1,5 @@
+'EqualSupportKeyPaths.rotatedHamilton_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.equal_support_cyclicHamilton_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.equal_support_cyclicHamilton_chromaticIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,5 @@
+'FiniteKeyIndexed21.checked_indexed' depends on axioms: [propext, Quot.sound]
+'FiniteKeyIndexed21.checked_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyIndexed21.checked_side_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyIndexed21.side_image_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteKeyIndexed21.all_sets_indexed' depends on axioms: [propext, Classical.choice, Quot.sound]

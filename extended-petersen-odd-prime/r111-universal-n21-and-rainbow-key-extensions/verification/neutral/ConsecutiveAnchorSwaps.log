@@ -1,0 +1,8 @@
+'ConsecutiveAnchorSwaps.swapLength_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwaps.swapLength_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwaps.swapMiddle_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwaps.swapMiddle_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwaps.swapLabel_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwaps.swapLabel_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwaps.swapLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwaps.swapRight' depends on axioms: [propext, Classical.choice, Quot.sound]

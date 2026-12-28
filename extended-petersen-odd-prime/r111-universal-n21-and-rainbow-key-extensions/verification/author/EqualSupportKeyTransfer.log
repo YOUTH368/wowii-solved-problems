@@ -1,0 +1,2 @@
+'EqualSupportKeyTransfer.equal_support_rainbow_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyTransfer.semiprime_equal_support_factors' depends on axioms: [propext, Classical.choice, Quot.sound]

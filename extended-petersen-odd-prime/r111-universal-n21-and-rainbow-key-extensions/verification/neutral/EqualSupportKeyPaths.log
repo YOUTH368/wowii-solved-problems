@@ -1,0 +1,8 @@
+'EqualSupportKeyPaths.keyList_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.keyHoleEquiv_endpoint' depends on axioms: [Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.c_nearAtSlot_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.c_cycleBlock_perm' depends on axioms: [propext, Quot.sound]
+'EqualSupportKeyPaths.c_nearAtHole_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.c_support_near_perm_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.c_support_near_flatten_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualSupportKeyPaths.c_nearOnLabel_flatMap' depends on axioms: [propext, Classical.choice, Quot.sound]

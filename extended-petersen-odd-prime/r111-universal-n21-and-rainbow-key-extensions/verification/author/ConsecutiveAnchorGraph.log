@@ -1,0 +1,7 @@
+'ConsecutiveAnchorGraph.anchor_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorGraph.anchor_semiprime_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorGraph.anchor_semiprime_class1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorGraph.old_even_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorGraph.anchor_even_no_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorGraph.anchor_even_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorGraph.semiprime_even_new' depends on axioms: [propext, Classical.choice, Quot.sound]

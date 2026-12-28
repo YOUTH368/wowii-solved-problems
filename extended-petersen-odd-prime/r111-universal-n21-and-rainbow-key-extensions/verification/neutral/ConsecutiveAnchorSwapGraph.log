@@ -1,0 +1,3 @@
+'ConsecutiveAnchorSwapGraph.swap_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwapGraph.swap_semiprime_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConsecutiveAnchorSwapGraph.swap_semiprime_class1' depends on axioms: [propext, Classical.choice, Quot.sound]

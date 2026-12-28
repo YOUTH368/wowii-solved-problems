@@ -1,0 +1,3 @@
+'FiniteKeyArithmetic21.certs_good' does not depend on any axioms
+'FiniteKeyArithmetic21.certs_cover' depends on axioms: [propext]
+'FiniteKeyArithmetic21.all_balanced_masks' depends on axioms: [propext, Classical.choice, Quot.sound]

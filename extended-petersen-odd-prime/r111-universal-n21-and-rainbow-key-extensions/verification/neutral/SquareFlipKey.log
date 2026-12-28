@@ -1,0 +1,5 @@
+'SquareFlipKey.flip_preserves_distinct' depends on axioms: [propext, Quot.sound]
+'SquareFlipKey.flip_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareFlipKey.flip_rainbow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareFlipKey.flip_involutive' depends on axioms: [propext, Quot.sound]
+'SquareFlipKey.flip_old_unused' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,15 @@
+FiniteKeyArithmetic21
+FiniteKeyIndexed21
+FiniteKeyBridge21
+ConsecutiveAnchorArithmetic
+ConsecutiveAnchorSwaps
+ConsecutiveAnchorGraph
+ConsecutiveAnchorSwapGraph
+EqualSupportKeyPaths
+EqualSupportKeyAssembly
+EqualSupportKeyCyclic
+EqualSupportKeyTransfer
+EqualSupportMatching
+SquareFlipKey
+SquareFlipGraph
+OddDefaultFresh
