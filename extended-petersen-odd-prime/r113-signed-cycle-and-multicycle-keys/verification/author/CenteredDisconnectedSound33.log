@@ -1,0 +1,5 @@
+'CenteredDisconnectedSound33.all_opts_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredDisconnectedSound33.search_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredDisconnectedSound33.search_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredDisconnectedSound33.exactly_eight_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredDisconnectedSound33.exists_valid' depends on axioms: [propext, Classical.choice, Quot.sound]

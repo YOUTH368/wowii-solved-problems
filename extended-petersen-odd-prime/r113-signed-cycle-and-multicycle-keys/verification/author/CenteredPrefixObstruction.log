@@ -1,0 +1,7 @@
+'CenteredPrefixObstruction.support_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredPrefixObstruction.outside_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredPrefixObstruction.middle_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredPrefixObstruction.middle_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredPrefixObstruction.outside_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredPrefixObstruction.centered_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredPrefixObstruction.no_prefix_centered_matching' depends on axioms: [propext, Classical.choice, Quot.sound]

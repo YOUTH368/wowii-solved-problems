@@ -1,0 +1,7 @@
+'SymmetricSupportCapacity.matching_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetricSupportCapacity.centered_H21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetricSupportCapacity.centered_H33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetricSupportCapacity.centered21_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetricSupportCapacity.centered33_only_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetricSupportCapacity.no_centered_match21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetricSupportCapacity.no_centered_match33' depends on axioms: [propext, Classical.choice, Quot.sound]

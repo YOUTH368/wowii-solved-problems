@@ -1,0 +1,4 @@
+'CenteredPrefixRoots.twice_mod' depends on axioms: [propext, Quot.sound]
+'CenteredPrefixRoots.halfPoints_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredPrefixRoots.centeredSupport_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CenteredPrefixRoots.no_prefix_centered_modular' depends on axioms: [propext, Classical.choice, Quot.sound]

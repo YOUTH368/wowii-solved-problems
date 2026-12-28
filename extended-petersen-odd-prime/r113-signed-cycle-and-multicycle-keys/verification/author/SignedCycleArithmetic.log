@@ -1,0 +1,4 @@
+'SignedCycleArithmetic.fold_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCycleArithmetic.fold_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCycleArithmetic.fold_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCycleArithmetic.cycle_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
